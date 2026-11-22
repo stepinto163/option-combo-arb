@@ -1,0 +1,22 @@
+[
+  {
+    "path": "docs/design/01-state-machine.md",
+    "sha256": "e1c5f2a8c77c71d41bf662e545bee09f40d95396a53ca634eb913413af1e7010"
+  },
+  {
+    "path": "docs/design/02-internal-contracts.md",
+    "sha256": "7d430d09b9b6363626dd10ced84a32fae5e59409e62035ec46b8c7782c0e7088"
+  },
+  {
+    "path": "docs/design/03-acceptance-scenarios.md",
+    "sha256": "4a6f50400aca3ed37c4622359a39b768785722b7d7b9362b9db6d33fb3241ce2"
+  },
+  {
+    "path": "docs/design/README.md",
+    "sha256": "2d8c3b19c9533c652bdb477dc44da902b5a25e345afa10d516097d7f727b9f3a"
+  },
+  {
+    "path": "docs/design/sources/strategy-v0.2.md",
+    "sha256": "3dcee0e1db4ed51aef8c32ab29a7aefd7169552c1a72fed2fb443cd545ba4e03"
+  }
+]
