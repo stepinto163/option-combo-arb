@@ -3,6 +3,7 @@
 #include "option_arb/types.hpp"
 #include <array>
 #include <thread>
+#include <span>
 
 namespace option_arb {
 
@@ -28,6 +29,8 @@ public:
     OrderLedger& operator=(const OrderLedger&) = delete;
     Result add_intent(const LegIntent& intent);
     Result reserve(const OrderRequest& request);
+    Result reserve_batch(std::span<const OrderRequest> requests);
+    std::size_t intents_available() const;
     Result submit_result(OrderKey key, SubmitResult result);
     Result update(const OrderUpdate& update);
     Result fill(const TradeFill& fill);

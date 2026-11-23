@@ -178,8 +178,35 @@ Result OrderLedger::reserve(const OrderRequest& value) {
     if (order_count_ == order_capacity) {
         return capacity_failure();
     }
-    orders_[order_count_++].request = value;
+    OrderRecord new_order;
+    new_order.request = value;
+    orders_[order_count_++] = new_order;
     return Result::Applied;
+}
+
+Result OrderLedger::reserve_batch(std::span<const OrderRequest> requests) {
+    check_owner();
+    if (requests.empty()) {
+        return Result::Invalid;
+    }
+    if (requests.size() > order_capacity - order_count_) {
+        return capacity_failure();
+    }
+    const auto original_count = order_count_;
+    for (const auto& request : requests) {
+        const auto result = reserve(request);
+        if (result != Result::Applied) {
+            // 本方法只预占，尚无外部调用；可以完整撤销本批新增记录。
+            order_count_ = original_count;
+            return result == Result::Duplicate ? Result::Invalid : result;
+        }
+    }
+    return Result::Applied;
+}
+
+std::size_t OrderLedger::intents_available() const {
+    check_owner();
+    return intent_capacity - intent_count_;
 }
 
 Result OrderLedger::submit_result(OrderKey key, SubmitResult result) {

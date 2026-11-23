@@ -1,0 +1,589 @@
+#include "option_arb/combo_engine.hpp"
+#include <algorithm>
+#include <stdexcept>
+
+namespace option_arb {
+
+const char* name(ComboState state) {
+    switch (state) {
+    case ComboState::Idle: return "idle";
+    case ComboState::Opening: return "opening";
+    case ComboState::RepairingOpen: return "repairing_open";
+    case ComboState::CancelingOpen: return "canceling_open";
+    case ComboState::VerifyingOpen: return "verifying_open";
+    case ComboState::Holding: return "holding";
+    case ComboState::Closing: return "closing";
+    case ComboState::VerifyingFlat: return "verifying_flat";
+    }
+    throw std::logic_error("未知组合状态");
+}
+
+ComboEngine::ComboEngine(ComboSpec spec, QuotePolicy quotes, ExecutionPolicy execution,
+                         std::uint32_t account, std::uint64_t session, TradingPort& port)
+    : quotes_(spec, quotes), policy_(execution), port_(port), account_(account), session_(session) {
+    if (account == 0 || session == 0 || execution.acknowledgement != SimulationChoice::ExplicitSimulationOnly ||
+        execution.limit_policy != LimitPolicy::TopOfBookOnly || execution.version == 0 ||
+        execution.open_threshold < 0 || execution.open_threshold > max_price ||
+        execution.repair_threshold < 0 || execution.repair_threshold > max_price ||
+        execution.exit_threshold < -max_price || execution.exit_threshold > max_price ||
+        execution.max_repairs > 16 || execution.max_close_rounds == 0 || execution.max_close_rounds > 16 ||
+        execution.submit_budget < 3 || execution.submit_budget > 96 ||
+        execution.cancel_budget == 0 || execution.cancel_budget > 96) {
+        throw std::invalid_argument("必须显式提供有效的P1仿真策略配置");
+    }
+    for (const auto timeout : {execution.opening_timeout, execution.observation_timeout, execution.cancel_timeout,
+                               execution.exit_timeout, execution.verification_timeout}) {
+        if (timeout == 0 || timeout > std::numeric_limits<MonoNs>::max() / 4) {
+            throw std::invalid_argument("仿真等待时间必须有限且非零");
+        }
+    }
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        if (execution.open_fee_per_lot[leg] < 0 || execution.open_fee_per_lot[leg] > 1'000'000 ||
+            execution.close_fee_per_lot[leg] < 0 || execution.close_fee_per_lot[leg] > 1'000'000) {
+            throw std::invalid_argument("仿真费用超出有界整数范围");
+        }
+    }
+}
+
+ComboEngine::EventGuard::EventGuard(ComboEngine& engine, MonoNs now) : engine_(engine) {
+    (void)engine.ledger_.gate();
+    if (engine.processing_) {
+        throw std::logic_error("同步提交期间不得重入组合核心，适配器必须排队回报");
+    }
+    if (now < engine.now_) {
+        throw std::invalid_argument("组合单调时钟不能倒退");
+    }
+    const auto longest_wait = std::max({engine.policy_.opening_timeout, engine.policy_.observation_timeout,
+                                       engine.policy_.cancel_timeout, engine.policy_.exit_timeout,
+                                       engine.policy_.verification_timeout});
+    if (now > std::numeric_limits<MonoNs>::max() - longest_wait) {
+        throw std::invalid_argument("虚拟时间没有足够范围容纳配置的截止时间");
+    }
+    engine.processing_ = true;
+    ++engine.sequence_;
+    try {
+        engine.tick(now);
+    } catch (...) {
+        engine.processing_ = false;
+        throw;
+    }
+}
+
+ComboEngine::EventGuard::~EventGuard() { engine_.processing_ = false; }
+
+ActionContext ComboEngine::context() const {
+    return {now_, sequence_, cycle_, policy_.version, revision_, quotes_.vector()};
+}
+
+MonoNs ComboEngine::deadline(MonoNs duration) const {
+    if (duration > std::numeric_limits<MonoNs>::max() - now_) {
+        throw std::overflow_error("虚拟截止时间溢出");
+    }
+    return now_ + duration;
+}
+
+void ComboEngine::set_state(ComboState state) {
+    if (state_ != state) {
+        state_ = state;
+        port_.transition(state_, context());
+    }
+}
+
+void ComboEngine::fail(const char* reason) {
+    ledger_.require_recovery();
+    phase_deadline_ = 0;
+    close_deadline_ = 0;
+    port_.alert(reason, context());
+}
+
+Quantity ComboEngine::fills(bool closing, std::size_t leg) const {
+    const auto id = closing ? close_intents_[leg] : open_intents_[leg];
+    return id == 0 ? 0 : ledger_.exposure(id).filled;
+}
+
+Quantities ComboEngine::positions() const {
+    Quantities quantity{};
+    const auto side = QuoteCalculator::sides(direction_);
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        quantity[leg] = (fills(false, leg) - fills(true, leg)) * (side[leg] == Side::Buy ? 1 : -1);
+    }
+    return quantity;
+}
+
+Quantities ComboEngine::reservations(bool closing) const {
+    Quantities result{};
+    const auto& ids = closing ? close_intents_ : open_intents_;
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        if (ids[leg] != 0) {
+            result[leg] = ledger_.exposure(ids[leg]).reserved;
+        }
+    }
+    return result;
+}
+
+bool ComboEngine::any_position() const {
+    const auto quantity = positions();
+    return std::any_of(quantity.begin(), quantity.end(), [](Quantity value) { return value != 0; });
+}
+
+bool ComboEngine::targets_filled() const {
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        if (fills(false, leg) != quotes_.spec().target[leg]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool ComboEngine::current_order(const OrderRecord& order, bool closing) const {
+    const auto& ids = closing ? close_intents_ : open_intents_;
+    return std::find(ids.begin(), ids.end(), order.request.intent) != ids.end();
+}
+
+bool ComboEngine::outstanding(bool closing) const {
+    for (std::size_t index = 0; index < ledger_.order_count(); ++index) {
+        const auto& order = ledger_.order_at(index);
+        if (current_order(order, closing) && ledger_.reserved(order) > 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void ComboEngine::cancel_orders(bool closing) {
+    for (std::size_t index = 0; index < ledger_.order_count(); ++index) {
+        const auto& order = ledger_.order_at(index);
+        if (!current_order(order, closing) || ledger_.reserved(order) == 0 || terminal(order.state) || order.cancel_pending) {
+            continue;
+        }
+        if (cancels_ == policy_.cancel_budget) {
+            fail("撤单预算耗尽，仍有未确认敞口");
+            return;
+        }
+        if (ledger_.request_cancel(order.request.key) != Result::Applied) {
+            continue;
+        }
+        ++cancels_;
+        ++revision_;
+        SubmitResult result = SubmitResult::OutcomeUnknown;
+        try {
+            result = port_.cancel(order.request.key, context());
+        } catch (...) {
+            // 异常不能证明请求未发送，保留旧单并停止自动补单。
+        }
+        if (result != SubmitResult::AcceptedLocally) {
+            ledger_.cancel_failed(order.request.key);
+            fail("撤单请求未确认，保留在途并等待对账");
+        }
+    }
+}
+
+void ComboEngine::send_orders(bool closing, const Quantities& quantity, const Prices& prices) {
+    std::array<OrderRequest, leg_count> requests{};
+    std::size_t count = 0;
+    const auto& ids = closing ? close_intents_ : open_intents_;
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        if (quantity[leg] > 0) {
+            requests[count++] = {{account_, session_, next_order_++}, ids[leg], prices[leg], quantity[leg]};
+        }
+    }
+    if (count == 0) {
+        return;
+    }
+    if (count > policy_.submit_budget - submits_) {
+        if (closing) {
+            fail("平仓报单预算耗尽，退出未完成");
+        } else {
+            begin_exit();
+        }
+        return;
+    }
+    if (ledger_.reserve_batch({requests.data(), count}) != Result::Applied) {
+        fail("整批预占失败，未开始调用通道");
+        return;
+    }
+    ++revision_;
+    for (std::size_t index = 0; index < count; ++index) {
+        const auto* intent = ledger_.intent(requests[index].intent);
+        ++submits_;
+        SubmitResult result = SubmitResult::OutcomeUnknown;
+        try {
+            result = port_.submit({requests[index], intent->instrument, intent->side, intent->open_close}, context());
+        } catch (...) {
+            // 提交异常按未知处理，禁止以异常为由重发。
+        }
+        ledger_.submit_result(requests[index].key, result);
+        ++revision_;
+        if (result != SubmitResult::AcceptedLocally) {
+            for (std::size_t unsent = index + 1; unsent < count; ++unsent) {
+                ledger_.submit_result(requests[unsent].key, SubmitResult::NotSent);
+                ++revision_;
+            }
+            if (closing) {
+                cancel_orders(true);
+                fail("平仓提交失败或未知，退出未完成");
+            } else {
+                begin_exit();
+            }
+            return;
+        }
+    }
+}
+
+void ComboEngine::begin_open(Direction direction) {
+    if (ledger_.intents_available() < 6) {
+        fail("组合意图容量不足");
+        return;
+    }
+    ++cycle_;
+    locked_ = true;
+    direction_ = direction;
+    exit_requested_ = false;
+    closing_cancel_ = false;
+    close_intents_ = {};
+    repairs_ = 0;
+    close_rounds_ = 0;
+    submits_ = 0;
+    cancels_ = 0;
+    fees_ = 0;
+    const auto side = QuoteCalculator::sides(direction);
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        open_intents_[leg] = (cycle_ - 1) * 6 + leg + 1;
+        if (ledger_.add_intent({open_intents_[leg], cycle_, account_, quotes_.spec().contracts[leg].spec.instrument,
+                               side[leg], OpenClose::Open, quotes_.spec().target[leg]}) != Result::Applied) {
+            fail("开仓意图登记失败");
+            return;
+        }
+    }
+    Prices prices{};
+    if (quotes_.execution_prices(side, quotes_.spec().target, now_, prices) != QuoteIssue::None) {
+        fail("开仓价格预检不一致");
+        return;
+    }
+    set_state(ComboState::Opening);
+    phase_deadline_ = deadline(policy_.opening_timeout);
+    send_orders(false, quotes_.spec().target, prices);
+}
+
+void ComboEngine::begin_exit() {
+    if (!locked_) {
+        return;
+    }
+    exit_requested_ = true;
+    if (state_ != ComboState::Closing && state_ != ComboState::VerifyingFlat) {
+        if (state_ != ComboState::CancelingOpen) {
+            set_state(ComboState::CancelingOpen);
+            phase_deadline_ = deadline(policy_.cancel_timeout);
+        }
+        cancel_orders(false);
+    }
+}
+
+void ComboEngine::verify_state(ComboState state) {
+    set_state(state);
+    phase_deadline_ = deadline(policy_.verification_timeout);
+    close_deadline_ = 0;
+    requested_revision_ = revision_;
+    port_.verify(state, context());
+}
+
+void ComboEngine::begin_close() {
+    if (!any_position()) {
+        verify_state(ComboState::VerifyingFlat);
+        return;
+    }
+    const auto side = QuoteCalculator::sides(direction_);
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        const auto held = fills(false, leg);
+        if (held > 0) {
+            close_intents_[leg] = (cycle_ - 1) * 6 + leg + 4;
+            if (ledger_.add_intent({close_intents_[leg], cycle_, account_, quotes_.spec().contracts[leg].spec.instrument,
+                                   side[leg] == Side::Buy ? Side::Sell : Side::Buy, OpenClose::CloseToday, held}) != Result::Applied) {
+                fail("平仓意图登记失败，保留实际持仓");
+                return;
+            }
+        }
+    }
+    set_state(ComboState::Closing);
+    phase_deadline_ = 0;
+    close_deadline_ = deadline(policy_.exit_timeout);
+}
+
+void ComboEngine::drive(bool new_quote) {
+    if (state_ == ComboState::Idle) {
+        if (!new_quote || !risk_permitted_ || ledger_.gate() != Gate::Trading) {
+            return;
+        }
+        for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
+            const auto valuation = quotes_.value(direction, now_);
+            if (valuation.issue == QuoteIssue::None && valuation.top_sufficient && valuation.line.at_least(policy_.open_threshold)) {
+                begin_open(direction);
+                return;
+            }
+        }
+        return;
+    }
+    if (exit_requested_ && state_ != ComboState::Closing && state_ != ComboState::VerifyingFlat) {
+        begin_exit();
+        if (outstanding(false) || ledger_.gate() != Gate::Trading) {
+            return;
+        }
+        begin_close();
+    }
+    if (ledger_.gate() != Gate::Trading) {
+        return;
+    }
+    if (state_ == ComboState::Opening || state_ == ComboState::RepairingOpen || state_ == ComboState::CancelingOpen) {
+        if (targets_filled() && !outstanding(false)) {
+            verify_state(ComboState::VerifyingOpen);
+            return;
+        }
+        if (state_ == ComboState::Opening && any_position()) {
+            set_state(ComboState::RepairingOpen);
+            observations_ = 0;
+            observed_ = quotes_.vector();
+            phase_deadline_ = deadline(policy_.observation_timeout);
+        }
+        if (state_ == ComboState::CancelingOpen && !outstanding(false)) {
+            const auto valuation = quotes_.value(direction_, now_);
+            if (!risk_permitted_ || repairs_ >= policy_.max_repairs || valuation.issue != QuoteIssue::None ||
+                !valuation.line.at_least(policy_.repair_threshold)) {
+                begin_exit();
+                drive(false);
+                return;
+            }
+            Quantities remaining{};
+            Prices prices{};
+            for (std::size_t leg = 0; leg < leg_count; ++leg) {
+                remaining[leg] = ledger_.exposure(open_intents_[leg]).remaining;
+            }
+            if (quotes_.execution_prices(QuoteCalculator::sides(direction_), remaining, now_, prices) != QuoteIssue::None) {
+                begin_exit();
+                drive(false);
+                return;
+            }
+            ++repairs_;
+            observations_ = 0;
+            observed_ = quotes_.vector();
+            phase_deadline_ = deadline(policy_.observation_timeout);
+            set_state(ComboState::RepairingOpen);
+            send_orders(false, remaining, prices);
+            return;
+        }
+        if (state_ == ComboState::RepairingOpen && new_quote && quotes_.vector() != observed_) {
+            const auto valuation = quotes_.value(direction_, now_);
+            if (valuation.issue != QuoteIssue::None) {
+                return;
+            }
+            observed_ = quotes_.vector();
+            ++observations_;
+            if (valuation.line.at_least(policy_.repair_threshold) && repairs_ < policy_.max_repairs) {
+                set_state(ComboState::CancelingOpen);
+                phase_deadline_ = deadline(policy_.cancel_timeout);
+                cancel_orders(false);
+                drive(false);
+            } else if (observations_ >= 2 || repairs_ >= policy_.max_repairs) {
+                begin_exit();
+                drive(false);
+            }
+        }
+        return;
+    }
+    if (state_ == ComboState::VerifyingOpen || state_ == ComboState::VerifyingFlat) {
+        if (revision_ != requested_revision_) {
+            requested_revision_ = revision_;
+            port_.verify(state_, context());
+        }
+        return;
+    }
+    if (state_ == ComboState::Holding && new_quote) {
+        const auto reverse = direction_ == Direction::SellSynthetic ? Direction::BuySynthetic : Direction::SellSynthetic;
+        const auto valuation = quotes_.value(reverse, now_);
+        if (valuation.issue == QuoteIssue::None && valuation.line.at_least(policy_.exit_threshold)) {
+            begin_exit();
+            drive(false);
+        }
+        return;
+    }
+    if (state_ != ComboState::Closing) {
+        return;
+    }
+    if (!any_position() && !outstanding(true) && !outstanding(false)) {
+        verify_state(ComboState::VerifyingFlat);
+        return;
+    }
+    bool close_filled = false;
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        close_filled |= fills(true, leg) > 0;
+    }
+    if (new_quote && outstanding(true) && (close_filled || policy_.reprice_zero_fill) && !closing_cancel_) {
+        closing_cancel_ = true;
+        phase_deadline_ = deadline(policy_.cancel_timeout);
+        cancel_orders(true);
+    }
+    if (outstanding(true) || ledger_.gate() != Gate::Trading) {
+        return;
+    }
+    phase_deadline_ = 0;
+    closing_cancel_ = false;
+    if (close_rounds_ >= policy_.max_close_rounds) {
+        fail("平仓重报轮数耗尽，仍有实际持仓");
+        return;
+    }
+    Quantities remaining{};
+    auto side = QuoteCalculator::sides(direction_);
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        remaining[leg] = fills(false, leg) - fills(true, leg);
+        side[leg] = side[leg] == Side::Buy ? Side::Sell : Side::Buy;
+    }
+    Prices prices{};
+    const auto issue = quotes_.execution_prices(side, remaining, now_, prices);
+    if (issue != QuoteIssue::None) {
+        port_.alert("平仓缺少有效一档价格或足量盘口，退出未完成", context());
+        return;
+    }
+    ++close_rounds_;
+    send_orders(true, remaining, prices);
+}
+
+void ComboEngine::tick(MonoNs now) {
+    now_ = now;
+    if (close_deadline_ != 0 && now >= close_deadline_) {
+        cancel_orders(true);
+        fail("退出总期限到达，持仓与在途仍需处置");
+        return;
+    }
+    if (phase_deadline_ == 0 || now < phase_deadline_) {
+        return;
+    }
+    phase_deadline_ = 0;
+    if (state_ == ComboState::Opening || state_ == ComboState::RepairingOpen) {
+        begin_exit();
+    } else {
+        fail("撤单或对账期限到达，禁止推定订单及持仓归零");
+    }
+}
+
+Result ComboEngine::on_book(const Book& book, MonoNs now) {
+    EventGuard guard(*this, now);
+    if (book.trading_day != quotes_.spec().trading_day || book.clock_epoch != quotes_.spec().clock_epoch) {
+        fail("交易日或时钟世代变化，P1不支持跨日续作");
+        return Result::Invalid;
+    }
+    const auto result = quotes_.accept(book, now);
+    if (result == Result::Invalid) {
+        fail("行情身份或时间字段非法，停止使用既有报价下新单");
+        return result;
+    }
+    drive(result == Result::Applied);
+    return result;
+}
+
+Result ComboEngine::on_fill(const TradeFill& fill, MonoNs now) {
+    EventGuard guard(*this, now);
+    const auto* previous_order = ledger_.order(fill.order);
+    const auto previously_filled = previous_order == nullptr ? 0 : previous_order->filled;
+    const auto result = ledger_.fill(fill);
+    if (result == Result::Applied || result == Result::Conflict || result == Result::Unowned) {
+        ++revision_;
+    }
+    const auto* updated_order = ledger_.order(fill.order);
+    if (updated_order != nullptr && updated_order->filled > previously_filled) {
+        bool current = false;
+        for (std::size_t leg = 0; leg < leg_count; ++leg) {
+            if (updated_order->request.intent == open_intents_[leg] || updated_order->request.intent == close_intents_[leg]) {
+                current = true;
+                const bool closing = updated_order->request.intent == close_intents_[leg];
+                fees_ += fill.quantity * (closing ? policy_.close_fee_per_lot[leg] : policy_.open_fee_per_lot[leg]);
+            }
+        }
+        if (!current) {
+            fail("历史组合出现新增成交，保留历史事实并停止当前组合交易");
+        }
+    }
+    if (result == Result::Conflict || result == Result::Unowned || result == Result::Capacity || result == Result::Invalid) {
+        port_.alert("成交账本冲突、归属或容量异常，不能继续自动下单", context());
+    }
+    if (fill.key.trading_day != quotes_.spec().trading_day) {
+        fail("成交交易日与本仿真会话不一致，保留事实并对账");
+    }
+    drive(false);
+    return result;
+}
+
+Result ComboEngine::on_update(const OrderUpdate& update, MonoNs now) {
+    EventGuard guard(*this, now);
+    const auto result = ledger_.update(update);
+    if (result != Result::Duplicate && result != Result::Stale) {
+        ++revision_;
+    }
+    const auto* order = ledger_.order(update.order);
+    if (result == Result::Applied && update.state == OrderState::Rejected && order != nullptr) {
+        if (current_order(*order, false)) {
+            begin_exit();
+        } else if (current_order(*order, true)) {
+            cancel_orders(true);
+            fail("平仓遭拒，不能假定有可用资金或可平仓位");
+        }
+    }
+    drive(false);
+    return result;
+}
+
+Result ComboEngine::on_cancel_failure(OrderKey order, MonoNs now) {
+    EventGuard guard(*this, now);
+    const auto result = ledger_.cancel_failed(order);
+    ++revision_;
+    fail("撤单失败，保持未知预占等待对账");
+    return result;
+}
+
+Result ComboEngine::on_verification(const SimulatedVerification& proof, MonoNs now) {
+    EventGuard guard(*this, now);
+    if ((state_ != ComboState::VerifyingOpen && state_ != ComboState::VerifyingFlat) ||
+        proof.cycle != cycle_ || proof.ledger_revision != revision_ || proof.ledger_revision != requested_revision_) {
+        return Result::Stale;
+    }
+    if (!proof.orders_complete || !proof.trades_complete || !proof.positions_complete || !proof.funds_complete) {
+        port_.alert("仿真对账资料不完整，继续保留组合锁", context());
+        return Result::Blocked;
+    }
+    if (proof.trading_day != quotes_.spec().trading_day || proof.signed_positions != positions() ||
+        proof.active_orders != 0 || proof.unknown_orders || outstanding(false) || outstanding(true)) {
+        fail("仿真对账存在差异，组合锁不释放");
+        return Result::Conflict;
+    }
+    if (ledger_.gate() != Gate::Trading) {
+        return Result::Blocked;
+    }
+    phase_deadline_ = 0;
+    if (state_ == ComboState::VerifyingOpen) {
+        set_state(ComboState::Holding);
+    } else {
+        locked_ = false;
+        set_state(ComboState::Idle);
+    }
+    return Result::Applied;
+}
+
+void ComboEngine::on_risk(bool allow_open, MonoNs now) {
+    EventGuard guard(*this, now);
+    risk_permitted_ = allow_open;
+    if (!allow_open) {
+        begin_exit();
+    }
+    drive(false);
+}
+
+void ComboEngine::request_exit(MonoNs now) {
+    EventGuard guard(*this, now);
+    begin_exit();
+    drive(false);
+}
+
+void ComboEngine::advance(MonoNs now) {
+    EventGuard guard(*this, now);
+    drive(false);
+}
+
+}

@@ -1,0 +1,189 @@
+#include "option_arb/pricing.hpp"
+#include <algorithm>
+#include <stdexcept>
+
+namespace option_arb {
+
+const char* name(QuoteIssue issue) {
+    switch (issue) {
+    case QuoteIssue::None: return "valid";
+    case QuoteIssue::Missing: return "missing";
+    case QuoteIssue::Invalid: return "invalid";
+    case QuoteIssue::Stale: return "stale";
+    case QuoteIssue::Timestamp: return "timestamp";
+    case QuoteIssue::Insufficient: return "insufficient";
+    case QuoteIssue::NeedsDepth: return "needs_depth";
+    }
+    throw std::logic_error("无效行情原因");
+}
+
+QuoteCalculator::QuoteCalculator(ComboSpec spec, QuotePolicy policy) : spec_(spec), policy_(policy) {
+    const auto& future = spec.contracts[0];
+    if (spec.target[0] != 1 || spec.target[1] < 1 || spec.target[1] > 10 || spec.target[1] != spec.target[2] ||
+        spec.trading_day == 0 || spec.clock_epoch == 0 || future.spec.price_scale == 0 ||
+        future.spec.price_scale > 1'000'000 || policy.freshness_ns == 0 || policy.max_exchange_skew_ns == 0 ||
+        policy.max_timestamp_resolution_ns == 0 || policy.max_spread <= 0 || policy.max_spread > max_price) {
+        throw std::invalid_argument("组合数量、价格尺度或行情策略配置无效");
+    }
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        const auto& contract = spec.contracts[leg];
+        if (contract.kind != static_cast<ContractKind>(leg) || contract.spec.instrument == 0 ||
+            contract.underlying == 0 || contract.underlying != future.underlying ||
+            contract.expiry < spec.trading_day || contract.expiry != future.expiry ||
+            contract.spec.price_scale != future.spec.price_scale || contract.spec.tick_size <= 0 ||
+            contract.spec.tick_size > max_price || contract.spec.quantity_step != 1 ||
+            contract.spec.multiplier == 0 || contract.spec.multiplier > 1000 ||
+            contract.spec.multiplier * spec.target[leg] != future.spec.multiplier ||
+            contract.lower_limit <= 0 || contract.upper_limit > max_price ||
+            contract.upper_limit < contract.lower_limit ||
+            (leg > 0 && (contract.strike <= 0 || contract.strike > max_price ||
+                         contract.strike != spec.contracts[1].strike))) {
+            throw std::invalid_argument("合约标的、到期、乘数配比或价格边界不匹配");
+        }
+        for (std::size_t previous = 0; previous < leg; ++previous) {
+            if (contract.spec.instrument == spec.contracts[previous].spec.instrument) {
+                throw std::invalid_argument("三腿合约必须互不相同");
+            }
+        }
+    }
+}
+
+std::array<Side, leg_count> QuoteCalculator::sides(Direction direction) {
+    if (direction == Direction::SellSynthetic) {
+        return {Side::Buy, Side::Sell, Side::Buy};
+    }
+    return {Side::Sell, Side::Buy, Side::Sell};
+}
+
+bool QuoteCalculator::valid_book(std::size_t leg, const Book& book) const {
+    if (!book.continuous || book.bid_count == 0 || book.ask_count == 0 ||
+        book.bid_count > book_depth || book.ask_count > book_depth) {
+        return false;
+    }
+    const auto& contract = spec_.contracts[leg];
+    for (const bool bid : {true, false}) {
+        const auto& levels = bid ? book.bids : book.asks;
+        const auto count = bid ? book.bid_count : book.ask_count;
+        for (std::size_t level = 0; level < count; ++level) {
+            if (levels[level].quantity <= 0 || levels[level].quantity > max_quantity ||
+                levels[level].price < contract.lower_limit || levels[level].price > contract.upper_limit ||
+                levels[level].price % contract.spec.tick_size != 0) {
+                return false;
+            }
+            if (level > 0 && (bid ? levels[level].price >= levels[level - 1].price :
+                                   levels[level].price <= levels[level - 1].price)) {
+                return false;
+            }
+        }
+    }
+    return book.bids[0].price <= book.asks[0].price &&
+           book.asks[0].price - book.bids[0].price <= policy_.max_spread;
+}
+
+Result QuoteCalculator::accept(const Book& book, MonoNs now) {
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        if (spec_.contracts[leg].spec.instrument != book.instrument) {
+            continue;
+        }
+        if (book.sequence == 0 || book.clock_epoch != spec_.clock_epoch || book.trading_day != spec_.trading_day ||
+            book.received_ns > now || book.exchange_ns < 0) {
+            return Result::Invalid;
+        }
+        if (present_[leg] && (book.sequence <= books_[leg].sequence ||
+            book.exchange_ns < books_[leg].exchange_ns || book.received_ns < books_[leg].received_ns)) {
+            return Result::Stale;
+        }
+        books_[leg] = book;
+        present_[leg] = true;
+        return Result::Applied;
+    }
+    return Result::Invalid;
+}
+
+QuoteIssue QuoteCalculator::health(std::size_t leg, MonoNs now) const {
+    if (!present_[leg]) {
+        return QuoteIssue::Missing;
+    }
+    const auto& book = books_[leg];
+    if (!valid_book(leg, book)) {
+        return QuoteIssue::Invalid;
+    }
+    if (book.resolution_ns == 0 || book.resolution_ns > policy_.max_timestamp_resolution_ns) {
+        return QuoteIssue::Timestamp;
+    }
+    if (book.received_ns > now || now - book.received_ns > policy_.freshness_ns) {
+        return QuoteIssue::Stale;
+    }
+    return QuoteIssue::None;
+}
+
+QuoteIssue QuoteCalculator::paired(MonoNs now) const {
+    std::int64_t earliest = std::numeric_limits<std::int64_t>::max();
+    std::int64_t latest = 0;
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        const auto issue = health(leg, now);
+        if (issue != QuoteIssue::None) {
+            return issue;
+        }
+        earliest = std::min(earliest, books_[leg].exchange_ns);
+        latest = std::max(latest, books_[leg].exchange_ns);
+    }
+    return static_cast<std::uint64_t>(latest - earliest) <= policy_.max_exchange_skew_ns ?
+           QuoteIssue::None : QuoteIssue::Timestamp;
+}
+
+Valuation QuoteCalculator::value(Direction direction, MonoNs now) const {
+    Valuation result;
+    result.issue = paired(now);
+    if (result.issue != QuoteIssue::None) {
+        return result;
+    }
+    const auto side = sides(direction);
+    std::array<std::int64_t, leg_count> costs{};
+    result.top_sufficient = true;
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        const auto& levels = side[leg] == Side::Buy ? books_[leg].asks : books_[leg].bids;
+        const auto count = side[leg] == Side::Buy ? books_[leg].ask_count : books_[leg].bid_count;
+        auto remaining = spec_.target[leg];
+        result.top_sufficient &= levels[0].quantity >= remaining;
+        for (std::size_t level = 0; level < count && remaining > 0; ++level) {
+            const auto take = std::min(remaining, levels[level].quantity);
+            costs[leg] += take * levels[level].price;
+            result.limits[leg] = levels[level].price;
+            remaining -= take;
+        }
+        if (remaining != 0) {
+            result.issue = QuoteIssue::Insufficient;
+            return result;
+        }
+    }
+    const auto denominator = spec_.target[1];
+    const auto synthetic_minus_future = spec_.contracts[1].strike * denominator + costs[1] - costs[2] - costs[0] * denominator;
+    result.line = {direction == Direction::SellSynthetic ? synthetic_minus_future : -synthetic_minus_future, denominator};
+    return result;
+}
+
+QuoteIssue QuoteCalculator::execution_prices(const std::array<Side, leg_count>& sides,
+                                            const Quantities& quantities, MonoNs now, Prices& prices) const {
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        if (quantities[leg] == 0) {
+            continue;
+        }
+        const auto issue = health(leg, now);
+        if (issue != QuoteIssue::None) {
+            return issue;
+        }
+        const auto& top = sides[leg] == Side::Buy ? books_[leg].asks[0] : books_[leg].bids[0];
+        if (quantities[leg] < 0 || top.quantity < quantities[leg]) {
+            return QuoteIssue::NeedsDepth;
+        }
+        prices[leg] = top.price;
+    }
+    return QuoteIssue::None;
+}
+
+QuoteVector QuoteCalculator::vector() const {
+    return {books_[0].sequence, books_[1].sequence, books_[2].sequence};
+}
+
+}

@@ -1,0 +1,159 @@
+#pragma once
+
+#include "option_arb/order_ledger.hpp"
+#include "option_arb/pricing.hpp"
+
+namespace option_arb {
+
+enum class ComboState { Idle, Opening, RepairingOpen, CancelingOpen, VerifyingOpen, Holding, Closing, VerifyingFlat };
+const char* name(ComboState state);
+enum class SimulationChoice { Unspecified, ExplicitSimulationOnly };
+enum class LimitPolicy { Unspecified, TopOfBookOnly };
+
+struct ExecutionPolicy {
+    SimulationChoice acknowledgement{};
+    LimitPolicy limit_policy{};
+    std::uint64_t version{};
+    PriceUnits open_threshold{};
+    PriceUnits repair_threshold{};
+    PriceUnits exit_threshold{};
+    MonoNs opening_timeout{};
+    MonoNs observation_timeout{};
+    MonoNs cancel_timeout{};
+    MonoNs exit_timeout{};
+    MonoNs verification_timeout{};
+    unsigned max_repairs{};
+    unsigned max_close_rounds{};
+    unsigned submit_budget{};
+    unsigned cancel_budget{};
+    // 退出锁定、零成交也可撤改：仅仿真假设，不代表D05已获生产确认。
+    bool reprice_zero_fill{};
+    Prices open_fee_per_lot{};
+    Prices close_fee_per_lot{};
+};
+
+struct ActionContext {
+    MonoNs time{};
+    std::uint64_t event_sequence{};
+    std::uint64_t cycle{};
+    std::uint64_t policy_version{};
+    std::uint64_t ledger_revision{};
+    QuoteVector quotes{};
+};
+
+struct OutboundOrder {
+    OrderRequest request;
+    InstrumentId instrument{};
+    Side side{};
+    OpenClose open_close{};
+};
+
+// 同步调用只返回提交结果；回报必须在调用结束后作为独立事件进入核心。
+class TradingPort {
+public:
+    virtual ~TradingPort() = default;
+    virtual SubmitResult submit(const OutboundOrder& order, const ActionContext& context) = 0;
+    virtual SubmitResult cancel(OrderKey order, const ActionContext& context) = 0;
+    virtual void verify(ComboState phase, const ActionContext& context) noexcept = 0;
+    virtual void transition(ComboState state, const ActionContext& context) noexcept = 0;
+    virtual void alert(const char* reason, const ActionContext& context) noexcept = 0;
+};
+
+// 明确为脚本化仿真证据；四类查询分别标记完整，不能用于证明真实CTP的原子快照。
+struct SimulatedVerification {
+    std::uint64_t cycle{};
+    std::uint64_t ledger_revision{};
+    std::uint32_t trading_day{};
+    bool orders_complete{};
+    bool trades_complete{};
+    bool positions_complete{};
+    bool funds_complete{};
+    Quantities signed_positions{};
+    std::size_t active_orders{};
+    bool unknown_orders{};
+};
+
+class ComboEngine final {
+public:
+    ComboEngine(ComboSpec spec, QuotePolicy quotes, ExecutionPolicy execution,
+                std::uint32_t account, std::uint64_t session, TradingPort& port);
+    Result on_book(const Book& book, MonoNs now);
+    Result on_fill(const TradeFill& fill, MonoNs now);
+    Result on_update(const OrderUpdate& update, MonoNs now);
+    Result on_cancel_failure(OrderKey order, MonoNs now);
+    Result on_verification(const SimulatedVerification& proof, MonoNs now);
+    void on_risk(bool allow_open, MonoNs now);
+    void request_exit(MonoNs now);
+    void advance(MonoNs now);
+    ComboState state() const { return state_; }
+    Gate gate() const { return ledger_.gate(); }
+    bool locked() const { return locked_; }
+    bool exit_requested() const { return exit_requested_; }
+    bool opening_permitted() const { return risk_permitted_; }
+    std::uint64_t cycle() const { return cycle_; }
+    std::uint64_t revision() const { return revision_; }
+    std::int64_t fees() const { return fees_; }
+    Quantities positions() const;
+    Quantities reservations(bool closing) const;
+    const OrderLedger& ledger() const { return ledger_; }
+    const QuoteCalculator& quotes() const { return quotes_; }
+    ActionContext context() const;
+
+private:
+    class EventGuard {
+    public:
+        EventGuard(ComboEngine& engine, MonoNs now);
+        ~EventGuard();
+    private:
+        ComboEngine& engine_;
+    };
+    void tick(MonoNs now);
+    MonoNs deadline(MonoNs duration) const;
+    void set_state(ComboState state);
+    void fail(const char* reason);
+    void drive(bool new_quote);
+    void begin_open(Direction direction);
+    void begin_exit();
+    void begin_close();
+    void verify_state(ComboState state);
+    void send_orders(bool closing, const Quantities& quantity, const Prices& prices);
+    void cancel_orders(bool closing);
+    bool outstanding(bool closing) const;
+    Quantity fills(bool closing, std::size_t leg) const;
+    bool targets_filled() const;
+    bool any_position() const;
+    bool current_order(const OrderRecord& order, bool closing) const;
+
+    OrderLedger ledger_;
+    QuoteCalculator quotes_;
+    ExecutionPolicy policy_;
+    TradingPort& port_;
+    std::uint32_t account_;
+    std::uint64_t session_;
+    ComboState state_{ComboState::Idle};
+    Direction direction_{Direction::SellSynthetic};
+    std::array<IntentId, leg_count> open_intents_{};
+    std::array<IntentId, leg_count> close_intents_{};
+    QuoteVector observed_{};
+    MonoNs now_{};
+    MonoNs phase_deadline_{};
+    MonoNs close_deadline_{};
+    std::uint64_t sequence_{};
+    std::uint64_t cycle_{};
+    std::uint64_t revision_{};
+    std::uint64_t requested_revision_{};
+    std::uint64_t next_order_{1};
+    unsigned observations_{};
+    unsigned repairs_{};
+    unsigned close_rounds_{};
+    unsigned submits_{};
+    unsigned cancels_{};
+    std::int64_t fees_{};
+    bool risk_permitted_{};
+    bool locked_{};
+    bool exit_requested_{};
+    bool closing_cancel_{};
+    bool processing_{};
+};
+
+}
