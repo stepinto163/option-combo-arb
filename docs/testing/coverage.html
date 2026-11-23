@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期权组合套利 · 测试覆盖矩阵</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#233045;background:#f4f6fa}body{margin:0;padding:32px;line-height:1.6}main{max-width:1600px;margin:auto}h1{margin:0;font-size:30px}h2{margin-top:32px}a{color:#185c9e}small{display:block;color:#586578}p{margin:8px 0}.notice{border-left:4px solid #836119;padding:12px 18px;background:#fff6df;margin:20px 0}.metrics{display:flex;gap:16px;flex-wrap:wrap}.metric{padding:14px 24px;border-radius:8px;min-width:170px}.metric strong{display:block;font-size:32px}.mapped{background:#dceaf8;color:#164c75}.partial{background:#fff0c7;color:#684b0a}.missing{background:#f9dedf;color:#8a262c}.filters{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 12px}input,select{padding:9px;font:inherit;border:1px solid #8b96a7;border-radius:4px}input{min-width:280px}.scroll{overflow:auto;background:white;border:1px solid #d9dfe8}table{border-collapse:collapse;width:100%;min-width:1180px}th,td{padding:14px;text-align:left;vertical-align:top;border-bottom:1px solid #d9dfe8}thead th{background:#e8edf5;white-space:nowrap}td:nth-child(2){width:26%}td:nth-child(3){width:27%}td:nth-child(4){width:30%}.badge{display:inline-block;padding:3px 8px;border-radius:5px;font-size:13px;font-weight:600}.evidence{font-size:13px;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #e0e5ed}summary{cursor:pointer;color:#185c9e;margin-top:10px}article{background:white;border:1px solid #d9dfe8;padding:20px;margin:14px 0;border-radius:8px;scroll-margin-top:20px}dt{font-weight:600}dd{margin:0 0 8px}code{background:#e8edf5;padding:3px 6px}footer{margin:28px 0;color:#586578}[hidden]{display:none!important}@media(max-width:600px){body{padding:14px}h1{font-size:24px}input{min-width:0;width:100%}}
+</style><main>
+<h1>期权组合套利 · 测试覆盖矩阵</h1>
+<p>57 个验收场景 · 10 份可运行事件脚本 · L1离线 / L2 CTP / L3生产独立记录</p>
+<div class="notice"><strong>这是证据与缺口地图，不是测试通过率。</strong>“已有L1检查”表示已关联可执行检查；“局部检查”明确列出剩余条件。最新运行结果请看 CTest 日志。L2/L3均未执行；模拟成交、持仓核对和资金输入不能替代真实接口验收。原57条也不是全部可能场景的穷举。</div>
+<div class="metrics"><div class="metric mapped"><strong>29</strong>已有L1检查</div><div class="metric partial"><strong>25</strong>局部检查 / 有缺口</div><div class="metric missing"><strong>3</strong>尚未实现</div></div>
+<p><a href="../design/03-acceptance-scenarios.md">验收基线与业务规则</a> · <a href="../../tests/coverage.json">结构化证据映射</a> · <a href="#scripts">查看每份脚本的目的</a></p>
+<section aria-label="覆盖筛选"><div class="filters">
+<label>搜索 <input id="search" type="search" placeholder="场景编号、风险、函数或脚本名称"></label>
+<label>模块 <select id="group"><option value="">全部</option><option value="Q">行情与信号</option><option value="O">订单与缺腿</option><option value="R">撤单竞态与账本</option><option value="E">平仓与风险</option><option value="S">恢复与运行边界</option></select></label>
+<label>覆盖 <select id="status"><option value="">全部</option><option value="mapped">已有L1检查</option><option value="partial">局部检查 / 有缺口</option><option value="missing">尚未实现</option></select></label>
+</div><p id="visible" role="status" aria-live="polite">显示 57 / 57 个场景</p></section>
+<div class="scroll" tabindex="0" aria-label="测试覆盖矩阵，可横向滚动"><table><thead><tr><th>场景</th><th>输入 / 交易情况</th><th>L1覆盖与缺口</th><th>可执行证据 / 脚本目的</th><th>L2 CTP</th><th>L3生产</th></tr></thead><tbody><tr data-status="mapped" data-group="Q">
+<th scope="row">Q01<small>行情与信号</small></th>
+<td>C买一110、P卖一100、F卖一4005，量足<details><summary>预期结果与约束</summary><p>Line1=5，方向为卖C买P买F；仅一次组合意图</p><small>L1；I05、I08</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · directions_and_complete_cycle</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · opening_reservations_and_single_lock</a><hr><a href="#fixture-p1/sell_synthetic.events">p1/sell_synthetic.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="Q">
+<th scope="row">Q02<small>行情与信号</small></th>
+<td>F买一4005、C卖一100、P买一100，量足<details><summary>预期结果与约束</summary><p>Line2=5，方向为买C卖P卖F</p><small>L1；两方向对称验证</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · directions_and_complete_cycle</a><hr><a href="#fixture-p1/buy_synthetic.events">p1/buy_synthetic.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="Q">
+<th scope="row">Q03<small>行情与信号</small></th>
+<td>Q01 中 F卖一改为4005.2<details><summary>预期结果与约束</summary><p>Line1=4.8，不报单</p><small>L1；阈值边界</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · signal_boundaries_and_weighting</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · no_signal_or_depth_no_orders</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="Q">
+<th scope="row">Q04<small>行情与信号</small></th>
+<td>C卖一100量1、卖二101量2；P买一100量3、F买一4005量1<details><summary>预期结果与约束</summary><p>C加权价302/3，Line2=13/3约4.333，小于5；不得按卖一误报</p><small>L1；D01</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · signal_boundaries_and_weighting</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="Q">
+<th scope="row">Q05<small>行情与信号</small></th>
+<td>缺第二档、总量仅2但目标3；或F对手量为0<details><summary>预期结果与约束</summary><p>整组拒绝，记录不足腿及需求/可用量，不补造档位</p><small>L1/L2；接口质量</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有不足量和深档保护；仍需逐腿补齐缺档、零量的输入组合及真实接口映射。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · signal_boundaries_and_weighting</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · no_signal_or_depth_no_orders</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="Q">
+<th scope="row">Q06<small>行情与信号</small></th>
+<td>分别输入零/非法价、无效数量、买高于卖、过期盘口<details><summary>预期结果与约束</summary><p>拒绝信号并给原因；之后有效快照可恢复行情资格</p><small>L1/L2；I08</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有倒挂、无量、陈旧及恢复检查；非法价格/数量的逐腿组合尚未穷尽。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · quote_health_and_timestamp_boundaries</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · time_overflow_and_bad_book_block</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="Q">
+<th scope="row">Q07<small>行情与信号</small></th>
+<td>三腿交换时间最大差100ms与100ms加一个可表示单位；另全部同时过期<details><summary>预期结果与约束</summary><p>前者还需通过新鲜度；后者时间差拒绝；同时过期也拒绝</p><small>L1；D03</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>测试使用缩放后的纳秒时间政策；待补生产100ms配置及所有三腿同时过期的独立用例。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · quote_health_and_timestamp_boundaries</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="Q">
+<th scope="row">Q08<small>行情与信号</small></th>
+<td>重复同一三腿序号向量；仅一腿更新但另外两腿过期<details><summary>预期结果与约束</summary><p>不重复计算缺腿观察次数；后一组无效</p><small>L1；D03、I07</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>重复快照已检查；仅一腿刷新而另两腿过期的观察次数需独立断言。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · repair_second_snapshot_and_cancel_race</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · quote_health_and_timestamp_boundaries</a><hr><a href="#fixture-p1/repair_then_exit.events">p1/repair_then_exit.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="Q">
+<th scope="row">Q09<small>行情与信号</small></th>
+<td>单腿旧时间/旧序号晚到；时间戳精度不足以判定100ms<details><summary>预期结果与约束</summary><p>不覆盖新盘口；精度不足明确阻止依赖该规则的路径</p><small>L1/L2</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有旧序号/时间和精度检查；旧时间与新序号等交叉条件待补，真实时钟来源未验。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · quote_health_and_timestamp_boundaries</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="Q">
+<th scope="row">Q10<small>行情与信号</small></th>
+<td>两组K同时触发；下一事件重复同一信号<details><summary>预期结果与约束</summary><p>仅获得组合锁的一组启动；后续信号不能重复开仓</p><small>L1；P3扩展；I05</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p3_tests.cpp">p3_tests.cpp · atm_five_competitors_and_lock</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · opening_reservations_and_single_lock</a><hr><a href="#fixture-p3/competition_and_risk.events">p3/competition_and_risk.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="O">
+<th scope="row">O01<small>订单与缺腿</small></th>
+<td>三腿提交本地接受，无成交回报<details><summary>预期结果与约束</summary><p>Opening，实际持仓为零但在途占用非零，不称开仓完成</p><small>L1/L2；I01、I05</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · opening_reservations_and_single_lock</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · preflight_reserves_all_before_first_call</a><hr><a href="#fixture-p1/sell_synthetic.events">p1/sell_synthetic.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="O">
+<th scope="row">O02<small>订单与缺腿</small></th>
+<td>F1/C3/P3成交完整、回报与查询一致<details><summary>预期结果与约束</summary><p>VerifyingOpen后Holding；成交价与费用分别记账</p><small>L1/L2；I01、I02</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · directions_and_complete_cycle</a><hr><a href="#fixture-p1/sell_synthetic.events">p1/sell_synthetic.events</a><br><a href="#fixture-p1/buy_synthetic.events">p1/buy_synthetic.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="O">
+<th scope="row">O03<small>订单与缺腿</small></th>
+<td>第三腿明确NOT_SENT，前两腿已提交且有成交<details><summary>预期结果与约束</summary><p>停止未调用腿，撤已知开仓余单，清除后按实际持仓退出；不释放整组锁</p><small>L1；I02、I03、I05</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · third_leg_not_sent_cancels_known_legs</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="O">
+<th scope="row">O04<small>订单与缺腿</small></th>
+<td>任一腿OUTCOME_UNKNOWN，随后连接断开<details><summary>预期结果与约束</summary><p>RECOVERING，不重发该腿；恢复发现原单则关联，不产生重复单</p><small>L1/L2可覆盖部分；I06</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>仅未知提交停止与保留占用；断线、查询关联原单、恢复继续交易未实现。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · partial_submission_and_unknown</a><br><a href="../../tests/p3_tests.cpp">p3_tests.cpp · shared_unknown_gate_blocks_other_index</a><hr><a href="#fixture-p1/unknown_submission.events">p1/unknown_submission.events</a><br><a href="#fixture-unknown_timeout.events">unknown_timeout.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="O">
+<th scope="row">O05<small>订单与缺腿</small></th>
+<td>F1/C1/P0部分成交<details><summary>预期结果与约束</summary><p>进入缺腿，分别维护每腿量；未成交订单仍占用；不称已形成完整合成</p><small>L1；I02</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · repair_second_snapshot_and_cancel_race</a><hr><a href="#fixture-p1/repair_then_exit.events">p1/repair_then_exit.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="O">
+<th scope="row">O06<small>订单与缺腿</small></th>
+<td>缺腿后第一个有效快照Line=3；撤单核量期间Line跌破3<details><summary>预期结果与约束</summary><p>首快照可决定补腿，但新报前复核失败，不按旧信号追单</p><small>L1；D02—D04</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · repair_rechecks_latest_line</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="O">
+<th scope="row">O07<small>订单与缺腿</small></th>
+<td>两个不同有效快照依次为2.8、2.6<details><summary>预期结果与约束</summary><p>撤开仓余单并退出已成交部分；不继续无界观察</p><small>L1；I07、I09</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · two_low_snapshots_exit</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="O">
+<th scope="row">O08<small>订单与缺腿</small></th>
+<td>两个有效快照为2.8、3.0，其他条件满足<details><summary>预期结果与约束</summary><p>撤旧且对账完整后，按真实剩余量补报；不得把第二快照排除</p><small>L1；D02—D04</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · repair_second_snapshot_and_cancel_race</a><hr><a href="#fixture-p1/repair_then_exit.events">p1/repair_then_exit.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="O">
+<th scope="row">O09<small>订单与缺腿</small></th>
+<td>缺腿后无行情，虚拟时间超过配置期限<details><summary>预期结果与约束</summary><p>计时驱动撤退/应急，不依赖新tick；无有效价时报告未能平仓</p><small>L1；I07</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · no_tick_timeouts_and_unknown_lock</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · stale_exit_reports_unfinished</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="O">
+<th scope="row">O10<small>订单与缺腿</small></th>
+<td>全部零成交且首次开仓超时<details><summary>预期结果与约束</summary><p>撤单并核对，归零验证后才能释放组合锁</p><small>L1/L2；D04</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · no_tick_timeouts_and_unknown_lock</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="O">
+<th scope="row">O11<small>订单与缺腿</small></th>
+<td>重试达到配置轮数；队列或流控拒绝补腿<details><summary>预期结果与约束</summary><p>不无限重试，不把拒绝伪装成Working；按退出或恢复路径处理</p><small>L1；I07</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有轮数与本地报撤预算；真实发送队列和柜台流控拒绝尚未接入。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · repair_round_limit_and_budgets</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="O">
+<th scope="row">O12<small>订单与缺腿</small></th>
+<td>F已提交、C明确失败、P尚未调用<details><summary>预期结果与约束</summary><p>不继续调用P；对F撤单核量并处理持仓，提交记录显示每腿结果</p><small>L1；中途失败策略</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · partial_submission_and_unknown</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="R">
+<th scope="row">R01<small>撤单竞态与账本</small></th>
+<td>C目标3，成交1，撤单待确认期间再成交1，终态累计2<details><summary>预期结果与约束</summary><p>对齐后最多补1；若退出则平实际2</p><small>L1；I02、I03</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · cancel_race</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · repair_second_snapshot_and_cancel_race</a><hr><a href="#fixture-cancel_race.events">cancel_race.events</a><br><a href="#fixture-p1/repair_then_exit.events">p1/repair_then_exit.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="R">
+<th scope="row">R02<small>撤单竞态与账本</small></th>
+<td>R01中终态累计2先于第二笔成交到达<details><summary>预期结果与约束</summary><p>保留缺口，不立即补报；成交或完整查询补齐后才释放取消量</p><small>L1；I01、I03</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · terminal_before_fill</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · cancellation_report_permutations</a><hr><a href="#fixture-cancel_race.events">cancel_race.events</a><br><a href="#fixture-p1/partial_exit.events">p1/partial_exit.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="R">
+<th scope="row">R03<small>撤单竞态与账本</small></th>
+<td>同一TradeKey实时重复两次、查询又出现一次<details><summary>预期结果与约束</summary><p>只入账一次，持仓与已成交量不变</p><small>L1/L2；I01</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · duplicate_fill</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · duplicate_fill_does_not_charge_fees_twice</a><hr><a href="#fixture-cancel_race.events">cancel_race.events</a><br><a href="#fixture-p1/partial_exit.events">p1/partial_exit.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="R">
+<th scope="row">R04<small>撤单竞态与账本</small></th>
+<td>已收到TradeFill，再收到OrderUpdate累计同量<details><summary>预期结果与约束</summary><p>持仓不翻倍；相反顺序也得到相同最终账本</p><small>L1；I01</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · cumulative_not_position</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · cancellation_report_permutations</a><hr><a href="#fixture-cancel_race.events">cancel_race.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="R">
+<th scope="row">R05<small>撤单竞态与账本</small></th>
+<td>成交先于订单状态，订单已有本地提交身份<details><summary>预期结果与约束</summary><p>暂挂或关联后正确入账，不丢成交、不猜测成外部新组合</p><small>L1；I06</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · fill_before_status</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="R">
+<th scope="row">R06<small>撤单竞态与账本</small></th>
+<td>撤单失败“无可撤量”，实际旧单全成<details><summary>预期结果与约束</summary><p>查询核对后转完整持仓或退出；不得再补同量</p><small>L1；I03、I06</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有不重报保护；完整查询确认全成并恢复持有/退出的流程未实现。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · failed_cancel_stays_reserved</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · cancel_failure_never_replaces</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="R">
+<th scope="row">R07<small>撤单竞态与账本</small></th>
+<td>Canceled后迟到Working，再到一笔未入账有效成交<details><summary>预期结果与约束</summary><p>不复活订单；有效成交核对入账并重新检查目标/恢复门禁</p><small>L1；I01、I06</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · late_fill_after_cancel</a><hr><a href="#fixture-cancel_race.events">cancel_race.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="R">
+<th scope="row">R08<small>撤单竞态与账本</small></th>
+<td>撤单超时且查询返回不完整或错误<details><summary>预期结果与约束</summary><p>不重报；保留在途占用，有限重试后明确待处置</p><small>L1/L2；I03、I07</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有超时门禁；查询错误/缺页、有限重查和恢复协调未实现。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · no_tick_timeouts_and_unknown_lock</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · verification_deadline_cannot_be_extended</a><hr><a href="#fixture-unknown_timeout.events">unknown_timeout.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="R">
+<th scope="row">R09<small>撤单竞态与账本</small></th>
+<td>最后一笔成交后旧开仓单仍未知，持仓看似为零<details><summary>预期结果与约束</summary><p>不能释放组合锁或重新开仓</p><small>L1；I05、I06</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有未知单与归零证明门禁；需专门构造实际净仓归零但旧开仓单未知的完整交错链路。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · flat_lock_not_released_by_bad_proof</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · partial_submission_and_unknown</a><hr><a href="#fixture-p1/unknown_submission.events">p1/unknown_submission.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="R">
+<th scope="row">R10<small>撤单竞态与账本</small></th>
+<td>两个不同作用域复用同一个外部成交编号<details><summary>预期结果与约束</summary><p>根据完整TradeKey分别入账，不能误去重</p><small>L1；身份作用域</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · distinct_trade_scopes</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="R">
+<th scope="row">R11<small>撤单竞态与账本</small></th>
+<td>有效成交超过本地目标，或状态累计与逐笔长期不一致<details><summary>预期结果与约束</summary><p>明确超量/冲突告警并恢复，不截零、不忽略真实成交</p><small>L1；I02、I06</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有超量/冲突保留与恢复门禁；长期查询不一致和人工处置闭环待实现。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · overfill_is_visible</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · conflicting_terminal</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · duplicate_conflict</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="E">
+<th scope="row">E01<small>平仓与风险</small></th>
+<td>持有卖合成买F，Line2分别为-0.6、-0.5<details><summary>预期结果与约束</summary><p>前者不触发普通退出，后者触发；反向持仓观察Line1</p><small>L1；原策略门槛</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · exit_signal_boundaries</a><hr><a href="#fixture-p1/sell_synthetic.events">p1/sell_synthetic.events</a><br><a href="#fixture-p1/buy_synthetic.events">p1/buy_synthetic.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="E">
+<th scope="row">E02<small>平仓与风险</small></th>
+<td>平仓F完成、C只平1、P未平；下一相关tick价差变差<details><summary>预期结果与约束</summary><p>撤改C/P剩余；不等待3点或第二快照；F不重复平</p><small>L1/L2可覆盖部分；I02、I03</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · partial_exit_reprices_once_and_retains_gap</a><hr><a href="#fixture-p1/partial_exit.events">p1/partial_exit.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="E">
+<th scope="row">E03<small>平仓与风险</small></th>
+<td>平仓撤单待确认期间连续到多条行情<details><summary>预期结果与约束</summary><p>每单至多一个有效撤单请求；确认后采用最新有效价格</p><small>L1；I03</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · partial_exit_reprices_once_and_retains_gap</a><hr><a href="#fixture-p1/partial_exit.events">p1/partial_exit.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="E">
+<th scope="row">E04<small>平仓与风险</small></th>
+<td>平仓撤单途中又成交；终态回报先到<details><summary>预期结果与约束</summary><p>保留成交缺口，核对后只平实际剩余，不反向开出新仓</p><small>L1；I01— I03</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · partial_exit_reprices_once_and_retains_gap</a><hr><a href="#fixture-p1/partial_exit.events">p1/partial_exit.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="E">
+<th scope="row">E05<small>平仓与风险</small></th>
+<td>平仓三腿零成交，信号消失<details><summary>预期结果与约束</summary><p>按D05明确的退出策略执行；该决定未确认时此路径不得生产启用</p><small>L1；D05</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>仅显式仿真D05政策；生产零成交退出规则尚未确认。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · zero_fill_exit_policy_and_close_timeout</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="E">
+<th scope="row">E06<small>平仓与风险</small></th>
+<td>买入平空期权需要权利金/资金，资金不足<details><summary>预期结果与约束</summary><p>接收真实拒绝并报告退出未完成，不因是平仓就假定柜台必然接受</p><small>L1/L2依环境；I09</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>只注入一般平仓拒绝；真实权利金/资金不足拒单及原因映射未验证。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · failed_close_and_finite_rounds</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="E">
+<th scope="row">E07<small>平仓与风险</small></th>
+<td>开仓中风险超限；部分已成交<details><summary>预期结果与约束</summary><p>禁新开与补开，撤开仓余单，核对后退出；不会立即造反向在途</p><small>L1；I04、I09</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · stop_is_sticky_and_closes_actual</a><br><a href="../../tests/p3_tests.cpp">p3_tests.cpp · rank_profit_then_wait_for_new_funds</a><hr><a href="#fixture-p3/competition_and_risk.events">p3/competition_and_risk.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="E">
+<th scope="row">E08<small>平仓与风险</small></th>
+<td>本系统已有同合约反向在途，或发现外部订单<details><summary>预期结果与约束</summary><p>前者先撤确认；后者停止自动接管，不擅自撤他人订单</p><small>L1/L2；I04、I10</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有内部反向在途和未知成交保护；外部订单发现及所有权核对未实现。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · quantity_budget_and_opposite_side</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · unowned_fill_preserved</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="E">
+<th scope="row">E09<small>平仓与风险</small></th>
+<td>第二交易日各退出时间边界及14:50/14:55，无有效行情或封板<details><summary>预期结果与约束</summary><p>正确切换阶段；到期仍有仓必须报告未退出，不能伪造零仓</p><small>L1/L2待P3；D07</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有时间边界和无价强退；封板/到期特殊条件、真实日历及生产D07待验证。</p></td>
+<td class="evidence"><a href="../../tests/p3_tests.cpp">p3_tests.cpp · second_day_threshold_boundaries</a><br><a href="../../tests/p3_tests.cpp">p3_tests.cpp · force_and_final_deadline_preserve_exposure</a><hr><a href="#fixture-p3/overnight_exit.events">p3/overnight_exit.events</a><br><a href="#fixture-p3/forced_exit_unavailable.events">p3/forced_exit_unavailable.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="E">
+<th scope="row">E10<small>平仓与风险</small></th>
+<td>持仓、订单均本地为零，但查询有余仓或未完订单<details><summary>预期结果与约束</summary><p>VerifyingFlat不通过，恢复核对，不开下一笔</p><small>L1/L2；I05</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · flat_lock_not_released_by_bad_proof</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="E">
+<th scope="row">E11<small>平仓与风险</small></th>
+<td>同一合约含今仓和昨仓；跨交易日<details><summary>预期结果与约束</summary><p>平仓数量及开平标志正确映射，不用旧交易日标识误关联</p><small>L1/L2待P3</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>仅不同组合分别平今/平昨；同一合约混合今昨仓、部分组合跨日及外部仓位仍禁用。</p></td>
+<td class="evidence"><a href="../../tests/p3_tests.cpp">p3_tests.cpp · weekend_rollover_and_mixed_account_offsets</a><hr><a href="#fixture-p3/overnight_exit.events">p3/overnight_exit.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="E">
+<th scope="row">E12<small>平仓与风险</small></th>
+<td>多组合风险超限、浮盈排序缺行情<details><summary>预期结果与约束</summary><p>按D06已确定规则处理，不随意用缺省零值选组合</p><small>L1待P3；D06</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有显式仿真浮盈排序/缺价门禁；生产D06及非原子资金快照口径未确认。</p></td>
+<td class="evidence"><a href="../../tests/p3_tests.cpp">p3_tests.cpp · rank_profit_then_wait_for_new_funds</a><br><a href="../../tests/p3_tests.cpp">p3_tests.cpp · missing_valuation_never_becomes_zero</a><br><a href="../../tests/p3_tests.cpp">p3_tests.cpp · still_over_limit_closes_next_only_after_snapshot</a><hr><a href="#fixture-p3/competition_and_risk.events">p3/competition_and_risk.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="missing" data-group="S">
+<th scope="row">S01<small>恢复与运行边界</small></th>
+<td>重启时有完整组合，查询和回报交错<details><summary>预期结果与约束</summary><p>去重恢复Holding，禁止重复开仓</p><small>L1/L2；I01、I05</small></details></td>
+<td><span class="badge missing">尚未实现</span><p>持久记录、重启查询与组合归属重建未实现。</p></td>
+<td class="evidence">—<hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="missing" data-group="S">
+<th scope="row">S02<small>恢复与运行边界</small></th>
+<td>发出订单后记录未落盘即崩溃，柜台已成交<details><summary>预期结果与约束</summary><p>依会话与组合归属重建；无法归属则停止，不能按空日志认为零仓</p><small>L1/L2受控；D08</small></details></td>
+<td><span class="badge missing">尚未实现</span><p>发送与落盘间崩溃注入、会话归属重建及耐久恢复未实现。</p></td>
+<td class="evidence">—<hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="S">
+<th scope="row">S03<small>恢复与运行边界</small></th>
+<td>查询订单完整、成交查询缺页或资金失败<details><summary>预期结果与约束</summary><p>本轮恢复未完成，不将部分成功等同全部完成</p><small>L1/L2；I06</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>仅注入核对完整性标志；实际分页查询、资金失败和覆盖证明协调未实现。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · incomplete_and_conflicting_verification</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · verification_deadline_cannot_be_extended</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="S">
+<th scope="row">S04<small>恢复与运行边界</small></th>
+<td>查询期间实时成交，查询快照尚未包含该成交<details><summary>预期结果与约束</summary><p>合并去重，冲突时重查；不双计，也不按旧持仓覆盖新成交</p><small>L1/L2；I01、I06</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>仅本地成交幂等；查询期间实时回报合并、快照冲突重查未实现。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · duplicate_fill</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · cumulative_not_position</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="S">
+<th scope="row">S05<small>恢复与运行边界</small></th>
+<td>连接重建后旧世代事件到达，订单引用重用<details><summary>预期结果与约束</summary><p>正确作用域关联，不把旧成交记入新组合；不丢真实未记成交</p><small>L1；身份与世代</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>仅本地身份作用域；真实重连世代切换与旧回报路由未实现。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · scoped_order_identity</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · distinct_trade_scopes</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="S">
+<th scope="row">S06<small>恢复与运行边界</small></th>
+<td>有不属于策略的手工仓位或订单<details><summary>预期结果与约束</summary><p>HALTED并列出差异，不自动平掉或计入策略持仓</p><small>L1/L2；I10</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>仅未知/不匹配成交停止；手工持仓和外部订单查询发现未实现。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · unowned_fill_preserved</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · mismatched_fill_not_assigned</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="S">
+<th scope="row">S07<small>恢复与运行边界</small></th>
+<td>行情队列/成交队列/关键记录队列分别满<details><summary>预期结果与约束</summary><p>无静默丢失；门禁和对账行为符合契约，保留溢出计数</p><small>L1小规模容量边界检查，非性能压测</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>仅账本和计时器固定容量；行情、成交及持久记录队列尚未实现。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · order_capacity_is_explicit</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · fill_capacity_is_explicit</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · timer_capacity_is_explicit</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="S">
+<th scope="row">S08<small>恢复与运行边界</small></th>
+<td>回调在submitOrder返回前到达<details><summary>预期结果与约束</summary><p>无核心重入；先建立提交事实，再处理事件，结果与异步顺序一致</p><small>L1；线程边界</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有拒绝核心重入；SDK同步回调先排队、后合并处理尚未实现。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · reentrant_callback_and_exception</a><br><a href="../../tests/p3_tests.cpp">p3_tests.cpp · account_reentry_and_rollover_overflow</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="S">
+<th scope="row">S09<small>恢复与运行边界</small></th>
+<td>人工停开、配置版本变化、旧计时器同时出现<details><summary>预期结果与约束</summary><p>按记录顺序生效，退出意图不被开仓信号覆盖，旧计时器不误触新轮次</p><small>L1；I08、I09</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有停开和计时器世代；热配置版本切换及三者交错完整链路待补。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · virtual_time_generations</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · stop_is_sticky_and_closes_actual</a><hr><a href="#fixture-p3/competition_and_risk.events">p3/competition_and_risk.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="S">
+<th scope="row">S10<small>恢复与运行边界</small></th>
+<td>实时时钟回拨或跨进程启动<details><summary>预期结果与约束</summary><p>超时基于对应世代单调时间；交易日来自明确日历/通道，不能混减时钟</p><small>L1</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>仅虚拟单调时钟世代/倒退保护；生产时钟、交易日来源及跨进程持久恢复未实现。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · virtual_time_generations</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · time_overflow_and_bad_book_block</a><hr><a href="#fixture-unknown_timeout.events">unknown_timeout.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="mapped" data-group="S">
+<th scope="row">S11<small>恢复与运行边界</small></th>
+<td>相同记录回放两次<details><summary>预期结果与约束</summary><p>相同状态、订单意图和动作摘要；仿真随机性必须有固定种子或录制结果</p><small>L1；I08</small></details></td>
+<td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
+<td class="evidence"><a href="../../tests/check_replay.py">tests/check_replay.py</a><br><a href="../../tests/check_p1.py">tests/check_p1.py</a><br><a href="../../tests/check_p3.py">tests/check_p3.py</a><hr><a href="#fixture-cancel_race.events">cancel_race.events</a><br><a href="#fixture-unknown_timeout.events">unknown_timeout.events</a><br><a href="#fixture-p1/sell_synthetic.events">p1/sell_synthetic.events</a><br><a href="#fixture-p1/buy_synthetic.events">p1/buy_synthetic.events</a><br><a href="#fixture-p1/repair_then_exit.events">p1/repair_then_exit.events</a><br><a href="#fixture-p1/partial_exit.events">p1/partial_exit.events</a><br><a href="#fixture-p1/unknown_submission.events">p1/unknown_submission.events</a><br><a href="#fixture-p3/competition_and_risk.events">p3/competition_and_risk.events</a><br><a href="#fixture-p3/overnight_exit.events">p3/overnight_exit.events</a><br><a href="#fixture-p3/forced_exit_unavailable.events">p3/forced_exit_unavailable.events</a></td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="missing" data-group="S">
+<th scope="row">S12<small>恢复与运行边界</small></th>
+<td>换适配器后输入相同语义事件，但能力不同<details><summary>预期结果与约束</summary><p>支持部分得到等价核心结果；不支持部分明确拒绝，不偷偷降级订单条件</p><small>L1/L2；可扩展性</small></details></td>
+<td><span class="badge missing">尚未实现</span><p>仅有模拟端口；CTP及第二适配器能力矩阵、语义等价/拒绝测试未实现。</p></td>
+<td class="evidence">—<hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr></tbody></table></div>
+<h2>怎样继续扩大矩阵</h2>
+<p>每次新增规则，先登记场景编号、输入和明确预期，再关联测试证据。没有证据必须保留缺口；新增脚本必须写明目的并关联场景。生成检查会拒绝遗漏编号、失效测试函数、未登记脚本以及过期页面。</p>
+<p>后续按六个维度补充组合：方向（卖合成/买合成）× 阶段（开仓/补腿/持有/平仓/恢复）× 成交（零/部分/全成）× 回报顺序（正常/重复/迟到/丢失/未知）× 行情（阈值上下及相等/不足量/过期/无价）× 账户时段（资金/多组合/今昨仓/强退）。先覆盖每条资金与数量约束的边界，以及撤单期间成交等高风险交互；不能用不适用的全排列代替业务判断。</p>
+<p>执行结果应另存版本、环境、运行时间、通过/失败及证据。当前页面只跟踪设计与代码映射；没有把测试函数数量当业务覆盖率，也没有把预期结果当实测结果。</p>
+<h2 id="scripts">脚本为什么存在</h2><p>下列说明与实际控制台头部来自同一份事件文件，预期用于说明测试目的。</p><article id="fixture-cancel_race.events"><h3>Cancel confirmation before a delayed fill (P0 ledger)</h3>
+<p><a href="../../tests/fixtures/cancel_race.events">tests/fixtures/cancel_race.events</a> · R01, R02, R03, R04, R07, S11</p>
+<dl><dt>为什么需要</dt><dd>Prevent over-ordering when a cancellation report arrives before all trade reports.</dd><dt>交易场景</dt><dd>An order for 3 has 1 confirmed fill, but cancellation says 2 filled and 1 canceled.</dd><dt>预期目的</dt><dd>Block replacement until the missing fill arrives; then allow only 1. Ignore duplicate fills and stale status.</dd></dl></article>
+<article id="fixture-p1/buy_synthetic.events"><h3>Buy synthetic / sell future - reverse direction (P1)</h3>
+<p><a href="../../tests/fixtures/p1/buy_synthetic.events">tests/fixtures/p1/buy_synthetic.events</a> · Q02, O02, E01, S11</p>
+<dl><dt>为什么需要</dt><dd>Catch sign, bid/ask and order-direction mistakes in the opposite arbitrage direction.</dd><dt>交易场景</dt><dd>Sell 1 future, buy 3 calls and sell 3 puts when the future is expensive relative to the synthetic.</dd><dt>预期目的</dt><dd>Open and close all 3 legs in the correct directions, then verify zero positions and release the lock.</dd></dl></article>
+<article id="fixture-p1/partial_exit.events"><h3>Partial closing fills and replacement orders (P1)</h3>
+<p><a href="../../tests/fixtures/p1/partial_exit.events">tests/fixtures/p1/partial_exit.events</a> · R02, R03, E02, E03, E04, S11</p>
+<dl><dt>为什么需要</dt><dd>Prevent over-closing or reversing a position while old closing orders can still fill.</dd><dt>交易场景</dt><dd>Closing fills are partial; prices change, cancellation arrives before a delayed fill, and a fill repeats.</dd><dt>预期目的</dt><dd>Reconcile old orders first, ignore the duplicate, and replace only the remaining close quantities until verified flat.</dd></dl></article>
+<article id="fixture-p1/repair_then_exit.events"><h3>Repair an incomplete three-leg opening (P1)</h3>
+<p><a href="../../tests/fixtures/p1/repair_then_exit.events">tests/fixtures/p1/repair_then_exit.events</a> · Q08, O05, O08, R01, S11</p>
+<dl><dt>为什么需要</dt><dd>Control temporary exposure when the futures leg fills but the options legs are incomplete.</dd><dt>交易场景</dt><dd>Only 1 future and 1 call fill initially. Quotes change and another call fill arrives after cancellation.</dd><dt>预期目的</dt><dd>Wait at a 2.8-point repair spread, recheck at 3 points, sell only 1 replacement call and buy 3 puts; then honor explicit EXIT.</dd></dl></article>
+<article id="fixture-p1/sell_synthetic.events"><h3>Sell synthetic / buy future - complete trading cycle (P1)</h3>
+<p><a href="../../tests/fixtures/p1/sell_synthetic.events">tests/fixtures/p1/sell_synthetic.events</a> · Q01, O01, O02, E01, S11</p>
+<dl><dt>为什么需要</dt><dd>Verify the strategy captures a positive synthetic-minus-future spread and closes the correct legs.</dd><dt>交易场景</dt><dd>Buy 1 future, sell 3 calls and buy 3 puts at a 5-point opening spread; later the reverse spread reaches -0.5.</dd><dt>预期目的</dt><dd>Submit 3 opening and 3 closing orders; verify flat positions before releasing the combination lock.</dd></dl></article>
+<article id="fixture-p1/unknown_submission.events"><h3>Unknown result during three-leg submission (P1)</h3>
+<p><a href="../../tests/fixtures/p1/unknown_submission.events">tests/fixtures/p1/unknown_submission.events</a> · O04, R09, S11</p>
+<dl><dt>为什么需要</dt><dd>Prevent blind retries and additional exposure when one leg&#x27;s submission outcome is unknown.</dd><dt>交易场景</dt><dd>The futures request is accepted locally, the call request is uncertain, and the put request has not been sent.</dd><dt>预期目的</dt><dd>Stop later submissions, retain unresolved reservations and the lock, and end in recovery rather than claiming completion.</dd></dl></article>
+<article id="fixture-p3/competition_and_risk.events"><h3>Strike selection and shared-account margin risk (P3)</h3>
+<p><a href="../../tests/fixtures/p3/competition_and_risk.events">tests/fixtures/p3/competition_and_risk.events</a> · Q10, E07, E12, S09, S11</p>
+<dl><dt>为什么需要</dt><dd>Avoid choosing a weaker eligible spread or spending the same account capacity on multiple combinations.</dd><dt>交易场景</dt><dd>Five strikes compete; two indices open combinations. A new funds snapshot breaches the 80% margin limit.</dd><dt>预期目的</dt><dd>Choose candidates 3 and 8; reduce the higher-profit combination first, wait for newer funds, and honor the final account STOP.</dd></dl></article>
+<article id="fixture-p3/forced_exit_unavailable.events"><h3>Forced exit without executable quotes (P3)</h3>
+<p><a href="../../tests/fixtures/p3/forced_exit_unavailable.events">tests/fixtures/p3/forced_exit_unavailable.events</a> · E09, S11</p>
+<dl><dt>为什么需要</dt><dd>Prevent the system from falsely reporting a closed position when it cannot actually submit closing orders.</dd><dt>交易场景</dt><dd>The second holding day&#x27;s 14:50 forced-exit time arrives with no fresh quotes; the 14:55 deadline then passes.</dd><dt>预期目的</dt><dd>Keep the actual +1 future / -3 calls / +3 puts and lock; report unfinished exit and recovery, not successful liquidation.</dd></dl></article>
+<article id="fixture-p3/overnight_exit.events"><h3>Overnight holding, relaxed exit threshold and close-yesterday (P3)</h3>
+<p><a href="../../tests/fixtures/p3/overnight_exit.events">tests/fixtures/p3/overnight_exit.events</a> · E09, E11, S11</p>
+<dl><dt>为什么需要</dt><dd>Prevent wrong trading-day counts, stale-quote use and incorrect today/yesterday closing instructions.</dd><dt>交易场景</dt><dd>Carry a verified Friday position to Monday; at 10:30 the exit threshold changes from -0.5 to -1 point.</dd><dt>预期目的</dt><dd>Reconcile the rollover, use fresh Monday quotes, issue CLOSE YESTERDAY orders, then verify flat and release the lock.</dd></dl></article>
+<article id="fixture-unknown_timeout.events"><h3>Unknown submission and timeout (P0 ledger)</h3>
+<p><a href="../../tests/fixtures/unknown_timeout.events">tests/fixtures/unknown_timeout.events</a> · O04, R08, S10, S11</p>
+<dl><dt>为什么需要</dt><dd>Prevent duplicate orders when a connection problem leaves submission uncertain.</dd><dt>交易场景</dt><dd>An order for 3 may have been sent; a replacement is attempted and a timer expires.</dd><dt>预期目的</dt><dd>Keep all 3 reserved and remain in recovery. Elapsed time must not be treated as proof that nothing traded.</dd></dl></article>
+<footer>维护命令：<code>python3 tools/render_test_matrix.py</code>；一致性检查：<code>python3 tools/render_test_matrix.py --check</code>。页面可直接离线打开，不依赖服务器或外部资源。</footer>
+</main><script>
+const rows = Array.from(document.querySelectorAll('tbody tr'));
+const search = document.getElementById('search');
+const group = document.getElementById('group');
+const status = document.getElementById('status');
+function filterRows() {
+  const query = search.value.trim().toLowerCase();
+  let visible = 0;
+  for (const row of rows) {
+    row.hidden = Boolean((group.value && row.dataset.group !== group.value) || (status.value && row.dataset.status !== status.value) || (query && !row.textContent.toLowerCase().includes(query)));
+    if (!row.hidden) visible += 1;
+  }
+  document.getElementById('visible').textContent = `显示 ${visible} / ${rows.length} 个场景`;
+}
+search.addEventListener('input', filterRows);
+group.addEventListener('change', filterRows);
+status.addEventListener('change', filterRows);
+</script></html>

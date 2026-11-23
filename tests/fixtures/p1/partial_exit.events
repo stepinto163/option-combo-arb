@@ -1,4 +1,8 @@
 P1 1
+# TEST: Partial closing fills and replacement orders (P1)
+# WHY: Prevent over-closing or reversing a position while old closing orders can still fill.
+# USE_CASE: Closing fills are partial; prices change, cancellation arrives before a delayed fill, and a fill repeats.
+# EXPECTED: Reconcile old orders first, ignore the duplicate, and replace only the remaining close quantities until verified flat.
 COMBO 20261123 1 1 10 1 3 3
 CONTRACT 0 101 future 1 20261218 10 1 300 1 0 1 100000
 CONTRACT 1 102 call 1 20261218 10 1 100 1 40000 1 100000

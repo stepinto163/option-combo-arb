@@ -1,4 +1,8 @@
 P1 1
+# TEST: Repair an incomplete three-leg opening (P1)
+# WHY: Control temporary exposure when the futures leg fills but the options legs are incomplete.
+# USE_CASE: Only 1 future and 1 call fill initially. Quotes change and another call fill arrives after cancellation.
+# EXPECTED: Wait at a 2.8-point repair spread, recheck at 3 points, sell only 1 replacement call and buy 3 puts; then honor explicit EXIT.
 COMBO 20261123 1 1 10 1 3 3
 CONTRACT 0 101 future 1 20261218 10 1 300 1 0 1 100000
 CONTRACT 1 102 call 1 20261218 10 1 100 1 40000 1 100000

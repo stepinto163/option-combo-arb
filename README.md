@@ -8,6 +8,7 @@
 - [组合状态转换](docs/design/01-state-machine.md)
 - [最小内部接口](docs/design/02-internal-contracts.md)
 - [场景验收表](docs/design/03-acceptance-scenarios.md)
+- [可筛选测试覆盖矩阵（离线HTML）](docs/testing/coverage.html)
 - [原始策略方案](docs/design/sources/strategy-v0.2.md)
 - [工作记录](docs/task-memos/INDEX.md)
 
@@ -16,6 +17,19 @@
 ## Ubuntu 构建与运行
 
 ### 交易员控制台报告
+
+P0/P1/P3的每份事件脚本默认先打印测试目的：`TEST CASE`（名称）、`Why needed`（为什么需要）、`Trading situation`（哪种交易情况）、`Expected`（要验证的结果）。内容直接来自事件文件版本头之后的`# TEST:`、`# WHY:`、`# USE_CASE:`、`# EXPECTED:`注释，新增脚本也按此填写；没有说明的自定义文件显示未指定，不根据文件名猜测。预期是测试目标，不代表已通过；后续事件、断言与退出码才是执行证据。
+
+在Ubuntu SSH会话中查看示例：
+
+```bash
+cd /mnt/d/workspace/personal/option-combo-arb
+./build/linux/option_arb_sim tests/fixtures/p1/repair_then_exit.events
+```
+
+覆盖全局请直接用浏览器打开[测试覆盖矩阵](docs/testing/coverage.html)：按模块、覆盖状态或关键字筛选57条验收场景，展开预期、查看具名测试/脚本及剩余缺口。页面另列10份脚本的目的，来源与控制台完全一致。L1检查存在、L1局部检查、尚未实现分开显示；L2 CTP/L3生产均未执行，页面不声称最新运行通过率或全组合覆盖率。
+
+维护时先在[验收基线](docs/design/03-acceptance-scenarios.md)新增规则/边界场景，再在`tests/coverage.json`关联证据或写明缺口，然后运行`python3 tools/render_test_matrix.py`更新页面。CTest的`coverage_matrix`检查基线编号是否遗漏、函数是否仍登记执行、脚本是否有关联且目的完整、生成页面是否过期。映射检查只防止登记漂移，不能自动证明业务断言充分；仍需人工复核方向、阶段、成交数量、回报顺序、行情和账户时段的风险组合。最新执行结果看CTest实际日志。
 
 `option_arb_sim`（P1单组合）和`option_arb_portfolio`（P3账户级）默认输出易读的英文交易员报告，也可显式指定`--report`。按行情输入、开仓方向、三腿报单、逐笔成交、持仓/预占、核对与最终结果展示；价格转换为指数点，期货/看涨/看跌明确标记为`FUTURE/CALL/PUT`，持仓正数为多头、负数为空头。时间仅为回放时间，不代表执行延迟。
 
@@ -52,7 +66,7 @@ EXIT REASON: reverse spread reached the current exit threshold
 ./build/linux/option_arb_portfolio --trace tests/fixtures/p3/overnight_exit.events
 ```
 
-以下旧章节中的`END ...`、`offset=...`等机器字段均指`--trace`模式。P0的`option_arb_replay`保持原始账本调试输出；它不是完整策略交易员演示。文本格式化仅编入离线支持库；核心增加定长决策证据及默认空回调，策略阈值、报撤行为和风控判断保持不变。此观察接口并非延迟测量，尚未做生产性能验收。
+以下旧章节中的`END ...`、`offset=...`等机器字段均指`--trace`模式。P0的`option_arb_replay`默认在原始账本调试输出前增加目的头部；它不是完整策略交易员演示。三个CLI均可用`--trace`跳过说明并保留旧机器轨迹，例如`./build/linux/option_arb_replay --trace tests/fixtures/cancel_race.events`。文本格式化仅编入离线支持库；核心的定长决策证据及默认空回调保持原状，策略阈值、报撤行为和风控判断保持不变。此观察接口并非延迟测量，尚未做生产性能验收。
 
 依赖 C++20 编译器、CMake 3.20+；启用测试时另需 Python 3。没有外部 C++ 库，也不使用 `external/` 下的演示源码、运行配置或账户。
 

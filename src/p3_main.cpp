@@ -1,4 +1,5 @@
 #include "option_arb/p3_simulation.hpp"
+#include "option_arb/scenario_description.hpp"
 #include <fstream>
 #include <iostream>
 #include <string_view>
@@ -27,6 +28,9 @@ int main(int argc, char** argv) {
         if (!input) {
             std::cerr << "无法打开P3仿真文件\n";
             return 2;
+        }
+        if (mode == option_arb::ReportMode::Trader) {
+            option_arb::print_scenario_description(input, std::cout);
         }
         option_arb::simulate_portfolio(input, std::cout, mode);
         return 0;

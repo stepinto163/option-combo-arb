@@ -1,4 +1,8 @@
 P0 1
+# TEST: Cancel confirmation before a delayed fill (P0 ledger)
+# WHY: Prevent over-ordering when a cancellation report arrives before all trade reports.
+# USE_CASE: An order for 3 has 1 confirmed fill, but cancellation says 2 filled and 1 canceled.
+# EXPECTED: Block replacement until the missing fill arrives; then allow only 1. Ignore duplicate fills and stale status.
 # R02: 撤单终态先于第二笔逐笔成交，缺口补齐前不释放预占。
 0 INTENT 1 1 1 101 buy open 3
 0 ORDER 1 10 1 1 1000 3

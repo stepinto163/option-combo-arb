@@ -1,4 +1,8 @@
 P3_SIM 1 synthetic_p3_v1
+# TEST: Forced exit without executable quotes (P3)
+# WHY: Prevent the system from falsely reporting a closed position when it cannot actually submit closing orders.
+# USE_CASE: The second holding day's 14:50 forced-exit time arrives with no fresh quotes; the 14:55 deadline then passes.
+# EXPECTED: Keep the actual +1 future / -3 calls / +3 puts and lock; report unfinished exit and recovery, not successful liquidation.
 20261120 34200 1000000 BOOK 101 1 1000000 1 40040 10 40050 10
 20261120 34200 1000000 BOOK 1004 1 1000000 1 3100 10 3110 10
 20261120 34200 1000000 BOOK 1005 1 1000000 1 2990 10 3000 10

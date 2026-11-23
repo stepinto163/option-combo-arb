@@ -4,7 +4,7 @@ import subprocess
 import sys
 import tempfile
 
-single, portfolio, fixture_directory = sys.argv[1:]
+single, portfolio, replay, fixture_directory = sys.argv[1:]
 fixtures = pathlib.Path(fixture_directory)
 
 
@@ -17,7 +17,7 @@ def run(executable, path, option=None):
 
 
 reports = {}
-for folder, executable in [("p1", single), ("p3", portfolio)]:
+for folder, executable in [("p1", single), ("p3", portfolio), ("", replay)]:
     for path in sorted((fixtures / folder).glob("*.events")):
         first = run(executable, path)
         second = run(executable, path, "--report")
@@ -25,9 +25,17 @@ for folder, executable in [("p1", single), ("p3", portfolio)]:
         assert first.returncode == second.returncode == trace.returncode == 0, (path.name, first.stderr)
         assert first.stdout == second.stdout, path.name
         assert "OFFLINE SIMULATION" in first.stdout
-        assert "RUN SUMMARY" in first.stdout
-        assert "EVENT input=" not in first.stdout and "EXPECT" not in first.stdout
+        assert first.stdout.startswith("============================================================\nTEST CASE:")
+        for field, label in [("TEST", "TEST CASE"), ("WHY", "Why needed"), ("USE_CASE", "Trading situation"), ("EXPECTED", "Expected")]:
+            marker = "# " + field + ": "
+            description = next(line[len(marker):] for line in path.read_text(encoding="utf-8").splitlines() if line.startswith(marker))
+            assert label + ": " + description in first.stdout
+        assert "Expected describes the test goal, not a passed result" in first.stdout
+        if folder:
+            assert "RUN SUMMARY" in first.stdout
+            assert "EVENT input=" not in first.stdout and "EXPECT" not in first.stdout
         assert "_TRACE 1" in trace.stdout and "RUN SUMMARY" not in trace.stdout
+        assert "TEST CASE:" not in trace.stdout
         reports[path.name] = first.stdout
 
 normal = reports["sell_synthetic.events"]
@@ -114,6 +122,13 @@ for line in body.splitlines():
 
 with tempfile.TemporaryDirectory() as directory:
     path = pathlib.Path(directory) / "scenario.events"
+    # 未提供说明的自定义脚本不得套用同名内置用例的目的或预期。
+    custom = pathlib.Path(directory) / "sell_synthetic.events"
+    custom.write_text("P0 1\n0 INTENT 1 1 1 101 buy open 3\n", encoding="utf-8")
+    custom_result = run(replay, custom)
+    assert custom_result.returncode == 0, custom_result.stderr
+    assert "TEST CASE: Custom scenario" in custom_result.stdout
+    assert "Why needed: Not specified in this scenario." in custom_result.stdout
     opening = source.split("2000000 FILL", 1)[0]
     partial = source.split("2000000 FILL 2", 1)[0]
     holding = source.split("4000000 BOOK", 1)[0]
@@ -159,4 +174,4 @@ with tempfile.TemporaryDirectory() as directory:
         assert run(executable, path, "--unknown").returncode == 2
         assert run(executable, pathlib.Path(directory) / "missing.events").returncode == 2
 
-print("交易员报告：8种场景、双周期收益、未核对归零、重复成交、跨日、异常和CLI模式通过")
+print("测试目的与报告：10份脚本、双周期收益、未核对归零、重复成交、跨日、异常和CLI模式通过")

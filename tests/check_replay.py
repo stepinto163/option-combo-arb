@@ -10,7 +10,7 @@ fixtures = pathlib.Path(sys.argv[2])
 
 
 def run(path):
-    return subprocess.run([executable, str(path)], capture_output=True, timeout=5)
+    return subprocess.run([executable, "--trace", str(path)], capture_output=True, timeout=5)
 
 
 for filename in ("cancel_race.events", "unknown_timeout.events"):

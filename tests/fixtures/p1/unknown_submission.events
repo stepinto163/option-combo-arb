@@ -1,4 +1,8 @@
 P1 1
+# TEST: Unknown result during three-leg submission (P1)
+# WHY: Prevent blind retries and additional exposure when one leg's submission outcome is unknown.
+# USE_CASE: The futures request is accepted locally, the call request is uncertain, and the put request has not been sent.
+# EXPECTED: Stop later submissions, retain unresolved reservations and the lock, and end in recovery rather than claiming completion.
 COMBO 20261123 1 1 10 1 3 3
 CONTRACT 0 101 future 1 20261218 10 1 300 1 0 1 100000
 CONTRACT 1 102 call 1 20261218 10 1 100 1 40000 1 100000

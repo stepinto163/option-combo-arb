@@ -1,4 +1,8 @@
 P3_SIM 1 synthetic_p3_v1
+# TEST: Strike selection and shared-account margin risk (P3)
+# WHY: Avoid choosing a weaker eligible spread or spending the same account capacity on multiple combinations.
+# USE_CASE: Five strikes compete; two indices open combinations. A new funds snapshot breaches the 80% margin limit.
+# EXPECTED: Choose candidates 3 and 8; reduce the higher-profit combination first, wait for newer funds, and honor the final account STOP.
 # 同指数五档同时就绪，资金许可到达后选Line最高的候选3。
 20261120 34200 1000000 BOOK 101 1 1000000 1 40040 10 40050 10
 20261120 34200 1000000 BOOK 1000 1 1000000 1 5100 10 5110 10

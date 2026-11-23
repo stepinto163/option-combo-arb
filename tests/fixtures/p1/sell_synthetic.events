@@ -1,4 +1,8 @@
 P1 1
+# TEST: Sell synthetic / buy future - complete trading cycle (P1)
+# WHY: Verify the strategy captures a positive synthetic-minus-future spread and closes the correct legs.
+# USE_CASE: Buy 1 future, sell 3 calls and buy 3 puts at a 5-point opening spread; later the reverse spread reaches -0.5.
+# EXPECTED: Submit 3 opening and 3 closing orders; verify flat positions before releasing the combination lock.
 # 纯人工夹具：所有价格单位为0.1点，费用为任意一致的整数货币单位。
 COMBO 20261123 1 1 10 1 3 3
 CONTRACT 0 101 future 1 20261218 10 1 300 1 0 1 100000

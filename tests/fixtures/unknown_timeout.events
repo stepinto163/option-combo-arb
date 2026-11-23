@@ -1,4 +1,8 @@
 P0 1
+# TEST: Unknown submission and timeout (P0 ledger)
+# WHY: Prevent duplicate orders when a connection problem leaves submission uncertain.
+# USE_CASE: An order for 3 may have been sent; a replacement is attempted and a timer expires.
+# EXPECTED: Keep all 3 reserved and remain in recovery. Elapsed time must not be treated as proof that nothing traded.
 0 INTENT 1 1 1 101 buy open 3
 0 ORDER 1 10 1 1 1000 3
 1 SUBMIT 1 10 1 unknown

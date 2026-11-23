@@ -1,4 +1,5 @@
 #include "option_arb/simulation.hpp"
+#include "option_arb/scenario_description.hpp"
 #include <exception>
 #include <fstream>
 #include <iostream>
@@ -28,6 +29,9 @@ int main(int argc, char** argv) {
         if (!input) {
             std::cerr << "无法打开仿真文件\n";
             return 2;
+        }
+        if (mode == option_arb::ReportMode::Trader) {
+            option_arb::print_scenario_description(input, std::cout);
         }
         option_arb::simulate(input, std::cout, mode);
         return 0;
