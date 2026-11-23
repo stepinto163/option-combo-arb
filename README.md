@@ -27,6 +27,22 @@ wsl -d Ubuntu -- bash -lc 'cd /mnt/d/workspace/personal/option-combo-arb && ./bu
 
 报告中`accepted locally`只表示本地提交接受，不能当成成交；`Reserved`是订单合约数量预占，不是保证金。重复成交明确标记为未重复计入；未知提交、缺失回报、未核对归零及强退未完成均保留`UNFINISHED`。账户级报告额外显示交易日/时刻、资金快照、未反映的本地保证金预占、停开状态和退出截止超限。
 
+开平仓原因直接来自核心执行判断的同一次估值，先于对应报单显示，不从事后盘口猜测：
+
+```text
+OPEN CHECK
+  Formula: K + Call bid - Put ask - Future ask
+  4000 + 110 - 100 - 4005 = 5 points
+  Compare: 5 >= 5 -> MET
+CLOSE CHECK
+  Formula: Future bid - (K + Call ask - Put bid)
+  4004 - (4000 + 103.5 - 99) = -0.5 points
+  Compare: -0.5 >= -0.5 -> MET
+EXIT REASON: reverse spread reached the current exit threshold
+```
+
+`NOT MET`明确表示没有达到条件；补腿报告显示观察次数、已用轮数、撤单后重算及完整目标组合口径。价格不足、过期等情况下显示计算不可用，不补零。跨日阈值变化打印旧值和实际新值；人工EXIT、账户STOP、资金超限、开仓/观察超时、拒单/未知提交、补腿失败、定时强退分别记录原因，不误称为价差达标。账户报告代入已用、冻结、本地及新增预占、权益与上限，显示占用比例比较。公式中价格为对应数量的加权价格；需要多档时明确标记，显示小数最多四位，交易比较仍使用精确整数/有理数。
+
 仅在持仓归零、组合解锁、账本正常且全部周期累计买卖量一致时，根据实际唯一成交价格、数量和合约乘数列出分腿及合计毛收益；不把现金流直接当未平仓收益。P1费用为夹具约定单位，报告保留最近周期的原始费用数量，与覆盖全部周期的毛收益分别标明，不擅自相减或声称净利润。真实手续费、融资及CTP链路仍未接入。
 
 原始轨迹逐字节保持兼容，调试或原有日志解析请在文件参数前加`--trace`：
@@ -36,7 +52,7 @@ wsl -d Ubuntu -- bash -lc 'cd /mnt/d/workspace/personal/option-combo-arb && ./bu
 ./build/linux/option_arb_portfolio --trace tests/fixtures/p3/overnight_exit.events
 ```
 
-以下旧章节中的`END ...`、`offset=...`等机器字段均指`--trace`模式。P0的`option_arb_replay`保持原始账本调试输出；它不是完整策略交易员演示。报告代码仅编入离线支持库，核心策略及风控决策不变。
+以下旧章节中的`END ...`、`offset=...`等机器字段均指`--trace`模式。P0的`option_arb_replay`保持原始账本调试输出；它不是完整策略交易员演示。文本格式化仅编入离线支持库；核心增加定长决策证据及默认空回调，策略阈值、报撤行为和风控判断保持不变。此观察接口并非延迟测量，尚未做生产性能验收。
 
 依赖 C++20 编译器、CMake 3.20+；启用测试时另需 Python 3。没有外部 C++ 库，也不使用 `external/` 下的演示源码、运行配置或账户。
 

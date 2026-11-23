@@ -48,6 +48,9 @@ public:
     unsigned submits{};
     unsigned cancels{};
     std::deque<SubmitResult> outcomes;
+    void decision(const Decision& evidence, const ActionContext& context) noexcept override {
+        if (report_) { report_->decision(evidence, context); }
+    }
     SubmitResult submit(const OutboundOrder& order, const ActionContext& context) override {
         ++submits;
         auto result = SubmitResult::AcceptedLocally;

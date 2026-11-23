@@ -203,7 +203,7 @@ void ComboEngine::send_orders(bool closing, const Quantities& quantity, const Pr
         if (closing) {
             fail("平仓报单预算耗尽，退出未完成");
         } else {
-            begin_exit();
+            begin_exit(ExitReason::OrderBudget);
         }
         return;
     }
@@ -232,7 +232,7 @@ void ComboEngine::send_orders(bool closing, const Quantities& quantity, const Pr
                 cancel_orders(true);
                 fail("平仓提交失败或未知，退出未完成");
             } else {
-                begin_exit();
+                begin_exit(ExitReason::SubmissionFailure);
             }
             return;
         }
@@ -275,9 +275,29 @@ void ComboEngine::begin_open(Direction direction) {
     send_orders(false, quotes_.spec().target, prices);
 }
 
-void ComboEngine::begin_exit() {
+void ComboEngine::explain_check(DecisionKind kind, Direction direction, const Valuation& valuation, PriceUnits threshold) {
+    Decision evidence;
+    evidence.kind = kind;
+    evidence.direction = direction;
+    evidence.valuation = valuation;
+    evidence.threshold = threshold;
+    evidence.observations = observations_;
+    evidence.repairs = repairs_;
+    evidence.repair_limit = policy_.max_repairs;
+    port_.decision(evidence, context());
+}
+
+void ComboEngine::begin_exit(ExitReason reason, MonoNs trigger_deadline, unsigned schedule_second) {
     if (!locked_) {
         return;
+    }
+    if (!exit_requested_) {
+        Decision evidence;
+        evidence.kind = DecisionKind::Exit;
+        evidence.exit_reason = reason;
+        evidence.deadline = trigger_deadline;
+        evidence.schedule_second = schedule_second;
+        port_.decision(evidence, context());
     }
     exit_requested_ = true;
     if (state_ != ComboState::Closing && state_ != ComboState::VerifyingFlat) {
@@ -326,6 +346,9 @@ void ComboEngine::drive(bool new_quote) {
         }
         for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
             const auto valuation = quotes_.value(direction, now_);
+            if (valuation.issue == QuoteIssue::None) {
+                explain_check(DecisionKind::OpenCheck, direction, valuation, policy_.open_threshold);
+            }
             if (valuation.issue == QuoteIssue::None && valuation.top_sufficient && valuation.line.at_least(policy_.open_threshold)) {
                 begin_open(direction);
                 return;
@@ -356,9 +379,13 @@ void ComboEngine::drive(bool new_quote) {
         }
         if (state_ == ComboState::CancelingOpen && !outstanding(false)) {
             const auto valuation = quotes_.value(direction_, now_);
+            explain_check(DecisionKind::RepairSubmit, direction_, valuation, policy_.repair_threshold);
             if (!risk_permitted_ || repairs_ >= policy_.max_repairs || valuation.issue != QuoteIssue::None ||
                 !valuation.line.at_least(policy_.repair_threshold)) {
-                begin_exit();
+                const auto reason = !risk_permitted_ ? ExitReason::RiskPermission :
+                    repairs_ >= policy_.max_repairs ? ExitReason::RepairLimit :
+                    valuation.issue != QuoteIssue::None ? ExitReason::RepairQuotes : ExitReason::RepairSpread;
+                begin_exit(reason);
                 drive(false);
                 return;
             }
@@ -368,7 +395,7 @@ void ComboEngine::drive(bool new_quote) {
                 remaining[leg] = ledger_.exposure(open_intents_[leg]).remaining;
             }
             if (quotes_.execution_prices(QuoteCalculator::sides(direction_), remaining, now_, prices) != QuoteIssue::None) {
-                begin_exit();
+                begin_exit(ExitReason::RepairExecution);
                 drive(false);
                 return;
             }
@@ -387,13 +414,14 @@ void ComboEngine::drive(bool new_quote) {
             }
             observed_ = quotes_.vector();
             ++observations_;
+            explain_check(DecisionKind::RepairCheck, direction_, valuation, policy_.repair_threshold);
             if (valuation.line.at_least(policy_.repair_threshold) && repairs_ < policy_.max_repairs) {
                 set_state(ComboState::CancelingOpen);
                 phase_deadline_ = deadline(policy_.cancel_timeout);
                 cancel_orders(false);
                 drive(false);
             } else if (observations_ >= 2 || repairs_ >= policy_.max_repairs) {
-                begin_exit();
+                begin_exit(repairs_ >= policy_.max_repairs ? ExitReason::RepairLimit : ExitReason::RepairSpread);
                 drive(false);
             }
         }
@@ -409,8 +437,9 @@ void ComboEngine::drive(bool new_quote) {
     if (state_ == ComboState::Holding && new_quote) {
         const auto reverse = direction_ == Direction::SellSynthetic ? Direction::BuySynthetic : Direction::SellSynthetic;
         const auto valuation = quotes_.value(reverse, now_);
+        explain_check(DecisionKind::CloseCheck, reverse, valuation, policy_.exit_threshold);
         if (valuation.issue == QuoteIssue::None && valuation.line.at_least(policy_.exit_threshold)) {
-            begin_exit();
+            begin_exit(ExitReason::Spread);
             drive(false);
         }
         return;
@@ -466,9 +495,10 @@ void ComboEngine::tick(MonoNs now) {
     if (phase_deadline_ == 0 || now < phase_deadline_) {
         return;
     }
+    const auto expired_deadline = phase_deadline_;
     phase_deadline_ = 0;
     if (state_ == ComboState::Opening || state_ == ComboState::RepairingOpen) {
-        begin_exit();
+        begin_exit(ExitReason::OpeningTimeout, expired_deadline);
     } else {
         fail("撤单或对账期限到达，禁止推定订单及持仓归零");
     }
@@ -531,7 +561,7 @@ Result ComboEngine::on_update(const OrderUpdate& update, MonoNs now) {
     const auto* order = ledger_.order(update.order);
     if (result == Result::Applied && update.state == OrderState::Rejected && order != nullptr) {
         if (current_order(*order, false)) {
-            begin_exit();
+            begin_exit(ExitReason::OrderRejected);
         } else if (current_order(*order, true)) {
             cancel_orders(true);
             fail("平仓遭拒，不能假定有可用资金或可平仓位");
@@ -577,18 +607,18 @@ Result ComboEngine::on_verification(const SimulatedVerification& proof, MonoNs n
     return Result::Applied;
 }
 
-void ComboEngine::on_risk(bool allow_open, MonoNs now) {
+void ComboEngine::on_risk(bool allow_open, MonoNs now, ExitReason reason) {
     EventGuard guard(*this, now);
     risk_permitted_ = allow_open;
     if (!allow_open) {
-        begin_exit();
+        begin_exit(reason);
     }
     drive(false);
 }
 
-void ComboEngine::request_exit(MonoNs now) {
+void ComboEngine::request_exit(MonoNs now, ExitReason reason, unsigned schedule_second) {
     EventGuard guard(*this, now);
-    begin_exit();
+    begin_exit(reason, 0, schedule_second);
     drive(false);
 }
 
@@ -615,8 +645,14 @@ void ComboEngine::set_exit_threshold(PriceUnits threshold, MonoNs now) {
         throw std::invalid_argument("平仓阈值越界");
     }
     const bool changed = policy_.exit_threshold != threshold;
+    const auto previous_threshold = policy_.exit_threshold;
     policy_.exit_threshold = threshold;
     if (changed && state_ == ComboState::Holding) {
+        Decision evidence;
+        evidence.kind = DecisionKind::ThresholdChanged;
+        evidence.previous_threshold = previous_threshold;
+        evidence.threshold = threshold;
+        port_.decision(evidence, context());
         drive(true);
     }
 }

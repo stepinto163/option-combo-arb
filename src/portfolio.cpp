@@ -191,7 +191,7 @@ void PortfolioEngine::apply_schedule() {
             fail("最后处置时点到达，仍有组合锁、持仓或在途；退出未完成");
         }
         if (holding_days >= 2 && time_.second_of_day >= policy_.force_exit_second) {
-            engine.request_exit(time_.mono_ns);
+            engine.request_exit(time_.mono_ns, ExitReason::Schedule, policy_.force_exit_second);
             continue;
         }
         if (engine.state() == ComboState::Holding) {
@@ -234,7 +234,11 @@ void PortfolioEngine::manage_risk(bool select_liquidation) {
     }
     if (selected != count_) {
         last_reduction_sequence_ = funds_.sequence;
-        entries_[selected].engine->request_exit(time_.mono_ns);
+        Decision evidence;
+        evidence.kind = DecisionKind::AccountReduction;
+        evidence.account = {funds_.margin_used, funds_.frozen_open, unreflected_margin(), 0, funds_.equity, policy_.utilization_limit_bps};
+        decision(evidence, entries_[selected].engine->context());
+        entries_[selected].engine->request_exit(time_.mono_ns, ExitReason::AccountRisk);
     }
 }
 
@@ -275,6 +279,11 @@ void PortfolioEngine::select_candidates() {
         }
         if (winner == count_) { continue; }
         auto& entry = entries_[winner];
+        Decision evidence;
+        evidence.kind = DecisionKind::AccountEntry;
+        evidence.account = {funds_.margin_used, funds_.frozen_open, unreflected_margin(), entry.config.margin_reservation,
+                            funds_.equity, policy_.utilization_limit_bps};
+        decision(evidence, entry.engine->context());
         entry.reserved_margin = entry.config.margin_reservation;
         entry.opened_day = day_index_;
         entry.engine->authorize_open(true, time_.mono_ns);
@@ -426,7 +435,9 @@ void PortfolioEngine::advance(SessionTime time) {
 void PortfolioEngine::stop(SessionTime time) {
     enter_time(time);
     reduce_only_ = true;
-    for (std::size_t index = 0; index < count_; ++index) { entries_[index].engine->on_risk(false, time.mono_ns); }
+    for (std::size_t index = 0; index < count_; ++index) {
+        entries_[index].engine->on_risk(false, time.mono_ns, ExitReason::AccountStop);
+    }
 }
 
 Result PortfolioEngine::resume(SessionTime time) {
@@ -471,6 +482,13 @@ void PortfolioEngine::alert(const char* message, const ActionContext& context) n
     const auto previous = in_port_call_;
     in_port_call_ = true;
     port_.alert(message, context);
+    in_port_call_ = previous;
+}
+
+void PortfolioEngine::decision(const Decision& evidence, const ActionContext& context) noexcept {
+    const auto previous = in_port_call_;
+    in_port_call_ = true;
+    port_.decision(evidence, context);
     in_port_call_ = previous;
 }
 

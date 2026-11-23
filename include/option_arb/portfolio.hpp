@@ -114,6 +114,7 @@ private:
     void verify(ComboState phase, const ActionContext& context) noexcept override;
     void transition(ComboState state, const ActionContext& context) noexcept override;
     void alert(const char* message, const ActionContext& context) noexcept override;
+    void decision(const Decision& decision, const ActionContext& context) noexcept override;
     PortfolioPolicy policy_;
     TradingPort& port_;
     OrderLedger ledger_;

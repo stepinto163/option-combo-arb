@@ -71,6 +71,8 @@ struct Valuation {
     RationalLine line;
     Prices limits{};
     bool top_sufficient{};
+    // 与line同一次估值的三腿价量积，供离线解释加权价格。
+    Prices costs{};
 };
 
 // 输入必须已转换为相同指数点尺度；P1限定一个期货与最多10手同月份期权。

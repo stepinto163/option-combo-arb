@@ -59,6 +59,36 @@ assert "[Combination 1] ALERT:" not in reports["forced_exit_unavailable.events"]
 deadline_alert = "[20261123 14:55:00][ACCOUNT] ALERT:"
 assert reports["forced_exit_unavailable.events"].count(deadline_alert) == 1
 
+# 决策解释来自核心触发分支，涵盖相反方向、跨日阈值及非价差退出。
+assert "4000 + 110 - 100 - 4005 = 5 points" in normal
+assert "Compare: 5 >= 5 -> MET" in normal
+assert "4004 - (4000 + 103.5 - 99) = -0.5 points" in normal
+assert "Compare: -0.5 >= -0.5 -> MET" in normal
+assert normal.index("OPEN CHECK") < normal.index("ORDER #1 |")
+assert normal.index("CLOSE CHECK") < normal.index("ORDER #4 |")
+reverse = reports["buy_synthetic.events"]
+assert "4005 - (4000 + 100 - 100) = 5 points" in reverse
+assert "4000 + 106.5 - 101 - 4006 = -0.5 points" in reverse
+repair = reports["repair_then_exit.events"]
+assert "Compare: 2.8 < 3 -> NOT MET" in repair
+assert "Compare: 3 >= 3 -> MET" in repair
+assert "REPAIR RECHECK AFTER CANCEL" in repair
+assert "EXIT REASON: explicit EXIT request" in repair
+assert "EXIT REASON: reverse spread" not in repair
+overnight = reports["overnight_exit.events"]
+assert "EXIT THRESHOLD UPDATED: -0.5 -> -1 points" in overnight
+assert "Compare: -1 >= -1 -> MET" in overnight
+forced = reports["forced_exit_unavailable.events"]
+assert "EXIT REASON: second holding day or later: forced-exit time reached" in forced
+assert "Session time >= configured cutoff 14:50:00" in forced
+assert "EXIT REASON: reverse spread" not in forced
+account = reports["competition_and_risk.events"]
+assert "(10 + 0 + 30 + 30) / equity 100 x 100 = 70% <= 80% -> WITHIN LIMIT" in account
+assert "(90 + 0 + 0 + 0) / equity 100 x 100 = 90% > 80% -> LIMIT BREACHED" in account
+assert "EXIT REASON: account margin limit breached" in account
+assert "EXIT REASON: explicit account STOP request" in account
+assert "EXIT REASON: opening submission was not sent or has an unknown outcome" in reports["unknown_submission.events"]
+
 # 第二周期使用新的真实输入身份，检验汇总包含全部周期而不是仅最后一轮。
 source = (fixtures / "p1" / "sell_synthetic.events").read_text(encoding="utf-8")
 body = source.split("RUN\n", 1)[1]
@@ -84,6 +114,31 @@ for line in body.splitlines():
 
 with tempfile.TemporaryDirectory() as directory:
     path = pathlib.Path(directory) / "scenario.events"
+    opening = source.split("2000000 FILL", 1)[0]
+    partial = source.split("2000000 FILL 2", 1)[0]
+    holding = source.split("4000000 BOOK", 1)[0]
+    decision_cases = [
+        (partial + "502000000 ADVANCE\n", ["EXIT REASON: opening / repair observation deadline reached", "502 ms >= deadline 502 ms"]),
+        (holding + "4000000 RISK 0\n", ["EXIT REASON: risk permission withdrawn"]),
+        (opening + "2000000 UPDATE 2 rejected 0 3\n", ["EXIT REASON: opening order rejected"]),
+        (holding + "2000000000 BOOK 1 2 2000000000 1000000 1 1 1030 10 1 1035 10\n",
+         ["Calculation unavailable: stale", "UNFINISHED / RECOVERY REQUIRED"]),
+    ]
+    repair_prefix = (fixtures / "p1" / "repair_then_exit.events").read_text(encoding="utf-8").split("3000000 BOOK", 1)[0]
+    decision_cases.append((repair_prefix +
+        "3000000 BOOK 1 2 3000000 1000000 1 1 1078 10 1 1088 10\n" +
+        "4000000 BOOK 1 3 4000000 1000000 1 1 1078 10 1 1088 10\n",
+        ["Distinct quote observations: 2/2", "exit after two unsuccessful observations", "EXIT REASON: repair spread check failed"]))
+    depth = source.split("1000000 EXPECT", 1)[0].replace(
+        "BOOK 1 1 1000000 1000000 1 1 1100 10 1 1110 10",
+        "BOOK 1 1 1000000 1000000 1 2 1100 1 1090 2 1 1110 10")
+    decision_cases.append((depth, ["4000 + 109.3333 - 100 - 4005 = 4.3333 points", "depth-weighted averages", "NO TRADES / NO ACTIVE COMBINATIONS"]))
+    for scenario, fragments in decision_cases:
+        path.write_text(scenario, encoding="utf-8")
+        result = run(single, path)
+        assert result.returncode == 0, result.stderr
+        for fragment in fragments:
+            assert fragment in result.stdout, (fragment, result.stdout)
     path.write_text(source + "\n".join(second_cycle) + "\n", encoding="utf-8")
     result = run(single, path)
     assert result.returncode == 0, result.stderr

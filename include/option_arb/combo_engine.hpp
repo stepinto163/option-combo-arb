@@ -51,11 +51,35 @@ struct OutboundOrder {
     OpenClose open_close{};
 };
 
+enum class DecisionKind { OpenCheck, CloseCheck, RepairCheck, RepairSubmit, Exit, ThresholdChanged, AccountEntry, AccountReduction };
+enum class ExitReason {
+    Manual, Spread, OpeningTimeout, RepairSpread, RepairLimit, RepairQuotes, RepairExecution,
+    OrderBudget, SubmissionFailure, OrderRejected, RiskPermission, AccountRisk, AccountStop, Schedule
+};
+
+// 定长决策证据：复用触发分支的估值与参数，核心不格式化文本、不分配报告内存。
+struct Decision {
+    DecisionKind kind{};
+    Direction direction{};
+    Valuation valuation{};
+    PriceUnits threshold{};
+    PriceUnits previous_threshold{};
+    ExitReason exit_reason{ExitReason::Manual};
+    MonoNs deadline{};
+    unsigned schedule_second{};
+    unsigned observations{};
+    unsigned repairs{};
+    unsigned repair_limit{};
+    // 已用、冻结、本地预占、新增预占、权益、上限基点；账户金额单位为分。
+    std::array<std::int64_t, 6> account{};
+};
+
 // 同步调用只返回提交结果；回报必须在调用结束后作为独立事件进入核心。
 class TradingPort {
 public:
     virtual ~TradingPort() = default;
     virtual bool can_submit(std::size_t, const ActionContext&) noexcept { return true; }
+    virtual void decision(const Decision&, const ActionContext&) noexcept {}
     virtual SubmitResult submit(const OutboundOrder& order, const ActionContext& context) = 0;
     virtual SubmitResult cancel(OrderKey order, const ActionContext& context) = 0;
     virtual void verify(ComboState phase, const ActionContext& context) noexcept = 0;
@@ -87,8 +111,8 @@ public:
     Result on_update(const OrderUpdate& update, MonoNs now);
     Result on_cancel_failure(OrderKey order, MonoNs now);
     Result on_verification(const SimulatedVerification& proof, MonoNs now);
-    void on_risk(bool allow_open, MonoNs now);
-    void request_exit(MonoNs now);
+    void on_risk(bool allow_open, MonoNs now, ExitReason reason = ExitReason::RiskPermission);
+    void request_exit(MonoNs now, ExitReason reason = ExitReason::Manual, unsigned schedule_second = 0);
     void advance(MonoNs now);
     void authorize_open(bool allowed, MonoNs now);
     void evaluate_open(MonoNs now);
@@ -124,7 +148,8 @@ private:
     void fail(const char* reason);
     void drive(bool new_quote);
     void begin_open(Direction direction);
-    void begin_exit();
+    void begin_exit(ExitReason reason = ExitReason::Manual, MonoNs trigger_deadline = 0, unsigned schedule_second = 0);
+    void explain_check(DecisionKind kind, Direction direction, const Valuation& valuation, PriceUnits threshold);
     void begin_close();
     void verify_state(ComboState state);
     void send_orders(bool closing, const Quantities& quantity, const Prices& prices);

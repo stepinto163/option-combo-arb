@@ -160,6 +160,7 @@ Valuation QuoteCalculator::value(Direction direction, MonoNs now) const {
     const auto denominator = spec_.target[1];
     const auto synthetic_minus_future = spec_.contracts[1].strike * denominator + costs[1] - costs[2] - costs[0] * denominator;
     result.line = {direction == Direction::SellSynthetic ? synthetic_minus_future : -synthetic_minus_future, denominator};
+    result.costs = costs;
     return result;
 }
 

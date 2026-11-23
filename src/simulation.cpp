@@ -71,6 +71,10 @@ public:
     std::size_t submit_count{};
     std::size_t cancel_count{};
 
+    void decision(const Decision& evidence, const ActionContext& context) noexcept override {
+        if (report_) { report_->decision(evidence, context); }
+    }
+
     SubmitResult submit(const OutboundOrder& order, const ActionContext& context) override {
         ++submit_count;
         const auto result = next(submissions);

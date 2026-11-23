@@ -20,6 +20,7 @@ public:
     void submit(const OutboundOrder& order, const ActionContext& context, SubmitResult result);
     void cancel(OrderKey key, const ActionContext& context, SubmitResult result);
     void alert(const char* reason, const ActionContext& context);
+    void decision(const Decision& decision, const ActionContext& context);
     void fill(std::uint32_t id, const TradeFill& fill, Result result);
     void update(std::uint32_t id, const OrderUpdate& update, Result result);
     void event(const std::string& operation, Result result);

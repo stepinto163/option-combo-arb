@@ -67,6 +67,26 @@ std::string positions(const Quantities& quantities) {
     }
     return stream.str();
 }
+
+const char* exit_reason(ExitReason reason) {
+    switch (reason) {
+    case ExitReason::Manual: return "explicit EXIT request; spread threshold is not the trigger";
+    case ExitReason::Spread: return "reverse spread reached the current exit threshold";
+    case ExitReason::OpeningTimeout: return "opening / repair observation deadline reached";
+    case ExitReason::RepairSpread: return "repair spread check failed; unwind actual fills";
+    case ExitReason::RepairLimit: return "repair round limit reached; unwind actual fills";
+    case ExitReason::RepairQuotes: return "repair valuation unavailable; unwind actual fills";
+    case ExitReason::RepairExecution: return "remaining legs lack valid executable top-of-book quantity";
+    case ExitReason::OrderBudget: return "opening batch exceeds the remaining submission budget";
+    case ExitReason::SubmissionFailure: return "opening submission was not sent or has an unknown outcome";
+    case ExitReason::OrderRejected: return "opening order rejected";
+    case ExitReason::RiskPermission: return "risk permission withdrawn; stop opening and unwind actual fills";
+    case ExitReason::AccountRisk: return "account margin limit breached; selected by highest executable gross unrealized P&L";
+    case ExitReason::AccountStop: return "explicit account STOP request; spread threshold is not the trigger";
+    case ExitReason::Schedule: return "second holding day or later: forced-exit time reached; spread threshold is not the trigger";
+    }
+    return "unknown exit reason";
+}
 }
 
 TraderReport::TraderReport(std::ostream& output) : output_(output) {
@@ -170,6 +190,97 @@ void TraderReport::alert(const char* reason, const ActionContext& context) {
         stream << "Combination " << (context.strategy_id == 0 ? 1 : context.strategy_id);
     }
     stream << "] ALERT: " << reason << '\n';
+    actions_.push_back(stream.str());
+}
+
+void TraderReport::decision(const Decision& evidence, const ActionContext& context) {
+    const auto& spec = candidates_.at(context.strategy_id).spec;
+    const auto scale = spec.contracts[0].spec.price_scale;
+    std::ostringstream stream;
+    stream << '[' << timestamp_ << "][Combination " << (context.strategy_id == 0 ? 1 : context.strategy_id) << "] ";
+    if (evidence.kind == DecisionKind::Exit) {
+        stream << "EXIT REASON: " << exit_reason(evidence.exit_reason) << '\n';
+        if (evidence.exit_reason == ExitReason::OpeningTimeout) {
+            stream << "  Replay time " << decimal(static_cast<long double>(context.time) / 1'000'000)
+                   << " ms >= deadline " << decimal(static_cast<long double>(evidence.deadline) / 1'000'000) << " ms\n";
+        } else if (evidence.exit_reason == ExitReason::Schedule) {
+            stream << "  Session time >= configured cutoff " << std::setfill('0') << std::setw(2) << evidence.schedule_second / 3600
+                   << ':' << std::setw(2) << evidence.schedule_second / 60 % 60 << ':' << std::setw(2) << evidence.schedule_second % 60
+                   << "; closing still requires executable quotes.\n";
+        }
+    } else if (evidence.kind == DecisionKind::ThresholdChanged) {
+        stream << "EXIT THRESHOLD UPDATED: " << points(evidence.previous_threshold, scale) << " -> "
+               << points(evidence.threshold, scale) << " points (holding-day schedule)\n";
+    } else if (evidence.kind == DecisionKind::AccountEntry || evidence.kind == DecisionKind::AccountReduction) {
+        const auto& values = evidence.account;
+        const auto occupied = values[0] + values[1] + values[2] + values[3];
+        const bool breach = occupied * 10000 > values[4] * values[5];
+        stream << (evidence.kind == DecisionKind::AccountEntry ? "ACCOUNT OPEN CHECK" : "ACCOUNT EXIT CHECK") << '\n'
+               << "  Occupancy = used + frozen + unreflected local + proposed margin\n  ("
+               << decimal(static_cast<long double>(values[0]) / 100) << " + " << decimal(static_cast<long double>(values[1]) / 100)
+               << " + " << decimal(static_cast<long double>(values[2]) / 100) << " + " << decimal(static_cast<long double>(values[3]) / 100)
+               << ") / equity " << decimal(static_cast<long double>(values[4]) / 100) << " x 100 = "
+               << decimal(static_cast<long double>(occupied) * 100 / values[4]) << "% " << (breach ? "> " : "<= ")
+               << decimal(static_cast<long double>(values[5]) / 100) << "% -> " << (breach ? "LIMIT BREACHED" : "WITHIN LIMIT") << '\n'
+               << (evidence.kind == DecisionKind::AccountEntry ?
+                   "  Candidate selected by best eligible spread for this index; funding precheck passed.\n" :
+                   "  Reduce one combination, then require a newer funds snapshot before another risk liquidation.\n");
+    } else {
+        const char* label = evidence.kind == DecisionKind::OpenCheck ? "OPEN CHECK" :
+            evidence.kind == DecisionKind::CloseCheck ? "CLOSE CHECK" :
+            evidence.kind == DecisionKind::RepairCheck ? "REPAIR OBSERVATION" : "REPAIR RECHECK AFTER CANCEL";
+        stream << label << '\n';
+        const auto& valuation = evidence.valuation;
+        if (valuation.issue != QuoteIssue::None) {
+            stream << "  Calculation unavailable: " << name(valuation.issue)
+                   << "; no valid spread comparison (not assumed zero).\n";
+        } else {
+            std::array<std::string, leg_count> prices;
+            for (std::size_t leg = 0; leg < leg_count; ++leg) {
+                prices[leg] = decimal(static_cast<long double>(valuation.costs[leg]) / spec.target[leg] / scale);
+            }
+            const auto strike = points(spec.contracts[1].strike, scale);
+            const auto spread = decimal(static_cast<long double>(valuation.line.numerator) / valuation.line.denominator / scale);
+            if (evidence.direction == Direction::SellSynthetic) {
+                stream << "  Formula: K + Call bid - Put ask - Future ask\n  " << strike << " + " << prices[1]
+                       << " - " << prices[2] << " - " << prices[0] << " = " << spread << " points\n";
+            } else {
+                stream << "  Formula: Future bid - (K + Call ask - Put bid)\n  " << prices[0] << " - (" << strike
+                       << " + " << prices[1] << " - " << prices[2] << ") = " << spread << " points\n";
+            }
+            const bool met = valuation.line.at_least(evidence.threshold);
+            stream << "  Compare: " << spread << (met ? " >= " : " < ") << points(evidence.threshold, scale)
+                   << " -> " << (met ? "MET" : "NOT MET") << '\n';
+            if (!met && spread == points(evidence.threshold, scale)) {
+                stream << "  Rounded display only; exact comparison in scaled units: " << valuation.line.numerator
+                       << " < " << evidence.threshold * valuation.line.denominator << '\n';
+            }
+            if (!valuation.top_sufficient) {
+                stream << "  Prices above are depth-weighted averages; top-of-book quantity is insufficient.\n";
+            }
+            if (evidence.kind == DecisionKind::OpenCheck) {
+                stream << "  Action: " << (met && valuation.top_sufficient ?
+                    "start opening prechecks; reserve the three-leg batch before submission.\n" : "do not open in this direction.\n");
+            } else if (evidence.kind == DecisionKind::CloseCheck) {
+                stream << "  Action: " << (met ? "request exit; actual closing still needs valid executable prices.\n" : "keep holding; reverse spread has not reached the exit threshold.\n");
+            }
+        }
+        if (evidence.kind == DecisionKind::RepairCheck || evidence.kind == DecisionKind::RepairSubmit) {
+            stream << "  Distinct quote observations: " << evidence.observations << "/2 | repairs used: "
+                   << evidence.repairs << '/' << evidence.repair_limit << '\n';
+            if (evidence.kind == DecisionKind::RepairSubmit) {
+                stream << "  Recheck uses the full target combination; replacement quantities come from confirmed fills and released reservations.\n";
+            } else if (valuation.issue == QuoteIssue::None) {
+                if (evidence.repairs >= evidence.repair_limit) {
+                    stream << "  Action: exit; repair budget exhausted.\n";
+                } else if (valuation.line.at_least(evidence.threshold)) {
+                    stream << "  Action: cancel outstanding opening orders, reconcile fills, then recheck before replacement.\n";
+                } else {
+                    stream << "  Action: " << (evidence.observations < 2 ? "wait for the next distinct valid quote or timeout.\n" : "exit after two unsuccessful observations.\n");
+                }
+            }
+        }
+    }
     actions_.push_back(stream.str());
 }
 
