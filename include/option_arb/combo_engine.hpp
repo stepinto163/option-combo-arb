@@ -2,6 +2,7 @@
 
 #include "option_arb/order_ledger.hpp"
 #include "option_arb/pricing.hpp"
+#include <memory>
 
 namespace option_arb {
 
@@ -39,6 +40,8 @@ struct ActionContext {
     std::uint64_t policy_version{};
     std::uint64_t ledger_revision{};
     QuoteVector quotes{};
+    std::uint32_t strategy_id{};
+    std::uint64_t fee_version{};
 };
 
 struct OutboundOrder {
@@ -52,6 +55,7 @@ struct OutboundOrder {
 class TradingPort {
 public:
     virtual ~TradingPort() = default;
+    virtual bool can_submit(std::size_t, const ActionContext&) noexcept { return true; }
     virtual SubmitResult submit(const OutboundOrder& order, const ActionContext& context) = 0;
     virtual SubmitResult cancel(OrderKey order, const ActionContext& context) = 0;
     virtual void verify(ComboState phase, const ActionContext& context) noexcept = 0;
@@ -76,7 +80,8 @@ struct SimulatedVerification {
 class ComboEngine final {
 public:
     ComboEngine(ComboSpec spec, QuotePolicy quotes, ExecutionPolicy execution,
-                std::uint32_t account, std::uint64_t session, TradingPort& port);
+                std::uint32_t account, std::uint64_t session, TradingPort& port,
+                OrderLedger* shared_ledger = nullptr, std::uint32_t strategy_id = 0);
     Result on_book(const Book& book, MonoNs now);
     Result on_fill(const TradeFill& fill, MonoNs now);
     Result on_update(const OrderUpdate& update, MonoNs now);
@@ -85,6 +90,12 @@ public:
     void on_risk(bool allow_open, MonoNs now);
     void request_exit(MonoNs now);
     void advance(MonoNs now);
+    void authorize_open(bool allowed, MonoNs now);
+    void evaluate_open(MonoNs now);
+    void set_exit_threshold(PriceUnits threshold, MonoNs now);
+    Result roll_simulated_day(std::uint32_t next_day, const SimulatedVerification& proof,
+                              Prices close_yesterday_fees, std::uint64_t fee_version, MonoNs now);
+    std::optional<std::int64_t> unrealized_minor_units(MonoNs now) const;
     ComboState state() const { return state_; }
     Gate gate() const { return ledger_.gate(); }
     bool locked() const { return locked_; }
@@ -124,12 +135,18 @@ private:
     bool any_position() const;
     bool current_order(const OrderRecord& order, bool closing) const;
 
-    OrderLedger ledger_;
+    std::unique_ptr<OrderLedger> owned_ledger_;
+    OrderLedger& ledger_;
     QuoteCalculator quotes_;
     ExecutionPolicy policy_;
     TradingPort& port_;
     std::uint32_t account_;
     std::uint64_t session_;
+    std::uint32_t strategy_id_{};
+    std::uint64_t identity_base_{};
+    OpenClose close_offset_{OpenClose::CloseToday};
+    Prices yesterday_fees_{};
+    std::uint64_t fee_version_{};
     ComboState state_{ComboState::Idle};
     Direction direction_{Direction::SellSynthetic};
     std::array<IntentId, leg_count> open_intents_{};

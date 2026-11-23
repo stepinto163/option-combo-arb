@@ -82,6 +82,7 @@ public:
     QuoteIssue execution_prices(const std::array<Side, leg_count>& sides,
                                 const Quantities& quantities, MonoNs now, Prices& prices) const;
     QuoteVector vector() const;
+    void roll_simulated_day(std::uint32_t day);
     const ComboSpec& spec() const { return spec_; }
     static std::array<Side, leg_count> sides(Direction direction);
 

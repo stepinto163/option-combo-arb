@@ -1,0 +1,135 @@
+#pragma once
+
+#include "option_arb/combo_engine.hpp"
+#include <span>
+
+namespace option_arb {
+
+inline constexpr std::size_t candidate_capacity = 15;
+inline constexpr std::size_t index_capacity = 3;
+inline constexpr std::int64_t max_money_units = 1'000'000'000'000;
+
+struct SessionTime {
+    std::uint32_t trading_day{};
+    unsigned second_of_day{};
+    MonoNs mono_ns{};
+};
+
+struct PortfolioPolicy {
+    SimulationChoice acknowledgement{};
+    std::array<std::uint32_t, 32> trading_days{};
+    std::size_t day_count{};
+    std::uint32_t account{};
+    std::uint64_t session{};
+    std::uint64_t clock_epoch{};
+    unsigned max_active_combos{};
+    unsigned utilization_limit_bps{};
+    MonoNs funds_freshness_ns{};
+    unsigned submit_budget_per_day{};
+    unsigned cancel_budget_per_day{};
+    unsigned morning_open{};
+    unsigned morning_close{};
+    unsigned afternoon_open{};
+    unsigned close{};
+    unsigned last_open{};
+    unsigned strike_step_points{};
+    std::array<unsigned, 3> relaxation_seconds{};
+    std::array<int, 4> exit_threshold_tenths{};
+    unsigned force_exit_second{};
+    unsigned final_exit_second{};
+};
+
+struct CandidateConfig {
+    ComboSpec spec;
+    QuotePolicy quotes;
+    ExecutionPolicy execution;
+    std::int64_t margin_reservation{};
+    Prices close_yesterday_fees{};
+};
+
+// 金额采用分；margin_used及frozen_open不得包含同一份金额两次。
+// reflected_cycles明确指出哪些本地预算已包含在上述柜台仿真金额中。
+struct AccountFunds {
+    std::uint32_t trading_day{};
+    std::uint64_t sequence{};
+    MonoNs received_ns{};
+    std::int64_t equity{};
+    std::int64_t margin_used{};
+    std::int64_t frozen_open{};
+    bool complete{};
+    std::array<std::uint64_t, candidate_capacity> reflected_cycles{};
+    std::size_t reflected_count{};
+};
+
+class PortfolioEngine final : private TradingPort {
+public:
+    PortfolioEngine(PortfolioPolicy policy, std::span<const CandidateConfig> candidates, TradingPort& port);
+    Result on_book(const Book& book, SessionTime time);
+    Result on_future_trade(std::uint32_t underlying, PriceUnits price, SessionTime time);
+    Result on_funds(const AccountFunds& funds, SessionTime time);
+    Result on_fill(const TradeFill& fill, SessionTime time);
+    Result on_update(const OrderUpdate& update, SessionTime time);
+    Result on_verification(std::size_t candidate, const SimulatedVerification& proof, SessionTime time);
+    Result roll_day(SessionTime time, std::span<const SimulatedVerification> proofs, std::uint64_t fee_version);
+    void advance(SessionTime time);
+    void stop(SessionTime time);
+    Result resume(SessionTime time);
+    const ComboEngine& candidate(std::size_t index) const;
+    std::size_t candidate_count() const { return count_; }
+    std::size_t active_count() const;
+    std::int64_t unreflected_margin() const;
+    bool reduce_only() const { return reduce_only_; }
+    bool final_exit_incomplete() const { return final_incomplete_; }
+    Gate gate() const { return ledger_.gate(); }
+    PriceUnits atm(std::uint32_t underlying) const;
+    SessionTime time() const { return time_; }
+    const OrderLedger& ledger() const { return ledger_; }
+    std::uint64_t reservation_token(std::size_t index) const;
+
+private:
+    struct Entry {
+        CandidateConfig config;
+        std::unique_ptr<ComboEngine> engine;
+        std::int64_t reserved_margin{};
+        std::size_t opened_day{};
+    };
+    struct IndexSelection {
+        std::uint32_t underlying{};
+        PriceUnits atm{};
+        std::uint32_t scale{};
+    };
+    void enter_time(SessionTime time);
+    bool funds_fresh() const;
+    bool over_limit(std::int64_t extra = 0) const;
+    bool trading_session() const;
+    void reconcile_locks();
+    void apply_schedule();
+    void manage_risk(bool select_liquidation = true);
+    void select_candidates();
+    std::size_t owner(OrderKey key) const;
+    void fail(const char* message);
+    bool can_submit(std::size_t count, const ActionContext& context) noexcept override;
+    SubmitResult submit(const OutboundOrder& order, const ActionContext& context) override;
+    SubmitResult cancel(OrderKey order, const ActionContext& context) override;
+    void verify(ComboState phase, const ActionContext& context) noexcept override;
+    void transition(ComboState state, const ActionContext& context) noexcept override;
+    void alert(const char* message, const ActionContext& context) noexcept override;
+    PortfolioPolicy policy_;
+    TradingPort& port_;
+    OrderLedger ledger_;
+    std::array<Entry, candidate_capacity> entries_{};
+    std::size_t count_{};
+    std::array<IndexSelection, index_capacity> indices_{};
+    std::size_t index_count_{};
+    SessionTime time_{};
+    std::size_t day_index_{};
+    AccountFunds funds_{};
+    std::uint64_t last_reduction_sequence_{};
+    unsigned submissions_{};
+    unsigned cancellations_{};
+    bool reduce_only_{};
+    bool final_incomplete_{};
+    bool in_port_call_{};
+};
+
+}

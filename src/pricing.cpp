@@ -186,4 +186,13 @@ QuoteVector QuoteCalculator::vector() const {
     return {books_[0].sequence, books_[1].sequence, books_[2].sequence};
 }
 
+void QuoteCalculator::roll_simulated_day(std::uint32_t day) {
+    if (day <= spec_.trading_day || day > spec_.contracts[0].expiry) {
+        throw std::invalid_argument("新交易日必须递增且不超过合约到期日");
+    }
+    spec_.trading_day = day;
+    books_ = {};
+    present_ = {};
+}
+
 }

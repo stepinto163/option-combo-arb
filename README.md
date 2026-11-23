@@ -2,7 +2,7 @@
 
 个人期权组合套利项目，独立于 FICC 与 Great Wall。项目目录为 `D:/workspace/personal/option-combo-arb`，拥有独立 Git 仓库，不继承 FICC 的产品发布、命名或公司工作档案流程。
 
-已实现 P0 离线账本与 P1 单组合仿真：C++20 定点报价、两个套利方向、连续三腿提交、缺腿撤改、实际持仓退出和显式仿真对账。尚未连接 CTP。路线为先完成离线闭环，再用 CTP 验证功能与恢复，最后评估低延迟柜台和托管网络。
+已实现 P0 离线账本、P1 单组合仿真及 P3 账户级仿真扩展：ATM 五档竞争、多指数共享预占、超限减仓、跨交易日核对和平昨退出。P2 CTP 尚未实现；按用户要求先在仿真层开发 P3，不表示已完成策略的生产验收。生产接入、全部业务规则确认与性能优化仍待后续。
 
 - [总体架构与实施计划](docs/design/README.md)
 - [组合状态转换](docs/design/01-state-machine.md)
@@ -11,7 +11,7 @@
 - [原始策略方案](docs/design/sources/strategy-v0.2.md)
 - [工作记录](docs/task-memos/INDEX.md)
 
-下一步是 P2 CTP 功能接入。原验收表 57 个场景的覆盖范围见[阶段覆盖](docs/design/03-acceptance-scenarios.md#p1实现覆盖2026-11-23)。P1 使用明确标注的仿真政策；真实柜台端到端验收、性能测量及 D01—D08 的生产业务决定均未完成。
+下一步补 P2 CTP 功能接入，并确认 D01—D08 的生产口径。原验收表 57 个场景的覆盖范围见[阶段覆盖](docs/design/03-acceptance-scenarios.md#p3仿真覆盖2026-11-23)。P1/P3 使用明确标注的仿真政策；真实柜台端到端验收及性能测量均未完成。
 
 ## Ubuntu 构建与运行
 
@@ -24,9 +24,90 @@ cmake --build build/linux -j 2
 ctest --test-dir build/linux --output-on-failure
 build/linux/option_arb_replay tests/fixtures/cancel_race.events
 build/linux/option_arb_sim tests/fixtures/p1/sell_synthetic.events
+build/linux/option_arb_portfolio tests/fixtures/p3/overnight_exit.events
 ```
 
 路径适用于当前 Ubuntu WSL2。独立 Ubuntu 服务器使用自己的检出路径，其余命令相同。可用 `-DOPTION_ARB_SANITIZERS=ON` 在独立构建目录启用 ASan/UBSan。测试是小规模功能与容量边界检查，不含性能压测、忙轮询、绑核、联网或发单。
+
+## P3 账户级仿真
+
+在 PowerShell 验证当前构建及跨日示例：
+
+```powershell
+wsl -d Ubuntu -- bash -lc 'cd /mnt/d/workspace/personal/option-combo-arb && ctest --test-dir build/linux --output-on-failure && ./build/linux/option_arb_portfolio tests/fixtures/p3/overnight_exit.events'
+```
+
+预期结束：`END active=0 gate=trading reduce_only=0 final_incomplete=0 submits=6 cancels=0`。平仓动作应有三条 `offset=close_yesterday`，费用从开仓后的16变为32个夹具货币单位；若同日平仓，同一费用夹具的往返合计为53。仅展示已配置费用的计算，不代表实际费率或利润。
+
+| 文件（`tests/fixtures/p3/`） | 完整输入链路与预期 |
+| --- | --- |
+| `competition_and_risk.events` | 五个行权价选择价差最高的候选3，第二指数选择8；账户90%超限时先平浮盈较高的3，等待新资金快照降至70%再显式恢复；最后人工停开平8。结束无组合锁，`reduce_only=1` 是停开指令保留，不是失败 |
+| `overnight_exit.events` | 星期五到下一个列明的交易日，全部候选独立核对后整体切日；第二持有日10:30的-1.0点触发平昨，核对归零解锁 |
+| `forced_exit_unavailable.events` | 第二持有日14:50强退，但无新价格；14:55仍保留真实仓位/组合锁，`final_incomplete=1`、`gate=recovering`，不伪造平仓 |
+
+### 账户与候选架构
+
+`PortfolioEngine` 同线程管理一个共享 `OrderLedger`，最多3个指数、每指数5个候选，账户同时最多2个组合。候选在启动时创建，各自复用 P1 的报价与组合状态机。身份加入候选命名空间，同一账户会话的本地订单号不会碰撞；未知订单或账本冲突阻止整个账户继续新报单。独立 P1 驱动仍使用原身份和行为，回放摘要保持一致。
+
+ATM 使用时段开始后首次观察到的有效期货成交价，以配置的100点间距四舍五入（半点向上），一天冻结一次；不能从盘口中点推测第一笔成交。只选择 ATM±200、±100、0 范围内已配置且报价有效的行权价。一个指数只允许一个组合锁；候选按当前可执行 Line 比较，同分优先较低行权价，再按登记顺序。跨指数预算竞争按指数登记顺序处理。真实接入必须验证09:30首笔数据的覆盖范围，不能把本模式的“首次观察”当作无缺口行情证明。
+
+在资金不足、行情无效、交易时段外、接近当日停止开仓时间、缺少ATM或已有组合锁时不启动。账户级报撤预算与 P1 每轮预算同时生效；一批报单先检查共享发送预算，不能每个候选独立消费同一份额度。1:3:3 与 1:2:2 由合约乘数校验，后者有独立功能测试；演示配置使用两个人工指数的1:3:3，不是实际合约清单。
+
+### 资金快照与减仓
+
+仿真金额统一为分，以下是显式测试口径，尚未确认为生产 D06：
+
+```text
+占用 = margin_used + frozen_open + 未被该快照覆盖的本地组合预占
+超限 = 占用 × 10000 > equity × utilization_limit_bps
+```
+
+`margin_used` 和 `frozen_open` 不得重复包含同一金额。每次组合预占都有候选/周期身份；快照中的 `reflected_cycles` 明确哪些预占已进入上面两项，避免重复计入，也不能在资金回报尚未覆盖时提前释放。预占仅在实际归零并独立核对、组合锁解除后释放。恰好80%允许，超过80%停开；评估新组合时把其预占一并计入。
+
+超限先取消未完成开仓，再在完整持有的组合中按可平盘口估算浮盈，从高到低选择一个退出。估值使用多仓买一/空仓卖一、实际逐笔开仓成本及合约乘数，换算到共同货币尺度，不扣手续费；缺量、陈旧或不配对行情不当作零浮盈，不猜选。第一组合归零后，必须等更新的资金快照确认仍超限，才处理下一组合。风险降下来也需显式 `RESUME`，不能被普通报价自动解除停开。
+
+### 跨日与退出时段
+
+交易日计数按配置日历索引，不按自然日相减。离线配置列出2026-11-20、2026-11-23、2026-11-24，用于验证周末不增加持有日；这不是已核验的真实交易所日历。切日前所有候选必须为 Idle/Holding，四类核对完整，cycle/revision/持仓一致且无在途/未知单；先全部预检再统一应用。缺腿、退出在途、未核对、未知订单或第三持有日均不允许直接跨日续作。
+
+切日后清空行情、ATM与资金快照，保留成交账本、组合锁、持仓与累计费用；跨日重复成交依完整 TradeKey 去重。持仓转为平昨，另一个指数当天新开仓仍平今，测试覆盖同账户两种开平标志及不同费率。**同一合约同时混有策略外今昨仓、部分组合跨日及重启恢复仍禁用**，不自动接管外部头寸。
+
+| 持有阶段 | 配置的退出线 |
+| --- | --- |
+| 第一天 | -0.5点 |
+| 第二交易日至10:30前 | -0.5点 |
+| 10:30起 | -1.0点 |
+| 13:30起 | -1.5点 |
+| 14:30起 | -2.0点 |
+| 14:50起 | 请求退出，不等待价差 |
+| 14:55仍有锁/仓位/在途 | 明确退出未完成，恢复门禁及告警 |
+
+虚拟时间可独立推进，没有新 tick 也会触发强退。退出仍要求有效价格、足量盘口和真实回报，不保证14:55必然成交。第一天不会提前套用第二天的放宽阈值。
+
+### P3 仿真输入
+
+首行必须显式写 `P3_SIM 1 synthetic_p3_v1`。该命名配置只编入离线驱动，定义在 `src/p3_profile.cpp`，输出列明选用的配置及候选；核心仍接收显式 `PortfolioPolicy` / `CandidateConfig`，不存在生产默认参数或真实账户。候选编号1—5属人工指数1，6—10属指数2；各组行权价3800至4200，scale=10。此 CLI 仅接受命名人工配置，任意真实配置导入与柜台能力映射留待 P2。
+
+每行格式为 `<交易日> <当地时刻秒数> <单调纳秒> <操作> ...`，日期与单调时间不能隐式跨域比较。秒数如09:30=34200、14:50=53400。注释以整行 `#` 开始，布尔值为0或1。行情/成交全部由脚本提供；核对证据不从核心自动复制。
+
+| 操作 | 字段 |
+| --- | --- |
+| `BOOK` | instrument sequence exchangeNs resolutionNs bidPrice bidQty askPrice askQty（CLI一档；核心仍支持P1五档类型） |
+| `TRADE` | underlying firstObservedFuturePrice |
+| `FUNDS` | sequence equity marginUsed frozenOpen complete reflectedCount [candidate cycle]… |
+| `FILL` | candidate localOrderRef tradeRef quantity price |
+| `UPDATE` | candidate localOrderRef `working/canceled/filled/rejected` cumulativeFill |
+| `VERIFY` | candidate cycle revision ordersComplete tradesComplete positionsComplete fundsComplete signedF signedC signedP activeOrders unknownOrders |
+| `ROLL_PROOF` | candidate nextTradingDay 后接上述 cycle/revision 与核对字段；每个候选均要提供 |
+| `ROLL` | feeVersion；行首交易日为新日，全部证据通过才切换 |
+| `ADVANCE` / `STOP` / `RESUME` | 无额外字段 |
+| `NEXT_SUBMIT` | `local/not_sent/unknown`，显式覆盖下一次模拟提交结果 |
+| `EXPECT` | candidate state gate locked signedF signedC signedP fees |
+| `EXPECT_ACCOUNT` | activeCombos reduceOnly unreflectedMargin finalIncomplete |
+| `EXPECT_ACTIONS` | submitCalls cancelCalls |
+| `EXPECT_ATM` | underlying price |
+
+切日核对、估算保证金和每手费用均是已标识的仿真假设。P3 的生产完成条件尚不满足：仍需确认 D01—D08、真正的资金/冻结/权利金口径、费率/日历/到期限制、SDK字段语义、非原子查询和持久恢复。没有真实CTP或低延迟验收结果。
 
 ## P1 单组合仿真
 

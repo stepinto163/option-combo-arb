@@ -19,8 +19,17 @@ const char* name(ComboState state) {
 }
 
 ComboEngine::ComboEngine(ComboSpec spec, QuotePolicy quotes, ExecutionPolicy execution,
-                         std::uint32_t account, std::uint64_t session, TradingPort& port)
-    : quotes_(spec, quotes), policy_(execution), port_(port), account_(account), session_(session) {
+                         std::uint32_t account, std::uint64_t session, TradingPort& port,
+                         OrderLedger* shared_ledger, std::uint32_t strategy_id)
+    : owned_ledger_(shared_ledger == nullptr ? std::make_unique<OrderLedger>() : nullptr),
+      ledger_(shared_ledger == nullptr ? *owned_ledger_ : *shared_ledger),
+      quotes_(spec, quotes), policy_(execution), port_(port), account_(account), session_(session),
+      strategy_id_(strategy_id), identity_base_(static_cast<std::uint64_t>(strategy_id) << 32) {
+    if (strategy_id > 15 || (shared_ledger != nullptr && strategy_id == 0)) {
+        throw std::invalid_argument("共享账本必须使用1到15的独立策略身份");
+    }
+    next_order_ = identity_base_ + 1;
+    fee_version_ = execution.version;
     if (account == 0 || session == 0 || execution.acknowledgement != SimulationChoice::ExplicitSimulationOnly ||
         execution.limit_policy != LimitPolicy::TopOfBookOnly || execution.version == 0 ||
         execution.open_threshold < 0 || execution.open_threshold > max_price ||
@@ -72,7 +81,7 @@ ComboEngine::EventGuard::EventGuard(ComboEngine& engine, MonoNs now) : engine_(e
 ComboEngine::EventGuard::~EventGuard() { engine_.processing_ = false; }
 
 ActionContext ComboEngine::context() const {
-    return {now_, sequence_, cycle_, policy_.version, revision_, quotes_.vector()};
+    return {now_, sequence_, cycle_, policy_.version, revision_, quotes_.vector(), strategy_id_, fee_version_};
 }
 
 MonoNs ComboEngine::deadline(MonoNs duration) const {
@@ -190,7 +199,7 @@ void ComboEngine::send_orders(bool closing, const Quantities& quantity, const Pr
     if (count == 0) {
         return;
     }
-    if (count > policy_.submit_budget - submits_) {
+    if (count > policy_.submit_budget - submits_ || !port_.can_submit(count, context())) {
         if (closing) {
             fail("平仓报单预算耗尽，退出未完成");
         } else {
@@ -241,6 +250,7 @@ void ComboEngine::begin_open(Direction direction) {
     exit_requested_ = false;
     closing_cancel_ = false;
     close_intents_ = {};
+    close_offset_ = OpenClose::CloseToday;
     repairs_ = 0;
     close_rounds_ = 0;
     submits_ = 0;
@@ -248,8 +258,8 @@ void ComboEngine::begin_open(Direction direction) {
     fees_ = 0;
     const auto side = QuoteCalculator::sides(direction);
     for (std::size_t leg = 0; leg < leg_count; ++leg) {
-        open_intents_[leg] = (cycle_ - 1) * 6 + leg + 1;
-        if (ledger_.add_intent({open_intents_[leg], cycle_, account_, quotes_.spec().contracts[leg].spec.instrument,
+        open_intents_[leg] = identity_base_ + (cycle_ - 1) * 6 + leg + 1;
+        if (ledger_.add_intent({open_intents_[leg], identity_base_ + cycle_, account_, quotes_.spec().contracts[leg].spec.instrument,
                                side[leg], OpenClose::Open, quotes_.spec().target[leg]}) != Result::Applied) {
             fail("开仓意图登记失败");
             return;
@@ -296,9 +306,9 @@ void ComboEngine::begin_close() {
     for (std::size_t leg = 0; leg < leg_count; ++leg) {
         const auto held = fills(false, leg);
         if (held > 0) {
-            close_intents_[leg] = (cycle_ - 1) * 6 + leg + 4;
-            if (ledger_.add_intent({close_intents_[leg], cycle_, account_, quotes_.spec().contracts[leg].spec.instrument,
-                                   side[leg] == Side::Buy ? Side::Sell : Side::Buy, OpenClose::CloseToday, held}) != Result::Applied) {
+            close_intents_[leg] = identity_base_ + (cycle_ - 1) * 6 + leg + 4;
+            if (ledger_.add_intent({close_intents_[leg], identity_base_ + cycle_, account_, quotes_.spec().contracts[leg].spec.instrument,
+                                   side[leg] == Side::Buy ? Side::Sell : Side::Buy, close_offset_, held}) != Result::Applied) {
                 fail("平仓意图登记失败，保留实际持仓");
                 return;
             }
@@ -494,7 +504,8 @@ Result ComboEngine::on_fill(const TradeFill& fill, MonoNs now) {
             if (updated_order->request.intent == open_intents_[leg] || updated_order->request.intent == close_intents_[leg]) {
                 current = true;
                 const bool closing = updated_order->request.intent == close_intents_[leg];
-                fees_ += fill.quantity * (closing ? policy_.close_fee_per_lot[leg] : policy_.open_fee_per_lot[leg]);
+                const auto close_fee = fill.open_close == OpenClose::CloseYesterday ? yesterday_fees_[leg] : policy_.close_fee_per_lot[leg];
+                fees_ += fill.quantity * (closing ? close_fee : policy_.open_fee_per_lot[leg]);
             }
         }
         if (!current) {
@@ -504,7 +515,7 @@ Result ComboEngine::on_fill(const TradeFill& fill, MonoNs now) {
     if (result == Result::Conflict || result == Result::Unowned || result == Result::Capacity || result == Result::Invalid) {
         port_.alert("成交账本冲突、归属或容量异常，不能继续自动下单", context());
     }
-    if (fill.key.trading_day != quotes_.spec().trading_day) {
+    if (result != Result::Duplicate && fill.key.trading_day != quotes_.spec().trading_day) {
         fail("成交交易日与本仿真会话不一致，保留事实并对账");
     }
     drive(false);
@@ -584,6 +595,78 @@ void ComboEngine::request_exit(MonoNs now) {
 void ComboEngine::advance(MonoNs now) {
     EventGuard guard(*this, now);
     drive(false);
+}
+
+void ComboEngine::authorize_open(bool allowed, MonoNs now) {
+    EventGuard guard(*this, now);
+    risk_permitted_ = allowed;
+}
+
+void ComboEngine::evaluate_open(MonoNs now) {
+    EventGuard guard(*this, now);
+    if (state_ == ComboState::Idle) {
+        drive(true);
+    }
+}
+
+void ComboEngine::set_exit_threshold(PriceUnits threshold, MonoNs now) {
+    EventGuard guard(*this, now);
+    if (threshold < -max_price || threshold > max_price) {
+        throw std::invalid_argument("平仓阈值越界");
+    }
+    const bool changed = policy_.exit_threshold != threshold;
+    policy_.exit_threshold = threshold;
+    if (changed && state_ == ComboState::Holding) {
+        drive(true);
+    }
+}
+
+Result ComboEngine::roll_simulated_day(std::uint32_t next_day, const SimulatedVerification& proof,
+                                      Prices close_yesterday_fees, std::uint64_t fee_version, MonoNs now) {
+    EventGuard guard(*this, now);
+    if ((state_ != ComboState::Idle && state_ != ComboState::Holding) || ledger_.gate() != Gate::Trading ||
+        outstanding(false) || outstanding(true) || next_day <= quotes_.spec().trading_day ||
+        next_day > quotes_.spec().contracts[0].expiry || fee_version == 0 ||
+        proof.cycle != cycle_ || proof.ledger_revision != revision_ || proof.trading_day != next_day ||
+        !proof.orders_complete || !proof.trades_complete || !proof.positions_complete || !proof.funds_complete ||
+        proof.signed_positions != positions() || proof.active_orders != 0 || proof.unknown_orders) {
+        return Result::Blocked;
+    }
+    for (const auto fee : close_yesterday_fees) {
+        if (fee < 0 || fee > 1'000'000) { return Result::Invalid; }
+    }
+    quotes_.roll_simulated_day(next_day);
+    yesterday_fees_ = close_yesterday_fees;
+    fee_version_ = fee_version;
+    if (state_ == ComboState::Holding) { close_offset_ = OpenClose::CloseYesterday; }
+    risk_permitted_ = false;
+    return Result::Applied;
+}
+
+std::optional<std::int64_t> ComboEngine::unrealized_minor_units(MonoNs now) const {
+    if (state_ != ComboState::Holding || ledger_.gate() != Gate::Trading) { return std::nullopt; }
+    if (quotes_.value(direction_, now).issue != QuoteIssue::None) { return std::nullopt; }
+    Quantities quantity{};
+    auto sides = QuoteCalculator::sides(direction_);
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        quantity[leg] = fills(false, leg);
+        sides[leg] = sides[leg] == Side::Buy ? Side::Sell : Side::Buy;
+    }
+    Prices marks{};
+    if (quotes_.execution_prices(sides, quantity, now, marks) != QuoteIssue::None) { return std::nullopt; }
+    std::int64_t result = 0;
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        const auto& contract = quotes_.spec().contracts[leg];
+        if (100 % contract.spec.price_scale != 0) { return std::nullopt; }
+        std::int64_t entry = 0;
+        for (std::size_t index = 0; index < ledger_.order_count(); ++index) {
+            const auto& order = ledger_.order_at(index);
+            if (order.request.intent == open_intents_[leg]) { entry += order.fill_value; }
+        }
+        const auto sign = sides[leg] == Side::Sell ? 1 : -1;
+        result += (marks[leg] * quantity[leg] - entry) * sign * contract.spec.multiplier * (100 / contract.spec.price_scale);
+    }
+    return result;
 }
 
 }
