@@ -1,2 +1,6 @@
 # 外部演示仅供查阅账户连接资料，不导入源码或凭据。
 /external/Parity-Arbitrage-System-Pro/
+
+# 本机编译与功能验证产物。
+/build/
+__pycache__/

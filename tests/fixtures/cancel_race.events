@@ -1,0 +1,19 @@
+P0 1
+# R02: 撤单终态先于第二笔逐笔成交，缺口补齐前不释放预占。
+0 INTENT 1 1 1 101 buy open 3
+0 ORDER 1 10 1 1 1000 3
+0 SUBMIT 1 10 1 local
+1 FILL 1 1 20261123 1 1 1 10 1 101 buy open 1 1000
+2 CANCEL 1 10 1
+3 UPDATE 1 10 1 canceled 3 2 1
+3 EXPECT 1 1 2 0 recovering
+4 ORDER 1 10 2 1 1001 1
+5 FILL 1 1 20261123 1 2 1 10 1 101 buy open 1 1001
+5 EXPECT 1 2 0 1 trading
+6 FILL 1 1 20261123 1 2 1 10 1 101 buy open 1 1001
+7 UPDATE 1 10 1 working 3 1 -1
+8 ORDER 1 10 2 1 1002 1
+8 EXPECT 1 2 1 0 trading
+9 SUBMIT 1 10 2 local
+10 FILL 1 1 20261123 1 3 1 10 2 101 buy open 1 1002
+10 EXPECT 1 3 0 0 trading
