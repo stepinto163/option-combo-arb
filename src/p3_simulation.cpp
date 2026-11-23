@@ -44,7 +44,7 @@ private:
 
 class SimulationPort final : public TradingPort {
 public:
-    explicit SimulationPort(std::ostream& output) : output_(output) {}
+    explicit SimulationPort(std::ostream& output, TraderReport* report) : output_(output), report_(report) {}
     unsigned submits{};
     unsigned cancels{};
     std::deque<SubmitResult> outcomes;
@@ -52,6 +52,7 @@ public:
         ++submits;
         auto result = SubmitResult::AcceptedLocally;
         if (!outcomes.empty()) { result = outcomes.front(); outcomes.pop_front(); }
+        if (report_) { report_->submit(order, context, result); }
         prefix("SUBMIT", context);
         output_ << " order=" << order.request.key.reference << " local_order=" << (order.request.key.reference & 0xffffffffULL)
                 << " instrument=" << order.instrument << " side=" << (order.side == Side::Buy ? "buy" : "sell")
@@ -63,6 +64,7 @@ public:
     }
     SubmitResult cancel(OrderKey order, const ActionContext& context) override {
         ++cancels;
+        if (report_) { report_->cancel(order, context, SubmitResult::AcceptedLocally); }
         prefix("CANCEL", context);
         output_ << " order=" << order.reference << '\n';
         return SubmitResult::AcceptedLocally;
@@ -76,6 +78,7 @@ public:
         output_ << " state=" << name(state) << '\n';
     }
     void alert(const char* reason, const ActionContext& context) noexcept override {
+        if (report_) { report_->alert(reason, context); }
         prefix("ALERT", context);
         output_ << " reason=" << reason << '\n';
     }
@@ -88,6 +91,7 @@ private:
                 << " quotes=" << context.quotes[0] << ',' << context.quotes[1] << ',' << context.quotes[2];
     }
     std::ostream& output_;
+    TraderReport* report_;
 };
 
 SimulatedVerification proof(Fields& fields, std::uint32_t day) {
@@ -106,9 +110,12 @@ SimulatedVerification proof(Fields& fields, std::uint32_t day) {
 }
 }
 
-void simulate_portfolio(std::istream& input, std::ostream& output) {
+void simulate_portfolio(std::istream& input, std::ostream& destination, ReportMode mode) {
+    std::ostream ignored(nullptr);
+    auto& output = mode == ReportMode::Trace ? destination : ignored;
+    auto report = mode == ReportMode::Trader ? std::make_unique<TraderReport>(destination) : nullptr;
     const auto profile = synthetic_p3_v1();
-    SimulationPort port(output);
+    SimulationPort port(output, report.get());
     PortfolioEngine portfolio(profile.policy, profile.candidates, port);
     std::array<SimulatedVerification, 10> rollover_proofs{};
     std::array<bool, 10> proof_present{};
@@ -135,6 +142,7 @@ void simulate_portfolio(std::istream& input, std::ostream& output) {
                        << " force=53400 final=53700 thresholds_tenths=50,30,-5\n";
                 for (std::size_t index = 0; index < profile.candidates.size(); ++index) {
                     const auto& config = profile.candidates[index];
+                    if (report) { report->configure(static_cast<std::uint32_t>(index + 1), config.spec, config.execution); }
                     output << "CANDIDATE id=" << index + 1 << " underlying=" << config.spec.contracts[0].underlying
                            << " instruments=" << config.spec.contracts[0].spec.instrument << ',' << config.spec.contracts[1].spec.instrument
                            << ',' << config.spec.contracts[2].spec.instrument << " strike=" << config.spec.contracts[1].strike
@@ -147,6 +155,7 @@ void simulate_portfolio(std::istream& input, std::ostream& output) {
             time.second_of_day = fields.number<unsigned>();
             time.mono_ns = fields.number<MonoNs>();
             const auto operation = fields.word();
+            if (report) { report->clock(time.mono_ns, time.trading_day, time.second_of_day); }
             Result result = Result::Applied;
             if (operation == "BOOK") {
                 Book book;
@@ -164,6 +173,7 @@ void simulate_portfolio(std::istream& input, std::ostream& output) {
                 book.ask_count = 1;
                 fields.end();
                 result = portfolio.on_book(book, time);
+                if (report) { report->book(book, result); }
             } else if (operation == "TRADE") {
                 const auto underlying = fields.number<std::uint32_t>();
                 const auto price = fields.number<PriceUnits>();
@@ -187,6 +197,7 @@ void simulate_portfolio(std::istream& input, std::ostream& output) {
                 }
                 fields.end();
                 result = portfolio.on_funds(funds, time);
+                if (report) { report->funds(funds, result); }
             } else if (operation == "FILL" || operation == "UPDATE") {
                 const auto candidate = fields.candidate(portfolio.candidate_count());
                 const auto local = fields.number<std::uint32_t>();
@@ -199,8 +210,10 @@ void simulate_portfolio(std::istream& input, std::ostream& output) {
                     const auto quantity = fields.number<Quantity>();
                     const auto price = fields.number<PriceUnits>();
                     fields.end();
-                    result = portfolio.on_fill({{1, 1, time.trading_day, 1, trade_id}, key, intent->instrument,
-                        intent->side, intent->open_close, quantity, price}, time);
+                    const TradeFill fill{{1, 1, time.trading_day, 1, trade_id}, key, intent->instrument,
+                        intent->side, intent->open_close, quantity, price};
+                    result = portfolio.on_fill(fill, time);
+                    if (report) { report->fill(static_cast<std::uint32_t>(candidate + 1), fill, result); }
                 } else {
                     const auto text = fields.word();
                     OrderState state;
@@ -211,8 +224,10 @@ void simulate_portfolio(std::istream& input, std::ostream& output) {
                     else { throw std::invalid_argument("未知订单状态"); }
                     const auto cumulative = fields.number<Quantity>();
                     fields.end();
-                    result = portfolio.on_update({key, state, order->request.quantity, cumulative,
-                        terminal(state) ? std::optional<Quantity>(order->request.quantity - cumulative) : std::nullopt}, time);
+                    const OrderUpdate update{key, state, order->request.quantity, cumulative,
+                        terminal(state) ? std::optional<Quantity>(order->request.quantity - cumulative) : std::nullopt};
+                    result = portfolio.on_update(update, time);
+                    if (report) { report->update(static_cast<std::uint32_t>(candidate + 1), update, result); }
                 }
             } else if (operation == "VERIFY" || operation == "ROLL_PROOF") {
                 const auto index = fields.candidate(portfolio.candidate_count());
@@ -283,6 +298,13 @@ void simulate_portfolio(std::istream& input, std::ostream& output) {
                 portfolio.advance(time);
                 if (portfolio.atm(underlying) != expected) { throw std::runtime_error("ATM断言失败"); }
             } else { throw std::invalid_argument("未知P3事件"); }
+            if (report) {
+                report->event(operation, result);
+                for (std::size_t index = 0; index < portfolio.candidate_count(); ++index) {
+                    report->snapshot(static_cast<std::uint32_t>(index + 1), portfolio.candidate(index));
+                }
+                report->account(portfolio);
+            }
             output << "EVENT input=[" << line << "] result=" << name(result) << " active=" << portfolio.active_count()
                    << " gate=" << name(portfolio.gate()) << " reduce_only=" << portfolio.reduce_only()
                    << " unreflected_margin=" << portfolio.unreflected_margin() << " final_incomplete=" << portfolio.final_exit_incomplete() << '\n';
@@ -297,8 +319,15 @@ void simulate_portfolio(std::istream& input, std::ostream& output) {
     output << "END active=" << portfolio.active_count() << " gate=" << name(portfolio.gate())
            << " reduce_only=" << portfolio.reduce_only() << " final_incomplete=" << portfolio.final_exit_incomplete()
            << " submits=" << port.submits << " cancels=" << port.cancels << '\n';
-    output.flush();
-    if (!output) { throw std::runtime_error("P3输出失败"); }
+    if (report) {
+        for (std::size_t index = 0; index < portfolio.candidate_count(); ++index) {
+            report->finish(static_cast<std::uint32_t>(index + 1), portfolio.candidate(index));
+        }
+        report->finish_run(port.submits, port.cancels,
+            portfolio.active_count() == 0 && portfolio.gate() == Gate::Trading && !portfolio.final_exit_incomplete());
+    }
+    destination.flush();
+    if (!destination) { throw std::runtime_error("P3输出失败"); }
 }
 
 }

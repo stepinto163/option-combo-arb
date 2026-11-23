@@ -1,6 +1,7 @@
 #pragma once
 #include "option_arb/portfolio.hpp"
 #include <iosfwd>
+#include "option_arb/trader_report.hpp"
 
 namespace option_arb {
 
@@ -10,6 +11,6 @@ struct P3SyntheticProfile {
     std::array<CandidateConfig, 10> candidates;
 };
 P3SyntheticProfile synthetic_p3_v1();
-void simulate_portfolio(std::istream& input, std::ostream& output);
+void simulate_portfolio(std::istream& input, std::ostream& output, ReportMode mode = ReportMode::Trace);
 
 }

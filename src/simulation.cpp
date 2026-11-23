@@ -65,7 +65,7 @@ OrderState order_state(const std::string& text) {
 
 class ScriptedPort final : public TradingPort {
 public:
-    explicit ScriptedPort(std::ostream& output) : output_(output) {}
+    explicit ScriptedPort(std::ostream& output, TraderReport* report) : output_(output), report_(report) {}
     std::deque<SubmitResult> submissions;
     std::deque<SubmitResult> cancellations;
     std::size_t submit_count{};
@@ -74,6 +74,7 @@ public:
     SubmitResult submit(const OutboundOrder& order, const ActionContext& context) override {
         ++submit_count;
         const auto result = next(submissions);
+        if (report_) { report_->submit(order, context, result); }
         prefix("SUBMIT", context);
         output_ << " order=" << order.request.key.reference << " instrument=" << order.instrument
                 << " side=" << (order.side == Side::Buy ? "buy" : "sell")
@@ -85,6 +86,7 @@ public:
     SubmitResult cancel(OrderKey order, const ActionContext& context) override {
         ++cancel_count;
         const auto result = next(cancellations);
+        if (report_) { report_->cancel(order, context, result); }
         prefix("CANCEL", context);
         output_ << " order=" << order.reference << " result=" << submit_name(result) << '\n';
         return result;
@@ -98,6 +100,7 @@ public:
         output_ << " state=" << name(state) << '\n';
     }
     void alert(const char* reason, const ActionContext& context) noexcept override {
+        if (report_) { report_->alert(reason, context); }
         prefix("ALERT", context);
         output_ << " reason=" << reason << '\n';
     }
@@ -115,12 +118,17 @@ private:
                 << ',' << context.quotes[1] << ',' << context.quotes[2];
     }
     std::ostream& output_;
+    TraderReport* report_;
 };
 
 }
 
-void simulate(std::istream& input, std::ostream& output) {
-    ScriptedPort port(output);
+void simulate(std::istream& input, std::ostream& destination, ReportMode mode) {
+    // 可读报告直接消费结构化数据；原始轨迹在该模式下不保留、不重新解析。
+    std::ostream ignored(nullptr);
+    auto& output = mode == ReportMode::Trace ? destination : ignored;
+    auto report = mode == ReportMode::Trader ? std::make_unique<TraderReport>(destination) : nullptr;
+    ScriptedPort port(output, report.get());
     ComboSpec spec{};
     QuotePolicy quotes{};
     ExecutionPolicy policy{};
@@ -212,6 +220,7 @@ void simulate(std::istream& input, std::ostream& output) {
                     }
                     reader.end();
                     engine = std::make_unique<ComboEngine>(spec, quotes, policy, account, session, port);
+                    if (report) { report->configure(0, spec, policy); }
                     output << "CONFIG input=[" << line << "]\n";
                     continue;
                 } else {
@@ -225,6 +234,7 @@ void simulate(std::istream& input, std::ostream& output) {
             }
             const auto now = reader.number<MonoNs>();
             const auto command = reader.word();
+            if (report) { report->clock(now); }
             Result result = Result::Applied;
             if (command == "BOOK") {
                 const auto leg = reader.number<std::size_t>();
@@ -250,6 +260,7 @@ void simulate(std::istream& input, std::ostream& output) {
                 }
                 reader.end();
                 result = engine->on_book(book, now);
+                if (report) { report->book(book, result); }
             } else if (command == "FILL") {
                 const OrderKey key{account, session, reader.number<std::uint64_t>()};
                 const auto* order = engine->ledger().order(key);
@@ -265,6 +276,7 @@ void simulate(std::istream& input, std::ostream& output) {
                 fill.price = reader.number<PriceUnits>();
                 reader.end();
                 result = engine->on_fill(fill, now);
+                if (report) { report->fill(0, fill, result); }
             } else if (command == "UPDATE") {
                 const OrderKey key{account, session, reader.number<std::uint64_t>()};
                 const auto* order = engine->ledger().order(key);
@@ -279,6 +291,7 @@ void simulate(std::istream& input, std::ostream& output) {
                 else if (unfilled != -1) { throw std::invalid_argument("未知撤销量只能写-1"); }
                 reader.end();
                 result = engine->on_update(update, now);
+                if (report) { report->update(0, update, result); }
             } else if (command == "VERIFY") {
                 SimulatedVerification proof;
                 proof.cycle = reader.number<std::uint64_t>();
@@ -334,6 +347,10 @@ void simulate(std::istream& input, std::ostream& output) {
             } else {
                 throw std::invalid_argument("未知P1事件");
             }
+            if (report) {
+                report->event(command, result);
+                report->snapshot(0, *engine);
+            }
             const auto positions = engine->positions();
             const auto opening = engine->reservations(false);
             const auto closing = engine->reservations(true);
@@ -361,8 +378,13 @@ void simulate(std::istream& input, std::ostream& output) {
     }
     output << "END state=" << name(engine->state()) << " gate=" << name(engine->gate())
            << " locked=" << engine->locked() << " submits=" << port.submit_count << " cancels=" << port.cancel_count << '\n';
-    output.flush();
-    if (!output) { throw std::runtime_error("仿真输出失败"); }
+    if (report) {
+        report->finish(0, *engine);
+        report->finish_run(port.submit_count, port.cancel_count,
+            engine->state() == ComboState::Idle && !engine->locked() && engine->gate() == Gate::Trading && engine->positions() == Quantities{});
+    }
+    destination.flush();
+    if (!destination) { throw std::runtime_error("仿真输出失败"); }
 }
 
 }

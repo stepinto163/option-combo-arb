@@ -10,7 +10,7 @@ fixtures = pathlib.Path(directory)
 
 
 def run(path):
-    return subprocess.run([executable, str(path)], capture_output=True, timeout=8)
+    return subprocess.run([executable, "--trace", str(path)], capture_output=True, timeout=8)
 
 
 for path in sorted(fixtures.glob("*.events")):

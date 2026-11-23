@@ -15,6 +15,29 @@
 
 ## Ubuntu 构建与运行
 
+### 交易员控制台报告
+
+`option_arb_sim`（P1单组合）和`option_arb_portfolio`（P3账户级）默认输出易读的英文交易员报告，也可显式指定`--report`。按行情输入、开仓方向、三腿报单、逐笔成交、持仓/预占、核对与最终结果展示；价格转换为指数点，期货/看涨/看跌明确标记为`FUTURE/CALL/PUT`，持仓正数为多头、负数为空头。时间仅为回放时间，不代表执行延迟。
+
+```powershell
+wsl -d Ubuntu -- bash -lc 'cd /mnt/d/workspace/personal/option-combo-arb && ./build/linux/option_arb_sim tests/fixtures/p1/sell_synthetic.events'
+```
+
+查看补腿、迟到成交与撤改过程，将文件换成`tests/fixtures/p1/repair_then_exit.events`；查看跨日平昨，运行`./build/linux/option_arb_portfolio tests/fixtures/p3/overnight_exit.events`。
+
+报告中`accepted locally`只表示本地提交接受，不能当成成交；`Reserved`是订单合约数量预占，不是保证金。重复成交明确标记为未重复计入；未知提交、缺失回报、未核对归零及强退未完成均保留`UNFINISHED`。账户级报告额外显示交易日/时刻、资金快照、未反映的本地保证金预占、停开状态和退出截止超限。
+
+仅在持仓归零、组合解锁、账本正常且全部周期累计买卖量一致时，根据实际唯一成交价格、数量和合约乘数列出分腿及合计毛收益；不把现金流直接当未平仓收益。P1费用为夹具约定单位，报告保留最近周期的原始费用数量，与覆盖全部周期的毛收益分别标明，不擅自相减或声称净利润。真实手续费、融资及CTP链路仍未接入。
+
+原始轨迹逐字节保持兼容，调试或原有日志解析请在文件参数前加`--trace`：
+
+```bash
+./build/linux/option_arb_sim --trace tests/fixtures/p1/sell_synthetic.events
+./build/linux/option_arb_portfolio --trace tests/fixtures/p3/overnight_exit.events
+```
+
+以下旧章节中的`END ...`、`offset=...`等机器字段均指`--trace`模式。P0的`option_arb_replay`保持原始账本调试输出；它不是完整策略交易员演示。报告代码仅编入离线支持库，核心策略及风控决策不变。
+
 依赖 C++20 编译器、CMake 3.20+；启用测试时另需 Python 3。没有外部 C++ 库，也不使用 `external/` 下的演示源码、运行配置或账户。
 
 ```bash
