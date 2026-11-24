@@ -5,6 +5,7 @@
 已实现 P0 离线账本、P1 单组合仿真及 P3 账户级仿真扩展：ATM 五档竞争、多指数共享预占、超限减仓、跨交易日核对和平昨退出。P2 CTP 尚未实现；按用户要求先在仿真层开发 P3，不表示已完成策略的生产验收。生产接入、全部业务规则确认与性能优化仍待后续。
 
 - [总体架构与实施计划](docs/design/README.md)
+- [当前架构与源码导读](docs/architecture.md)
 - [组合状态转换](docs/design/01-state-machine.md)
 - [最小内部接口](docs/design/02-internal-contracts.md)
 - [场景验收表](docs/design/03-acceptance-scenarios.md)
