@@ -16,22 +16,22 @@
 </div><p id="visible" role="status" aria-live="polite">显示 57 / 57 个场景</p></section>
 <div class="scroll" tabindex="0" aria-label="测试覆盖矩阵，可横向滚动"><table><thead><tr><th>场景</th><th>输入 / 交易情况</th><th>L1覆盖与缺口</th><th>可执行证据 / 脚本目的</th><th>L2 CTP</th><th>L3生产</th></tr></thead><tbody><tr data-status="mapped" data-group="Q">
 <th scope="row">Q01<small>行情与信号</small></th>
-<td>C买一110、P卖一100、F卖一4005，量足<details><summary>预期结果与约束</summary><p>Line1=5，方向为卖C买P买F；仅一次组合意图</p><small>L1；I05、I08</small></details></td>
+<td>看涨/看跌同行权价K=4000、同到期；C买一110、P卖一100、F卖一4005，目标F/C/P=1/3/3且量足<details><summary>预期结果与约束</summary><p>Line1=K+C买价−P卖价−F卖价=4000+110−100−4005=5点，达到开仓门槛5点；方向为卖C买P买F；仅一次组合意图</p><small>L1；I05、I08</small></details></td>
 <td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
 <td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · directions_and_complete_cycle</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · opening_reservations_and_single_lock</a><hr><a href="#fixture-p1/sell_synthetic.events">p1/sell_synthetic.events</a></td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="mapped" data-group="Q">
 <th scope="row">Q02<small>行情与信号</small></th>
-<td>F买一4005、C卖一100、P买一100，量足<details><summary>预期结果与约束</summary><p>Line2=5，方向为买C卖P卖F</p><small>L1；两方向对称验证</small></details></td>
+<td>看涨/看跌同行权价K=4000、同到期；F买一4005、C卖一100、P买一100，目标F/C/P=1/3/3且量足<details><summary>预期结果与约束</summary><p>Line2=F买价−(K+C卖价−P买价)=4005−(4000+100−100)=5点，达到开仓门槛5点；方向为买C卖P卖F</p><small>L1；两方向对称验证</small></details></td>
 <td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
 <td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · directions_and_complete_cycle</a><hr><a href="#fixture-p1/buy_synthetic.events">p1/buy_synthetic.events</a></td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="mapped" data-group="Q">
 <th scope="row">Q03<small>行情与信号</small></th>
-<td>Q01 中 F卖一改为4005.2<details><summary>预期结果与约束</summary><p>Line1=4.8，不报单</p><small>L1；阈值边界</small></details></td>
+<td>看涨/看跌同行权价K=4000、同到期；C买一110、P卖一100、F卖一4005.2，目标F/C/P=1/3/3且量足<details><summary>预期结果与约束</summary><p>Line1=4000+110−100−4005.2=4.8点，小于开仓门槛5点，不报单</p><small>L1；阈值边界</small></details></td>
 <td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
 <td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · signal_boundaries_and_weighting</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · no_signal_or_depth_no_orders</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="mapped" data-group="Q">
 <th scope="row">Q04<small>行情与信号</small></th>
-<td>C卖一100量1、卖二101量2；P买一100量3、F买一4005量1<details><summary>预期结果与约束</summary><p>C加权价302/3，Line2=13/3约4.333，小于5；不得按卖一误报</p><small>L1；D01</small></details></td>
+<td>看涨/看跌同行权价K=4000、同到期；C卖一100量1、卖二101量2；P买一100量3、F买一4005量1<details><summary>预期结果与约束</summary><p>C加权价302/3，Line2=4005−(4000+302/3−100)=13/3约4.333点，小于5；不得按卖一误报</p><small>L1；D01</small></details></td>
 <td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
 <td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · signal_boundaries_and_weighting</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="partial" data-group="Q">
