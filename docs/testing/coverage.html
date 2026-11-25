@@ -37,13 +37,13 @@
 <tr data-status="partial" data-group="Q">
 <th scope="row">Q05<small>行情与信号</small></th>
 <td>缺第二档、总量仅2但目标3；或F对手量为0<details><summary>预期结果与约束</summary><p>整组拒绝，记录不足腿及需求/可用量，不补造档位</p><small>L1/L2；接口质量</small></details></td>
-<td><span class="badge partial">局部检查 / 有缺口</span><p>已有不足量和深档保护；仍需逐腿补齐缺档、零量的输入组合及真实接口映射。</p></td>
-<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · signal_boundaries_and_weighting</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · no_signal_or_depth_no_orders</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>已有核心缺量与深档保护，以及CTP结构深度缺口检查；逐腿组合及真实接口行情仍待验证。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · signal_boundaries_and_weighting</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · no_signal_or_depth_no_orders</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · invalid_market_values_are_rejected</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="partial" data-group="Q">
 <th scope="row">Q06<small>行情与信号</small></th>
 <td>分别输入零/非法价、无效数量、买高于卖、过期盘口<details><summary>预期结果与约束</summary><p>拒绝信号并给原因；之后有效快照可恢复行情资格</p><small>L1/L2；I08</small></details></td>
-<td><span class="badge partial">局部检查 / 有缺口</span><p>已有倒挂、无量、陈旧及恢复检查；非法价格/数量的逐腿组合尚未穷尽。</p></td>
-<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · quote_health_and_timestamp_boundaries</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · time_overflow_and_bad_book_block</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>新增CTP结构DBL_MAX/NaN、tick及倒挂等拒绝检查；逐腿异常组合和真实行情质量未验。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · quote_health_and_timestamp_boundaries</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · time_overflow_and_bad_book_block</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · invalid_market_values_are_rejected</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="partial" data-group="Q">
 <th scope="row">Q07<small>行情与信号</small></th>
 <td>三腿交换时间最大差100ms与100ms加一个可表示单位；另全部同时过期<details><summary>预期结果与约束</summary><p>前者还需通过新鲜度；后者时间差拒绝；同时过期也拒绝</p><small>L1；D03</small></details></td>
@@ -57,8 +57,8 @@
 <tr data-status="partial" data-group="Q">
 <th scope="row">Q09<small>行情与信号</small></th>
 <td>单腿旧时间/旧序号晚到；时间戳精度不足以判定100ms<details><summary>预期结果与约束</summary><p>不覆盖新盘口；精度不足明确阻止依赖该规则的路径</p><small>L1/L2</small></details></td>
-<td><span class="badge partial">局部检查 / 有缺口</span><p>已有旧序号/时间和精度检查；旧时间与新序号等交叉条件待补，真实时钟来源未验。</p></td>
-<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · quote_health_and_timestamp_boundaries</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>新增CTP日期/时刻转换及未知精度不伪造；真实时间质量、连续交易状态与跨时钟验证未完成。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · quote_health_and_timestamp_boundaries</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · quote_mapping_has_no_fabricated_precision</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="mapped" data-group="Q">
 <th scope="row">Q10<small>行情与信号</small></th>
 <td>两组K同时触发；下一事件重复同一信号<details><summary>预期结果与约束</summary><p>仅获得组合锁的一组启动；后续信号不能重复开仓</p><small>L1；P3扩展；I05</small></details></td>
@@ -252,18 +252,18 @@
 <tr data-status="partial" data-group="S">
 <th scope="row">S03<small>恢复与运行边界</small></th>
 <td>查询订单完整、成交查询缺页或资金失败<details><summary>预期结果与约束</summary><p>本轮恢复未完成，不将部分成功等同全部完成</p><small>L1/L2；I06</small></details></td>
-<td><span class="badge partial">局部检查 / 有缺口</span><p>仅注入核对完整性标志；实际分页查询、资金失败和覆盖证明协调未实现。</p></td>
-<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · incomplete_and_conflicting_verification</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · verification_deadline_cannot_be_extended</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>新增查询请求/类别/尾包/错误/账户范围检查；结果未与策略账本合并，真实查询覆盖证明未完成。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · incomplete_and_conflicting_verification</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · verification_deadline_cannot_be_extended</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · independent_query_completion</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · errors_wrong_day_and_wrong_kind_latch</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · empty_last_error_and_trade_fields_survive</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · query_account_day_and_currency_scope</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="partial" data-group="S">
 <th scope="row">S04<small>恢复与运行边界</small></th>
 <td>查询期间实时成交，查询快照尚未包含该成交<details><summary>预期结果与约束</summary><p>合并去重，冲突时重查；不双计，也不按旧持仓覆盖新成交</p><small>L1/L2；I01、I06</small></details></td>
-<td><span class="badge partial">局部检查 / 有缺口</span><p>仅本地成交幂等；查询期间实时回报合并、快照冲突重查未实现。</p></td>
-<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · duplicate_fill</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · cumulative_not_position</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>实时账户事件使只读观察失效；查询/实时成交合并、冲突重查及恢复继续交易未实现。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · duplicate_fill</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · cumulative_not_position</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · complete_is_not_trading_permission</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="partial" data-group="S">
 <th scope="row">S05<small>恢复与运行边界</small></th>
 <td>连接重建后旧世代事件到达，订单引用重用<details><summary>预期结果与约束</summary><p>正确作用域关联，不把旧成交记入新组合；不丢真实未记成交</p><small>L1；身份与世代</small></details></td>
-<td><span class="badge partial">局部检查 / 有缺口</span><p>仅本地身份作用域；真实重连世代切换与旧回报路由未实现。</p></td>
-<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · scoped_order_identity</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · distinct_trade_scopes</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>新增旧请求/世代拒绝及SPI世代检查；真实断线恢复与旧订单归属路由仍未实现。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · scoped_order_identity</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · distinct_trade_scopes</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · old_epoch_and_request_cannot_complete</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · actual_sdk_callbacks_copy_and_epoch</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="partial" data-group="S">
 <th scope="row">S06<small>恢复与运行边界</small></th>
 <td>有不属于策略的手工仓位或订单<details><summary>预期结果与约束</summary><p>HALTED并列出差异，不自动平掉或计入策略持仓</p><small>L1/L2；I10</small></details></td>
@@ -272,13 +272,13 @@
 <tr data-status="partial" data-group="S">
 <th scope="row">S07<small>恢复与运行边界</small></th>
 <td>行情队列/成交队列/关键记录队列分别满<details><summary>预期结果与约束</summary><p>无静默丢失；门禁和对账行为符合契约，保留溢出计数</p><small>L1小规模容量边界检查，非性能压测</small></details></td>
-<td><span class="badge partial">局部检查 / 有缺口</span><p>仅账本和计时器固定容量；行情、成交及持久记录队列尚未实现。</p></td>
-<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · order_capacity_is_explicit</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · fill_capacity_is_explicit</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · timer_capacity_is_explicit</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>新增行情/交易回调有界队列及溢出失效；持久记录队列、生产负载和恢复未验。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · order_capacity_is_explicit</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · fill_capacity_is_explicit</a><br><a href="../../tests/core_tests.cpp">core_tests.cpp · timer_capacity_is_explicit</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · queue_copies_and_latches_overflow</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · callback_queue_overflow_is_observable</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="partial" data-group="S">
 <th scope="row">S08<small>恢复与运行边界</small></th>
 <td>回调在submitOrder返回前到达<details><summary>预期结果与约束</summary><p>无核心重入；先建立提交事实，再处理事件，结果与异步顺序一致</p><small>L1；线程边界</small></details></td>
-<td><span class="badge partial">局部检查 / 有缺口</span><p>已有拒绝核心重入；SDK同步回调先排队、后合并处理尚未实现。</p></td>
-<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · reentrant_callback_and_exception</a><br><a href="../../tests/p3_tests.cpp">p3_tests.cpp · account_reentry_and_rollover_overflow</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>新增真实SPI结构复制后排队和有限MPSC功能检查；尚未接交易核心，未验真实柜台线程交错。</p></td>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · reentrant_callback_and_exception</a><br><a href="../../tests/p3_tests.cpp">p3_tests.cpp · account_reentry_and_rollover_overflow</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · concurrent_callback_producers</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · single_owner_and_deadline_overflow</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · actual_sdk_callbacks_copy_and_epoch</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="partial" data-group="S">
 <th scope="row">S09<small>恢复与运行边界</small></th>
 <td>人工停开、配置版本变化、旧计时器同时出现<details><summary>预期结果与约束</summary><p>按记录顺序生效，退出意图不被开仓信号覆盖，旧计时器不误触新轮次</p><small>L1；I08、I09</small></details></td>
@@ -287,8 +287,8 @@
 <tr data-status="partial" data-group="S">
 <th scope="row">S10<small>恢复与运行边界</small></th>
 <td>实时时钟回拨或跨进程启动<details><summary>预期结果与约束</summary><p>超时基于对应世代单调时间；交易日来自明确日历/通道，不能混减时钟</p><small>L1</small></details></td>
-<td><span class="badge partial">局部检查 / 有缺口</span><p>仅虚拟单调时钟世代/倒退保护；生产时钟、交易日来源及跨进程持久恢复未实现。</p></td>
-<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · virtual_time_generations</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · time_overflow_and_bad_book_block</a><hr><a href="#fixture-unknown_timeout.events">unknown_timeout.events</a></td><td>未执行</td><td>未执行</td></tr>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>新增查询截止/倒退和SDK交易日字段校验；真实交易日历、跨进程时钟与耐久恢复未完成。</p></td>
+<td class="evidence"><a href="../../tests/core_tests.cpp">core_tests.cpp · virtual_time_generations</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · time_overflow_and_bad_book_block</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · timeout_disconnect_and_clock_regression</a><hr><a href="#fixture-unknown_timeout.events">unknown_timeout.events</a></td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="mapped" data-group="S">
 <th scope="row">S11<small>恢复与运行边界</small></th>
 <td>相同记录回放两次<details><summary>预期结果与约束</summary><p>相同状态、订单意图和动作摘要；仿真随机性必须有固定种子或录制结果</p><small>L1；I08</small></details></td>

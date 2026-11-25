@@ -2,10 +2,11 @@
 
 个人期权组合套利项目，独立于 FICC 与 Great Wall。项目目录为 `D:/workspace/personal/option-combo-arb`，拥有独立 Git 仓库，不继承 FICC 的产品发布、命名或公司工作档案流程。
 
-已实现 P0 离线账本、P1 单组合仿真及 P3 账户级仿真扩展：ATM 五档竞争、多指数共享预占、超限减仓、跨交易日核对和平昨退出。P2 CTP 尚未实现；按用户要求先在仿真层开发 P3，不表示已完成策略的生产验收。生产接入、全部业务规则确认与性能优化仍待后续。
+已实现 P0 离线账本、P1 单组合仿真及 P3 账户级仿真扩展：ATM 五档竞争、多指数共享预占、超限减仓、跨交易日核对和平昨退出。P2已开始首个增量：CTP 6.7.7 Linux只读连接探针、回调队列与查询完整性检查；真实连接验收、报撤单和账本恢复尚未完成。按用户要求先在仿真层开发 P3，不表示已完成策略的生产验收。
 
 - [总体架构与实施计划](docs/design/README.md)
 - [当前架构与源码导读](docs/architecture.md)
+- [P2 CTP接入与只读验证命令](docs/p2-ctp.md)
 - [组合状态转换](docs/design/01-state-machine.md)
 - [最小内部接口](docs/design/02-internal-contracts.md)
 - [场景验收表](docs/design/03-acceptance-scenarios.md)
@@ -13,7 +14,7 @@
 - [原始策略方案](docs/design/sources/strategy-v0.2.md)
 - [工作记录](docs/task-memos/INDEX.md)
 
-下一步补 P2 CTP 功能接入，并确认 D01—D08 的生产口径。原验收表 57 个场景的覆盖范围见[阶段覆盖](docs/design/03-acceptance-scenarios.md#p3仿真覆盖2026-11-23)。P1/P3 使用明确标注的仿真政策；真实柜台端到端验收及性能测量均未完成。
+下一步确认账户环境并验收P2真实只读链路，继续实现报撤单、真实对账恢复，并确认 D01—D08 的生产口径。原验收表 57 个场景的覆盖范围见[阶段覆盖](docs/design/03-acceptance-scenarios.md#p3仿真覆盖2026-11-23)。P1/P3 使用明确标注的仿真政策；真实柜台端到端验收及性能测量均未完成。
 
 ## Ubuntu 构建与运行
 
