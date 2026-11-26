@@ -110,7 +110,7 @@ TEMPLATE = '''<!doctype html>
 </style><main>
 <h1>期权组合套利 · 测试覆盖矩阵</h1>
 <p>{{TOTAL}} 个验收场景 · {{FIXTURES}} 份可运行事件脚本 · L1离线 / L2 CTP / L3生产独立记录</p>
-<div class="notice"><strong>这是证据与缺口地图，不是测试通过率。</strong>“已有L1检查”表示已关联可执行检查；“局部检查”明确列出剩余条件。最新运行结果请看 CTest 日志。2026-11-26真实连接尝试在登录前失败，<a href="../p2-ctp.md">详见连接证据</a>；L2业务场景和L3均未执行。模拟成交、持仓核对和资金输入不能替代真实接口验收。原57条也不是全部可能场景的穷举。</div>
+<div class="notice"><strong>这是证据与缺口地图，不是测试通过率。</strong>“已有L1检查”表示已关联可执行检查；“局部检查”明确列出剩余条件。最新运行结果请看 CTest 日志。2026-11-26热点复查已完成双通道连接及独立行情登录，完整查询与报价仍未完成，<a href="../p2-ctp.md">详见连接证据</a>。新增Q11—Q15覆盖<a href="../market-data.md">高频Level-2行情契约</a>；这里的数据Level-2与验收层次L2不同。真实Level-2数据、L2业务场景和L3均未验收。模拟成交、持仓核对和资金输入不能替代真实接口验收；矩阵不是全部可能场景的穷举。</div>
 <div class="metrics">{{SUMMARY}}</div>
 <p><a href="../design/03-acceptance-scenarios.md">验收基线与业务规则</a> · <a href="../../tests/coverage.json">结构化证据映射</a> · <a href="#scripts">查看每份脚本的目的</a></p>
 <section aria-label="覆盖筛选"><div class="filters">

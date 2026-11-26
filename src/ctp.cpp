@@ -172,6 +172,8 @@ std::optional<Book> book(const CThostFtdcDepthMarketDataField& row, const Instru
     const std::array bid_sizes{row.BidVolume1, row.BidVolume2, row.BidVolume3, row.BidVolume4, row.BidVolume5};
     const std::array ask_sizes{row.AskVolume1, row.AskVolume2, row.AskVolume3, row.AskVolume4, row.AskVolume5};
     Book result{};
+    // 标准CTP结构具有五档字段，不代表当前账户订阅了已验证的高频Level-2服务。
+    // 保留默认Unknown；不得在此手填能力以通过策略门禁。
     result.instrument = contract.spec.instrument;
     result.sequence = sequence;
     result.clock_epoch = epoch;

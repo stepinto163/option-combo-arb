@@ -39,6 +39,7 @@ P3SyntheticProfile synthetic_p3_v1() {
         config.spec.contracts[1] = {{static_cast<InstrumentId>(1000 + index * 2), 10, 1, 100, 1}, ContractKind::Call, underlying, 20261218, strike, 1, 100000};
         config.spec.contracts[2] = {{static_cast<InstrumentId>(1001 + index * 2), 10, 1, 100, 1}, ContractKind::Put, underlying, 20261218, strike, 1, 100000};
         config.quotes = {10'000'000'000, 100'000'000, 1'000'000, 1000};
+        config.quotes.market_data_mode = MarketDataMode::OfflineSimulation;
         auto& execution = config.execution;
         execution.acknowledgement = SimulationChoice::ExplicitSimulationOnly;
         execution.limit_policy = LimitPolicy::TopOfBookOnly;

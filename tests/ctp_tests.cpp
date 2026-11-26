@@ -150,10 +150,60 @@ void quote_mapping_has_no_fabricated_precision() {
     CHECK(result->bid_count == 1 && result->ask_count == 1);
     CHECK(result->clock_epoch == 1 && result->received_ns == 123);
     CHECK(!result->continuous);
+    CHECK(result->feed.service == FeedService::Unknown);
+    CHECK(!result->feed.verified && result->feed.publication_interval_ns == 0);
+    CHECK(result->feed.source_id == 0 && result->feed.session_id == 0);
     CHECK(result->resolution_ns == std::numeric_limits<std::uint64_t>::max());
     auto later = row;
     later.UpdateMillisec = 600;
     CHECK(book(later, contract, 20261125, 1, 2, 124)->exchange_ns - result->exchange_ns == 100'000'000);
+}
+
+void five_levels_and_fast_callbacks_do_not_certify_level2() {
+    const auto contract = *instrument(future(), 1);
+    auto row = quote();
+    row.BidPrice2 = 3999.8;
+    row.BidPrice3 = 3999.6;
+    row.BidPrice4 = 3999.4;
+    row.BidPrice5 = 3999.2;
+    row.AskPrice2 = 4000.4;
+    row.AskPrice3 = 4000.6;
+    row.AskPrice4 = 4000.8;
+    row.AskPrice5 = 4001.0;
+    row.BidVolume2 = 2;
+    row.BidVolume3 = 2;
+    row.BidVolume4 = 2;
+    row.BidVolume5 = 2;
+    row.AskVolume2 = 2;
+    row.AskVolume3 = 2;
+    row.AskVolume4 = 2;
+    row.AskVolume5 = 2;
+    const auto normalized = book(row, contract, 20261125, 1, 1, 123);
+    CHECK(normalized && normalized->bid_count == 5 && normalized->ask_count == 5);
+    CHECK(normalized->feed.service == FeedService::Unknown && !normalized->feed.verified);
+    auto queue = std::make_unique<Queue>();
+    MarketCallbacks callbacks(*queue);
+    callbacks.OnFrontConnected();
+    CHECK(queue->pop()->kind == EventKind::Connected);
+    // 只做两个回调的顺序/复制功能检查，不是吞吐或延迟压测。
+    row.UpdateMillisec = 500;
+    callbacks.OnRtnDepthMarketData(&row);
+    row.UpdateMillisec = 501;
+    row.BidVolume1 = 7;
+    callbacks.OnRtnDepthMarketData(&row);
+    row.BidVolume1 = 99;
+    for (int index = 0; index < 2; ++index) {
+        const auto event = queue->pop();
+        CHECK(event && event->kind == EventKind::Quote);
+        const auto& payload = std::get<CThostFtdcDepthMarketDataField>(event->payload);
+        CHECK(payload.UpdateMillisec == 500 + index);
+        if (index == 1) {
+            CHECK(payload.BidVolume1 == 7);
+        }
+        const auto converted = book(payload, contract, 20261125, 1, index + 1, 123 + index);
+        CHECK(converted && !converted->feed.verified && converted->feed.publication_interval_ns == 0);
+    }
+    CHECK(queue->empty() && queue->dropped() == 0);
 }
 
 void invalid_market_values_are_rejected() {
@@ -230,6 +280,7 @@ int main() {
         {"exact_identity_and_contract_metadata", exact_identity_and_contract_metadata},
         {"mismatched_combo_is_rejected", mismatched_combo_is_rejected},
         {"quote_mapping_has_no_fabricated_precision", quote_mapping_has_no_fabricated_precision},
+        {"five_levels_and_fast_callbacks_do_not_certify_level2", five_levels_and_fast_callbacks_do_not_certify_level2},
         {"invalid_market_values_are_rejected", invalid_market_values_are_rejected},
         {"callback_queue_overflow_is_observable", callback_queue_overflow_is_observable},
         {"query_account_day_and_currency_scope", query_account_day_and_currency_scope}

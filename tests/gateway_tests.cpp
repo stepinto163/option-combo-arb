@@ -49,6 +49,7 @@ void live_monitor_formula_and_no_execution() {
     CHECK(report.find("4000.0000 + 110.0000 - 100.0000 - 4005.0000 = 5.0000 points; compare >= 5 -> MET") != std::string::npos);
     CHECK(report.find("4004.0000 - 4000.0000 - 111.0000 + 99.0000 = -8.0000") != std::string::npos);
     CHECK(report.find("orders_sent=0 fills_assumed=0") != std::string::npos);
+    CHECK(report.find("level2_eligibility=not_evaluated") != std::string::npos);
     CHECK(report.find("timestamp_precision=unverified") != std::string::npos);
     auto changed = monitor_book(0);
     changed.sequence = 4;

@@ -27,6 +27,11 @@ const char* name(QuoteIssue issue) {
     case QuoteIssue::Timestamp: return "timestamp";
     case QuoteIssue::Insufficient: return "insufficient";
     case QuoteIssue::NeedsDepth: return "needs_depth";
+    case QuoteIssue::FeedUnverified: return "feed_unverified";
+    case QuoteIssue::FeedMismatch: return "feed_mismatch";
+    case QuoteIssue::Level2Required: return "level2_required";
+    case QuoteIssue::Frequency: return "feed_frequency";
+    case QuoteIssue::IncompleteFeed: return "feed_incomplete";
     }
     throw std::logic_error("无效行情原因");
 }
@@ -36,7 +41,9 @@ QuoteCalculator::QuoteCalculator(ComboSpec spec, QuotePolicy policy) : spec_(spe
     if (spec.target[0] != 1 || spec.target[1] < 1 || spec.target[1] > 10 || spec.target[1] != spec.target[2] ||
         spec.trading_day == 0 || spec.clock_epoch == 0 || future.spec.price_scale == 0 ||
         future.spec.price_scale > 1'000'000 || policy.freshness_ns == 0 || policy.max_exchange_skew_ns == 0 ||
-        policy.max_timestamp_resolution_ns == 0 || policy.max_spread <= 0 || policy.max_spread > max_price) {
+        policy.max_timestamp_resolution_ns == 0 || policy.max_spread <= 0 || policy.max_spread > max_price ||
+        (policy.market_data_mode != MarketDataMode::RequireLevel2 &&
+         policy.market_data_mode != MarketDataMode::OfflineSimulation)) {
         throw std::invalid_argument("组合数量、价格尺度或行情策略配置无效");
     }
     for (std::size_t leg = 0; leg < leg_count; ++leg) {
@@ -119,6 +126,27 @@ QuoteIssue QuoteCalculator::health(std::size_t leg, MonoNs now) const {
         return QuoteIssue::Missing;
     }
     const auto& book = books_[leg];
+    if (policy_.market_data_mode == MarketDataMode::RequireLevel2) {
+        if (!book.feed.verified || book.feed.source_id == 0 || book.feed.session_id == 0 ||
+            book.feed.service == FeedService::Unknown || policy_.feeds[leg].source_id == 0 ||
+            policy_.feeds[leg].session_id == 0) {
+            return QuoteIssue::FeedUnverified;
+        }
+        if (book.feed.source_id != policy_.feeds[leg].source_id ||
+            book.feed.session_id != policy_.feeds[leg].session_id) {
+            return QuoteIssue::FeedMismatch;
+        }
+        if (book.feed.service != FeedService::Level2) {
+            return QuoteIssue::Level2Required;
+        }
+        if (policy_.max_publication_interval_ns == 0 || book.feed.publication_interval_ns == 0 ||
+            book.feed.publication_interval_ns > policy_.max_publication_interval_ns) {
+            return QuoteIssue::Frequency;
+        }
+        if (!book.feed.complete_snapshot || book.feed.loss_detected) {
+            return QuoteIssue::IncompleteFeed;
+        }
+    }
     if (!valid_book(leg, book)) {
         return QuoteIssue::Invalid;
     }

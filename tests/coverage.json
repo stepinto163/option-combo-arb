@@ -1,4 +1,9 @@
 {
+  "Q11": {"checks": ["tests/p1_tests.cpp#level2_capabilities_fail_closed", "tests/ctp_tests.cpp#five_levels_and_fast_callbacks_do_not_certify_level2"], "fixtures": [], "gap": "已验证默认严格门禁；真实Level-2订阅权限、来源及适配器端到端尚未验证。"},
+  "Q12": {"checks": ["tests/p1_tests.cpp#level2_capabilities_fail_closed", "tests/p1_tests.cpp#level2_publication_intervals_are_configurable", "tests/p1_tests.cpp#level2_timing_and_depth_are_independent"], "fixtures": [], "gap": "已按用户确认验证250ms/500ms可配置；真实订阅的发布周期及时间精度证据尚未核实。"},
+  "Q13": {"checks": ["tests/p1_tests.cpp#level2_timing_and_depth_are_independent"], "fixtures": [], "gap": "仅人工完整盘口；真实深度覆盖及稀疏盘口来源证明尚未验。"},
+  "Q14": {"checks": ["tests/p1_tests.cpp#level2_capabilities_fail_closed", "tests/p1_tests.cpp#level2_downgrade_invalidates_previous_prices", "tests/ctp_tests.cpp#callback_queue_overflow_is_observable"], "fixtures": [], "gap": "已验证能力降级和失效阻断；实际增量源缺口检测、快照恢复适配器尚未实现。"},
+  "Q15": {"checks": ["tests/p1_tests.cpp#level2_engine_uses_each_event_without_assumed_fills", "tests/ctp_tests.cpp#five_levels_and_fast_callbacks_do_not_certify_level2"], "fixtures": [], "gap": "仅逐事件功能测试，不证明真实高频服务、吞吐或微秒延迟。"},
   "Q01": {"checks": ["tests/p1_tests.cpp#directions_and_complete_cycle", "tests/p1_tests.cpp#opening_reservations_and_single_lock", "tests/gateway_tests.cpp#live_monitor_formula_and_no_execution"], "fixtures": ["p1/sell_synthetic.events"], "gap": ""},
   "Q02": {"checks": ["tests/p1_tests.cpp#directions_and_complete_cycle", "tests/gateway_tests.cpp#live_monitor_formula_and_no_execution"], "fixtures": ["p1/buy_synthetic.events"], "gap": ""},
   "Q03": {"checks": ["tests/p1_tests.cpp#signal_boundaries_and_weighting", "tests/p1_tests.cpp#no_signal_or_depth_no_orders"], "fixtures": [], "gap": ""},

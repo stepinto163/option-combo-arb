@@ -24,7 +24,7 @@ ComboSpec specification() {
     return spec;
 }
 
-QuotePolicy quote_policy() { return {1000, 100, 1, 1000}; }
+QuotePolicy quote_policy() { return {1000, 100, 1, 1000, MarketDataMode::OfflineSimulation, 0}; }
 
 ExecutionPolicy execution_policy() {
     ExecutionPolicy policy;
@@ -624,6 +624,177 @@ void zero_fill_exit_policy_and_close_timeout() {
     CHECK(test.engine.gate() == Gate::Recovering && test.engine.locked());
 }
 
+// 以下能力、时间和盘口均为人工夹具，只验证门禁，不冒充真实Level-2服务。
+QuotePolicy level2_policy() {
+    QuotePolicy policy{500'000'000, 100'000'000, 1'000'000, 1000};
+    policy.max_publication_interval_ns = 250'000'000;
+    policy.feeds.fill({7, 1});
+    return policy;
+}
+
+Book level2_book(std::size_t leg, MonoNs time = 1'000'000'000, std::uint64_t sequence = 1) {
+    const std::array<PriceUnits, 3> bids{40040, 1100, 990};
+    const std::array<PriceUnits, 3> asks{40050, 1110, 1000};
+    auto result = book(leg, bids[leg], asks[leg], time, sequence);
+    result.feed = {FeedService::Level2, 7, 1, true, 250'000'000, true, false};
+    result.resolution_ns = 1'000'000;
+    return result;
+}
+
+void level2_capabilities_fail_closed() {
+    // 价格始终达到开仓线；各项能力错误必须阻止信号，不能借旧价格继续。
+    const std::array expected{
+        QuoteIssue::FeedUnverified, QuoteIssue::Level2Required, QuoteIssue::FeedUnverified,
+        QuoteIssue::FeedUnverified, QuoteIssue::FeedMismatch, QuoteIssue::FeedMismatch,
+        QuoteIssue::Frequency, QuoteIssue::Frequency, QuoteIssue::IncompleteFeed,
+        QuoteIssue::IncompleteFeed, QuoteIssue::FeedUnverified, QuoteIssue::Frequency};
+    for (std::size_t failure = 0; failure < expected.size(); ++failure) {
+        auto policy = level2_policy();
+        auto bad = level2_book(1);
+        switch (failure) {
+        case 0: bad.feed = {}; break;
+        case 1: bad.feed.service = FeedService::Level1; break;
+        case 2: bad.feed.verified = false; break;
+        case 3: bad.feed.source_id = 0; break;
+        case 4: bad.feed.source_id = 8; break;
+        case 5: bad.feed.session_id = 2; break;
+        case 6: bad.feed.publication_interval_ns = 0; break;
+        case 7: bad.feed.publication_interval_ns = 250'000'001; break;
+        case 8: bad.feed.complete_snapshot = false; break;
+        case 9: bad.feed.loss_detected = true; break;
+        case 10: policy.feeds[1] = {}; break;
+        case 11: policy.max_publication_interval_ns = 0; break;
+        }
+        // 即使有真实形状的五档，Level-1或未知来源也不能成为Level-2。
+        bad.bid_count = book_depth;
+        bad.ask_count = book_depth;
+        for (std::size_t level = 0; level < book_depth; ++level) {
+            bad.bids[level] = {1100 - static_cast<PriceUnits>(level), 10};
+            bad.asks[level] = {1110 + static_cast<PriceUnits>(level), 10};
+        }
+        QuoteCalculator calculator(specification(), policy);
+        CHECK(calculator.accept(level2_book(0), 1'000'000'000) == Result::Applied);
+        CHECK(calculator.accept(bad, 1'000'000'000) == Result::Applied);
+        CHECK(calculator.accept(level2_book(2), 1'000'000'000) == Result::Applied);
+        CHECK(calculator.value(Direction::SellSynthetic, 1'000'000'000).issue == expected[failure]);
+        CHECK(calculator.value(Direction::BuySynthetic, 1'000'000'000).issue == expected[failure]);
+        Prices limits{};
+        CHECK(calculator.execution_prices(QuoteCalculator::sides(Direction::BuySynthetic),
+                                           {0, 3, 0}, 1'000'000'000, limits) == expected[failure]);
+    }
+    CHECK(QuotePolicy{}.market_data_mode == MarketDataMode::RequireLevel2);
+}
+
+void level2_publication_intervals_are_configurable() {
+    for (const std::uint64_t limit : {250'000'000ULL, 500'000'000ULL}) {
+        auto policy = level2_policy();
+        policy.max_publication_interval_ns = limit;
+        QuoteCalculator calculator(specification(), policy);
+        for (std::size_t leg = 0; leg < leg_count; ++leg) {
+            auto input = level2_book(leg);
+            input.feed.publication_interval_ns = limit;
+            CHECK(calculator.accept(input, input.received_ns) == Result::Applied);
+        }
+        CHECK(calculator.value(Direction::SellSynthetic, 1'000'000'000).issue == QuoteIssue::None);
+        auto call = level2_book(1, 1'100'000'001, 2);
+        call.feed.publication_interval_ns = limit;
+        CHECK(calculator.accept(call, call.received_ns) == Result::Applied);
+        // 允许500ms发布，不代表允许三腿相差500ms。
+        CHECK(calculator.value(Direction::SellSynthetic, call.received_ns).issue == QuoteIssue::Timestamp);
+        call = level2_book(1, 1'100'000'001, 3);
+        call.feed.publication_interval_ns = limit + 1;
+        CHECK(calculator.accept(call, call.received_ns) == Result::Applied);
+        CHECK(calculator.value(Direction::SellSynthetic, call.received_ns).issue == QuoteIssue::Frequency);
+    }
+    QuoteCalculator stricter(specification(), level2_policy());
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        auto input = level2_book(leg);
+        input.feed.publication_interval_ns = 500'000'000;
+        CHECK(stricter.accept(input, input.received_ns) == Result::Applied);
+    }
+    CHECK(stricter.value(Direction::SellSynthetic, 1'000'000'000).issue == QuoteIssue::Frequency);
+}
+
+void level2_timing_and_depth_are_independent() {
+    QuoteCalculator calculator(specification(), level2_policy());
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        CHECK(calculator.accept(level2_book(leg), 1'000'000'000) == Result::Applied);
+    }
+    // 深度服务可以在稀疏盘口时只有一档；必须保留真实数量，不补造空档。
+    CHECK(calculator.value(Direction::SellSynthetic, 1'000'000'000).issue == QuoteIssue::None);
+    auto call = level2_book(1, 1'100'000'000, 2);
+    CHECK(calculator.accept(call, call.received_ns) == Result::Applied);
+    CHECK(calculator.value(Direction::SellSynthetic, call.received_ns).issue == QuoteIssue::None);
+    call = level2_book(1, 1'100'000'001, 3);
+    CHECK(calculator.accept(call, call.received_ns) == Result::Applied);
+    CHECK(calculator.value(Direction::SellSynthetic, call.received_ns).issue == QuoteIssue::Timestamp);
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        CHECK(calculator.accept(level2_book(leg, 1'200'000'000, 4), 1'200'000'000) == Result::Applied);
+    }
+    CHECK(calculator.value(Direction::SellSynthetic, 1'700'000'001).issue == QuoteIssue::Stale);
+    call = level2_book(1, 1'200'000'000, 5);
+    call.resolution_ns = 1'000'001;
+    CHECK(calculator.accept(call, call.received_ns) == Result::Applied);
+    CHECK(calculator.value(Direction::SellSynthetic, call.received_ns).issue == QuoteIssue::Timestamp);
+    call = level2_book(1, 1'200'000'000, 6);
+    call.bids[0].quantity = 1;
+    call.bids[1] = {1090, 2};
+    call.bid_count = 2;
+    CHECK(calculator.accept(call, call.received_ns) == Result::Applied);
+    const auto valuation = calculator.value(Direction::SellSynthetic, call.received_ns);
+    CHECK(valuation.issue == QuoteIssue::None && !valuation.top_sufficient);
+    CHECK(valuation.line.numerator == 130 && valuation.line.denominator == 3);
+    CHECK(!valuation.line.at_least(50));
+    call.sequence = 7;
+    call.bid_count = 1;
+    CHECK(calculator.accept(call, call.received_ns) == Result::Applied);
+    CHECK(calculator.value(Direction::SellSynthetic, call.received_ns).issue == QuoteIssue::Insufficient);
+}
+
+void level2_downgrade_invalidates_previous_prices() {
+    QuoteCalculator calculator(specification(), level2_policy());
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        CHECK(calculator.accept(level2_book(leg), 1'000'000'000) == Result::Applied);
+    }
+    auto call = level2_book(1, 1'000'100'000, 2);
+    call.feed.service = FeedService::Level1;
+    CHECK(calculator.accept(call, call.received_ns) == Result::Applied);
+    CHECK(calculator.value(Direction::SellSynthetic, call.received_ns).issue == QuoteIssue::Level2Required);
+    CHECK(calculator.accept(level2_book(1), call.received_ns) == Result::Stale);
+    CHECK(calculator.value(Direction::SellSynthetic, call.received_ns).issue == QuoteIssue::Level2Required);
+    call = level2_book(1, 1'000'200'000, 3);
+    call.feed.loss_detected = true;
+    CHECK(calculator.accept(call, call.received_ns) == Result::Applied);
+    CHECK(calculator.value(Direction::SellSynthetic, call.received_ns).issue == QuoteIssue::IncompleteFeed);
+    call = level2_book(1, 1'000'300'000, 4);
+    CHECK(calculator.accept(call, call.received_ns) == Result::Applied);
+    CHECK(calculator.value(Direction::SellSynthetic, call.received_ns).issue == QuoteIssue::None);
+}
+
+void level2_engine_uses_each_event_without_assumed_fills() {
+    TestPort port;
+    ComboEngine engine(specification(), level2_policy(), execution_policy(), 1, 10, port);
+    engine.on_risk(true, 0);
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        auto input = level2_book(leg);
+        if (leg == 1) {
+            input.feed.service = FeedService::Level1;
+        }
+        CHECK(engine.on_book(input, input.received_ns) == Result::Applied);
+    }
+    CHECK(port.orders.empty() && engine.state() == ComboState::Idle);
+    auto call = level2_book(1, 1'000'100'000, 2);
+    call.bids[0].price = 1099;
+    CHECK(engine.on_book(call, call.received_ns) == Result::Applied);
+    CHECK(port.orders.empty());
+    call = level2_book(1, 1'000'200'000, 3);
+    CHECK(engine.on_book(call, call.received_ns) == Result::Applied);
+    CHECK(port.orders.size() == 3 && engine.state() == ComboState::Opening);
+    CHECK(engine.positions() == Quantities({0, 0, 0}));
+    CHECK(engine.reservations(false) == Quantities({1, 3, 3}));
+    CHECK(engine.quotes().vector() == QuoteVector({1, 3, 1}));
+}
+
 void time_overflow_and_bad_book_block() {
     Harness test;
     bool rejected = false;
@@ -641,6 +812,11 @@ void time_overflow_and_bad_book_block() {
 
 int main() {
     const std::vector<std::pair<const char*, std::function<void()>>> tests{
+        {"Q11 Q12 Q14 Level-2 capability gates", level2_capabilities_fail_closed},
+        {"Q12 configurable 250ms and 500ms publication", level2_publication_intervals_are_configurable},
+        {"Q12 Q13 independent timing and depth", level2_timing_and_depth_are_independent},
+        {"Q14 downgrade and loss invalidate old prices", level2_downgrade_invalidates_previous_prices},
+        {"Q15 every event drives orders without fills", level2_engine_uses_each_event_without_assumed_fills},
         {"Q01 Q02 O02 complete cycles both directions", directions_and_complete_cycle},
         {"Q03 Q04 Q05 rational weighting", signal_boundaries_and_weighting},
         {"Q06 Q07 Q09 quote health", quote_health_and_timestamp_boundaries},

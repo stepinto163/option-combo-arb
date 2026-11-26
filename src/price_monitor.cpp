@@ -84,6 +84,7 @@ void PriceMonitor::print(std::ostream& output, MonoNs now) const {
     const double scale = instruments_[0].price_scale;
     output << "LIVE SIGNAL OBSERVATION updates=" << updates_ << " K=" << strike_ / scale
            << " target=1:" << option_quantity_ << ':' << option_quantity_ << "\n";
+    output << "  market_data_mode=observation_only level2_eligibility=not_evaluated\n";
     const std::array names{"FUTURE", "CALL", "PUT"};
     bool available = true;
     bool session_verified = true;

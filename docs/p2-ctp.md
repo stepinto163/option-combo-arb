@@ -6,6 +6,8 @@
 
 ## 连续观察日志与本次连接结果
 
+后续更正：同日用户切换热点后，主/备双通道均已connected，独立Windows行情登录成功（code=0）；Linux探针因服务返回登录request_id=0而要求1001被阻断。不是仍然登录前4097，也不是完整链路通过；[复查记录](task-memos/2026-11-26.md#切换手机热点后的ctp只读复查)保留前后证据。本次行情需求更新增加[Level-2严格门禁](market-data.md)，支持配置250ms/500ms周期，不改变这里的只读观察功能或关联规则，CTP盘口能力仍为未知。
+
 新增`--watch-read-only`，进程运行至60秒，每秒打印一次最新盘口采样、K、乘数配比、双方向按数量加权的公式及`>=5`比较。`PriceMonitor`与`QuoteCalculator`共用`parity_line_from_costs`整数公式，观察器没有TradingPort，不生成订单、持仓或假成交。缺价格、最新输入无效、乱序或接收年龄超过5秒时不计算价差；深度不足不补零，多档才能凑足时显示买卖一不足。显示采样不是逐tick信号归档，也不保证保留采样间的短暂机会。
 
 即使价差达到5点，输出仍为`ACTION=OBSERVE_ONLY orders_sent=0 fills_assumed=0`。CTP连续交易状态、时间精度和账本对账尚未验证，原ComboEngine/PortfolioEngine没有在真实账户上启动。此模式用于观察实时报价如何改变策略公式，不能声称已经触发或成交一组三腿。

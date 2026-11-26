@@ -7,6 +7,7 @@
 - [总体架构与实施计划](docs/design/README.md)
 - [当前架构与源码导读](docs/architecture.md)
 - [P2 CTP接入与只读验证命令](docs/p2-ctp.md)
+- [高频Level-2行情输入契约与验证范围](docs/market-data.md)
 - [组合状态转换](docs/design/01-state-machine.md)
 - [最小内部接口](docs/design/02-internal-contracts.md)
 - [场景验收表](docs/design/03-acceptance-scenarios.md)
@@ -16,7 +17,7 @@
 
 下一步确认账户环境并验收P2真实只读链路，继续实现报撤单、真实对账恢复，并确认 D01—D08 的生产口径。原验收表 57 个场景的覆盖范围见[阶段覆盖](docs/design/03-acceptance-scenarios.md#p3仿真覆盖2026-11-23)。P1/P3 使用明确标注的仿真政策；真实柜台端到端验收及性能测量均未完成。
 
-2026-11-26已按用户要求尝试真实只读连接，Linux主/备及独立Windows行情均在登录前报4097，未取得运行价格。新增`--watch-read-only`连续日志和6.7.11独立构建，可显示双向公式/5点比较/行情不可用原因，但不报单、不假设成交；[本次证据与运行命令](docs/p2-ctp.md#连续观察日志与本次连接结果)明确区分离线通过和真实链路阻塞。
+2026-11-26热点复查：主/备双通道已连接，独立Windows行情登录成功；Linux探针被行情登录响应request_id=0与1001不匹配阻塞，仍未取得运行价格。行情核心新增默认严格Level-2门禁，核对来源/会话、发布周期、完整性及既有时间规则；生产周期未确认时不放行。P1/P3显式保留离线模拟，不代表真实Level-2。新增Q11—Q15，当前矩阵62条；[行情契约](docs/market-data.md)列明真实数据和端到端未验范围。
 
 ## Ubuntu 构建与运行
 
@@ -31,7 +32,7 @@ cd /mnt/d/workspace/personal/option-combo-arb
 ./build/linux/option_arb_sim tests/fixtures/p1/repair_then_exit.events
 ```
 
-覆盖全局请直接用浏览器打开[测试覆盖矩阵](docs/testing/coverage.html)：按模块、覆盖状态或关键字筛选57条验收场景，展开预期、查看具名测试/脚本及剩余缺口。页面另列10份脚本的目的，来源与控制台完全一致。L1检查存在、L1局部检查、尚未实现分开显示；L2 CTP/L3生产均未执行，页面不声称最新运行通过率或全组合覆盖率。
+覆盖全局请直接用浏览器打开[测试覆盖矩阵](docs/testing/coverage.html)：按模块、覆盖状态或关键字筛选62条验收场景，展开预期、查看具名测试/脚本及剩余缺口。页面另列10份脚本的目的，来源与控制台完全一致。L1检查存在、L1局部检查、尚未实现分开显示；真实链路完整验收及L3仍未完成，页面不声称最新运行通过率或全组合覆盖率。
 
 维护时先在[验收基线](docs/design/03-acceptance-scenarios.md)新增规则/边界场景，再在`tests/coverage.json`关联证据或写明缺口，然后运行`python3 tools/render_test_matrix.py`更新页面。CTest的`coverage_matrix`检查基线编号是否遗漏、函数是否仍登记执行、脚本是否有关联且目的完整、生成页面是否过期。映射检查只防止登记漂移，不能自动证明业务断言充分；仍需人工复核方向、阶段、成交数量、回报顺序、行情和账户时段的风险组合。最新执行结果看CTest实际日志。
 

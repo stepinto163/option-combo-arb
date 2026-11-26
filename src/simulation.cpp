@@ -199,6 +199,7 @@ void simulate(std::istream& input, std::ostream& destination, ReportMode mode) {
                         throw std::invalid_argument("必须显式选择simulation_only top_only");
                     }
                     policy.acknowledgement = SimulationChoice::ExplicitSimulationOnly;
+                    quotes.market_data_mode = MarketDataMode::OfflineSimulation;
                     policy.limit_policy = LimitPolicy::TopOfBookOnly;
                     policy.version = reader.number<std::uint64_t>();
                     policy.open_threshold = reader.number<PriceUnits>();

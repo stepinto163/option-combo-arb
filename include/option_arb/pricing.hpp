@@ -30,11 +30,36 @@ struct ComboSpec {
     std::uint64_t clock_epoch{};
 };
 
+enum class MarketDataMode { RequireLevel2, OfflineSimulation };
+enum class FeedService { Unknown, Level1, Level2 };
+
+struct FeedIdentity {
+    std::uint64_t source_id{};
+    std::uint64_t session_id{};
+};
+
+// 由适配器依据已核实的服务契约提供；不能由档位数量或相邻回调间隔推断。
+// 这里只接收完整盘口；增量源必须先恢复为完整盘口，丢包期间标记不可用。
+struct FeedEvidence {
+    FeedService service{FeedService::Unknown};
+    std::uint64_t source_id{};
+    std::uint64_t session_id{};
+    bool verified{};
+    std::uint64_t publication_interval_ns{};
+    bool complete_snapshot{};
+    bool loss_detected{};
+};
+
 struct QuotePolicy {
     MonoNs freshness_ns{};
     std::uint64_t max_exchange_skew_ns{};
     std::uint64_t max_timestamp_resolution_ns{};
     PriceUnits max_spread{};
+    MarketDataMode market_data_mode{MarketDataMode::RequireLevel2};
+    // 0表示尚未确认，严格模式禁止使用行情；与三腿时间差、新鲜度分别配置。
+    std::uint64_t max_publication_interval_ns{};
+    // 启动时绑定各腿的已核实来源和会话；更换来源不能沿用旧盘口。
+    std::array<FeedIdentity, leg_count> feeds{};
 };
 
 struct Level {
@@ -55,6 +80,7 @@ struct Book {
     std::array<Level, book_depth> asks{};
     std::size_t bid_count{};
     std::size_t ask_count{};
+    FeedEvidence feed;
 };
 
 struct RationalLine {
@@ -67,7 +93,8 @@ struct RationalLine {
 RationalLine parity_line_from_costs(Direction direction, PriceUnits strike,
                                    Quantity option_quantity, const Prices& costs);
 
-enum class QuoteIssue { None, Missing, Invalid, Stale, Timestamp, Insufficient, NeedsDepth };
+enum class QuoteIssue { None, Missing, Invalid, Stale, Timestamp, Insufficient, NeedsDepth,
+                        FeedUnverified, FeedMismatch, Level2Required, Frequency, IncompleteFeed };
 const char* name(QuoteIssue issue);
 
 struct Valuation {
