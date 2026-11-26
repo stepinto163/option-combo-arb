@@ -1,14 +1,90 @@
 #include "option_arb/gateway.hpp"
+#include "option_arb/price_monitor.hpp"
 #include <functional>
 #include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <sstream>
 
 using namespace option_arb;
 #define CHECK(expression) do { if (!(expression)) { throw std::runtime_error(std::string("检查失败: ") + #expression); } } while (false)
 
 namespace {
+PriceMonitor monitor_fixture() {
+    return PriceMonitor({InstrumentSpec{1, 10, 1, 300, 1}, InstrumentSpec{2, 10, 1, 100, 1},
+        InstrumentSpec{3, 10, 1, 100, 1}}, 40000, 20261125);
+}
+
+Book monitor_book(std::size_t leg) {
+    Book book{};
+    book.instrument = static_cast<InstrumentId>(leg + 1);
+    book.sequence = leg + 1;
+    book.clock_epoch = 1;
+    book.received_ns = 100;
+    book.exchange_ns = 1000;
+    book.trading_day = 20261125;
+    book.resolution_ns = std::numeric_limits<std::uint64_t>::max();
+    book.bid_count = book.ask_count = 1;
+    const Prices bids{40040, 1100, 990};
+    const Prices asks{40050, 1110, 1000};
+    book.bids[0] = {bids[leg], leg == 0 ? 1 : 3};
+    book.asks[0] = {asks[leg], leg == 0 ? 1 : 3};
+    return book;
+}
+
+std::string monitor_report(PriceMonitor& monitor, MonoNs now = 100) {
+    std::ostringstream output;
+    monitor.print(output, now);
+    return output.str();
+}
+
+void live_monitor_formula_and_no_execution() {
+    auto monitor = monitor_fixture();
+    CHECK(monitor_report(monitor).find("WAITING_FOR_PRICE") != std::string::npos);
+    for (std::size_t leg = 0; leg < 3; ++leg) {
+        CHECK(monitor.accept(monitor_book(leg)) == Result::Applied);
+    }
+    auto report = monitor_report(monitor);
+    CHECK(report.find("4000.0000 + 110.0000 - 100.0000 - 4005.0000 = 5.0000 points; compare >= 5 -> MET") != std::string::npos);
+    CHECK(report.find("4004.0000 - 4000.0000 - 111.0000 + 99.0000 = -8.0000") != std::string::npos);
+    CHECK(report.find("orders_sent=0 fills_assumed=0") != std::string::npos);
+    CHECK(report.find("timestamp_precision=unverified") != std::string::npos);
+    auto changed = monitor_book(0);
+    changed.sequence = 4;
+    changed.bids[0].price = 40170;
+    changed.asks[0].price = 40180;
+    CHECK(monitor.accept(changed) == Result::Applied);
+    report = monitor_report(monitor);
+    CHECK(report.find("4017.0000 - 4000.0000 - 111.0000 + 99.0000 = 5.0000 points; compare >= 5 -> MET") != std::string::npos);
+}
+
+void live_monitor_stale_invalid_and_depth() {
+    auto monitor = monitor_fixture();
+    for (std::size_t leg = 0; leg < 3; ++leg) {
+        CHECK(monitor.accept(monitor_book(leg)) == Result::Applied);
+    }
+    CHECK(monitor_report(monitor, 5'000'000'101ULL).find("SPREAD_UNAVAILABLE") != std::string::npos);
+    monitor.invalidate(2);
+    CHECK(monitor_report(monitor).find("INVALID_LATEST_INPUT") != std::string::npos);
+    auto call = monitor_book(1);
+    call.sequence = 4;
+    call.bids[0].quantity = 1;
+    call.bids[1] = {1095, 2};
+    call.bid_count = 2;
+    CHECK(monitor.accept(call) == Result::Applied);
+    CHECK(monitor_report(monitor).find("4.6667 points; compare >= 5 -> NOT_MET; top_quantity=insufficient") != std::string::npos);
+    call.sequence = 5;
+    call.bid_count = 1;
+    CHECK(monitor.accept(call) == Result::Applied);
+    CHECK(monitor_report(monitor).find("SELL_SYNTHETIC INSUFFICIENT_DEPTH") != std::string::npos);
+    CHECK(monitor.accept(call) == Result::Stale);
+    CHECK(monitor_report(monitor).find("SPREAD_UNAVAILABLE") != std::string::npos);
+    call.sequence = 6;
+    call.bids[0].price = -1;
+    CHECK(monitor.accept(call) == Result::Invalid);
+}
+
 void queue_copies_and_latches_overflow() {
     CallbackQueue<int, 2> queue;
     int value = 10;
@@ -154,7 +230,9 @@ int main() {
         {"old_epoch_and_request_cannot_complete", old_epoch_and_request_cannot_complete},
         {"errors_wrong_day_and_wrong_kind_latch", errors_wrong_day_and_wrong_kind_latch},
         {"timeout_disconnect_and_clock_regression", timeout_disconnect_and_clock_regression},
-        {"single_owner_and_deadline_overflow", single_owner_and_deadline_overflow}
+        {"single_owner_and_deadline_overflow", single_owner_and_deadline_overflow},
+        {"live_monitor_formula_and_no_execution", live_monitor_formula_and_no_execution},
+        {"live_monitor_stale_invalid_and_depth", live_monitor_stale_invalid_and_depth}
     };
     for (const auto& [name, test] : tests) {
         try { test(); std::cout << "PASS " << name << '\n'; }

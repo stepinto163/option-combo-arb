@@ -1,4 +1,5 @@
 #include "option_arb/ctp.hpp"
+#include "option_arb/price_monitor.hpp"
 #include <chrono>
 #include <filesystem>
 #include <iostream>
@@ -30,15 +31,15 @@ void local_result(int code) {
 
 void report(const char* component, const char* state, MonoNs started, std::string_view detail = {}) {
     std::cout << "INFO service=option_arb_ctp_probe component=" << component << " state=" << state
-              << " mode=read-only implementation=CTP-6.7.7 target=configured-endpoint elapsed_ms="
+              << " mode=read-only implementation=CTP-" << OPTION_ARB_CTP_SDK_VERSION << " target=configured-endpoint elapsed_ms="
               << (monotonic_now() - started) / 1'000'000 << ' ' << detail << std::endl;
 }
 
 class Probe final {
 public:
-    Probe(Config config, std::array<std::string, 3> symbols)
+    Probe(Config config, std::array<std::string, 3> symbols, bool watch = false)
         : config_(std::move(config)), symbols_(std::move(symbols)), trader_callbacks_(trader_queue_),
-          market_callbacks_(market_queue_) {}
+          market_callbacks_(market_queue_), watch_(watch) {}
 
     int run() {
         const auto flow = std::filesystem::path("build/ctp-flow") / (std::to_string(getpid()) + "-" + std::to_string(started_));
@@ -72,6 +73,14 @@ public:
                 }
             }
             const auto now = monotonic_now();
+            if (watch_ && now - last_report_ >= second) {
+                last_report_ = now;
+                if (monitor_) {
+                    monitor_->print(std::cout, now);
+                } else {
+                    report("signal", "waiting_for_login_and_contracts", started_, "orders_sent=0");
+                }
+            }
             if (audit_) {
                 audit_->advance(now);
                 if (audit_->failed()) {
@@ -87,14 +96,24 @@ public:
                     std::all_of(subscription_acks_.begin(), subscription_acks_.end(), [](bool value) { return value; }) &&
                     std::all_of(last_books_.begin(), last_books_.end(), [now](MonoNs time) { return time != 0 && now - time < 5 * second; })) {
                     check_queues();
-                    report("observation", "complete", started_, "read_only=true reconciliation_verified=false trading_enabled=false");
-                    return 0;
+                    if (!observed_) {
+                        report("observation", "complete", started_, "read_only=true reconciliation_verified=false trading_enabled=false");
+                        observed_ = true;
+                    }
+                    if (!watch_) {
+                        return 0;
+                    }
                 }
                 if (audit_->dirty() && query_index_ == 7 && !audit_->pending()) {
                     throw std::runtime_error("查询期间收到实时订单或成交，账户观察非一致；禁止作为对账证明");
                 }
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        if (watch_ && observed_) {
+            check_queues();
+            report("signal", "watch_finished", started_, "orders_sent=0 fills_assumed=0 duration_seconds=60");
+            return 0;
         }
         throw std::runtime_error("60秒观察超时：连接、认证、查询或三腿新行情未完整到达");
     }
@@ -134,12 +153,19 @@ private:
             }
             return;
         }
+        if (event.kind == EventKind::Disconnected) {
+            throw std::runtime_error("CTP连接断开，channel=" + std::string(event.channel == Channel::Trader ? "trader" : "market") +
+                " stage=" + (epoch == 0 ? "before_session" : "session_established") +
+                " code=" + std::to_string(event.error));
+        }
         if (event.epoch != epoch || epoch == 0) {
             throw std::runtime_error("回调连接世代无效");
         }
         if (event.kind == EventKind::Disconnected || event.kind == EventKind::Error || event.error != 0) {
             // 不把SDK错误文本、账户或前置地址写入日志；保留可检索原始错误码。
-            throw std::runtime_error("CTP连接或响应失败，错误码=" + std::to_string(event.error));
+            throw std::runtime_error("CTP连接或响应失败，channel=" + std::string(event.channel == Channel::Trader ? "trader" : "market") +
+                " event=" + std::to_string(static_cast<int>(event.kind)) + " request=" + std::to_string(event.request_id) +
+                " code=" + std::to_string(event.error));
         }
         if (event.kind == EventKind::Authenticated) {
             if (authenticated_ || event.request_id != 1 || !event.last) {
@@ -210,6 +236,16 @@ private:
             if (!normalized) {
                 last_books_[slot] = 0;
                 ++invalid_quotes_;
+                if (monitor_) {
+                    monitor_->invalidate(instruments_[slot]->spec.instrument);
+                }
+                if (invalid_quotes_ == 1 || invalid_quotes_ % 100 == 0) {
+                    report("market", "quote_rejected", started_, "invalid_quotes=" + std::to_string(invalid_quotes_));
+                }
+                return;
+            }
+            if (monitor_ && monitor_->accept(*normalized) != Result::Applied) {
+                last_books_[slot] = 0;
                 return;
             }
             if (last_books_[slot] == 0) {
@@ -328,6 +364,8 @@ private:
             throw std::runtime_error("须依次提供同到期的期货/看涨/看跌，期权行权价相同");
         }
         std::array<char*, 3> symbols{symbols_[0].data(), symbols_[1].data(), symbols_[2].data()};
+        monitor_ = std::make_unique<PriceMonitor>(
+            std::array{instruments_[0]->spec, instruments_[1]->spec, instruments_[2]->spec}, instruments_[1]->strike, trading_day_);
         local_result(market_->SubscribeMarketData(symbols.data(), static_cast<int>(symbols.size())));
         subscribed_ = true;
         report("market", "subscription_requested", started_, "local_only=true");
@@ -355,6 +393,10 @@ private:
     int request_id_{2};
     bool authenticated_{};
     bool subscribed_{};
+    bool watch_{};
+    bool observed_{};
+    MonoNs last_report_{};
+    std::unique_ptr<PriceMonitor> monitor_;
     // 先停止SDK并等待回调线程退出，再销毁SPI和队列；异常路径也遵守此顺序。
     std::unique_ptr<CThostFtdcTraderApi, ReleaseApi<CThostFtdcTraderApi>> trader_;
     std::unique_ptr<CThostFtdcMdApi, ReleaseApi<CThostFtdcMdApi>> market_;
@@ -364,7 +406,12 @@ void usage() {
     std::cout << "CTP P2 READ-ONLY CONNECTION PROBE (no order/cancel/settlement-confirm calls)\n"
         << "  option_arb_ctp_probe --version\n"
         << "  option_arb_ctp_probe --check-config PATH\n"
-        << "  option_arb_ctp_probe --connect-read-only PATH simulation|live FUTURE CALL PUT\n"
+        << "  option_arb_ctp_probe --check-backup-config PATH\n"
+        << "  option_arb_ctp_probe --connect-read-only PATH simulation|live|unverified FUTURE CALL PUT\n"
+        << "  option_arb_ctp_probe --connect-backup-read-only PATH simulation|live|unverified FUTURE CALL PUT\n"
+        << "  option_arb_ctp_probe --watch-read-only PATH simulation|live|unverified FUTURE CALL PUT\n"
+        << "  option_arb_ctp_probe --watch-backup-read-only PATH simulation|live|unverified FUTURE CALL PUT\n"
+        << "Watch: 60 seconds, one-second display samples; indicative spreads, no execution or assumed fills.\n"
         << "Motivation: verify actual SDK login, query completion and three-leg market callbacks.\n"
         << "Success is an observation, not strategy reconciliation or trading acceptance.\n";
 }
@@ -382,19 +429,22 @@ int main(int argc, char** argv) {
             usage();
             return 0;
         }
-        if (argc == 3 && std::string_view(argv[1]) == "--check-config") {
-            static_cast<void>(read_config(argv[2]));
+        if (argc == 3 && (std::string_view(argv[1]) == "--check-config" || std::string_view(argv[1]) == "--check-backup-config")) {
+            static_cast<void>(read_config(argv[2], std::string_view(argv[1]) == "--check-backup-config"));
             std::cout << "CONFIG VALID | connection_not_attempted | account_environment_unverified | trading_disabled\n";
             return 0;
         }
-        if (argc != 7 || std::string_view(argv[1]) != "--connect-read-only" ||
-            (std::string_view(argv[3]) != "simulation" && std::string_view(argv[3]) != "live")) {
+        const bool watch = argc > 1 && (std::string_view(argv[1]) == "--watch-read-only" || std::string_view(argv[1]) == "--watch-backup-read-only");
+        const bool backup = argc > 1 && (std::string_view(argv[1]) == "--connect-backup-read-only" || std::string_view(argv[1]) == "--watch-backup-read-only");
+        if (argc != 7 || (std::string_view(argv[1]) != "--connect-read-only" && !backup && !watch) ||
+            (std::string_view(argv[3]) != "simulation" && std::string_view(argv[3]) != "live" && std::string_view(argv[3]) != "unverified")) {
             usage();
             return 2;
         }
-        if (!std::string_view(CThostFtdcTraderApi::GetApiVersion()).starts_with("v6.7.7_") ||
-            !std::string_view(CThostFtdcMdApi::GetApiVersion()).starts_with("v6.7.7_")) {
-            throw std::runtime_error("此探针只验证过6.7.7 SDK；其他版本需独立编译与契约验证");
+        const std::string expected_version = "v" OPTION_ARB_CTP_SDK_VERSION "_";
+        if (!std::string_view(CThostFtdcTraderApi::GetApiVersion()).starts_with(expected_version) ||
+            !std::string_view(CThostFtdcMdApi::GetApiVersion()).starts_with(expected_version)) {
+            throw std::runtime_error("实际动态库与构建选择的SDK版本不匹配");
         }
         std::array<std::string, 3> symbols{argv[4], argv[5], argv[6]};
         for (const auto& symbol : symbols) {
@@ -407,8 +457,8 @@ int main(int argc, char** argv) {
             throw std::invalid_argument("三个合约不能重复");
         }
         std::cout << "CTP P2 READ-ONLY PROBE | declared_account_environment=" << argv[3]
-                  << " | trading_enabled=false\n" << std::flush;
-        auto probe = std::make_unique<Probe>(read_config(argv[2]), std::move(symbols));
+                  << " | endpoint_set=" << (backup ? "backup" : "primary") << " | trading_enabled=false\n" << std::flush;
+        auto probe = std::make_unique<Probe>(read_config(argv[2], backup), std::move(symbols), watch);
         return probe->run();
     } catch (const std::exception& error) {
         std::cerr << "ERROR service=option_arb_ctp_probe state=failed trading_enabled=false reason=" << error.what() << '\n';

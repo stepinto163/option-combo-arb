@@ -238,14 +238,16 @@ bool valid_front(std::string_view front) {
 }
 }
 
-Config read_config(const std::string& path) {
+Config read_config(const std::string& path, bool use_backup) {
     std::ifstream input(path);
     if (!input) {
         throw std::runtime_error("无法读取CTP连接配置");
     }
     std::map<std::string, std::string> values;
+    const std::string trader_key = use_backup ? "CTP_TD_BACKUP" : "CTP_TD_FRONT";
+    const std::string market_key = use_backup ? "CTP_MD_BACKUP" : "CTP_MD_FRONT";
     const std::array<std::string_view, 8> allowed{"CTP_USER", "CTP_PASSWORD", "CTP_BROKER_ID", "CTP_APPID",
-        "CTP_AUTHCODE", "CTP_TD_FRONT", "CTP_MD_FRONT", "CTP_PRODUCTION_MODE"};
+        "CTP_AUTHCODE", trader_key, market_key, "CTP_PRODUCTION_MODE"};
     std::string line;
     std::size_t total{};
     while (std::getline(input, line)) {
@@ -263,7 +265,7 @@ Config read_config(const std::string& path) {
         }
         const auto key = trim(line.substr(0, equal));
         if (std::find(allowed.begin(), allowed.end(), key) == allowed.end()) {
-            continue; // 不读取策略、通知、备用或另一套账户配置，也不执行外部文件。
+            continue; // 仅读取本次选择的连接字段，不读取策略、通知或另一套账户，也不执行外部文件。
         }
         auto value = trim(line.substr(equal + 1));
         if (!value.empty() && (value.front() == '\'' || value.front() == '"')) {
@@ -280,10 +282,10 @@ Config read_config(const std::string& path) {
         throw std::runtime_error("连接配置读取失败或缺少必需字段");
     }
     if (values.at("CTP_PRODUCTION_MODE") != "true" && values.at("CTP_PRODUCTION_MODE") != "True" && values.at("CTP_PRODUCTION_MODE") != "1") {
-        throw std::runtime_error("当前6.7.7生产版SDK不支持评测版前置；此模式不代表账户为实盘");
+        throw std::runtime_error("当前探针只启用生产模式SDK，评测模式未验收；此模式不代表账户为实盘");
     }
     Config result{values.at("CTP_USER"), values.at("CTP_PASSWORD"), values.at("CTP_BROKER_ID"),
-        values.at("CTP_APPID"), values.at("CTP_AUTHCODE"), values.at("CTP_TD_FRONT"), values.at("CTP_MD_FRONT")};
+        values.at("CTP_APPID"), values.at("CTP_AUTHCODE"), values.at(trader_key), values.at(market_key)};
     CThostFtdcReqUserLoginField login{};
     CThostFtdcReqAuthenticateField auth{};
     assign(login.UserID, result.user);

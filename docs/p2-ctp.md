@@ -2,6 +2,47 @@
 
 2026-11-25：已增加可编译的CTP 6.7.7 Linux只读探针及离线契约检查。**P2整体未完成，真实柜台端到端尚未验收。** 本增量不将真实账户送入P1/P3的仿真执行政策，也不把查询完成解释为账本一致。
 
+2026-11-26更新：用户明确要求使用已提供账户连接并观察运行价格。已实际尝试Linux 6.7.7主/备前置、Linux 6.7.11主前置及独立Windows 6.7.11纯行情连接；均在登录前出现4097，尚未取得实时行情。新增下文的连续观察日志、显式备用前置和6.7.11独立构建；不是完整策略执行或实时验收成功。
+
+## 连续观察日志与本次连接结果
+
+新增`--watch-read-only`，进程运行至60秒，每秒打印一次最新盘口采样、K、乘数配比、双方向按数量加权的公式及`>=5`比较。`PriceMonitor`与`QuoteCalculator`共用`parity_line_from_costs`整数公式，观察器没有TradingPort，不生成订单、持仓或假成交。缺价格、最新输入无效、乱序或接收年龄超过5秒时不计算价差；深度不足不补零，多档才能凑足时显示买卖一不足。显示采样不是逐tick信号归档，也不保证保留采样间的短暂机会。
+
+即使价差达到5点，输出仍为`ACTION=OBSERVE_ONLY orders_sent=0 fills_assumed=0`。CTP连续交易状态、时间精度和账本对账尚未验证，原ComboEngine/PortfolioEngine没有在真实账户上启动。此模式用于观察实时报价如何改变策略公式，不能声称已经触发或成交一组三腿。
+
+本次真实运行日志存于本机忽略目录`build/live-observation/`：
+
+| 日志文件 | 已观察结果 |
+| --- | --- |
+| `2026-11-26-connection.log` | Linux 6.7.7主前置，SDK报4097；初版错误处理将首次连接前断开误报为世代无效 |
+| `2026-11-26-backup.log` | 修正诊断后，Linux 6.7.7备用前置显示`stage=before_session code=4097` |
+| `2026-11-26-sdk6711.log` | Linux 6.7.11主前置仍在登录前4097，没有价格输入 |
+| `2026-11-26-windows-md.log` | 独立Windows openctp-ctp 6.7.11.0纯行情连接同样4097；未运行外部演示代码 |
+| `2026-11-26-windows-evaluation-mode.log` | 仅在隔离诊断进程显式改用SDK评测模式，仍在登录前4097；没有改账户文件或生产默认模式 |
+
+SDK头文件把4097（0x1001）定义为网络读失败。Windows和WSL对所配置端口的短时TCP连接均成功；这不证明CTP握手成功。当前证据只能排除“仅旧SDK”或“仅WSL”的解释，不能确定根因为柜台、端点、API模式、网络策略或其他配置。没有到达认证/登录步骤，不能据此判定密码或授权码错误。所有运行均有限时且无订单操作。
+
+用户随后指向旧演示的可运行声明。仅检查其接入依赖/创建API调用和历史连接日志，未采用计算、策略或执行代码。历史日志记录2026-11-12和11-17的纯行情登录成功，并订阅当时的IM2611/MO2611；不是今天的连接证明，不把过期合约当本次输入。连接资料注释将`CTP_USER`标为仿真/开发账号，实盘凭据单独保留；本轮只使用前者。
+
+6.7.11 SDK取自[VeighNa发布仓库的固定提交](https://github.com/vnpy/vnpy_ctp/tree/1be9bfb5292208e5c258cc769c90be4abe83f9a9/vnpy_ctp/api)，只取供应商四个头文件和两个so，不取框架/策略代码。此来源是第三方SDK分发，不冒称上期技术直接下载。`tools/fetch_ctp_6711_sdk.py`固定来源与六个SHA256；原6.7.7 SDK和构建保留。连接前动态库版本必须与CMake声明一致，禁止仅换so而沿用其他版本头文件。
+
+```bash
+cd /mnt/d/workspace/personal/option-combo-arb
+python3 tools/fetch_ctp_6711_sdk.py
+cmake -S . -B build/linux-ctp-6.7.11 -DCMAKE_BUILD_TYPE=Debug \
+  -DOPTION_ARB_CTP=ON -DOPTION_ARB_CTP_SDK_VERSION=6.7.11 \
+  -DOPTION_ARB_CTP_ROOT="$PWD/build/vendor/ctp-6.7.11"
+cmake --build build/linux-ctp-6.7.11 -j 2
+ctest --test-dir build/linux-ctp-6.7.11 --output-on-failure
+mkdir -p build/live-observation
+set -o pipefail
+timeout --kill-after=5s 75s ./build/linux-ctp-6.7.11/option_arb_ctp_probe \
+  --watch-read-only external/Parity-Arbitrage-System-Pro/.env simulation \
+  IF2612 IO2612-C-4000 IO2612-P-4000 2>&1 | tee build/live-observation/manual-watch.log
+```
+
+以上合约是本次尝试的候选，不是已查询验证存在或适合当前ATM的声明；本轮连接失败发生在合约查询之前。成功连接后仍须通过实际合约查询及同到期/同行权价验证。查看备用前置用`--watch-backup-read-only`，只选配置中的BACKUP字段，不自动切换、不复制或修改账户文件。`unverified`标签可明确表示尚未确认账户性质；它和simulation/live均只用于记录，不开放交易。后续需确认当前可用前置与API模式/接入条件，再完成真实行情→观察日志验收。
+
 ## 当前实现
 
 `option_arb_ctp_probe`支持认证、交易/行情登录、指定三合约查询、账户订单/成交/持仓/资金查询、三合约订阅和盘口规范化。调用真实CTP头文件和动态库，不使用演示项目代码。仅提供只读入口；没有报单、撤单、结算确认、出入金或修改账户的调用路径。
@@ -61,9 +102,9 @@ CONFIG VALID | connection_not_attempted | account_environment_unverified | tradi
 
 仅读取用户指定文件的CTP_USER、CTP_PASSWORD、CTP_BROKER_ID、CTP_APPID、CTP_AUTHCODE、CTP_TD_FRONT、CTP_MD_FRONT、CTP_PRODUCTION_MODE。不执行或source该文件，不继承策略参数、通知、备用前置或另一套账户。必需字段重复、缺失、超长及非法端口都会失败。不会打印凭据或SDK错误原文；错误保留数字代码。账户资料不复制到源码、不写Git、不推送。
 
-## 真实只读观察：尚未执行
+## 11月25日只读观察模板
 
-用户确认账户环境和只读连接范围，并选择有效三合约后，才运行以下模板。`simulation`与`live`是用户声明的账户环境，**不是SDK生产模式开关，也不会打开报单**。命令中的三个变量必须换为该环境真实可查询的合约，不使用历史示例自动下单。
+下面保留11月25日的6.7.7模板；11月26日用户已授权连接观察，实际尝试及失败证据见本文顶部。`simulation`与`live`记录账户环境，**不是SDK生产模式开关，也不会打开报单**。命令中的三个变量必须换为该环境真实可查询的合约，不使用历史示例自动下单。
 
 ```bash
 timeout --signal=TERM --kill-after=5s 75s \
@@ -82,4 +123,4 @@ timeout --signal=TERM --kill-after=5s 75s \
 4. **生产政策与影子运行**：明确D01—D08、行情精度/状态、交易时段、费用/资金及权限，先记录信号与账本检查结果。
 5. **获准测试环境交易验收**：真实三腿开平仓、部分成交、撤单竞态、断线/重连、未知提交和最终账本一致。实盘下单需要另行明确授权；性能试验仍独立授权。
 
-当前P0/P1/P3仍保留原仿真行为。队列和查询检查属于新增L1证据，L2/L3仍未执行；测试覆盖矩阵保留未实现和局部覆盖缺口。
+当前P0/P1/P3仍保留原仿真行为。队列和查询检查属于新增L1证据；真实连接尝试失败在登录前，L2业务场景和L3仍未执行。测试覆盖矩阵保留未实现和局部覆盖缺口。

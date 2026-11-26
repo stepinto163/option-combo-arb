@@ -135,7 +135,7 @@ struct Config {
     std::string trader_front;
     std::string market_front;
 };
-Config read_config(const std::string& path);
+Config read_config(const std::string& path, bool use_backup = false);
 bool query_scope_matches(const Payload& payload, const Config& config, std::uint32_t trading_day);
 
 }

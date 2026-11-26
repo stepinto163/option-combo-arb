@@ -6,7 +6,7 @@
 </style><main>
 <h1>期权组合套利 · 测试覆盖矩阵</h1>
 <p>57 个验收场景 · 10 份可运行事件脚本 · L1离线 / L2 CTP / L3生产独立记录</p>
-<div class="notice"><strong>这是证据与缺口地图，不是测试通过率。</strong>“已有L1检查”表示已关联可执行检查；“局部检查”明确列出剩余条件。最新运行结果请看 CTest 日志。L2/L3均未执行；模拟成交、持仓核对和资金输入不能替代真实接口验收。原57条也不是全部可能场景的穷举。</div>
+<div class="notice"><strong>这是证据与缺口地图，不是测试通过率。</strong>“已有L1检查”表示已关联可执行检查；“局部检查”明确列出剩余条件。最新运行结果请看 CTest 日志。2026-11-26真实连接尝试在登录前失败，<a href="../p2-ctp.md">详见连接证据</a>；L2业务场景和L3均未执行。模拟成交、持仓核对和资金输入不能替代真实接口验收。原57条也不是全部可能场景的穷举。</div>
 <div class="metrics"><div class="metric mapped"><strong>29</strong>已有L1检查</div><div class="metric partial"><strong>25</strong>局部检查 / 有缺口</div><div class="metric missing"><strong>3</strong>尚未实现</div></div>
 <p><a href="../design/03-acceptance-scenarios.md">验收基线与业务规则</a> · <a href="../../tests/coverage.json">结构化证据映射</a> · <a href="#scripts">查看每份脚本的目的</a></p>
 <section aria-label="覆盖筛选"><div class="filters">
@@ -18,12 +18,12 @@
 <th scope="row">Q01<small>行情与信号</small></th>
 <td>看涨/看跌同行权价K=4000、同到期；C买一110、P卖一100、F卖一4005，目标F/C/P=1/3/3且量足<details><summary>预期结果与约束</summary><p>Line1=K+C买价−P卖价−F卖价=4000+110−100−4005=5点，达到开仓门槛5点；方向为卖C买P买F；仅一次组合意图</p><small>L1；I05、I08</small></details></td>
 <td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
-<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · directions_and_complete_cycle</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · opening_reservations_and_single_lock</a><hr><a href="#fixture-p1/sell_synthetic.events">p1/sell_synthetic.events</a></td><td>未执行</td><td>未执行</td></tr>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · directions_and_complete_cycle</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · opening_reservations_and_single_lock</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · live_monitor_formula_and_no_execution</a><hr><a href="#fixture-p1/sell_synthetic.events">p1/sell_synthetic.events</a></td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="mapped" data-group="Q">
 <th scope="row">Q02<small>行情与信号</small></th>
 <td>看涨/看跌同行权价K=4000、同到期；F买一4005、C卖一100、P买一100，目标F/C/P=1/3/3且量足<details><summary>预期结果与约束</summary><p>Line2=F买价−(K+C卖价−P买价)=4005−(4000+100−100)=5点，达到开仓门槛5点；方向为买C卖P卖F</p><small>L1；两方向对称验证</small></details></td>
 <td><span class="badge mapped">已有L1检查</span><p>已有对应离线检查；此标记不代表最新运行通过，也不证明所有条件组合已覆盖。</p></td>
-<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · directions_and_complete_cycle</a><hr><a href="#fixture-p1/buy_synthetic.events">p1/buy_synthetic.events</a></td><td>未执行</td><td>未执行</td></tr>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · directions_and_complete_cycle</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · live_monitor_formula_and_no_execution</a><hr><a href="#fixture-p1/buy_synthetic.events">p1/buy_synthetic.events</a></td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="mapped" data-group="Q">
 <th scope="row">Q03<small>行情与信号</small></th>
 <td>看涨/看跌同行权价K=4000、同到期；C买一110、P卖一100、F卖一4005.2，目标F/C/P=1/3/3且量足<details><summary>预期结果与约束</summary><p>Line1=4000+110−100−4005.2=4.8点，小于开仓门槛5点，不报单</p><small>L1；阈值边界</small></details></td>
@@ -38,12 +38,12 @@
 <th scope="row">Q05<small>行情与信号</small></th>
 <td>缺第二档、总量仅2但目标3；或F对手量为0<details><summary>预期结果与约束</summary><p>整组拒绝，记录不足腿及需求/可用量，不补造档位</p><small>L1/L2；接口质量</small></details></td>
 <td><span class="badge partial">局部检查 / 有缺口</span><p>已有核心缺量与深档保护，以及CTP结构深度缺口检查；逐腿组合及真实接口行情仍待验证。</p></td>
-<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · signal_boundaries_and_weighting</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · no_signal_or_depth_no_orders</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · invalid_market_values_are_rejected</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · signal_boundaries_and_weighting</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · no_signal_or_depth_no_orders</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · invalid_market_values_are_rejected</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · live_monitor_stale_invalid_and_depth</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="partial" data-group="Q">
 <th scope="row">Q06<small>行情与信号</small></th>
 <td>分别输入零/非法价、无效数量、买高于卖、过期盘口<details><summary>预期结果与约束</summary><p>拒绝信号并给原因；之后有效快照可恢复行情资格</p><small>L1/L2；I08</small></details></td>
 <td><span class="badge partial">局部检查 / 有缺口</span><p>新增CTP结构DBL_MAX/NaN、tick及倒挂等拒绝检查；逐腿异常组合和真实行情质量未验。</p></td>
-<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · quote_health_and_timestamp_boundaries</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · time_overflow_and_bad_book_block</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · invalid_market_values_are_rejected</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · quote_health_and_timestamp_boundaries</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · time_overflow_and_bad_book_block</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · invalid_market_values_are_rejected</a><br><a href="../../tests/gateway_tests.cpp">gateway_tests.cpp · live_monitor_stale_invalid_and_depth</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="partial" data-group="Q">
 <th scope="row">Q07<small>行情与信号</small></th>
 <td>三腿交换时间最大差100ms与100ms加一个可表示单位；另全部同时过期<details><summary>预期结果与约束</summary><p>前者还需通过新鲜度；后者时间差拒绝；同时过期也拒绝</p><small>L1；D03</small></details></td>

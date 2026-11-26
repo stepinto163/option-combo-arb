@@ -4,6 +4,20 @@
 
 namespace option_arb {
 
+RationalLine parity_line_from_costs(Direction direction, PriceUnits strike,
+                                   Quantity option_quantity, const Prices& costs) {
+    if (option_quantity < 1 || option_quantity > 10 || strike <= 0 || strike > max_price) {
+        throw std::invalid_argument("价差公式的行权价或配比无效");
+    }
+    for (const auto cost : costs) {
+        if (cost < 0 || cost > max_price * 10) {
+            throw std::invalid_argument("价差公式的价量积越界");
+        }
+    }
+    const auto line = strike * option_quantity + costs[1] - costs[2] - costs[0] * option_quantity;
+    return {direction == Direction::SellSynthetic ? line : -line, option_quantity};
+}
+
 const char* name(QuoteIssue issue) {
     switch (issue) {
     case QuoteIssue::None: return "valid";
@@ -157,9 +171,7 @@ Valuation QuoteCalculator::value(Direction direction, MonoNs now) const {
             return result;
         }
     }
-    const auto denominator = spec_.target[1];
-    const auto synthetic_minus_future = spec_.contracts[1].strike * denominator + costs[1] - costs[2] - costs[0] * denominator;
-    result.line = {direction == Direction::SellSynthetic ? synthetic_minus_future : -synthetic_minus_future, denominator};
+    result.line = parity_line_from_costs(direction, spec_.contracts[1].strike, spec_.target[1], costs);
     result.costs = costs;
     return result;
 }

@@ -5,6 +5,7 @@ import sys
 import tempfile
 
 binary = str(Path(sys.argv[1]).resolve())
+version = sys.argv[2] if len(sys.argv) > 2 else "6.7.7"
 secret = "LOCAL_TEST_PASSWORD_DO_NOT_PRINT"
 config = "\n".join([
     "CTP_USER=test_user", "CTP_PASSWORD=" + secret, "CTP_BROKER_ID=test",
@@ -22,7 +23,7 @@ def run(arguments, expected, fragment):
     assert secret not in output, "凭据不应出现在输出"
 
 
-run(["--version"], 0, "v6.7.7_")
+run(["--version"], 0, "v" + version + "_")
 run(["--help"], 0, "no order/cancel/settlement-confirm calls")
 run([], 2, "READ-ONLY")
 run(["--trade"], 2, "READ-ONLY")
@@ -31,6 +32,9 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "connection.env"
     path.write_text(config, encoding="utf-8")
     run(["--check-config", str(path)], 0, "connection_not_attempted")
+    run(["--check-backup-config", str(path)], 1, "ERROR")
+    path.write_text(config + "\nCTP_MD_BACKUP=tcp://127.0.0.1:12347\nCTP_TD_BACKUP=tcp://127.0.0.1:12348", encoding="utf-8")
+    run(["--check-backup-config", str(path)], 0, "connection_not_attempted")
     for invalid in (
         config + "\nCTP_USER=duplicate",
         config.replace("CTP_USER=test_user", "CTP_USER="),

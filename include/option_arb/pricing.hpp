@@ -63,6 +63,10 @@ struct RationalLine {
     bool at_least(PriceUnits threshold) const { return numerator >= threshold * denominator; }
 };
 
+// 共享整数价差公式；调用方分别负责行情质量与执行许可，不在这里开放交易门禁。
+RationalLine parity_line_from_costs(Direction direction, PriceUnits strike,
+                                   Quantity option_quantity, const Prices& costs);
+
 enum class QuoteIssue { None, Missing, Invalid, Stale, Timestamp, Insufficient, NeedsDepth };
 const char* name(QuoteIssue issue);
 
