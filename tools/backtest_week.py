@@ -1,0 +1,286 @@
+"""运行指定周的真实CSV离线回测，独立核对成交与收益并生成中文报告。"""
+import argparse
+import csv
+import datetime as dt
+from decimal import Decimal
+import hashlib
+import html
+import json
+import re
+from pathlib import Path
+import subprocess
+
+
+def digest(path):
+    result = hashlib.sha256()
+    with path.open('rb') as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b''):
+            result.update(chunk)
+    return result.hexdigest()
+
+
+def records(path):
+    with path.open(encoding='utf-8-sig', newline='') as handle:
+        return list(csv.DictReader(handle))
+
+
+def money(cents):
+    return f'{int(cents) / 100:,.2f}'
+
+
+def verify_results(output, inputs, latency):
+    fills = records(output / 'fills.csv')
+    orders = records(output / 'orders.csv')
+    submitted = {(row['session'], row['reference']): row for row in orders if row['action'] == 'submit'}
+    canceled = {(row['session'], row['reference']): int(row['mono_ns']) + latency * 1_000_000
+                for row in orders if row['action'] == 'cancel'}
+    identities = set()
+    executed = {}
+    quote_usage = {}
+    position = {}
+    gross = 0
+    for fill in fills:
+        identity = (fill['session'], fill['trade_id'])
+        if identity in identities:
+            raise ValueError('回测成交身份重复')
+        identities.add(identity)
+        key = (fill['session'], fill['reference'])
+        order = submitted[key]
+        timestamp = int(fill['mono_ns'])
+        if timestamp < int(order['mono_ns']) + latency * 1_000_000 or timestamp >= canceled.get(key, 2**64):
+            raise ValueError('成交早于报单延迟或晚于撤单生效')
+        quantity = int(fill['quantity'])
+        executed[key] = executed.get(key, 0) + quantity
+        if executed[key] > int(order['quantity']) or fill['instrument'] != order['instrument'] or fill['side'] != order['side'] or fill['offset'] != order['offset']:
+            raise ValueError('回测超额成交或委托身份不一致')
+        price = Decimal(fill['price_points'])
+        limit = Decimal(order['limit_points'])
+        if (fill['side'] == 'buy' and price > limit) or (fill['side'] == 'sell' and price < limit):
+            raise ValueError('成交越过限价')
+        usage_key = (fill['day'], fill['instrument'], fill['time'], fill['side'])
+        old_quantity, old_price = quote_usage.get(usage_key, (0, price))
+        if old_price != price:
+            raise ValueError('同一买卖一盘口出现不同成交价')
+        quote_usage[usage_key] = (old_quantity + quantity, price)
+        held, basis = position.get(fill['instrument'], (0, 0))
+        sign = 1 if fill['side'] == 'buy' else -1
+        multiplier = 200 if fill['instrument'] == '1' else 100
+        amount = int(price * 100 * multiplier * quantity)
+        realized = 0
+        if fill['offset'] == '0':
+            if held and held * sign < 0:
+                raise ValueError('独立核对发现开仓方向冲突')
+            basis += amount
+        else:
+            if abs(held) < quantity or held * sign >= 0:
+                raise ValueError('独立核对发现无仓平仓')
+            allocation, remainder = divmod(basis * quantity, abs(held))
+            if remainder:
+                raise ValueError('成本分摊不能精确到分')
+            realized = amount - allocation if held > 0 else allocation - amount
+            basis -= allocation
+        position[fill['instrument']] = (held + sign * quantity, basis)
+        if realized != int(fill['realized_cents']):
+            raise ValueError('逐笔已实现收益核对失败')
+        gross += realized
+    # 回查真实CSV，而不是用模拟器自己写出的价格/数量作为成交证据。
+    checked = set()
+    for item in inputs:
+        wanted = {key for key in quote_usage if key[:2] == (item['day'], item['instrument'])}
+        if not wanted:
+            continue
+        with Path(item['path']).open(encoding='utf-8-sig', newline='') as handle:
+            for row in csv.DictReader(handle):
+                for side in ('buy', 'sell'):
+                    key = (item['day'], item['instrument'], row['exch_time'][11:23], side)
+                    if key not in wanted:
+                        continue
+                    quantity, price = quote_usage[key]
+                    source_side = 'ask' if side == 'buy' else 'bid'
+                    if price != Decimal(row[f'{source_side}_price_1']) or quantity > int(row[f'{source_side}_volume_1']):
+                        raise ValueError('成交价格或数量不受真实CSV盘口支持')
+                    checked.add(key)
+        if not wanted <= checked:
+            raise ValueError('真实CSV中找不到成交对应时刻')
+    expected_positions = {key: value for key, value in position.items() if value[0]}
+    actual_positions = {row['instrument']: (int(row['quantity']), int(row['cost_cents'])) for row in records(output / 'positions.csv')}
+    if expected_positions != actual_positions:
+        raise ValueError('期末持仓/成本与独立逐笔重建不一致')
+    return dict(fill_events=len(fills), checked_source_quotes=len(checked), realized_gross_cents=gross,
+                fee_cents=sum(int(row['fee_cents']) for row in fills), source_quote_check='passed',
+                order_limit_quantity_latency_check='passed', independent_pnl_and_positions_check='passed')
+
+
+def report(output, metadata):
+    summary = json.loads((output / 'engine-summary.json').read_text(encoding='utf8'))
+    daily = records(output / 'daily.csv')
+    cycles = records(output / 'cycles.csv')
+    positions = records(output / 'positions.csv')
+    checked = verify_results(output, metadata['inputs'], metadata['latency_ms'])
+    for key in ('fill_events', 'realized_gross_cents', 'fee_cents'):
+        if checked[key] != summary[key]:
+            raise ValueError(f'汇总结果与独立核对不符: {key}')
+    if sum(int(row['rows']) for row in daily) != summary['rows'] or sum(int(row['realized_gross_cents']) for row in cycles) != summary['realized_gross_cents']:
+        raise ValueError('每日/周期与引擎汇总不一致')
+    manifest = metadata['manifest']
+    if any(int(row['rows']) != manifest['rows_per_day'][row['day']] for row in daily):
+        raise ValueError('实际扫描行数与下载清单不一致')
+    closed = [row for row in cycles if row['flat_verified'] == '1']
+    held = [row for row in closed if row['reached_holding'] == '1']
+    winning = sum(int(row['realized_gross_cents']) > 0 for row in closed)
+    losing = sum(int(row['realized_gross_cents']) < 0 for row in closed)
+    flat_pnl = sum(int(row['realized_gross_cents']) for row in closed)
+    fees_known = metadata['future_fee_cents'] is not None
+    status = '执行提前停止，后续仅扫描行情' if summary['execution_stopped'] else '完整周已回放，期末仍有持仓或在途' if summary['active'] else '完整周已回放，期末已核对归零'
+    title = f"IM2606/MO2606 周回测：{metadata['start']}—{metadata['end']}"
+    rows = [f'# {title}', '', f'**状态：{status}。**', '',
+            '真实录制盘口驱动现有 QuoteCalculator → PortfolioEngine/ComboEngine → OrderLedger；订单由独立的离线模拟柜台撮合。不是实盘成交，也不是单纯统计公式出现次数。', '',
+            '| 指标 | 结果 |', '| --- | ---: |',
+            f"| 实际输入 | {len(metadata['inputs'])} 文件 / {summary['rows']:,} 行 / {len(daily)} 日 |",
+            f"| 开仓尝试周期 | {len(cycles)} |",
+            f"| 已核对归零周期 | {len(closed)}（其中完整三腿持有后退出 {len(held)}，其余为开仓撤回/缺腿处置） |",
+            f'| 已归零周期盈利 / 亏损 / 持平 | {winning} / {losing} / {len(closed) - winning - losing} |',
+            f'| 已归零周期毛收益 | ¥{money(flat_pnl)} |',
+            f"| 全部已实现毛收益 | ¥{money(summary['realized_gross_cents'])} |",
+            f"| 报单 / 撤单 / 成交回报 | {summary['orders']} / {summary['cancels']} / {summary['fill_events']} |",
+            f"| 期末活动组合 / 核心门禁 | {summary['active']} / {summary['gate']} |",
+            f"| 假设手续费 | {'¥' + money(summary['fee_cents']) if fees_known else '未提供，不计算净收益'} |",
+            f"| 扣假设费用后的已实现收益 | {'¥' + money(summary['realized_gross_cents'] - summary['fee_cents']) if fees_known else '未知'} |", '',
+            '已实现收益不含未平持仓浮盈亏；若期末有持仓，不能把该数当作整周策略总收益。没有计算年化、夏普或不含浮亏的“账户收益率”。', '']
+    held_pnl = sum(int(row['realized_gross_cents']) for row in held)
+    rows += [f'完整建仓后退出的 {len(held)} 个周期合计毛收益 ¥{money(held_pnl)}；未建齐即撤回/减仓并归零的 {len(closed) - len(held)} 个周期合计 ¥{money(flat_pnl - held_pnl)}。这一区分有助于识别价差收敛与缺腿处置各自的影响。', '']
+    if summary['execution_stopped']:
+        rows += [f"执行在 {summary['stop_day']} {summary['stop_time']} 停止：`{summary['stop_reason']}`。后续记录虽被读取，但没有继续策略交易；完整周执行未完成。参见 [诊断日志](alerts.csv)。", '']
+    rows += ['## 每日结果', '', '| 日期 | 代理ATM | 行情行数 | 新周期 | 归零周期 | 已实现毛收益（元） | 活动组合 |',
+             '| --- | ---: | ---: | ---: | ---: | ---: | ---: |']
+    for row in daily:
+        rows.append(f"| {row['day']} | {row['proxy_atm']} | {int(row['rows']):,} | {row['cycles_started']} | {row['cycles_flat']} | {money(row['realized_gross_cents'])} | {row['active']} |")
+    rows += ['', '## 交易周期', '', '| 周期 | 开始 | 行权价 / 方向 | 入场观察线 | 结束 | 退出原因 | 毛收益（元） | 状态 |',
+             '| --- | --- | --- | ---: | --- | --- | ---: | --- |']
+    reasons = {'spread': '反向价差达标', 'schedule': '第二天14:50强退', 'opening_timeout': '开仓/缺腿等待超时',
+               'repair_spread': '补齐价差不足', 'repair_limit': '补齐次数耗尽', 'repair_quotes': '补齐行情不可用',
+               'repair_execution': '补齐数量/价格不可执行', 'risk_permission': '开仓许可撤回'}
+    for cycle_number, row in enumerate(cycles, 1):
+        direction = '卖合成+买期货' if row['direction'] == 'sell_synthetic' else '买合成+卖期货'
+        finish = row['close_day'] + ' ' + row['close_time'] if row['flat_verified'] == '1' else '未归零'
+        rows.append(f"| {cycle_number} | {row['open_day']} {row['open_time']} | {row['strike']} / {direction} | {row['entry_line']} | {finish} | {reasons.get(row['exit_reason'], row['exit_reason'] or '尚未触发')} | {money(row['realized_gross_cents'])} | {'已核对归零' if row['flat_verified'] == '1' else '仍有敞口/在途'} |")
+    if positions:
+        symbols = {item['instrument']: item['symbol'] for item in metadata['inputs']}
+        rows += ['', '## 未平持仓', '', '| 合约 | 有符号手数 | 剩余开仓成本（元） |', '| --- | ---: | ---: |']
+        for row in positions:
+            rows.append(f"| {symbols[row['instrument']]} | {row['quantity']} | {money(row['cost_cents'])} |")
+        rows += ['', '正数为多头，负数为空头；期货成本列为入场价格×乘数×手数的名义价值，并非支付了该金额。期权成本列为入场权利金金额；均不是保证金或浮亏。期末不虚构平仓，需延长行情范围后继续评估。']
+    rows += ['', '## 固定规则与模拟假设', '',
+             '- 配比1:2:2；开仓≥5点、补齐≥3点；首日反向平仓线≥−0.5点，第二日分时放宽并在14:50强退，14:55仍未完成则保留异常。每日14:50后不再新开。',
+             '- 同一指数最多一个组合；每日第一张期货快照最新价代理ATM，取ATM±200的五个行权价。它不是已确认的当天第一笔成交价。',
+             '- 等时间标签作为一个批次；全部候选更新后选优。只使用已观察到的报价，不从未来补齐三腿。100ms配对、1秒回放新鲜度、100点最大单腿价差和TopOfBookOnly执行继续检查。',
+             f"- 报单/撤单延迟假设为{metadata['latency_ms']}ms。订单仅在延迟后该合约的下一张真实连续竞价快照尝试撮合，必须满足原限价及买卖一实际数量。每张盘口数量在多个订单间共享，不重复消费；允许部分成交。",
+             '- 同时刻的优先级：已有到期计时器/撤单确认 → 旧订单按新盘口撮合 → 新盘口批次驱动策略。撤单生效前订单仍可成交。没有逐笔队列、真实撤单回报或市场冲击；这是一种明确的模拟假设，不能称为真实成交证明或保证收益的保守下界。',
+             '- 开仓超时5秒、缺腿观察超时2秒、撤单/核对超时1秒、退出超时60秒、最多补齐2轮/平仓重报16轮；100ms虚拟计时器不意味着100ms供应商行情。',
+             '- 收盘集合竞价不撮合；不因文件结束而强行平仓。正常持仓按原规则跨交易日，模拟柜台持仓和在途核对后才切日。',
+             '- 账户初始权益100万元、每组合固定预占10万元、上限80%；权益仅叠加已实现收益并扣已配置费用，未接入每日盯市、真实保证金和期权现金资金模型，因此本报告不是资金风控验收。',
+             '- 原始数据缺每日涨跌停价；离线合约使用宽的技术价格边界及0.2点网格，不声称验证历史涨跌停限制。时间戳精度按观测100ms网格作离线假设，接收时间/序号为模拟身份，生产Level-2证据保持未认证。',
+             '- 仅在模拟柜台及核心均核对归零、无在途和无未处理回报时归档会话，再以新会话ID继续；历史成交保留在输出中，绝不重置未平仓/异常会话。这样避免离线固定容量账本截断整周回放。',
+             '- 合约到期日采用2026-06-22；依据[期货公司交割通知](https://www.ddqh.com/services/noticeinfo/10199.html)，不是把6月第三个周五直接写成6月19日。周内不涉及到期结算。',
+             '- 未配置费用时只报告毛收益；配置的期货/期权每手费用是所有开平方向统一的情景值，不能当作实际平今/平昨费率。', '',
+             '## 验证与产物', '',
+             f"独立Python复核：{checked['fill_events']}条成交逐笔对应{checked['checked_source_quotes']}个真实CSV买卖一盘口，数量、限价、延迟及撤单时序检查通过；重新计算的逐笔收益和最终持仓与核心输出一致。输入每日行数与下载清单一致。", '',
+             '- [完整成交](fills.csv) · [委托/撤单](orders.csv) · [决策与公式](decisions.csv) · [周期](cycles.csv) · [每日汇总](daily.csv) · [诊断](alerts.csv)',
+             '- [输入哈希、二进制及规则来源](run-metadata.json) · [结构化报告](summary.json)', '',
+             'decisions.csv中kind：0开仓检查、1平仓检查、2补齐观察、3撤后补齐重算、4退出原因、5阈值调整、6资金入场检查、7账户减仓。cost_units是目标数量的价量积，单位0.1点；开平仓价格与阈值均为指数点。offset：0开仓、1平今、2平昨。', '',
+             '本次真实CSV→现有策略核心→模拟柜台→独立复核→报告链路完成；这不替代真实行情接入、真实柜台报撤单或实盘成交验收。']
+    text = '\n'.join(rows) + '\n'
+    (output / 'report.md').write_text(text, encoding='utf8')
+    # 无外部依赖的离线HTML，表格保持可检索，不把实现日志混成交易结论。
+    blocks = []
+    table_open = False
+    def inline(value):
+        value = html.escape(value)
+        value = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', value)
+        value = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', value)
+        return re.sub(r'`([^`]+)`', r'<code>\1</code>', value)
+    for line in rows:
+        if line.startswith('|'):
+            if set(line.replace('|', '').replace(':', '').replace('-', '').replace(' ', '')) == set():
+                continue
+            if not table_open:
+                blocks.append('<div class="table"><table>')
+                table_open = True
+            blocks.append('<tr>' + ''.join('<td>' + html.escape(cell.strip()) + '</td>' for cell in line.strip('|').split('|')) + '</tr>')
+        else:
+            if table_open:
+                blocks.append('</table></div>')
+                table_open = False
+            if line.startswith('# '):
+                blocks.append('<h1>' + html.escape(line[2:]) + '</h1>')
+            elif line.startswith('## '):
+                blocks.append('<h2>' + html.escape(line[3:]) + '</h2>')
+            elif line:
+                blocks.append('<p>' + inline(line) + '</p>')
+    if table_open:
+        blocks.append('</table></div>')
+    page = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>' + html.escape(title) + '</title><style>body{font:16px/1.65 system-ui,sans-serif;max-width:1200px;margin:40px auto;padding:0 24px;color:#172b40;background:#f6f8fa}h1{font-size:28px}h2{margin-top:36px}table{border-collapse:collapse;background:white;width:100%}td{padding:9px 12px;border:1px solid #d6dfe7;white-space:nowrap}tr:first-child{font-weight:bold;background:#e8eff6}.table{overflow:auto}p{overflow-wrap:anywhere}</style><body>' + '\n'.join(blocks) + '</body></html>'
+    (output / 'report.html').write_text(page, encoding='utf8')
+    result = dict(summary, status=status, closed_cycles=len(closed), completed_held_cycles=len(held),
+                  closed_cycle_gross_cents=flat_pnl, net_pnl_available=fees_known, verification=checked,
+                  daily=daily, cycles_detail=cycles, positions=positions)
+    (output / 'summary.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
+    print(f"REPORT {output / 'report.html'}\nSTATUS {status}\nGROSS_REALIZED_CNY {money(summary['realized_gross_cents'])}", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--data-root', type=Path, required=True)
+    parser.add_argument('--week', type=dt.date.fromisoformat, required=True, help='周一日期，例如2026-05-11')
+    parser.add_argument('--binary', type=Path, default=Path('build/linux/option_arb_backtest'))
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--latency-ms', type=int, default=50)
+    parser.add_argument('--future-fee', type=Decimal, help='每手期货开平费用情景，人民币元；须与期权费用一同提供')
+    parser.add_argument('--option-fee', type=Decimal, help='每手期权开平费用情景，人民币元')
+    args = parser.parse_args()
+    if args.week.weekday() != 0 or not 1 <= args.latency_ms <= 5000:
+        parser.error('week必须为周一，延迟范围为1—5000ms')
+    if (args.future_fee is None) != (args.option_fee is None):
+        parser.error('期货和期权费用必须同时提供，或同时省略')
+    fees = []
+    for value in (args.future_fee, args.option_fee):
+        if value is not None and (not value.is_finite() or value < 0 or value * 100 != (value * 100).to_integral_value() or value > 10000):
+            parser.error('费用须为0—10000元且精确到分')
+        fees.append(None if value is None else int(value * 100))
+    root = args.data_root.resolve()
+    binary = args.binary.resolve()
+    end = args.week + dt.timedelta(days=4)
+    start_key, end_key = args.week.strftime('%Y%m%d'), end.strftime('%Y%m%d')
+    manifest = json.loads((root / 'pull_summary.json').read_text(encoding='utf-8-sig'))
+    paths = sorted(path for path in root.glob('*/*/*.csv') if start_key <= path.parent.name <= end_key)
+    days = sorted({path.parent.name for path in paths})
+    if len(days) != 5 or len(paths) != 205 or any(sum(path.parent.name == day for path in paths) != 41 for day in days):
+        parser.error('此IM2606周回测要求完整5日，每日41合约；缺失不能默认为零')
+    if args.output.exists() and any(args.output.iterdir()):
+        parser.error('输出目录须为空，避免覆盖既有回测；请为新参数指定新目录')
+    args.output.mkdir(parents=True, exist_ok=True)
+    symbols = ['IM2606'] + [f'MO2606-{side}-{strike}' for strike in range(7600, 9501, 100) for side in 'CP']
+    inputs = [dict(day=path.parent.name, instrument=str(symbols.index(path.stem) + 1), symbol=path.stem,
+                   path=str(path), bytes=path.stat().st_size, sha256=digest(path)) for path in paths]
+    command = [str(binary), str(root), start_key, end_key, str(args.output.resolve()), str(args.latency_ms), str(fees[0] or 0), str(fees[1] or 0)]
+    metadata = dict(start=str(args.week), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
+                    mode='offline_next_quote_simulation', command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
+                    source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/csv_replay.cpp'),
+                                     Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
+                    state='running')
+    metadata_path = args.output / 'run-metadata.json'
+    metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf8')
+    print(f'BACKTEST {args.week}..{end} files={len(paths)} latency_ms={args.latency_ms} mode=offline_next_quote', flush=True)
+    try:
+        subprocess.run(command, check=True, timeout=300)
+        report(args.output, metadata)
+        metadata['state'] = 'completed_and_independently_checked'
+    except Exception:
+        metadata['state'] = 'failed_or_unverified'
+        raise
+    finally:
+        metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
+
+
+if __name__ == '__main__':
+    main()

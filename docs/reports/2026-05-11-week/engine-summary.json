@@ -1,0 +1,1 @@
+{"rows":4609652,"batches":143996,"cycles":9,"orders":56,"cancels":25,"fill_events":34,"realized_gross_cents":-386000,"fee_cents":0,"active":1,"gate":"trading","execution_stopped":false,"stop_reason":"","stop_day":0,"stop_time":"00:00:00.000","decision_events":140943,"latency_ms":50}

@@ -306,6 +306,20 @@ Result PortfolioEngine::on_book(const Book& book, SessionTime time) {
     return result;
 }
 
+Result PortfolioEngine::on_books(std::span<const Book> books, SessionTime time) {
+    enter_time(time);
+    Result result = Result::Stale;
+    for (std::size_t index = 0; index < count_; ++index) {
+        const auto accepted = entries_[index].engine->on_books(books, time.mono_ns);
+        if (accepted == Result::Invalid) { return accepted; }
+        if (accepted == Result::Applied) { result = accepted; }
+    }
+    reconcile_locks();
+    manage_risk();
+    select_candidates();
+    return result;
+}
+
 Result PortfolioEngine::on_future_trade(std::uint32_t underlying, PriceUnits price, SessionTime time) {
     enter_time(time);
     if (!trading_session() || price <= 0 || price > max_price) { return Result::Invalid; }

@@ -65,6 +65,8 @@ class PortfolioEngine final : private TradingPort {
 public:
     PortfolioEngine(PortfolioPolicy policy, std::span<const CandidateConfig> candidates, TradingPort& port);
     Result on_book(const Book& book, SessionTime time);
+    // 批次全部候选更新后才选优；原单事件入口保持不变。
+    Result on_books(std::span<const Book> books, SessionTime time);
     Result on_future_trade(std::uint32_t underlying, PriceUnits price, SessionTime time);
     Result on_funds(const AccountFunds& funds, SessionTime time);
     Result on_fill(const TradeFill& fill, SessionTime time);

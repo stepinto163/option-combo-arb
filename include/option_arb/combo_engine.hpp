@@ -107,6 +107,8 @@ public:
                 std::uint32_t account, std::uint64_t session, TradingPort& port,
                 OrderLedger* shared_ledger = nullptr, std::uint32_t strategy_id = 0);
     Result on_book(const Book& book, MonoNs now);
+    // 离线同时间标签批次：所有相关盘口写入后仅驱动一次，不伪造批次内顺序。
+    Result on_books(std::span<const Book> books, MonoNs now);
     Result on_fill(const TradeFill& fill, MonoNs now);
     Result on_update(const OrderUpdate& update, MonoNs now);
     Result on_cancel_failure(OrderKey order, MonoNs now);

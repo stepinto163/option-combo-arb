@@ -519,6 +519,26 @@ Result ComboEngine::on_book(const Book& book, MonoNs now) {
     return result;
 }
 
+Result ComboEngine::on_books(std::span<const Book> books, MonoNs now) {
+    EventGuard guard(*this, now);
+    bool applied = false;
+    for (const auto& book : books) {
+        bool relevant = false;
+        for (const auto& contract : quotes_.spec().contracts) {
+            relevant |= contract.spec.instrument == book.instrument;
+        }
+        if (!relevant) { continue; }
+        const auto result = quotes_.accept(book, now);
+        if (result == Result::Invalid) {
+            fail("批次行情身份或时间字段非法");
+            return result;
+        }
+        applied |= result == Result::Applied;
+    }
+    drive(applied);
+    return applied ? Result::Applied : Result::Stale;
+}
+
 Result ComboEngine::on_fill(const TradeFill& fill, MonoNs now) {
     EventGuard guard(*this, now);
     const auto* previous_order = ledger_.order(fill.order);

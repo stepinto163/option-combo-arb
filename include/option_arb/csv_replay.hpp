@@ -1,0 +1,53 @@
+#pragma once
+
+#include "option_arb/portfolio.hpp"
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+
+namespace option_arb {
+
+struct CsvTick {
+    Book book;
+    PriceUnits last{};
+};
+
+// 原始CSV直接转换为离线Book；接收时钟/序号仅为回放身份，不认证上游服务。
+class CsvTickReader final {
+public:
+    CsvTickReader(const std::filesystem::path& path, InstrumentId instrument,
+                  std::uint32_t day, std::size_t day_index);
+    bool next();
+    const CsvTick& tick() const { return tick_; }
+    std::size_t rows() const { return rows_; }
+private:
+    std::ifstream input_;
+    std::string symbol_;
+    std::uint32_t day_;
+    MonoNs base_;
+    CsvTick tick_;
+    std::size_t rows_{};
+    MonoNs previous_{};
+    std::int64_t volume_{};
+};
+
+// 保留同一盘口的可消耗数量，多个模拟订单不得重复使用同一档数量。
+struct RestingReplayOrder {
+    OutboundOrder order;
+    MonoNs eligible_at{};
+    MonoNs cancel_at{};
+    Quantity filled{};
+    bool active{true};
+};
+
+struct ReplayMatch {
+    std::size_t order_index{};
+    Quantity quantity{};
+    PriceUnits price{};
+};
+
+std::vector<ReplayMatch> match_next_quote(const Book& book, MonoNs now,
+                                         std::vector<RestingReplayOrder>& orders);
+
+}

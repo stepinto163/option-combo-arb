@@ -1,0 +1,10 @@
+session,open_day,open_time,close_day,close_time,strike,direction,entry_line,exit_reason,reached_holding,flat_verified,orders,cancels,fill_events,repair_rounds,realized_gross_cents,fee_cents
+1,20260511,09:30:44.100,20260512,14:50:02.900,8700,sell_synthetic,7.6,schedule,1,1,9,3,6,1,52000,0
+3,20260513,09:30:13.100,20260513,09:30:14.600,8800,sell_synthetic,13.2,repair_spread,0,1,5,1,5,1,-116000,0
+4,20260513,09:30:18.600,20260513,09:30:20.100,8800,sell_synthetic,5.4,repair_spread,0,1,4,2,2,1,-120000,0
+5,20260513,09:30:22.100,20260514,14:50:00.200,8800,sell_synthetic,5.6,schedule,1,1,7,1,6,2,-20000,0
+7,20260515,09:30:28.500,20260515,09:30:30.500,8800,sell_synthetic,9,repair_spread,0,1,5,3,2,1,-28000,0
+8,20260515,09:31:18.500,20260515,09:31:21.500,8900,sell_synthetic,5.4,repair_execution,0,1,8,6,2,1,-104000,0
+9,20260515,09:31:45.000,20260515,09:31:46.500,8900,sell_synthetic,5,repair_execution,0,1,5,3,2,1,-16000,0
+10,20260515,09:32:27.000,20260515,09:32:29.500,8700,sell_synthetic,5.8,repair_spread,0,1,8,4,6,2,-34000,0
+11,20260515,09:32:38.000,0,,8900,sell_synthetic,5,,1,0,5,2,3,2,0,0
