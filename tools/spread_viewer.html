@@ -1,31 +1,140 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>套利价差 · 事件查看器</title>
-<style>body{font:17px/1.5 'Microsoft YaHei',sans-serif;color:#111;background:#fff;margin:24px}h1{font-size:26px;margin:0 0 12px}button,select{font:inherit;padding:9px 16px;margin:4px;border:2px solid #333;background:white;border-radius:6px;cursor:pointer}button.active{background:#003f70;color:white}#chart{height:510px}#facts{max-height:230px;overflow:auto;border-top:2px solid #333}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:7px;text-align:left}p{margin:8px 0}.hint{font-size:14px;color:#333}</style>
-<h1>套利价差与交易事件</h1><label>交易周期 <select id="cycle"></select></label>
-<button id="open" class="active">开仓前后15秒</button><button id="close">平仓前后15秒</button><button id="all">全程概览</button><button id="reset">恢复当前窗口</button>
-<p id="caption"></p><p class="hint">拖框放大，双击复位；悬停查看价差／精确时间。深蓝实线=开仓方向，橙色点划线=平仓方向，黑虚线=阈值。▲报单 ○模拟成交 ×撤单请求。标记纵坐标是事件时已观察价差，不是成交价。</p>
-<div id="chart"></div><div id="facts"></div>
+﻿<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>套利价差 · 逐点查看器</title>
+<style>
+body{font:17px/1.5 'Microsoft YaHei',sans-serif;color:#111;background:#fff;margin:24px}h1{font-size:26px;margin:0 0 12px}button,select{font:inherit;padding:8px 12px;margin:4px;border:2px solid #333;background:white;border-radius:6px;cursor:pointer}button.active{background:#003f70;color:white}#chart{height:650px}#facts{max-height:260px;overflow:auto;border-top:2px solid #333}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:7px;text-align:left}p{margin:8px 0}.hint{font-size:14px;color:#333}.key{padding:10px;background:#f2f5f8;border-left:4px solid #003f70}.key b{white-space:nowrap;margin-right:16px}#status{font-size:14px}
+</style>
+<h1>套利价差与交易事件 · 全部观测点</h1>
+<label>交易周期 <select id="cycle"></select></label>
+<button id="open" class="active">开仓附近</button><button id="close">平仓附近</button><button id="all">整个周期</button>
+<label>窗口 <select id="window"><option value="30">30秒</option><option value="120">2分钟</option><option value="600" selected>10分钟</option><option value="1800">30分钟</option></select></label>
+<button id="pan">拖动平移</button><button id="zoom">框选放大</button><button id="reset">恢复窗口</button>
+<button id="previous">← 前一窗口</button><button id="next">后一窗口 →</button>
+<p id="caption"></p>
+<div class="key"><b>● 条件满足且达到阈值</b><b>○ 条件满足但未达阈值</b><b>□ 数量不足</b><b>◇ 时间不齐／报价过旧</b><b>× 时间与数量均不符</b><b>＋ 其他条件不符</b></div>
+<p class="hint">深蓝实线＝开仓方向；橙色点划线＝平仓方向；黑虚线＝阈值。▲报单、大○模拟成交、大×撤单请求。符号优先显示失败类别，悬停列出全部原因和阈值比较；达阈值不代表通过完整策略门禁。</p>
+<p class="hint">底部滑块：拖动中间选区平移，拖动两端改变时间范围。也可用滚轮缩放、框选放大或切换拖动平移。主图不抽样，每个可计算价差的原始观测点都有符号；密集重叠时请放大。休市保留真实时间空白，不补造行情或500ms内部路径。</p>
+<div id="chart"></div><p id="status"></p><div id="facts"></div>
 <script>__PLOTLY__</script><script>
-const DATA=__DATA__;let selected=0,mode='open';const el=document.getElementById.bind(document);
-DATA.forEach((d,i)=>el('cycle').add(new Option(`周期 ${d.cycle} · K=${d.strike}`,i)));
-function draw(){const d=DATA[selected], phase=mode==='close'?1:0, origin=mode==='close'?d.closing:d.opening;
-['open','close','all'].forEach(id=>el(id).classList.toggle('active',mode===id));
-if(!origin&&mode==='close'){el('caption').textContent='本周期尚未触发平仓';Plotly.purge('chart');el('chart').innerHTML='尚未触发退出，不生成平仓事件。';el('facts').innerHTML='';return;}
-const start=mode==='all'?null:new Date(new Date(origin).getTime()-15000),end=mode==='all'?null:new Date(new Date(origin).getTime()+15000);
-let ids=d.time.map((_,i)=>i).filter(i=>!start||(new Date(d.time[i])>=start&&new Date(d.time[i])<=end));
-// 概览按分钟保留首、末、极小、极大点；事件邻近点全部保留，避免均值抹掉峰值。
-if(mode==='all'){let keep=new Set(),bins=new Map();ids.forEach(i=>{let key=d.time[i].slice(0,16);if(!bins.has(key))bins.set(key,[]);bins.get(key).push(i)});bins.forEach(a=>{keep.add(a[0]);keep.add(a.at(-1));['entry','exit'].forEach(k=>{let v=a.filter(i=>d[k][i]!==null);if(v.length){keep.add(v.reduce((x,y)=>d[k][x]<d[k][y]?x:y));keep.add(v.reduce((x,y)=>d[k][x]>d[k][y]?x:y))}})});d.events.forEach(e=>ids.forEach(i=>{if(Math.abs(new Date(d.time[i])-new Date(e.time))<=1000)keep.add(i)}));ids=[...keep].sort((a,b)=>a-b);}
-let traces=[];const addLine=(key,name,color,dash)=>traces.push({x:ids.map(i=>d.time[i]),y:ids.map(i=>d[key][i]),name,mode:'lines',line:{color,width:2.5,dash},connectgaps:false,hovertemplate:'%{x|%m-%d %H:%M:%S.%L}<br>%{y:.2f}点<extra>'+name+'</extra>'});
-if(mode!=='close')addLine('entry','开仓价差','#003f70','solid');if(mode!=='open')addLine('exit','平仓价差','#b45309','dashdot');
-traces.push({x:ids.map(i=>d.time[i]),y:ids.map(i=>mode==='open'?5:d.thresholds[i]),name:mode==='open'?'开仓阈值5':'平仓阈值',mode:'lines',line:{color:'#111',dash:'dash',width:1.5},hoverinfo:'skip'});
-if(mode==='all')traces.push({x:ids.map(i=>d.time[i]),y:ids.map(()=>5),name:'开仓阈值5',mode:'lines',line:{color:'#111',dash:'dot',width:1.5},hoverinfo:'skip'});
-const events=d.events.filter(e=>(mode==='all'||e.phase===phase)&&(!start||(new Date(e.time)>=start&&new Date(e.time)<=end)));
-['报单','成交','撤单请求'].forEach((kind,j)=>{let e=events.filter(e=>e.kind===kind);traces.push({x:e.map(e=>e.time),y:e.map(e=>e.value),text:e.map(e=>e.detail),name:kind,mode:'markers',marker:{symbol:['triangle-up','circle-open','x'][j],size:14,color:'#111',line:{width:2,color:'#111'}},hovertemplate:'%{x|%m-%d %H:%M:%S.%L}<br>'+kind+'<br>%{text}<br>观察价差 %{y:.2f}<extra></extra>'})});
-el('caption').textContent=`周期 ${d.cycle} · K=${d.strike} · ${mode==='all'?'分钟极值概览；休市时间已压缩，放大局部请切开仓/平仓窗口':'原始快照窗口；不是500ms内部逐笔路径'}`;
-const localStamp=date=>new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,-1);
-let xaxis={type:'date',tickformat:'%H:%M:%S',rangeslider:{visible:false},range:start?[localStamp(start),localStamp(end)]:undefined};
-if(mode==='all'){xaxis.rangebreaks=[{bounds:[15,9.5],pattern:'hour'},{bounds:[11.5,13],pattern:'hour'},{bounds:['sat','mon']}];xaxis.tickformat='%m-%d %H:%M';}
-Plotly.react('chart',traces,{margin:{l:65,r:25,t:20,b:65},font:{size:16,color:'#111'},paper_bgcolor:'white',plot_bgcolor:'white',xaxis,yaxis:{title:{text:'价差 / 点'},zerolinecolor:'#ddd'},legend:{orientation:'h',y:1.13},hovermode:'closest',dragmode:'zoom'},{responsive:true,displaylogo:false,scrollZoom:true});
-el('facts').innerHTML='<table><tr><th>时间</th><th>事件</th><th>合约 / 数量 / 价格</th><th>观察价差</th></tr>'+events.map(e=>`<tr><td>${e.time.replace('T',' ')}</td><td>${e.kind}</td><td>${e.detail}</td><td>${e.value===null?'不可用':e.value.toFixed(2)}</td></tr>`).join('')+'</table>';
+const DATA = __DATA__;
+let selected = 0, mode = 'open', navigation = 'pan';
+const el = document.getElementById.bind(document);
+const stamp = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, -1);
+DATA.forEach((data, index) => el('cycle').add(new Option(`周期 ${data.cycle} · K=${data.strike}`, index)));
+function reasons(flag) {
+    const names = [[1, '三腿时间差超过100ms'], [2, '报价年龄超过1秒'], [4, '买卖一数量不足1:2:2'], [8, '单腿买卖价差异常'], [16, '非连续竞价时段'], [32, '缺必要报价／长间隔占位']];
+    return names.filter(([bit]) => flag & bit).map(([, name]) => name).join('；') || '时间、数量及单腿价差检查通过';
 }
-el('cycle').onchange=()=>{selected=+el('cycle').value;draw()};['open','close','all'].forEach(id=>el(id).onclick=()=>{mode=id;draw()});el('reset').onclick=draw;draw();
+function symbol(flag, met) {
+    if (flag & (8 | 16 | 32)) return 'cross';
+    if ((flag & 3) && (flag & 4)) return 'x';
+    if (flag & 3) return 'diamond-open';
+    if (flag & 4) return 'square-open';
+    return met ? 'circle' : 'circle-open';
+}
+function meets(value, threshold) {
+    // 仅抵消价差相减的浮点尾差，不改变以点表示的门槛。
+    return value !== null && value >= threshold - 1e-8;
+}
+function visibleRange(data, left, right) {
+    const values = [];
+    let total = 0, missing = 0;
+    const first = +new Date(left), last = +new Date(right);
+    data.time.forEach((time, index) => {
+        if (+new Date(time) < first || +new Date(time) > last) return;
+        // 时间间隔占位不是源数据观测，不计入点数。
+        if (data.skew_ms[index] === null) return;
+        total++;
+        const keys = mode === 'all' ? ['raw_entry', 'raw_exit'] : [mode === 'open' ? 'raw_entry' : 'raw_exit'];
+        keys.forEach(key => {
+            const value = data[key][index];
+            if (value === null) missing++;
+            else values.push(value);
+        });
+        values.push(mode === 'open' ? 5 : data.thresholds[index]);
+        if (mode === 'all') values.push(5);
+    });
+    el('status').textContent = `当前范围 ${left.replace('T', ' ')} — ${right.replace('T', ' ')}；${total} 个原始观测时点，${missing} 个方向价差无法计算。参考线包含不合格报价，不代表能成交；平仓数量检查按完整1:2:2组合，不代表剩余腿的实际退出许可。`;
+    if (!values.length) return [-5, 10];
+    let low = Infinity, high = -Infinity;
+    values.forEach(value => { low = Math.min(low, value); high = Math.max(high, value); });
+    const pad = Math.max(1, (high - low) * .12);
+    return [low - pad, high + pad];
+}
+async function draw() {
+    const data = DATA[selected];
+    const origin = mode === 'close' ? data.closing : data.opening;
+    ['open', 'close', 'all'].forEach(id => el(id).classList.toggle('active', mode === id));
+    ['pan', 'zoom'].forEach(id => el(id).classList.toggle('active', navigation === id));
+    if (!origin && mode === 'close') {
+        el('caption').textContent = '本周期尚未触发平仓';
+        Plotly.purge('chart');
+        el('chart').innerHTML = '尚未触发退出，不生成平仓事件。';
+        el('facts').innerHTML = '';
+        el('status').textContent = '';
+        return;
+    }
+    const halfWindow = Number(el('window').value) * 500;
+    const range = mode === 'all' ? [data.time[0], data.time.at(-1)] : [stamp(new Date(new Date(origin).getTime() - halfWindow)), stamp(new Date(new Date(origin).getTime() + halfWindow))];
+    // 靠近录制边界时移动整个窗口，避免把半张图浪费在开盘前空白。
+    if (mode !== 'all' && range[0] < data.time[0]) {
+        range[0] = data.time[0];
+        range[1] = stamp(new Date(new Date(range[0]).getTime() + halfWindow * 2));
+    }
+    if (mode !== 'all' && range[1] > data.time.at(-1)) {
+        range[1] = data.time.at(-1);
+        range[0] = stamp(new Date(Math.max(new Date(data.time[0]).getTime(), new Date(range[1]).getTime() - halfWindow * 2)));
+    }
+    const traces = [];
+    function addDirection(key, flagKey, name, color, dash) {
+        const thresholds = data.time.map((_, index) => key === 'raw_entry' ? 5 : data.thresholds[index]);
+        traces.push({
+            type: 'scattergl', x: data.time, y: data[key], name, mode: 'lines+markers',
+            line: {color, width: 1.2, dash}, connectgaps: false,
+            marker: {color, size: 7, symbol: data[flagKey].map((flag, index) => symbol(flag, meets(data[key][index], thresholds[index]))), line: {width: 1.2}},
+            customdata: data[flagKey].map((flag, index) => [reasons(flag), data.skew_ms[index], data.age_ms[index], thresholds[index], data[key][index] === null ? '无法比较' : meets(data[key][index], thresholds[index]) ? '达到阈值' : '未达阈值']),
+            hovertemplate: '%{x|%m-%d %H:%M:%S.%L}<br>参考价差 %{y:.2f}点<br>%{customdata[0]}<br>三腿时间差 %{customdata[1]}ms；最老报价年龄 %{customdata[2]}ms<br>阈值 %{customdata[3]:.2f}点：%{customdata[4]}<extra>' + name + '</extra>'
+        });
+    }
+    if (mode !== 'close') addDirection('raw_entry', 'entry_flags', '开仓参考价差', '#003f70', 'solid');
+    if (mode !== 'open') addDirection('raw_exit', 'exit_flags', '平仓参考价差', '#b45309', 'dashdot');
+    traces.push({type: 'scattergl', x: data.time, y: data.time.map((_, index) => mode === 'open' ? 5 : data.thresholds[index]), name: mode === 'open' ? '开仓阈值5' : '平仓阈值', mode: 'lines', line: {color: '#111', dash: 'dash', width: 1.5}, hoverinfo: 'skip'});
+    if (mode === 'all') traces.push({type: 'scattergl', x: data.time, y: data.time.map(() => 5), name: '开仓阈值5', mode: 'lines', line: {color: '#111', dash: 'dot', width: 1.5}, hoverinfo: 'skip'});
+    const events = data.events.filter(event => mode === 'all' || event.phase === (mode === 'open' ? 0 : 1));
+    ['报单', '成交', '撤单请求'].forEach((kind, index) => {
+        const subset = events.filter(event => event.kind === kind);
+        traces.push({type: 'scattergl', x: subset.map(event => event.time), y: subset.map(event => event.value), text: subset.map(event => event.detail + '<br>' + reasons(event.flags)), name: kind, mode: 'markers', marker: {symbol: ['triangle-up', 'circle-open', 'x'][index], size: 17, color: '#111', line: {width: 2, color: '#111'}}, hovertemplate: '%{x|%m-%d %H:%M:%S.%L}<br>' + kind + '<br>%{text}<br>观察参考价差 %{y:.2f}<extra></extra>'});
+    });
+    el('caption').textContent = `周期 ${data.cycle} · K=${data.strike} · ${mode === 'all' ? '整个周期' : Number(el('window').value) + '秒窗口，录制边界自动靠齐'}；原始观测逐点显示，没有分钟抽样。底部为整个周期的时间滑块，跨日选区较窄时可用前／后一窗口移动。`;
+    const chart = el('chart');
+    if (chart.removeAllListeners) chart.removeAllListeners('plotly_relayout');
+    await Plotly.react(chart, traces, {
+        margin: {l: 65, r: 25, t: 45, b: 35}, font: {size: 15, color: '#111'}, paper_bgcolor: 'white', plot_bgcolor: 'white',
+        xaxis: {type: 'date', tickformat: '%m-%d<br>%H:%M:%S', range, rangeslider: {visible: true, thickness: .07, bgcolor: '#edf0f3', bordercolor: '#333', borderwidth: 1, range: [data.time[0], data.time.at(-1)]}},
+        yaxis: {title: {text: '参考价差 / 点'}, range: visibleRange(data, ...range), zerolinecolor: '#ddd'},
+        legend: {orientation: 'h', y: 1.12}, hovermode: 'closest', dragmode: navigation
+    }, {responsive: true, displaylogo: false, scrollZoom: true});
+    chart.on('plotly_relayout', async change => {
+        if (change['xaxis.range'] || change['xaxis.range[0]'] || change['xaxis.autorange']) {
+            const current = chart._fullLayout.xaxis.range.map(value => String(value).replace(' ', 'T'));
+            await Plotly.relayout(chart, {'yaxis.range': visibleRange(data, ...current)});
+        }
+    });
+    el('facts').innerHTML = '<table><tr><th>时间</th><th>事件</th><th>合约 / 数量 / 价格</th><th>参考价差 / 条件</th></tr>' + events.map(event => `<tr><td>${event.time.replace('T', ' ')}</td><td>${event.kind}</td><td>${event.detail}</td><td>${event.value === null ? '不可用' : event.value.toFixed(2)}<br>${reasons(event.flags)}</td></tr>`).join('') + '</table>';
+}
+el('cycle').onchange = () => { selected = +el('cycle').value; draw(); };
+['open', 'close', 'all'].forEach(id => el(id).onclick = () => { mode = id; draw(); });
+['pan', 'zoom'].forEach(id => el(id).onclick = () => { navigation = id; el('pan').classList.toggle('active', id === 'pan'); el('zoom').classList.toggle('active', id === 'zoom'); if (el('chart').data) Plotly.relayout('chart', {dragmode: id}); });
+el('window').onchange = draw;
+el('reset').onclick = draw;
+['previous', 'next'].forEach(id => el(id).onclick = () => {
+    const chart = el('chart');
+    if (!chart.data) return;
+    const current = chart._fullLayout.xaxis.range.map(value => new Date(value).getTime());
+    const width = current[1] - current[0];
+    const data = DATA[selected];
+    const first = new Date(data.time[0]).getTime();
+    const last = new Date(data.time.at(-1)).getTime();
+    const left = Math.max(first, Math.min(last - width, current[0] + (id === 'next' ? width : -width)));
+    Plotly.relayout(chart, {'xaxis.range': [stamp(new Date(left)), stamp(new Date(Math.min(last, left + width)))]});
+});
+draw();
 </script></html>

@@ -5,63 +5,63 @@
     "fills.csv": "54004d91ae47115f78e9e1c81c05b7e1b9902a3741b872fbbfb4b1dd96553db5",
     "decisions.csv": "d2acfee2e37887b2657b365a52c0bcc50264100f29bf5bfe10c4da0e8e80a453"
   },
-  "generator_sha256": "385c189284fdcb9aaab23095e8d06e7b73f8a74e6acf4184c81cc9108c5003e4",
+  "generator_sha256": "8a4cb7ca42711d4d4031dfeb8f2fafc595519cc4d4b8002660690bcf1ae65026",
   "charts": [
     {
       "cycle": 1,
       "png": "spread-cycle-1.png",
       "svg": "spread-cycle-1.svg",
-      "points": 56261,
+      "points": 56828,
       "decision_checks": 1,
       "orders": 9,
       "trades": 6,
       "cancels": 3,
-      "png_sha256": "387b233060f9354b86ba6ffcf8bd7dae69bdffedd0ac71c4b3d4ced7c7fd994c",
-      "svg_sha256": "ac84b259c9f69092e9c2ea6982bc599afee68e221501bf4ad6fd9a1bfbc91465"
+      "png_sha256": "96ada69d15ce4ec21bdd0685418ae4c585e12714a6dd17f8ecd030a31d08f830",
+      "svg_sha256": "f2a85211c5295654072116a39b60c048c511f435c525218bccd533b00853251a"
     },
     {
       "cycle": 2,
       "png": "spread-cycle-2.png",
       "svg": "spread-cycle-2.svg",
-      "points": 56419,
+      "points": 56959,
       "decision_checks": 1,
       "orders": 6,
       "trades": 6,
       "cancels": 0,
-      "png_sha256": "0cc227126961b3d49560c4f263f718495fde51e271ca36844fdb046962d0898d",
-      "svg_sha256": "1a43913608c96faa9ca83e7310fcb3f343691fdccbbda96aca30b397bde1cdea"
+      "png_sha256": "01247c570f11567411c9ffca9e7a93db106f149aa4b4d615039ad057397986ce",
+      "svg_sha256": "8f448d7ab9cd866c2a028afbfe59c11a8d22f9e545f07b96cf74980736353302"
     },
     {
       "cycle": 3,
       "png": "spread-cycle-3.png",
       "svg": "spread-cycle-3.svg",
-      "points": 562,
+      "points": 1102,
       "decision_checks": 2,
       "orders": 6,
       "trades": 6,
       "cancels": 0,
-      "png_sha256": "117442938355640d245135ae8f79ec76ee0b6f96d3765970925a35f7a37310d8",
-      "svg_sha256": "4556c6cbbbdb10451c4fd13736cfd5a8ba53062d2c7f33f7f35118bb511eb369"
+      "png_sha256": "708d75b73a55004ed3f43778222c22bbe729189d839effa920b2bf08fba736e3",
+      "svg_sha256": "19daf99bbcbdf55a03ec1d670ada404dd6b3eb88b793c8e09ae8c3454ba6aa4f"
     },
     {
       "cycle": 4,
       "png": "spread-cycle-4.png",
       "svg": "spread-cycle-4.svg",
-      "points": 28028,
+      "points": 28793,
       "decision_checks": 1,
       "orders": 3,
       "trades": 3,
       "cancels": 0,
-      "png_sha256": "c7ca6f109ea1fcabc95f3462d48cae6fcf9d4c91f9ab50b8c423784d40e7f8f3",
-      "svg_sha256": "b53109c43da7659351cc35a754579add764d74930b4cbd7148ec1da2c6c04021"
+      "png_sha256": "3257412484ca1434b11b27ee01cc97759b0ba078cbb0b10873b7806127c30f8d",
+      "svg_sha256": "43884976141b8508287f307a82634023f2c673d5e9ef3c7e42907fe422fe1a06"
     }
   ],
-  "note": "事件窗口优先；深蓝实线/橙色点划线，三角报单/空心圆成交/叉号撤单。",
+  "note": "逐点参考价差与条件符号；交互默认10分钟、完整原始点及滑块/缩放；静态图为事件±15秒。",
   "generator_sources": {
-    "readable_charts.py": "385c189284fdcb9aaab23095e8d06e7b73f8a74e6acf4184c81cc9108c5003e4",
-    "plot_backtest.py": "bfa08b97521c118fd754dfa17b971504cc3099ff46160bb5479d95e507524835",
-    "spread_viewer.html": "7ac4ff123f83a53e5365025542a4cf58b2fd8b1fc161b0a9be4613ac31f6885c"
+    "readable_charts.py": "8a4cb7ca42711d4d4031dfeb8f2fafc595519cc4d4b8002660690bcf1ae65026",
+    "plot_backtest.py": "3278ea4d70bb71479d6d05cbf326ee50cd4de9a8389b1032e30e32e782543047",
+    "spread_viewer.html": "e487b9287ecbddf4a4d884c97eea7919278cb72599d40e3b9ff557a0a2f96b84"
   },
   "interactive": "spread-interactive.html",
-  "interactive_sha256": "3be67450ac5f05de2c350d13de93e846847c9f8e88e9337dd137a60a3f7883da"
+  "interactive_sha256": "33aa4fbf391eb2d55a407d1bad5a121a2c98a0e6e3392930a86c5bdc9b03dceb"
 }

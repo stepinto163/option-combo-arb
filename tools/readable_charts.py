@@ -24,14 +24,14 @@ def generate(output):
     plt.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Microsoft YaHei', 'DejaVu Sans'],
                          'axes.unicode_minus': False, 'font.size': 13})
     manifest = dict(source_sha256={name: digest(output / name) for name in ['cycles.csv', 'orders.csv', 'fills.csv', 'decisions.csv']},
-                    generator_sha256=digest(Path(__file__)), charts=[], note='事件窗口优先；深蓝实线/橙色点划线，三角报单/空心圆成交/叉号撤单。')
+                    generator_sha256=digest(Path(__file__)), charts=[], note='逐点参考价差与条件符号；交互默认10分钟、完整原始点及滑块/缩放；静态图为事件±15秒。')
     manifest['generator_sources'] = {name: digest(Path(__file__).with_name(name)) for name in ['readable_charts.py', 'plot_backtest.py', 'spread_viewer.html']}
     payload = []
     for index, cycle in enumerate(cycles, 1):
         opening = instant(cycle['open_day'], cycle['open_time'])
         flat = cycle['flat_verified'] == '1'
         finish = instant(cycle['close_day'], cycle['close_time']) if flat else dt.datetime.fromisoformat(metadata['end'] + ' 14:57:00')
-        times, entry, closing = curves(metadata, cycle['strike'], opening - dt.timedelta(seconds=30), finish + dt.timedelta(seconds=30), cycle['direction'])
+        times, entry, closing, observations = curves(metadata, cycle['strike'], opening - dt.timedelta(minutes=5), finish + dt.timedelta(minutes=5), cycle['direction'], detailed=True)
         changes = sorted((instant(row['day'], row['time']), float(row['threshold_points'])) for row in decisions if row['session'] == cycle['session'] and row['kind'] == '5')
         thresholds = [next((value for stamp, value in reversed(changes) if stamp <= time), -.5) for time in times]
         events = []
@@ -44,9 +44,12 @@ def generate(output):
                 time = instant(row['day'], row['time'])
                 label = '撤单请求' if row.get('action') == 'cancel' else kind
                 point = bisect.bisect_right(times, time) - 1
-                value = (entry if phase == 0 else closing)[point] if point >= 0 else math.nan
+                value = observations['raw_entry' if phase == 0 else 'raw_exit'][point] if point >= 0 else None
+                flag = observations['entry_flags' if phase == 0 else 'exit_flags'][point] if point >= 0 else 32
+                value = value if value is not None else math.nan
                 if point < 0 or (time - times[point]).total_seconds() > 1:
                     value = math.nan
+                    flag |= 32 if point < 0 else 2
                 detail = f"{symbols[original['instrument']]} {'买' if original['side'] == 'buy' else '卖'} {row.get('quantity', original['quantity'])}手"
                 if label == '成交':
                     detail += f" @ {row['price_points']}（模拟）"
@@ -54,7 +57,7 @@ def generate(output):
                     detail += f" 限价{original['limit_points']}"
                 else:
                     detail = f"{symbols[original['instrument']]} 撤销委托#{original['reference']}（请求，未表示生效）"
-                events.append(dict(time=time, phase=phase, kind=label, detail=detail, value=value))
+                events.append(dict(time=time, phase=phase, kind=label, detail=detail, value=value, flags=flag))
         events.sort(key=lambda event: (event['time'], {'报单': 0, '撤单请求': 1, '成交': 2}[event['kind']]))
         close_orders = [event for event in events if event['phase'] == 1 and event['kind'] == '报单']
         close_time = close_orders[0]['time'] if close_orders else None
@@ -79,17 +82,26 @@ def generate(output):
                 continue
             left, right = origin - dt.timedelta(seconds=15), origin + dt.timedelta(seconds=15)
             selected = [i for i, time in enumerate(times) if left <= time <= right]
-            values = entry if phase == 0 else closing
+            values = observations['raw_entry' if phase == 0 else 'raw_exit']
+            flags = observations['entry_flags' if phase == 0 else 'exit_flags']
             color = BLUE if phase == 0 else ORANGE
             axis.plot([times[i] for i in selected], [values[i] for i in selected], color=color,
-                      linestyle='-' if phase == 0 else '-.', linewidth=2.2)
+                      linestyle='-' if phase == 0 else '-.', linewidth=1.2)
+            for i in selected:
+                if values[i] is None:
+                    continue
+                flag = flags[i]
+                marker = '+' if flag & (8 | 16 | 32) else 'x' if flag & 3 and flag & 4 else 'D' if flag & 3 else 's' if flag & 4 else 'o'
+                met = values[i] >= (5 if phase == 0 else thresholds[i]) - 1e-8
+                options = dict(color=color) if marker in ('x', '+') else dict(edgecolors=color, facecolors=color if not flag and met else 'white')
+                axis.scatter([times[i]], [values[i]], marker=marker, s=27, linewidths=1.2, zorder=3, **options)
             axis.plot([times[i] for i in selected], [5 if phase == 0 else thresholds[i] for i in selected], color='black', linestyle='--', linewidth=1.4)
             phase_events = [event for event in events if event['phase'] == phase and left <= event['time'] <= right]
             for event in phase_events:
                 if math.isfinite(event['value']):
                     marker = {'报单': '^', '成交': 'o', '撤单请求': 'x'}[event['kind']]
-                    axis.scatter([event['time']], [event['value']], marker=marker, s=110, edgecolors='black',
-                                 facecolors='white' if marker == 'o' else 'black', zorder=5, linewidths=1.8)
+                    options = dict(color='black') if marker == 'x' else dict(edgecolors='black', facecolors='white' if marker == 'o' else 'black')
+                    axis.scatter([event['time']], [event['value']], marker=marker, s=110, zorder=5, linewidths=1.8, **options)
             axis.axvline(origin, color='black', linewidth=1, linestyle=':')
             title = f"{'开仓' if phase == 0 else '平仓'}窗口 · {origin:%m-%d %H:%M:%S}"
             axis.set_title(title, loc='left', fontsize=17, pad=14)
@@ -111,7 +123,7 @@ def generate(output):
             # 每个事实保留时间，较多的撤改按更紧的行距排版。
             notes.text(0, .84, '\n'.join(descriptions), fontsize=11 if len(descriptions) > 5 else 13, va='top', linespacing=1.35)
         fig.suptitle(f"周期 {index}  ·  K={cycle['strike']}  ·  {'已平仓' if flat else '仍持有'}\n▲ 报单   ○ 模拟成交   × 撤单请求", fontsize=20, ha='left', x=.075, y=.98)
-        fig.supxlabel('只展示事件前后15秒。完整行情可在交互图放大查看；无效盘口保留断线。', fontsize=12, y=.015)
+        fig.supxlabel('● 达阈值  ○ 未达阈值  □ 数量不足  ◇ 时间不齐/过旧  × 时间与数量均不符  + 其他条件\n静态图为事件±15秒；交互图提供长时间轴、全部观测点及拖动缩放。参考价差不代表可成交。', fontsize=10, y=.01)
         png, svg = f'spread-cycle-{index}.png', f'spread-cycle-{index}.svg'
         fig.savefig(output / png, dpi=140)
         fig.savefig(output / svg)
@@ -124,6 +136,7 @@ def generate(output):
         payload.append(dict(cycle=index, strike=cycle['strike'], opening=opening.isoformat(), closing=close_time.isoformat() if close_time else None,
             time=[time.isoformat() for time in times], entry=[v if math.isfinite(v) else None for v in entry],
             exit=[v if math.isfinite(v) else None for v in closing], thresholds=thresholds,
+            **observations,
             events=[dict(e, time=e['time'].isoformat(), value=e['value'] if math.isfinite(e['value']) else None) for e in events]))
         print(f'READABLE CHART cycle={index} checks={checks}', flush=True)
     html = (Path(__file__).with_name('spread_viewer.html')).read_text(encoding='utf8')
