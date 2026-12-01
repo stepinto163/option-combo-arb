@@ -1,0 +1,10 @@
+{
+  "source_url": "http://www.cffex.com.cn/u/cms/www/202606/01175123xpr3.pdf",
+  "source_status": "已下载并核对《收费一览表》第1页第2项，费率与用户提供一致，收费对象为结算会员。两页表未注明该费率生效日，5月历史适用性及账户加收未确认；仍作费率情景",
+  "source_pdf_sha256": "cefd3a3767c60c6f3937434483659a8e7f4355b400c5fdbc29e5b89e9d5fa65e",
+  "source_local_pdf": "cffex-fees-source.pdf",
+  "future_open_close_yesterday_rate": "0.000023",
+  "future_close_today_rate": "0.00023",
+  "option_per_lot_cny": "15",
+  "rounding_assumption": "每条成交回报四舍五入到分，未核实实盘账户规则"
+}

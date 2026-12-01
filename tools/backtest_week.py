@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 from verify_probability import verify_probability
 from report_events import event_sections
+from fee_scenario import report_rows as fee_report_rows
 
 
 def digest(path):
@@ -152,8 +153,8 @@ def report(output, metadata):
             f"| 全部已实现毛收益 | ¥{money(summary['realized_gross_cents'])} |",
             f"| 报单 / 撤单 / 成交回报 | {summary['orders']} / {summary['cancels']} / {summary['fill_events']} |",
             f"| 期末活动组合 / 核心门禁 | {summary['active']} / {summary['gate']} |",
-            f"| 假设手续费 | {'¥' + money(summary['fee_cents']) if fees_known else '未提供，不计算净收益'} |",
-            f"| 扣假设费用后的已实现收益 | {'¥' + money(summary['realized_gross_cents'] - summary['fee_cents']) if fees_known else '未知'} |", '',
+            f"| 原模拟手续费 | {'¥' + money(summary['fee_cents']) if fees_known else '未计入；下方另列用户费率情景' if (output / 'fee-scenario-config.json').exists() else '未提供，不计算净收益'} |",
+            f"| 扣假设费用后的已实现收益 | {'¥' + money(summary['realized_gross_cents'] - summary['fee_cents']) if fees_known else '见下方事后扣费情景，未重跑资金门禁' if (output / 'fee-scenario-config.json').exists() else '未知'} |", '',
             '已实现收益不含未平持仓浮盈亏；若期末有持仓，不能把该数当作整周策略总收益。没有计算年化、夏普或不含浮亏的“账户收益率”。', '']
     held_pnl = sum(int(row['realized_gross_cents']) for row in held)
     rows += [f'完整建仓后退出的 {len(held)} 个周期合计毛收益 ¥{money(held_pnl)}；未建齐即撤回/减仓并归零的 {len(closed) - len(held)} 个周期合计 ¥{money(flat_pnl - held_pnl)}。这一区分有助于识别价差收敛与缺腿处置各自的影响。', '']
@@ -178,6 +179,7 @@ def report(output, metadata):
         for row in positions:
             rows.append(f"| {symbols[row['instrument']]} | {row['quantity']} | {money(row['cost_cents'])} |")
         rows += ['', '正数为多头，负数为空头；期货成本列为入场价格×乘数×手数的名义价值，并非支付了该金额。期权成本列为入场权利金金额；均不是保证金或浮亏。期末不虚构平仓，需延长行情范围后继续评估。']
+    rows += fee_report_rows(output, cycles)
     chart_path = output / 'chart-metadata.json'
     if chart_path.exists():
         chart_metadata = json.loads(chart_path.read_text(encoding='utf8'))
@@ -185,9 +187,14 @@ def report(output, metadata):
             if digest(output / name) != expected:
                 raise ValueError('图表来源日志已变化，请重新生成图表')
         rows += ['', '## 价差曲线与报单／成交标记', '',
-                 '蓝线是开仓方向价差，紫线是反向平仓价差；虚线是对应阈值。当前卖合成组合：开仓线=K+Call bid−Put ask−Future ask，平仓线=Future bid−K−Call ask+Put bid。', '',
-                 '橙色三角为报单，绿色空心圆为模拟成交，红叉为撤单请求。三腿事件轴与上方曲线共用时间坐标，纵向位置只区分合约，不表示成交价。下方放大首次开仓/平仓报单后40ms，后续撤改仍列于完整事件表。', '',
+                 '深蓝实线=开仓价差，橙色点划线=平仓价差，黑虚线=阈值。上下分图、线型、符号和文字同时区分事件，不依赖颜色识别。卖合成组合：开仓线=K+Call bid−Put ask−Future ask，平仓线=Future bid−K−Call ask+Put bid。', '',
+                 '▲报单、○模拟成交、×撤单请求直接标在事件时已观察价差上，不是成交价格。图片默认开仓/平仓各前后15秒；精确时间和合约写在图右侧。重叠标记可用交互图放大及下方事件表辨认；观察价差不可用时保留事件记录而不虚构纵坐标。', '',
                  '曲线从原始买卖一报价重建，保留100ms三腿配对、1秒新鲜度、1:2:2数量及单腿价差检查；无效点和跨休市间隔断线。连线只连接快照观察点，不声称恢复500ms内部路径；曲线本身不是完整入场许可或收益曲线。', '']
+        if chart_metadata.get('interactive'):
+            if digest(output / chart_metadata['interactive']) != chart_metadata['interactive_sha256']:
+                raise ValueError('交互图哈希不一致')
+            rows += [f"[打开可放大交互图：选择周期／开仓／平仓／全程概览]({chart_metadata['interactive']})", '',
+                     '全程概览压缩午休、隔夜和周末；分钟摘要保留首末和极值，事件附近保留原始点。局部窗口显示原始快照，悬停查看精确时间及订单明细。', '']
         for chart in chart_metadata['charts']:
             for extension in ('png', 'svg'):
                 if digest(output / chart[extension]) != chart[extension + '_sha256']:

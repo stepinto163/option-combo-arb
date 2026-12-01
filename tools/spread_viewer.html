@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>套利价差 · 事件查看器</title>
+<style>body{font:17px/1.5 'Microsoft YaHei',sans-serif;color:#111;background:#fff;margin:24px}h1{font-size:26px;margin:0 0 12px}button,select{font:inherit;padding:9px 16px;margin:4px;border:2px solid #333;background:white;border-radius:6px;cursor:pointer}button.active{background:#003f70;color:white}#chart{height:510px}#facts{max-height:230px;overflow:auto;border-top:2px solid #333}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:7px;text-align:left}p{margin:8px 0}.hint{font-size:14px;color:#333}</style>
+<h1>套利价差与交易事件</h1><label>交易周期 <select id="cycle"></select></label>
+<button id="open" class="active">开仓前后15秒</button><button id="close">平仓前后15秒</button><button id="all">全程概览</button><button id="reset">恢复当前窗口</button>
+<p id="caption"></p><p class="hint">拖框放大，双击复位；悬停查看价差／精确时间。深蓝实线=开仓方向，橙色点划线=平仓方向，黑虚线=阈值。▲报单 ○模拟成交 ×撤单请求。标记纵坐标是事件时已观察价差，不是成交价。</p>
+<div id="chart"></div><div id="facts"></div>
+<script>__PLOTLY__</script><script>
+const DATA=__DATA__;let selected=0,mode='open';const el=document.getElementById.bind(document);
+DATA.forEach((d,i)=>el('cycle').add(new Option(`周期 ${d.cycle} · K=${d.strike}`,i)));
+function draw(){const d=DATA[selected], phase=mode==='close'?1:0, origin=mode==='close'?d.closing:d.opening;
+['open','close','all'].forEach(id=>el(id).classList.toggle('active',mode===id));
+if(!origin&&mode==='close'){el('caption').textContent='本周期尚未触发平仓';Plotly.purge('chart');el('chart').innerHTML='尚未触发退出，不生成平仓事件。';el('facts').innerHTML='';return;}
+const start=mode==='all'?null:new Date(new Date(origin).getTime()-15000),end=mode==='all'?null:new Date(new Date(origin).getTime()+15000);
+let ids=d.time.map((_,i)=>i).filter(i=>!start||(new Date(d.time[i])>=start&&new Date(d.time[i])<=end));
+// 概览按分钟保留首、末、极小、极大点；事件邻近点全部保留，避免均值抹掉峰值。
+if(mode==='all'){let keep=new Set(),bins=new Map();ids.forEach(i=>{let key=d.time[i].slice(0,16);if(!bins.has(key))bins.set(key,[]);bins.get(key).push(i)});bins.forEach(a=>{keep.add(a[0]);keep.add(a.at(-1));['entry','exit'].forEach(k=>{let v=a.filter(i=>d[k][i]!==null);if(v.length){keep.add(v.reduce((x,y)=>d[k][x]<d[k][y]?x:y));keep.add(v.reduce((x,y)=>d[k][x]>d[k][y]?x:y))}})});d.events.forEach(e=>ids.forEach(i=>{if(Math.abs(new Date(d.time[i])-new Date(e.time))<=1000)keep.add(i)}));ids=[...keep].sort((a,b)=>a-b);}
+let traces=[];const addLine=(key,name,color,dash)=>traces.push({x:ids.map(i=>d.time[i]),y:ids.map(i=>d[key][i]),name,mode:'lines',line:{color,width:2.5,dash},connectgaps:false,hovertemplate:'%{x|%m-%d %H:%M:%S.%L}<br>%{y:.2f}点<extra>'+name+'</extra>'});
+if(mode!=='close')addLine('entry','开仓价差','#003f70','solid');if(mode!=='open')addLine('exit','平仓价差','#b45309','dashdot');
+traces.push({x:ids.map(i=>d.time[i]),y:ids.map(i=>mode==='open'?5:d.thresholds[i]),name:mode==='open'?'开仓阈值5':'平仓阈值',mode:'lines',line:{color:'#111',dash:'dash',width:1.5},hoverinfo:'skip'});
+if(mode==='all')traces.push({x:ids.map(i=>d.time[i]),y:ids.map(()=>5),name:'开仓阈值5',mode:'lines',line:{color:'#111',dash:'dot',width:1.5},hoverinfo:'skip'});
+const events=d.events.filter(e=>(mode==='all'||e.phase===phase)&&(!start||(new Date(e.time)>=start&&new Date(e.time)<=end)));
+['报单','成交','撤单请求'].forEach((kind,j)=>{let e=events.filter(e=>e.kind===kind);traces.push({x:e.map(e=>e.time),y:e.map(e=>e.value),text:e.map(e=>e.detail),name:kind,mode:'markers',marker:{symbol:['triangle-up','circle-open','x'][j],size:14,color:'#111',line:{width:2,color:'#111'}},hovertemplate:'%{x|%m-%d %H:%M:%S.%L}<br>'+kind+'<br>%{text}<br>观察价差 %{y:.2f}<extra></extra>'})});
+el('caption').textContent=`周期 ${d.cycle} · K=${d.strike} · ${mode==='all'?'分钟极值概览；休市时间已压缩，放大局部请切开仓/平仓窗口':'原始快照窗口；不是500ms内部逐笔路径'}`;
+const localStamp=date=>new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,-1);
+let xaxis={type:'date',tickformat:'%H:%M:%S',rangeslider:{visible:false},range:start?[localStamp(start),localStamp(end)]:undefined};
+if(mode==='all'){xaxis.rangebreaks=[{bounds:[15,9.5],pattern:'hour'},{bounds:[11.5,13],pattern:'hour'},{bounds:['sat','mon']}];xaxis.tickformat='%m-%d %H:%M';}
+Plotly.react('chart',traces,{margin:{l:65,r:25,t:20,b:65},font:{size:16,color:'#111'},paper_bgcolor:'white',plot_bgcolor:'white',xaxis,yaxis:{title:{text:'价差 / 点'},zerolinecolor:'#ddd'},legend:{orientation:'h',y:1.13},hovermode:'closest',dragmode:'zoom'},{responsive:true,displaylogo:false,scrollZoom:true});
+el('facts').innerHTML='<table><tr><th>时间</th><th>事件</th><th>合约 / 数量 / 价格</th><th>观察价差</th></tr>'+events.map(e=>`<tr><td>${e.time.replace('T',' ')}</td><td>${e.kind}</td><td>${e.detail}</td><td>${e.value===null?'不可用':e.value.toFixed(2)}</td></tr>`).join('')+'</table>';
+}
+el('cycle').onchange=()=>{selected=+el('cycle').value;draw()};['open','close','all'].forEach(id=>el(id).onclick=()=>{mode=id;draw()});el('reset').onclick=draw;draw();
+</script></html>
