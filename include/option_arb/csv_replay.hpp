@@ -39,6 +39,8 @@ struct RestingReplayOrder {
     MonoNs cancel_at{};
     Quantity filled{};
     bool active{true};
+    bool arrival_processed{};
+    MonoNs last_attempt_book_ns{};
 };
 
 struct ReplayMatch {

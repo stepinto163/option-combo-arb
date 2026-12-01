@@ -6,6 +6,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from backtest_week import verify_results
+
 HEADER = ['trade_date', 'symbol', 'exch_time', 'price', 'volume', 'turnover', 'position']
 HEADER += [f'{side}_{field}_{level}' for field in ('price', 'volume')
            for side in ('bid', 'ask') for level in range(1, 6)]
@@ -40,8 +43,11 @@ def fixture(root, day, times, closing=False, future_price=8700, target=8700):
     return folder
 
 
-def run(binary, root, through, output):
-    return subprocess.run([binary, str(root), '20260511', str(through), str(output), '50', '1000', '200'],
+def run(binary, root, through, output, probability=False):
+    command = [binary, str(root), '20260511', str(through), str(output), '10' if probability else '50', '1000', '200']
+    if probability:
+        command += ['probability-bridge', '1', '20261201', '.5', '1000']
+    return subprocess.run(command,
                           capture_output=True, text=True, timeout=25)
 
 
@@ -63,6 +69,66 @@ with tempfile.TemporaryDirectory() as temporary:
     assert sum(int(row['realized_cents']) for row in fills) == 116000
     assert summary['rows'] == 205
     print('PASS CSV -> portfolio -> next quote fills -> independent reconciliation -> realized P&L')
+
+    probability_output = Path(temporary) / 'probability'
+    result = run(sys.argv[1], root, 20260511, probability_output, probability=True)
+    assert result.returncode == 0, result.stderr
+    probability_summary = json.loads((probability_output / 'engine-summary.json').read_text())
+    assert probability_summary['realized_gross_cents'] == 116000 and probability_summary['active'] == 0, probability_summary
+    with (probability_output / 'fills.csv').open() as handle:
+        probability_fills = list(csv.DictReader(handle))
+    assert probability_fills[0]['time'] == '09:30:00.110' and probability_fills[-1]['time'] == '09:30:01.110'
+    symbols = ['IM2606'] + [f'MO2606-{side}-{strike}' for strike in range(7600, 9501, 100) for side in 'CP']
+    inputs = [dict(day='20260511', instrument=str(symbols.index(path.stem) + 1), path=str(path))
+              for path in sorted(folder.glob('*.csv'))]
+    metadata = dict(inputs=inputs, model='probability-bridge', latency_ms=10, loss_weight=1,
+                    shared_fraction=.5, seed=20261201, max_bridge_gap_ms=1000)
+    checked = verify_results(probability_output, inputs, 10, metadata)
+    assert checked['realized_gross_cents'] == 116000 and checked['sampled_attempts'] == 6
+    # 从真实文件格式独立复算，并证明概率、随机值和预算被篡改时复核会失败。
+    evidence_path = probability_output / 'probabilities.csv'
+    evidence_bytes = evidence_path.read_bytes()
+    with evidence_path.open() as handle:
+        evidence_rows = list(csv.DictReader(handle))
+    for field, value in [('unit_probability', '.123'), ('draws', '.123'), ('slot_start', '99')]:
+        altered_evidence = [row.copy() for row in evidence_rows]
+        altered_evidence[0][field] = value
+        with evidence_path.open('w', newline='') as handle:
+            writer = csv.DictWriter(handle, fieldnames=evidence_rows[0].keys())
+            writer.writeheader()
+            writer.writerows(altered_evidence)
+        try:
+            verify_results(probability_output, inputs, 10, metadata)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f'未拒绝被篡改的概率证据：{field}')
+        evidence_path.write_bytes(evidence_bytes)
+    probability_repeat = Path(temporary) / 'probability-repeat'
+    result = run(sys.argv[1], root, 20260511, probability_repeat, probability=True)
+    assert result.returncode == 0, result.stderr
+    for name in ['fills.csv', 'orders.csv', 'probabilities.csv', 'engine-summary.json']:
+        assert (probability_output / name).read_bytes() == (probability_repeat / name).read_bytes()
+    # 后盘口改变可以改变成交模拟，不能改变此前的信号订单。
+    call_path = folder / 'MO2606-C-8700.csv'
+    with call_path.open() as handle:
+        original = list(csv.reader(handle))
+    altered = [row.copy() for row in original]
+    for column in range(7, 17):
+        altered[2][column] = str(float(altered[2][column]) + 40)
+    with call_path.open('w', newline='') as handle:
+        csv.writer(handle).writerows(altered)
+    changed_output = Path(temporary) / 'changed_future'
+    result = run(sys.argv[1], root, 20260511, changed_output, probability=True)
+    assert result.returncode == 0, result.stderr
+    with (probability_output / 'orders.csv').open() as handle:
+        first_orders = list(csv.DictReader(handle))[:3]
+    with (changed_output / 'orders.csv').open() as handle:
+        changed_orders = list(csv.DictReader(handle))[:3]
+    assert first_orders == changed_orders
+    with call_path.open('w', newline='') as handle:
+        csv.writer(handle).writerows(original)
+    print('PASS probability fills at +10ms, independent source verification, tampering rejection, repeatable seed and future-book decision isolation')
 
     # 保持周末未平头寸，不能为了漂亮的报告在文件结尾强行平仓。
     fixture(root, 20260511, times[:2], closing=False)

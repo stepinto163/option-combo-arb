@@ -1,4 +1,5 @@
 #include "option_arb/csv_replay.hpp"
+#include "option_arb/probability_matcher.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -78,15 +79,22 @@ struct ReplayPort final : TradingPort {
     std::uint64_t submissions{};
     std::uint64_t cancellations{};
     bool restart{};
+    bool probabilistic{};
+    ProbabilityMatcher matcher;
+    std::ofstream probabilities_log;
     std::ofstream fills_log;
     std::ofstream orders_log;
     std::ofstream decisions_log;
     std::ofstream alerts_log;
 
-    ReplayPort(const fs::path& output, MonoNs delay, std::int64_t future_cost, std::int64_t option_cost)
-        : latency(delay), future_fee(future_cost), option_fee(option_cost), fills_log(output / "fills.csv"),
+    ReplayPort(const fs::path& output, MonoNs delay, std::int64_t future_cost, std::int64_t option_cost,
+               bool probability_mode, ProbabilityPolicy probability_policy)
+        : latency(delay), future_fee(future_cost), option_fee(option_cost), probabilistic(probability_mode), matcher(probability_policy),
+          probabilities_log(output / "probabilities.csv"), fills_log(output / "fills.csv"),
           orders_log(output / "orders.csv"), decisions_log(output / "decisions.csv"), alerts_log(output / "alerts.csv") {
-        if (!fills_log || !orders_log || !decisions_log || !alerts_log) { throw std::runtime_error("无法创建回测日志"); }
+        if (!fills_log || !orders_log || !decisions_log || !alerts_log || !probabilities_log) { throw std::runtime_error("无法创建回测日志"); }
+        probabilities_log << std::setprecision(17);
+        probabilities_log << "day,time,mono_ns,session,reference,instrument,side,previous_ns,next_ns,status,elapsed_fraction,retention,adverse,unit_probability,full_probability,available,slot_start,allocated,filled,price_points,draws\n";
         fills_log << "day,time,mono_ns,session,reference,trade_id,instrument,side,offset,quantity,price_points,fee_cents,realized_cents\n";
         orders_log << "day,time,mono_ns,session,reference,action,instrument,side,offset,quantity,limit_points\n";
         decisions_log << "day,time,session,candidate,kind,direction,issue,line_points,threshold_points,future_cost_units,call_cost_units,put_cost_units,reason\n";
@@ -185,6 +193,16 @@ struct ReplayPort final : TradingPort {
         return next;
     }
 
+    MonoNs next_arrival() const {
+        MonoNs next = std::numeric_limits<MonoNs>::max();
+        if (probabilistic) {
+            for (const auto& order : orders) {
+                if (order.active && !order.arrival_processed) { next = std::min(next, order.eligible_at); }
+            }
+        }
+        return next;
+    }
+
     void acknowledge_cancels(PortfolioEngine& engine) {
         const auto count = orders.size();
         for (std::size_t index = 0; index < count; ++index) {
@@ -198,9 +216,36 @@ struct ReplayPort final : TradingPort {
         verify_pending(engine);
     }
 
-    void match(PortfolioEngine& engine, const std::vector<Book>& batch) {
+    void match(PortfolioEngine& engine, const std::vector<Book>& batch,
+               const std::map<InstrumentId, Book>& known, const std::map<InstrumentId, Book>& future) {
         std::vector<TradeFill> fills;
-        for (const auto& book : batch) {
+        if (probabilistic) {
+            for (auto& resting : orders) {
+                const auto& order = resting.order;
+                const auto found = known.find(order.instrument);
+                if (!resting.active || time.mono_ns < resting.eligible_at || found == known.end() ||
+                    resting.last_attempt_book_ns == found->second.received_ns) { continue; }
+                const auto right = future.find(order.instrument);
+                const auto* next = right == future.end() ? nullptr : &right->second;
+                const auto evidence = matcher.attempt(found->second, next, resting, time.mono_ns);
+                probabilities_log << time.trading_day << ',' << stamp(time.mono_ns) << ',' << time.mono_ns << ',' << session << ','
+                    << order.request.key.reference << ',' << order.instrument << ',' << (order.side == Side::Buy ? "buy" : "sell") << ','
+                    << found->second.received_ns << ',' << (next ? next->received_ns : 0) << ',' << evidence.status << ','
+                    << evidence.elapsed_fraction << ',' << evidence.retention << ',' << evidence.adverse << ',' << evidence.unit_probability << ','
+                    << evidence.full_probability << ',' << evidence.available << ',' << evidence.slot_start << ',' << evidence.allocated << ','
+                    << evidence.filled << ',' << std::fixed << std::setprecision(1) << evidence.price / 10.0
+                    << ',' << std::defaultfloat << std::setprecision(17);
+                for (std::size_t index = 0; index < evidence.draws.size(); ++index) {
+                    if (index) { probabilities_log << ';'; }
+                    probabilities_log << evidence.draws[index];
+                }
+                probabilities_log << '\n';
+                if (evidence.filled) {
+                    fills.push_back({{1, 1, time.trading_day, session, ++trade_sequence}, order.request.key,
+                        order.instrument, order.side, order.open_close, evidence.filled, evidence.price});
+                }
+            }
+        } else for (const auto& book : batch) {
             for (const auto& match : match_next_quote(book, time.mono_ns, orders)) {
                 const auto& order = orders[match.order_index].order;
                 fills.push_back({{1, 1, time.trading_day, session, ++trade_sequence}, order.request.key,
@@ -320,7 +365,8 @@ void funds(PortfolioEngine& engine, ReplayPort& port, std::uint64_t sequence) {
 }
 
 void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
-         unsigned latency_ms, std::int64_t future_fee, std::int64_t option_fee) {
+         unsigned latency_ms, std::int64_t future_fee, std::int64_t option_fee,
+         bool probabilistic, ProbabilityPolicy probability_policy) {
     std::map<std::uint32_t, fs::path> folders;
     for (const auto& week : fs::directory_iterator(root)) {
         if (!week.is_directory()) { continue; }
@@ -337,7 +383,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
     fs::create_directories(output);
     std::vector<std::uint32_t> days;
     for (const auto& [day, folder] : folders) { (void)folder; days.push_back(day); }
-    ReplayPort port(output, latency_ms * 1'000'000ULL, future_fee, option_fee);
+    ReplayPort port(output, latency_ms * 1'000'000ULL, future_fee, option_fee, probabilistic, probability_policy);
     std::ofstream daily(output / "daily.csv");
     std::ofstream inputs(output / "inputs.csv");
     daily << "day,rows,batches,proxy_atm,cycles_started,cycles_flat,orders,cancels,fill_events,realized_gross_cents,fee_cents,active,gate,execution_stopped\n";
@@ -394,16 +440,22 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
         MonoNs next_timer = port.time.mono_ns;
         while (true) {
             MonoNs next_market = std::numeric_limits<MonoNs>::max();
+            // 仅模拟柜台接收每个合约的下一张盘口；策略只接收known及已到时的batch。
+            std::map<InstrumentId, Book> future;
             for (std::size_t index = 0; index < readers.size(); ++index) {
-                if (available[index]) { next_market = std::min(next_market, readers[index]->tick().book.received_ns); }
+                if (available[index]) {
+                    next_market = std::min(next_market, readers[index]->tick().book.received_ns);
+                    future.emplace(static_cast<InstrumentId>(index + 1), readers[index]->tick().book);
+                }
             }
             if (next_market == std::numeric_limits<MonoNs>::max()) { break; }
             if (engine && !stopped && engine->active_count() != 0) {
-                const auto next = std::min(next_timer, port.next_cancel());
+                const auto next = std::min({next_timer, port.next_cancel(), port.next_arrival()});
                 if (next < next_market) {
                     port.time = {day, static_cast<unsigned>(next / second % 86400), next};
                     engine->advance(port.time);
                     port.acknowledge_cancels(*engine);
+                    if (probabilistic) { port.match(*engine, {}, known, future); }
                     next_timer = next + 100'000'000;
                     if (engine->gate() == Gate::Trading) { continue; }
                     stopped = true;
@@ -420,6 +472,8 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
                     batch.push_back(readers[index]->tick().book);
                     known[index + 1] = readers[index]->tick().book;
                     available[index] = readers[index]->next();
+                    if (available[index]) { future[static_cast<InstrumentId>(index + 1)] = readers[index]->tick().book; }
+                    else { future.erase(static_cast<InstrumentId>(index + 1)); }
                 }
             }
             ++batches;
@@ -449,7 +503,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
             }
             // 已到期的撤单先确认；随后撮合旧订单，最后把整个新批次交给策略。
             port.acknowledge_cancels(*engine);
-            port.match(*engine, batch);
+            port.match(*engine, batch, known, future);
             if (!port.restart) { engine->on_books(batch, port.time); }
             port.verify_pending(*engine);
             if (engine->gate() != Gate::Trading) {
@@ -493,8 +547,11 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
         << ",\"realized_gross_cents\":" << port.gross << ",\"fee_cents\":" << port.fees << ",\"active\":" << engine->active_count()
         << ",\"gate\":\"" << name(engine->gate()) << "\",\"execution_stopped\":" << (stopped ? "true" : "false")
         << ",\"stop_reason\":\"" << stop_reason << "\",\"stop_day\":" << stop_day << ",\"stop_time\":\"" << stamp(stop_time)
-        << "\",\"decision_events\":" << port.decisions_seen << ",\"latency_ms\":" << latency_ms << "}\n";
-    for (auto* stream : {&daily, &inputs, &cycles, &positions, &summary, &port.fills_log, &port.orders_log, &port.decisions_log, &port.alerts_log}) {
+        << "\",\"decision_events\":" << port.decisions_seen << ",\"latency_ms\":" << latency_ms
+        << ",\"model\":\"" << (probabilistic ? "probability_bridge_v1" : "legacy_next_quote") << "\",\"seed\":" << probability_policy.seed
+        << ",\"loss_weight\":" << probability_policy.loss_weight << ",\"shared_fraction\":" << probability_policy.shared_fraction
+        << ",\"max_bridge_gap_ms\":" << probability_policy.max_gap_ns / 1'000'000 << "}\n";
+    for (auto* stream : {&daily, &inputs, &cycles, &positions, &summary, &port.fills_log, &port.orders_log, &port.decisions_log, &port.alerts_log, &port.probabilities_log}) {
         stream->flush();
         if (!*stream) { throw std::runtime_error("回测输出写入失败"); }
     }
@@ -503,9 +560,20 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 8) { throw std::runtime_error("用法: option_arb_backtest ROOT START_DAY END_DAY OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS"); }
+        if (argc != 8 && argc != 13) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS]"); }
+        ProbabilityPolicy probability_policy;
+        bool probabilistic = false;
+        if (argc == 13) {
+            const std::string model(argv[8]);
+            if (model != "probability-bridge" && model != "next-quote") { throw std::runtime_error("未知撮合模型"); }
+            probabilistic = model == "probability-bridge";
+            probability_policy.loss_weight = std::stod(argv[9]);
+            probability_policy.seed = std::stoull(argv[10]);
+            probability_policy.shared_fraction = std::stod(argv[11]);
+            probability_policy.max_gap_ns = std::stoull(argv[12]) * 1'000'000;
+        }
         run(argv[1], static_cast<std::uint32_t>(std::stoul(argv[2])), static_cast<std::uint32_t>(std::stoul(argv[3])), argv[4],
-            static_cast<unsigned>(std::stoul(argv[5])), std::stoll(argv[6]), std::stoll(argv[7]));
+            static_cast<unsigned>(std::stoul(argv[5])), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy);
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "回测失败: " << error.what() << '\n';

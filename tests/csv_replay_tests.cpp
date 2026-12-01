@@ -1,7 +1,9 @@
 #include "option_arb/csv_replay.hpp"
+#include "option_arb/probability_matcher.hpp"
 #include "option_arb/p3_simulation.hpp"
 #include <iostream>
 #include <stdexcept>
+#include <cmath>
 
 using namespace option_arb;
 #define CHECK(value) do { if (!(value)) { throw std::runtime_error("回放检查失败: " #value); } } while (false)
@@ -80,13 +82,71 @@ void batch_selection() {
     CHECK(engine.on_books(batch, time) == Result::Stale);
     CHECK(port.orders.size() == 3);
 }
+
+void probability_bridge() {
+    CHECK(liquidity_survival(0, 0, 10, 1) == 1);
+    CHECK(liquidity_survival(1, .3, 10, 1) == .3);
+    CHECK(liquidity_survival(.5, 1, 0, 1) == 1);
+    CHECK(liquidity_survival(.02, 0, 1, 1) > liquidity_survival(.8, 0, 1, 1));
+    CHECK(liquidity_survival(.02, 0, 1, 2) < liquidity_survival(.02, 0, 1, 1));
+    constexpr MonoNs start = 34200ULL * 1'000'000'000;
+    const auto previous = book(1, start, 100, 102, 2);
+    auto following = book(1, start + 500'000'000, 102, 104, 2);
+    ProbabilityPolicy policy;
+    policy.loss_weight = 0;
+    ProbabilityMatcher matcher(policy);
+    const OutboundOrder buy{{{1, 1, 1}, 1, 102, 2}, 1, Side::Buy, OpenClose::Open};
+    RestingReplayOrder order{buy, start + 10'000'000, 0, 0, true};
+    CHECK(matcher.attempt(previous, &following, order, start + 9'000'000).filled == 0);
+    auto evidence = matcher.attempt(previous, &following, order, start + 250'000'000);
+    CHECK(evidence.unit_probability == .5 && evidence.full_probability == .25);
+    CHECK(evidence.allocated == 2 && evidence.filled == 1 && order.filled == 1 && order.active);
+    CHECK(std::abs(evidence.draws[0] - .8679303221849808) < 1e-15);
+    CHECK(std::abs(evidence.draws[1] - .3990586683176236) < 1e-15);
+    CHECK(std::string(matcher.attempt(previous, &following, order, start + 260'000'000).status) == "already_attempted");
+    RestingReplayOrder retry{buy, start + 270'000'000, 0, 0, true};
+    CHECK(matcher.attempt(previous, &following, retry, start + 270'000'000).allocated == 0);
+    // 未抽中的手数也已流失；新订单不能刷新同一张盘口预算。
+    ProbabilityMatcher fresh(policy);
+    RestingReplayOrder fast{buy, start + 10'000'000, 0, 0, true};
+    evidence = fresh.attempt(previous, &following, fast, start + 10'000'000);
+    CHECK(evidence.unit_probability == .98 && evidence.filled == 2);
+    RestingReplayOrder no_future{buy, start + 10'000'000, 0, 0, true};
+    CHECK(std::string(fresh.attempt(previous, nullptr, no_future, start + 10'000'000).status) == "missing_bracket");
+    following.received_ns = start + 2'000'000'000;
+    RestingReplayOrder gap{buy, start + 10'000'000, 0, 0, true};
+    CHECK(std::string(fresh.attempt(previous, &following, gap, start + 10'000'000).status) == "gap_too_long");
+    following = previous;
+    following.received_ns = start + 500'000'000;
+    ProbabilityMatcher cancel_matcher(policy);
+    RestingReplayOrder canceled{buy, start + 10'000'000, start + 10'000'000, 0, true};
+    CHECK(std::string(cancel_matcher.attempt(previous, &following, canceled, start + 10'000'000).status) == "inactive");
+    RestingReplayOrder late_fill{buy, start + 10'000'000, start + 20'000'000, 0, true};
+    CHECK(cancel_matcher.attempt(previous, &following, late_fill, start + 10'000'000).filled == 2);
+    const OutboundOrder sell{{{1, 1, 2}, 1, 100, 2}, 1, Side::Sell, OpenClose::Open};
+    RestingReplayOrder seller{sell, start + 10'000'000, 0, 0, true};
+    const auto sell_evidence = cancel_matcher.attempt(previous, &following, seller, start + 10'000'000);
+    CHECK(sell_evidence.filled == 2 && sell_evidence.price == 100);
+    auto before_lunch = previous;
+    before_lunch.received_ns = 41399ULL * 1'000'000'000;
+    following.received_ns = 46800ULL * 1'000'000'000;
+    RestingReplayOrder lunch{buy, before_lunch.received_ns + 10'000'000, 0, 0, true};
+    CHECK(std::string(fresh.attempt(before_lunch, &following, lunch, lunch.eligible_at).status) == "missing_bracket");
+    auto another = previous;
+    another.instrument = 99;
+    policy.shared_fraction = 1;
+    CHECK(liquidity_draw(policy, previous, Side::Buy, 0) == liquidity_draw(policy, another, Side::Sell, 0));
+    policy.shared_fraction = 0;
+    CHECK(liquidity_draw(policy, previous, Side::Buy, 0) != liquidity_draw(policy, another, Side::Sell, 0));
+}
 }
 
 int main() {
     try {
         matching();
         batch_selection();
-        std::cout << "PASS next_quote_latency_limit_depth_cancel_and_auction\nPASS atomic_batch_best_candidate\n";
+        probability_bridge();
+        std::cout << "PASS next_quote_latency_limit_depth_cancel_and_auction\nPASS atomic_batch_best_candidate\nPASS probability_bridge_boundaries_capacity_partial_cancel_and_shared_draws\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
 }

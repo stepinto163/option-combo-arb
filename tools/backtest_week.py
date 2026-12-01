@@ -9,6 +9,7 @@ import json
 import re
 from pathlib import Path
 import subprocess
+from verify_probability import verify_probability
 
 
 def digest(path):
@@ -28,7 +29,7 @@ def money(cents):
     return f'{int(cents) / 100:,.2f}'
 
 
-def verify_results(output, inputs, latency):
+def verify_results(output, inputs, latency, metadata=None):
     fills = records(output / 'fills.csv')
     orders = records(output / 'orders.csv')
     submitted = {(row['session'], row['reference']): row for row in orders if row['action'] == 'submit'}
@@ -84,8 +85,11 @@ def verify_results(output, inputs, latency):
             raise ValueError('逐笔已实现收益核对失败')
         gross += realized
     # 回查真实CSV，而不是用模拟器自己写出的价格/数量作为成交证据。
+    probability_check = {}
+    if metadata and metadata.get('model') == 'probability-bridge':
+        probability_check = verify_probability(output, metadata, fills, submitted, canceled)
     checked = set()
-    for item in inputs:
+    for item in ([] if probability_check else inputs):
         wanted = {key for key in quote_usage if key[:2] == (item['day'], item['instrument'])}
         if not wanted:
             continue
@@ -106,9 +110,9 @@ def verify_results(output, inputs, latency):
     actual_positions = {row['instrument']: (int(row['quantity']), int(row['cost_cents'])) for row in records(output / 'positions.csv')}
     if expected_positions != actual_positions:
         raise ValueError('期末持仓/成本与独立逐笔重建不一致')
-    return dict(fill_events=len(fills), checked_source_quotes=len(checked), realized_gross_cents=gross,
+    return dict(fill_events=len(fills), checked_source_quotes=probability_check.get('checked_source_quotes', len(checked)), realized_gross_cents=gross,
                 fee_cents=sum(int(row['fee_cents']) for row in fills), source_quote_check='passed',
-                order_limit_quantity_latency_check='passed', independent_pnl_and_positions_check='passed')
+                order_limit_quantity_latency_check='passed', independent_pnl_and_positions_check='passed', **{key: value for key, value in probability_check.items() if key != 'checked_source_quotes'})
 
 
 def report(output, metadata):
@@ -116,7 +120,7 @@ def report(output, metadata):
     daily = records(output / 'daily.csv')
     cycles = records(output / 'cycles.csv')
     positions = records(output / 'positions.csv')
-    checked = verify_results(output, metadata['inputs'], metadata['latency_ms'])
+    checked = verify_results(output, metadata['inputs'], metadata['latency_ms'], metadata)
     for key in ('fill_events', 'realized_gross_cents', 'fee_cents'):
         if checked[key] != summary[key]:
             raise ValueError(f'汇总结果与独立核对不符: {key}')
@@ -131,12 +135,15 @@ def report(output, metadata):
     losing = sum(int(row['realized_gross_cents']) < 0 for row in closed)
     flat_pnl = sum(int(row['realized_gross_cents']) for row in closed)
     fees_known = metadata['future_fee_cents'] is not None
+    probabilistic = metadata.get('model') == 'probability-bridge'
     status = '执行提前停止，后续仅扫描行情' if summary['execution_stopped'] else '完整周已回放，期末仍有持仓或在途' if summary['active'] else '完整周已回放，期末已核对归零'
     title = f"IM2606/MO2606 周回测：{metadata['start']}—{metadata['end']}"
     rows = [f'# {title}', '', f'**状态：{status}。**', '',
             '真实录制盘口驱动现有 QuoteCalculator → PortfolioEngine/ComboEngine → OrderLedger；订单由独立的离线模拟柜台撮合。不是实盘成交，也不是单纯统计公式出现次数。', '',
             '| 指标 | 结果 |', '| --- | ---: |',
             f"| 实际输入 | {len(metadata['inputs'])} 文件 / {summary['rows']:,} 行 / {len(daily)} 日 |",
+            f"| 撮合模型 | {'前后盘口概率模型 v1（未校准）' if probabilistic else '旧下一快照模型（不适用于低延迟结论）'} |",
+            f"| 到达延迟 / 损失权重 / 随机种子 | {metadata['latency_ms']}ms / {metadata.get('loss_weight', '不适用')} / {metadata.get('seed', '不适用')} |",
             f"| 开仓尝试周期 | {len(cycles)} |",
             f"| 已核对归零周期 | {len(closed)}（其中完整三腿持有后退出 {len(held)}，其余为开仓撤回/缺腿处置） |",
             f'| 已归零周期盈利 / 亏损 / 持平 | {winning} / {losing} / {len(closed) - winning - losing} |',
@@ -174,8 +181,8 @@ def report(output, metadata):
              '- 配比1:2:2；开仓≥5点、补齐≥3点；首日反向平仓线≥−0.5点，第二日分时放宽并在14:50强退，14:55仍未完成则保留异常。每日14:50后不再新开。',
              '- 同一指数最多一个组合；每日第一张期货快照最新价代理ATM，取ATM±200的五个行权价。它不是已确认的当天第一笔成交价。',
              '- 等时间标签作为一个批次；全部候选更新后选优。只使用已观察到的报价，不从未来补齐三腿。100ms配对、1秒回放新鲜度、100点最大单腿价差和TopOfBookOnly执行继续检查。',
-             f"- 报单/撤单延迟假设为{metadata['latency_ms']}ms。订单仅在延迟后该合约的下一张真实连续竞价快照尝试撮合，必须满足原限价及买卖一实际数量。每张盘口数量在多个订单间共享，不重复消费；允许部分成交。",
-             '- 同时刻的优先级：已有到期计时器/撤单确认 → 旧订单按新盘口撮合 → 新盘口批次驱动策略。撤单生效前订单仍可成交。没有逐笔队列、真实撤单回报或市场冲击；这是一种明确的模拟假设，不能称为真实成交证明或保证收益的保守下界。',
+             (f"- 报单/撤单延迟为{metadata['latency_ms']}ms；新单在到达时刻处理，无需等到下一张500ms快照。前盘口决定可成交限价和最多可用手数；后盘口仅供模拟柜台计算挂单留存概率，不传给策略。未成交剩余单只在下一张已到时的新盘口重新尝试，不能对同一盘口重复抽样。" if probabilistic else f"- 旧下一快照模型：延迟{metadata['latency_ms']}ms后仍需等新记录；不用于当前低延迟策略结论。"),
+             '- 行情之间独立处理报单到达、撤单到期和计时器；在行情时刻先确认到期撤单，再撮合旧订单，再将新盘口批次交给策略。撤单生效前订单仍可成交。没有逐笔队列、真实撤单回报或市场冲击；这是一种明确的模拟假设，不能称为真实成交证明或保证收益的保守下界。',
              '- 开仓超时5秒、缺腿观察超时2秒、撤单/核对超时1秒、退出超时60秒、最多补齐2轮/平仓重报16轮；100ms虚拟计时器不意味着100ms供应商行情。',
              '- 收盘集合竞价不撮合；不因文件结束而强行平仓。正常持仓按原规则跨交易日，模拟柜台持仓和在途核对后才切日。',
              '- 账户初始权益100万元、每组合固定预占10万元、上限80%；权益仅叠加已实现收益并扣已配置费用，未接入每日盯市、真实保证金和期权现金资金模型，因此本报告不是资金风控验收。',
@@ -184,11 +191,35 @@ def report(output, metadata):
              '- 合约到期日采用2026-06-22；依据[期货公司交割通知](https://www.ddqh.com/services/noticeinfo/10199.html)，不是把6月第三个周五直接写成6月19日。周内不涉及到期结算。',
              '- 未配置费用时只报告毛收益；配置的期货/期权每手费用是所有开平方向统一的情景值，不能当作实际平今/平昨费率。', '',
              '## 验证与产物', '',
-             f"独立Python复核：{checked['fill_events']}条成交逐笔对应{checked['checked_source_quotes']}个真实CSV买卖一盘口，数量、限价、延迟及撤单时序检查通过；重新计算的逐笔收益和最终持仓与核心输出一致。输入每日行数与下载清单一致。", '',
+             f"独立Python复核：{checked['fill_events']}条模拟成交，回查{checked['checked_source_quotes']}个源CSV盘口；{'重算前后盘口概率、随机数、共享数量预算和逐笔成交，' if probabilistic else ''}限价/延迟/撤单时序检查通过，重新计算的收益及最终持仓一致。这证明模型按规则实现，不证明抽样成交真实发生。输入每日行数与下载清单一致。", '',
              '- [完整成交](fills.csv) · [委托/撤单](orders.csv) · [决策与公式](decisions.csv) · [周期](cycles.csv) · [每日汇总](daily.csv) · [诊断](alerts.csv)',
              '- [输入哈希、二进制及规则来源](run-metadata.json) · [结构化报告](summary.json)', '',
              'decisions.csv中kind：0开仓检查、1平仓检查、2补齐观察、3撤后补齐重算、4退出原因、5阈值调整、6资金入场检查、7账户减仓。cost_units是目标数量的价量积，单位0.1点；开平仓价格与阈值均为指数点。offset：0开仓、1平今、2平昨。', '',
              '本次真实CSV→现有策略核心→模拟柜台→独立复核→报告链路完成；这不替代真实行情接入、真实柜台报撤单或实盘成交验收。']
+    if probabilistic:
+        rows += ['', '## 概率模型参数与可追溯证据', '',
+                 '设前后盘口时间为 t−、t+，订单到达时间为 ta，r=(ta−t−)/(t+−t−)。后盘口中不差于前盘口对手一档价的五档数量合计为V+，前盘口对手一档量为V−；s=min(1,V+/V−)。不利价格移动除以前盘口买卖价差（至少一个tick）得到a。', '',
+                 '`p = s + (1−s) × (1−r) × exp[−w × r × (a + 1−s)]`', '',
+                 f"本次w={metadata['loss_weight']}，共同随机因素占比={metadata['shared_fraction']}，seed={metadata['seed']}，最大插值跨度={metadata['max_bridge_gap_ms']}ms。跨度超界、缺后盘口、跨午休或集合竞价不做概率插值；该委托保留到新盘口/撤单，缺失不会被默认为成交。",
+                 'p是拟占用的每手可见流动性的留存概率。每张盘口先分配最多剩余目标手数，再逐手以u<p抽样；未成交抽样代表该手流失，同样从该张盘口预算中扣除。全量目标有足额可分配手数时单笔全成概率为p的剩余手数次方，否则为0；不同腿共享部分随机因素，共同因素占比不等于实际相关系数。成交价采用前盘口对手一档价，严格受原限价约束，不从后盘口挑选更有利的价格。',
+                 f"概率尝试 {checked['attempts']} 次，其中可抽样 {checked['sampled_attempts']} 次；状态分布：{checked['statuses']}。", '',
+                 '[逐笔概率、两端时间、抽样值与数量预算](probabilities.csv)', '',
+                 '**本报告是一组固定种子、未校准参数下的情景结果，不是期望收益或获利保证；尚未用真实委托/成交录制校准，也未给出多种子分布。**']
+        symbols = {item['instrument']: item['symbol'] for item in metadata['inputs']}
+        status_names = {'sampled': '已抽样', 'gap_too_long': '前后盘口跨度超限',
+                        'limit_not_marketable': '盘口价超出委托限价', 'missing_bracket': '缺有效前后盘口',
+                        'invalid_previous': '前盘口无效'}
+        rows += ['', '## 逐次撮合结果', '',
+                 '每手概率是模型值；“分配→成交”列表示本次占用多少手前盘口预算、实际抽中多少手。0→0且概率为“—”表示本次不能抽样，不等于成交概率被估计为零。完整随机值见上方概率CSV。', '',
+                 '| 日期 / 尝试时间 | 合约 / 方向 | 前盘口价 | 每手概率 | 分配→成交（手） | 处理原因 |',
+                 '| --- | --- | ---: | ---: | ---: | --- |']
+        for attempt in records(output / 'probabilities.csv'):
+            probability = f"{float(attempt['unit_probability']) * 100:.2f}%" if attempt['status'] == 'sampled' else '—'
+            side = '买' if attempt['side'] == 'buy' else '卖'
+            outcome = status_names.get(attempt['status'], attempt['status'])
+            if attempt['status'] == 'sampled':
+                outcome = '预算已被占用' if not int(attempt['allocated']) else '抽样全部成交' if attempt['filled'] == attempt['allocated'] else '抽样部分成交' if int(attempt['filled']) else '抽样未成交'
+            rows.append(f"| {attempt['day']} {attempt['time']} | {symbols[attempt['instrument']]} / {side} | {attempt['price_points']} | {probability} | {attempt['allocated']}→{attempt['filled']} | {outcome} |")
     text = '\n'.join(rows) + '\n'
     (output / 'report.md').write_text(text, encoding='utf8')
     # 无外部依赖的离线HTML，表格保持可检索，不把实现日志混成交易结论。
@@ -234,12 +265,19 @@ def main():
     parser.add_argument('--week', type=dt.date.fromisoformat, required=True, help='周一日期，例如2026-05-11')
     parser.add_argument('--binary', type=Path, default=Path('build/linux/option_arb_backtest'))
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--latency-ms', type=int, default=50)
+    parser.add_argument('--latency-ms', type=int, default=10)
+    parser.add_argument('--model', choices=['probability-bridge', 'next-quote'], default='probability-bridge')
+    parser.add_argument('--loss-weight', type=float, default=1.0)
+    parser.add_argument('--seed', type=int, default=20261201)
+    parser.add_argument('--shared-fraction', type=float, default=0.5)
+    parser.add_argument('--max-bridge-gap-ms', type=int, default=1000)
     parser.add_argument('--future-fee', type=Decimal, help='每手期货开平费用情景，人民币元；须与期权费用一同提供')
     parser.add_argument('--option-fee', type=Decimal, help='每手期权开平费用情景，人民币元')
     args = parser.parse_args()
     if args.week.weekday() != 0 or not 1 <= args.latency_ms <= 5000:
         parser.error('week必须为周一，延迟范围为1—5000ms')
+    if not 0 <= args.loss_weight <= 100 or not 0 <= args.shared_fraction <= 1 or not 0 <= args.seed < 2**64 or not 1 <= args.max_bridge_gap_ms <= 5000:
+        parser.error('损失权重0—100、共同因素0—1、64位无符号种子、跨度1—5000ms')
     if (args.future_fee is None) != (args.option_fee is None):
         parser.error('期货和期权费用必须同时提供，或同时省略')
     fees = []
@@ -262,15 +300,18 @@ def main():
     symbols = ['IM2606'] + [f'MO2606-{side}-{strike}' for strike in range(7600, 9501, 100) for side in 'CP']
     inputs = [dict(day=path.parent.name, instrument=str(symbols.index(path.stem) + 1), symbol=path.stem,
                    path=str(path), bytes=path.stat().st_size, sha256=digest(path)) for path in paths]
-    command = [str(binary), str(root), start_key, end_key, str(args.output.resolve()), str(args.latency_ms), str(fees[0] or 0), str(fees[1] or 0)]
+    command = [str(binary), str(root), start_key, end_key, str(args.output.resolve()), str(args.latency_ms), str(fees[0] or 0), str(fees[1] or 0),
+               args.model, str(args.loss_weight), str(args.seed), str(args.shared_fraction), str(args.max_bridge_gap_ms)]
     metadata = dict(start=str(args.week), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
-                    mode='offline_next_quote_simulation', command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
+                    mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
+                    seed=args.seed, max_bridge_gap_ms=args.max_bridge_gap_ms, command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
                     source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/csv_replay.cpp'),
+                                     Path('src/probability_matcher.cpp'), Path('tools/verify_probability.py'),
                                      Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
                     state='running')
     metadata_path = args.output / 'run-metadata.json'
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf8')
-    print(f'BACKTEST {args.week}..{end} files={len(paths)} latency_ms={args.latency_ms} mode=offline_next_quote', flush=True)
+    print(f'BACKTEST {args.week}..{end} files={len(paths)} latency_ms={args.latency_ms} model={args.model} seed={args.seed}', flush=True)
     try:
         subprocess.run(command, check=True, timeout=300)
         report(args.output, metadata)
