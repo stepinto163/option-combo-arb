@@ -1721,16 +1721,24 @@
   },
   "state": "completed_and_independently_checked",
   "report_render_source_sha256": {
-    "tools/backtest_week.py": "8c9ea8080fbb4086c4cc6407336d69afea24d598bf8444c1ab2d891b75fad149",
-    "tools/report_events.py": "d40de20c10f0d8071644eab189760c4d3912d00c249d7dc9ca044f3b8c429758"
+    "tools/backtest_week.py": "9a1be194f5aaee3fa6e6c6ab9d7d96a2c49795a96a176e7400fdcd0feeacad55",
+    "tools/report_events.py": "d40de20c10f0d8071644eab189760c4d3912d00c249d7dc9ca044f3b8c429758",
+    "tools/refresh_backtest_report.py": "afbdb81c196c2195d692e656d1d22cb40b80a37428e47333ece4e4a8196980d7"
   },
-  "report_render_note": "2026-12-01增加逐周期开平仓事件、触发公式、报单/撤单请求/成交时间及三腿均价和剩余头寸；重查源CSV并复核21笔成交，未改变或重跑C++策略与撮合。",
+  "report_render_note": "从既有日志及源CSV重新独立复核后刷新图文报告；未重新运行交易核心，原始日志和收益汇总哈希不变。",
   "report_render_history": [
     {
       "source_sha256": {
         "tools/backtest_week.py": "3903b4f84ead73a83298005f77cb3097b785a4c788f3a7ab08bf0603f6d1c73b"
       },
       "note": "仅补充逐次撮合中文明细和修正事件顺序文案；重新独立复核21笔成交，未重跑未变更的C++核心。"
+    },
+    {
+      "source_sha256": {
+        "tools/backtest_week.py": "8c9ea8080fbb4086c4cc6407336d69afea24d598bf8444c1ab2d891b75fad149",
+        "tools/report_events.py": "d40de20c10f0d8071644eab189760c4d3912d00c249d7dc9ca044f3b8c429758"
+      },
+      "note": "2026-12-01增加逐周期开平仓事件、触发公式、报单/撤单请求/成交时间及三腿均价和剩余头寸；重查源CSV并复核21笔成交，未改变或重跑C++策略与撮合。"
     }
   ]
 }

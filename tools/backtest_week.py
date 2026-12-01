@@ -178,6 +178,22 @@ def report(output, metadata):
         for row in positions:
             rows.append(f"| {symbols[row['instrument']]} | {row['quantity']} | {money(row['cost_cents'])} |")
         rows += ['', '正数为多头，负数为空头；期货成本列为入场价格×乘数×手数的名义价值，并非支付了该金额。期权成本列为入场权利金金额；均不是保证金或浮亏。期末不虚构平仓，需延长行情范围后继续评估。']
+    chart_path = output / 'chart-metadata.json'
+    if chart_path.exists():
+        chart_metadata = json.loads(chart_path.read_text(encoding='utf8'))
+        for name, expected in chart_metadata['source_sha256'].items():
+            if digest(output / name) != expected:
+                raise ValueError('图表来源日志已变化，请重新生成图表')
+        rows += ['', '## 价差曲线与报单／成交标记', '',
+                 '蓝线是开仓方向价差，紫线是反向平仓价差；虚线是对应阈值。当前卖合成组合：开仓线=K+Call bid−Put ask−Future ask，平仓线=Future bid−K−Call ask+Put bid。', '',
+                 '橙色三角为报单，绿色空心圆为模拟成交，红叉为撤单请求。三腿事件轴与上方曲线共用时间坐标，纵向位置只区分合约，不表示成交价。下方放大首次开仓/平仓报单后40ms，后续撤改仍列于完整事件表。', '',
+                 '曲线从原始买卖一报价重建，保留100ms三腿配对、1秒新鲜度、1:2:2数量及单腿价差检查；无效点和跨休市间隔断线。连线只连接快照观察点，不声称恢复500ms内部路径；曲线本身不是完整入场许可或收益曲线。', '']
+        for chart in chart_metadata['charts']:
+            for extension in ('png', 'svg'):
+                if digest(output / chart[extension]) != chart[extension + '_sha256']:
+                    raise ValueError('图表图片哈希不一致')
+            rows += [f"![周期 {chart['cycle']} 价差及交易事件]({chart['png']})", '',
+                     f"[周期 {chart['cycle']} 高清矢量图]({chart['svg']})", '']
     rows += event_sections(cycles, records(output / 'decisions.csv'), records(output / 'orders.csv'),
                            records(output / 'fills.csv'), {item['instrument']: item['symbol'] for item in metadata['inputs']})
     rows += ['', '## 固定规则与模拟假设', '',
@@ -251,6 +267,12 @@ def report(output, metadata):
                 blocks.append('<h2>' + html.escape(line[3:]) + '</h2>')
             elif line.startswith('### '):
                 blocks.append('<h3>' + html.escape(line[4:]) + '</h3>')
+            elif line.startswith('!['):
+                matched = re.fullmatch(r'!\[([^\]]+)\]\(([^)]+)\)', line)
+                if not matched:
+                    raise ValueError('图表图片引用格式无效')
+                blocks.append('<img style="width:100%;height:auto" alt="' + html.escape(matched[1], quote=True)
+                              + '" src="' + html.escape(matched[2], quote=True) + '">')
             elif line:
                 blocks.append('<p>' + inline(line) + '</p>')
     if table_open:

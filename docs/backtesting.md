@@ -90,3 +90,21 @@ ctest --test-dir build/linux -R 'csv_replay_contracts|historical_backtest_cli' -
 报告文件：`report.html`、`report.md`、`summary.json`；明细：`fills.csv`、`orders.csv`、`probabilities.csv`、`decisions.csv`、`cycles.csv`、`daily.csv`、`positions.csv`、`alerts.csv`。`run-metadata.json`保存参数、输入文件哈希、实际二进制/源码哈希和复核状态。CSV中的session用于跨归档追溯，页面“周期”使用连续显示编号。
 
 报告“开仓与平仓事件”按周期关联原始决策、委托与成交，展示触发公式及阈值、定时/价差退出原因、各腿报单和成交时间、撤单请求及重报、归零核对，以及各合约开平数量/成交均价/剩余净头寸/已实现毛收益。定时强退不会被写成价差达标，仍持有的周期不生成平仓事件。撤单只展示日志确有的请求，不伪造确认时间；同毫秒内按决策、委托、成交分类展示，不宣称恢复完整回调先后顺序。
+
+## 价差与交易事件图
+
+最新10ms报告附四个周期的PNG和可放大SVG。蓝线为开仓方向价差，紫线为反向平仓价差，虚线为各自阈值；事件轴共用时间坐标，橙三角=报单、绿空心圆=模拟成交、红叉=撤单请求。毫秒级局部图用于区分相隔10ms的事件，未平周期不会生成退出标记。原始快照只向后配对，100ms最大差、1秒新鲜度、买卖一1:2:2可用量及100点单腿价差检查；无效点/午休/隔夜断线，不恢复未录制的500ms内部路径，不代表完整策略入场门禁。
+
+绘图为可选步骤，需要Matplotlib，不增加C++核心或普通回测入口依赖。本机已在忽略目录 `build/chart-venv` 安装Matplotlib 3.11.2，使用Windows微软雅黑；其他机器需自行准备Matplotlib及可用中文字体。PowerShell中生成当前报告图：
+
+```powershell
+build/chart-venv/Scripts/python.exe tools/plot_backtest.py docs/reports/2026-05-11-probability-10ms
+```
+
+随后在Ubuntu终端复核原始源数据并更新报告嵌图：
+
+```bash
+python3 tools/refresh_backtest_report.py docs/reports/2026-05-11-probability-10ms
+```
+
+工具读取报告metadata中的原始CSV路径及SHA256；Windows绘图支持本数据的`/mnt/d/`映射。缺失数据或哈希改变即失败。刷新只重算核验并生成图文报告，不重跑交易核心；图表来源/图片哈希保存在chart-metadata.json，日志改变后必须重画，不能把旧图挂到新结果上。
