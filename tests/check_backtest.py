@@ -7,7 +7,8 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from backtest_week import verify_results
+from backtest_week import verify_results, records
+from report_events import event_sections, decision_calculation
 
 HEADER = ['trade_date', 'symbol', 'exch_time', 'price', 'volume', 'turnover', 'position']
 HEADER += [f'{side}_{field}_{level}' for field in ('price', 'volume')
@@ -85,6 +86,17 @@ with tempfile.TemporaryDirectory() as temporary:
                     shared_fraction=.5, seed=20261201, max_bridge_gap_ms=1000)
     checked = verify_results(probability_output, inputs, 10, metadata)
     assert checked['realized_gross_cents'] == 116000 and checked['sampled_attempts'] == 6
+    def event_text(directory):
+        return '\n'.join(event_sections(records(directory / 'cycles.csv'), records(directory / 'decisions.csv'),
+                                        records(directory / 'orders.csv'), records(directory / 'fills.csv'),
+                                        {str(index + 1): symbol for index, symbol in enumerate(symbols)}))
+    events = event_text(probability_output)
+    assert '09:30:00.100 | 开仓条件' in events and '09:30:00.110 | 开仓成交（模拟）' in events
+    assert '反向价差达标' in events and events.count('组合归零核对完成') == 1
+    assert '1,160.00元' in events and events.count('成交（模拟）') == 6
+    # 平仓检查方向取决策记录本身，不能照搬原开仓方向。
+    close_check = next(row for row in records(probability_output / 'decisions.csv') if row['kind'] == '1')
+    assert 'Future bid − K − Call ask + Put bid' in decision_calculation(close_check, '8700')
     # 从真实文件格式独立复算，并证明概率、随机值和预算被篡改时复核会失败。
     evidence_path = probability_output / 'probabilities.csv'
     evidence_bytes = evidence_path.read_bytes()
@@ -139,6 +151,9 @@ with tempfile.TemporaryDirectory() as temporary:
     assert summary['active'] == 1 and summary['realized_gross_cents'] == 0 and not summary['execution_stopped']
     with (output / 'positions.csv').open() as handle:
         assert sorted(int(row['quantity']) for row in csv.DictReader(handle)) == [-2, 1, 2]
+    events = event_text(output)
+    assert '尚未触发退出；不虚构平仓事件' in events
+    assert '组合归零核对完成' not in events and '平今成交（模拟）' not in events
     print('PASS end-of-range position retained without invented liquidation')
 
     # 第二天保留真实持有天数，14:50强退及平昨使用同一核心。
@@ -154,6 +169,9 @@ with tempfile.TemporaryDirectory() as temporary:
     with (output / 'cycles.csv').open() as handle:
         cycle = next(csv.DictReader(handle))
     assert cycle['exit_reason'] == 'schedule' and cycle['close_day'] == '20260512', cycle
+    events = event_text(output)
+    assert '第二个交易日14:50定时强退' in events and '不表示反向价差达标' in events
+    assert events.count('平昨成交（模拟）') == 3
     print('PASS overnight rollover and second-day scheduled CloseYesterday')
 
     fixture(root, 20260511, times, closing=True)

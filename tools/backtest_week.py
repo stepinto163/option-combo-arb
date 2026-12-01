@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 import subprocess
 from verify_probability import verify_probability
+from report_events import event_sections
 
 
 def digest(path):
@@ -177,6 +178,8 @@ def report(output, metadata):
         for row in positions:
             rows.append(f"| {symbols[row['instrument']]} | {row['quantity']} | {money(row['cost_cents'])} |")
         rows += ['', '正数为多头，负数为空头；期货成本列为入场价格×乘数×手数的名义价值，并非支付了该金额。期权成本列为入场权利金金额；均不是保证金或浮亏。期末不虚构平仓，需延长行情范围后继续评估。']
+    rows += event_sections(cycles, records(output / 'decisions.csv'), records(output / 'orders.csv'),
+                           records(output / 'fills.csv'), {item['instrument']: item['symbol'] for item in metadata['inputs']})
     rows += ['', '## 固定规则与模拟假设', '',
              '- 配比1:2:2；开仓≥5点、补齐≥3点；首日反向平仓线≥−0.5点，第二日分时放宽并在14:50强退，14:55仍未完成则保留异常。每日14:50后不再新开。',
              '- 同一指数最多一个组合；每日第一张期货快照最新价代理ATM，取ATM±200的五个行权价。它不是已确认的当天第一笔成交价。',
@@ -246,6 +249,8 @@ def report(output, metadata):
                 blocks.append('<h1>' + html.escape(line[2:]) + '</h1>')
             elif line.startswith('## '):
                 blocks.append('<h2>' + html.escape(line[3:]) + '</h2>')
+            elif line.startswith('### '):
+                blocks.append('<h3>' + html.escape(line[4:]) + '</h3>')
             elif line:
                 blocks.append('<p>' + inline(line) + '</p>')
     if table_open:
@@ -306,7 +311,7 @@ def main():
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
                     seed=args.seed, max_bridge_gap_ms=args.max_bridge_gap_ms, command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
                     source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/csv_replay.cpp'),
-                                     Path('src/probability_matcher.cpp'), Path('tools/verify_probability.py'),
+                                     Path('src/probability_matcher.cpp'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
                                      Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
                     state='running')
     metadata_path = args.output / 'run-metadata.json'

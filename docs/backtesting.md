@@ -88,3 +88,5 @@ ctest --test-dir build/linux -R 'csv_replay_contracts|historical_backtest_cli' -
 上述覆盖是离线历史回放验收，不等于原62条策略矩阵中的真实柜台/Level-2生产验收完成。没有执行真实交易或性能压测。
 
 报告文件：`report.html`、`report.md`、`summary.json`；明细：`fills.csv`、`orders.csv`、`probabilities.csv`、`decisions.csv`、`cycles.csv`、`daily.csv`、`positions.csv`、`alerts.csv`。`run-metadata.json`保存参数、输入文件哈希、实际二进制/源码哈希和复核状态。CSV中的session用于跨归档追溯，页面“周期”使用连续显示编号。
+
+报告“开仓与平仓事件”按周期关联原始决策、委托与成交，展示触发公式及阈值、定时/价差退出原因、各腿报单和成交时间、撤单请求及重报、归零核对，以及各合约开平数量/成交均价/剩余净头寸/已实现毛收益。定时强退不会被写成价差达标，仍持有的周期不生成平仓事件。撤单只展示日志确有的请求，不伪造确认时间；同毫秒内按决策、委托、成交分类展示，不宣称恢复完整回调先后顺序。
