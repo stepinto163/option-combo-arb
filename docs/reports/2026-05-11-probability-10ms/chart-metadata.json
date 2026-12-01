@@ -5,7 +5,7 @@
     "fills.csv": "54004d91ae47115f78e9e1c81c05b7e1b9902a3741b872fbbfb4b1dd96553db5",
     "decisions.csv": "d2acfee2e37887b2657b365a52c0bcc50264100f29bf5bfe10c4da0e8e80a453"
   },
-  "generator_sha256": "c9e430732fcf5053a2fb97c1ea0e721d6515178546aa59dd606d5d2acf692579",
+  "generator_sha256": "9f2edcd92b44ac79d5fb9dd4fa52a74ec5fbc64bae7065ef7033890fe88416b6",
   "charts": [
     {
       "cycle": 1,
@@ -17,7 +17,7 @@
       "trades": 6,
       "cancels": 3,
       "png_sha256": "f2c828750b172beb7bfcd1e974b12efdb21afd4c90d6b5bd68d07a0ef5e50fb3",
-      "svg_sha256": "2c17753d2bcaed2b5ec5f1d55ed4d683637b368cefa070061fb376f7f82adfea"
+      "svg_sha256": "d7e74099693c49bac0580ecbe7b23c1109d83d7500257d817c16784c376bd0bb"
     },
     {
       "cycle": 2,
@@ -29,7 +29,7 @@
       "trades": 6,
       "cancels": 0,
       "png_sha256": "ca80e96de37b4ddb6053a647c04a4e4d367af0ad223226324209aa2e76f92078",
-      "svg_sha256": "d3ae0724716c6d4f66a9a9d893325915658c11fa9cf02fbc4a843c0a2ce19adb"
+      "svg_sha256": "f1c65d34263e4b6781c326d9ce56d2053a27b47e6c40ec6de0659a371a951115"
     },
     {
       "cycle": 3,
@@ -41,7 +41,7 @@
       "trades": 6,
       "cancels": 0,
       "png_sha256": "4a099838d65bf8af982192e9d8f61ac7ddc11b93bfb75576bcd1d389e3b43d72",
-      "svg_sha256": "77a347df5e06577c8d232453398f505e4e3f790f179f8c87a1766a9510037965"
+      "svg_sha256": "81ba8680d961a43b1ae463b8fc2415a9068ff44212deed890bc6347ee0baedd7"
     },
     {
       "cycle": 4,
@@ -53,7 +53,7 @@
       "trades": 3,
       "cancels": 0,
       "png_sha256": "9c0a9fc9000678aac7d3be69063eeb7c205c2cce4712abc925a4c12e0cd2ecd9",
-      "svg_sha256": "cfdda6157cb9f25514588905cdc70ab5351104cd92d94d8814ee5adf68aa2a12"
+      "svg_sha256": "30e8d4100e9c6a421f07676da6f68f8ac47ca1b3ab4c0205b42b1d572454b0e7"
     }
   ],
   "note": "原始买卖一盘口，100ms配对、1秒新鲜度、1:2:2可用量；缺口断线，模拟成交不构造新的市场价格。"

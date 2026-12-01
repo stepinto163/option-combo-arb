@@ -193,6 +193,8 @@ def main():
         png, svg = f'spread-cycle-{index}.png', f'spread-cycle-{index}.svg'
         fig.savefig(output / png, dpi=140)
         fig.savefig(output / svg)
+        svg_path = output / svg
+        svg_path.write_text('\n'.join(line.rstrip() for line in svg_path.read_text(encoding='utf8').splitlines()) + '\n', encoding='utf8')
         plt.close(fig)
         manifest['charts'].append(dict(cycle=index, png=png, svg=svg, points=len(times), decision_checks=checks,
                                        orders=sum(e['kind'] == 'order' for e in selected), trades=sum(e['kind'] == 'trade' for e in selected),
