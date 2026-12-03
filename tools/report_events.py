@@ -19,10 +19,10 @@ def number(value):
 def decision_calculation(row, strike):
     if row['issue'] != 'valid':
         return f"本条决策未记录有效估值（{row['issue']}），不补算价差"
-    # 当前历史回测契约固定为1:2:2，cost_units为0.1点的价量积。
-    future = number(Decimal(row['future_cost_units']) / 10)
-    call = number(Decimal(row['call_cost_units']) / 20)
-    put = number(Decimal(row['put_cost_units']) / 20)
+    # cost_units为整批0.1点价量积，除以实际目标数量后恢复每手均价。
+    future = number(Decimal(row['future_cost_units']) / (10 * Decimal(row.get('future_target', '1'))))
+    call = number(Decimal(row['call_cost_units']) / (10 * Decimal(row.get('option_target', '2'))))
+    put = number(Decimal(row['put_cost_units']) / (10 * Decimal(row.get('option_target', '2'))))
     if row['direction'] == 'sell_synthetic':
         formula = f'K + Call bid − Put ask − Future ask：{strike} + {call} − {put} − {future}'
     else:

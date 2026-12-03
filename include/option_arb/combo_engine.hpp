@@ -118,6 +118,7 @@ public:
     void advance(MonoNs now);
     void authorize_open(bool allowed, MonoNs now);
     void evaluate_open(MonoNs now);
+    Result set_idle_target(Quantities target);
     void set_exit_threshold(PriceUnits threshold, MonoNs now);
     Result roll_simulated_day(std::uint32_t next_day, const SimulatedVerification& proof,
                               Prices close_yesterday_fees, std::uint64_t fee_version, MonoNs now);

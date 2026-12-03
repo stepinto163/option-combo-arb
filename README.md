@@ -10,6 +10,7 @@
 - [高频Level-2行情输入契约与验证范围](docs/market-data.md)
 - [IM2606/MO2606历史五档盘口评估与审计命令](docs/testing/tick-data-evaluation-2026-11-30.md)
 - [历史CSV周回测：运行命令、撮合假设与实际报告](docs/backtesting.md)
+- [资金、融资、压力保证金与一次开多份](docs/capital-and-sizing.md)：100万元默认账户及400万元多份验证报告；分批增仓尚未实现。
 - [10ms概率成交模型：前后盘口、损失权重及逐笔证据](docs/probability-execution.md)
 - [组合状态转换](docs/design/01-state-machine.md)
 - [最小内部接口](docs/design/02-internal-contracts.md)

@@ -31,7 +31,8 @@ def generate(output):
         opening = instant(cycle['open_day'], cycle['open_time'])
         flat = cycle['flat_verified'] == '1'
         finish = instant(cycle['close_day'], cycle['close_time']) if flat else dt.datetime.fromisoformat(metadata['end'] + ' 14:57:00')
-        times, entry, closing, observations = curves(metadata, cycle['strike'], opening - dt.timedelta(minutes=5), finish + dt.timedelta(minutes=5), cycle['direction'], detailed=True)
+        units = int(cycle.get('units', 1))
+        times, entry, closing, observations = curves(metadata, cycle['strike'], opening - dt.timedelta(minutes=5), finish + dt.timedelta(minutes=5), cycle['direction'], detailed=True, units=units)
         changes = sorted((instant(row['day'], row['time']), float(row['threshold_points'])) for row in decisions if row['session'] == cycle['session'] and row['kind'] == '5')
         thresholds = [next((value for stamp, value in reversed(changes) if stamp <= time), -.5) for time in times]
         events = []
@@ -133,7 +134,7 @@ def generate(output):
         manifest['charts'].append(dict(cycle=index, png=png, svg=svg, points=len(times), decision_checks=checks,
             orders=sum(e['kind'] == '报单' for e in events), trades=sum(e['kind'] == '成交' for e in events), cancels=sum(e['kind'] == '撤单请求' for e in events),
             png_sha256=digest(output / png), svg_sha256=digest(output / svg)))
-        payload.append(dict(cycle=index, strike=cycle['strike'], opening=opening.isoformat(), closing=close_time.isoformat() if close_time else None,
+        payload.append(dict(cycle=index, units=units, strike=cycle['strike'], opening=opening.isoformat(), closing=close_time.isoformat() if close_time else None,
             time=[time.isoformat() for time in times], entry=[v if math.isfinite(v) else None for v in entry],
             exit=[v if math.isfinite(v) else None for v in closing], thresholds=thresholds,
             **observations,

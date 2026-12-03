@@ -28,7 +28,7 @@ def instant(day, time):
     return dt.datetime.strptime(day + ' ' + time, '%Y%m%d %H:%M:%S.%f')
 
 
-def curves(metadata, strike, start, end, direction, detailed=False):
+def curves(metadata, strike, start, end, direction, detailed=False, units=1):
     names = ['IM2606', f'MO2606-C-{strike}', f'MO2606-P-{strike}']
     streams = []
     for item in metadata['inputs']:
@@ -69,8 +69,8 @@ def curves(metadata, strike, start, end, direction, detailed=False):
             common = (1 if skew_seconds > .1 else 0) | (2 if age_seconds > 1 else 0) | (16 if not continuous else 0)
             if not all(0 <= ask - bid <= 100 for bid, ask in zip(bids, asks)):
                 common |= 8
-            sell_ok = all(int(books[i][1][f'{side}_volume_1']) >= size for i, side, size in [(0, 'ask', 1), (1, 'bid', 2), (2, 'ask', 2)])
-            buy_ok = all(int(books[i][1][f'{side}_volume_1']) >= size for i, side, size in [(0, 'bid', 1), (1, 'ask', 2), (2, 'bid', 2)])
+            sell_ok = all(int(books[i][1][f'{side}_volume_1']) >= size * units for i, side, size in [(0, 'ask', 1), (1, 'bid', 2), (2, 'ask', 2)])
+            buy_ok = all(int(books[i][1][f'{side}_volume_1']) >= size * units for i, side, size in [(0, 'bid', 1), (1, 'ask', 2), (2, 'bid', 2)])
             flags = [common | (0 if sell_ok else 4), common | (0 if buy_ok else 4)]
             if direction != 'sell_synthetic':
                 raw.reverse()

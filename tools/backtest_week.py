@@ -12,6 +12,7 @@ import subprocess
 from verify_probability import verify_probability
 from report_events import event_sections
 from fee_scenario import report_rows as fee_report_rows
+from capital_report import report_rows as capital_report_rows, load_policy
 
 
 def digest(path):
@@ -136,7 +137,7 @@ def report(output, metadata):
     winning = sum(int(row['realized_gross_cents']) > 0 for row in closed)
     losing = sum(int(row['realized_gross_cents']) < 0 for row in closed)
     flat_pnl = sum(int(row['realized_gross_cents']) for row in closed)
-    fees_known = metadata['future_fee_cents'] is not None
+    fees_known = metadata['future_fee_cents'] is not None or bool(metadata.get('capital_policy'))
     probabilistic = metadata.get('model') == 'probability-bridge'
     status = '执行提前停止，后续仅扫描行情' if summary['execution_stopped'] else '完整周已回放，期末仍有持仓或在途' if summary['active'] else '完整周已回放，期末已核对归零'
     title = f"IM2606/MO2606 周回测：{metadata['start']}—{metadata['end']}"
@@ -164,21 +165,23 @@ def report(output, metadata):
              '| --- | ---: | ---: | ---: | ---: | ---: | ---: |']
     for row in daily:
         rows.append(f"| {row['day']} | {row['proxy_atm']} | {int(row['rows']):,} | {row['cycles_started']} | {row['cycles_flat']} | {money(row['realized_gross_cents'])} | {row['active']} |")
-    rows += ['', '## 交易周期', '', '| 周期 | 开始 | 行权价 / 方向 | 入场观察线 | 结束 | 退出原因 | 毛收益（元） | 状态 |',
-             '| --- | --- | --- | ---: | --- | --- | ---: | --- |']
+    rows += ['', '## 交易周期', '', '| 周期 | 份数（F:C:P手数） | 开始 | 行权价 / 方向 | 入场观察线 | 结束 | 退出原因 | 毛收益（元） | 状态 |',
+             '| --- | --- | --- | --- | ---: | --- | --- | ---: | --- |']
     reasons = {'spread': '反向价差达标', 'schedule': '第二天14:50强退', 'opening_timeout': '开仓/缺腿等待超时',
                'repair_spread': '补齐价差不足', 'repair_limit': '补齐次数耗尽', 'repair_quotes': '补齐行情不可用',
-               'repair_execution': '补齐数量/价格不可执行', 'risk_permission': '开仓许可撤回'}
+               'repair_execution': '补齐数量/价格不可执行', 'risk_permission': '开仓许可撤回', 'account_risk': '账户资金风险退出'}
     for cycle_number, row in enumerate(cycles, 1):
         direction = '卖合成+买期货' if row['direction'] == 'sell_synthetic' else '买合成+卖期货'
         finish = row['close_day'] + ' ' + row['close_time'] if row['flat_verified'] == '1' else '未归零'
-        rows.append(f"| {cycle_number} | {row['open_day']} {row['open_time']} | {row['strike']} / {direction} | {row['entry_line']} | {finish} | {reasons.get(row['exit_reason'], row['exit_reason'] or '尚未触发')} | {money(row['realized_gross_cents'])} | {'已核对归零' if row['flat_verified'] == '1' else '仍有敞口/在途'} |")
+        units = int(row.get('units', 1))
+        rows.append(f"| {cycle_number} | {units}（{units}:{2*units}:{2*units}） | {row['open_day']} {row['open_time']} | {row['strike']} / {direction} | {row['entry_line']} | {finish} | {reasons.get(row['exit_reason'], row['exit_reason'] or '尚未触发')} | {money(row['realized_gross_cents'])} | {'已核对归零' if row['flat_verified'] == '1' else '仍有敞口/在途'} |")
     if positions:
         symbols = {item['instrument']: item['symbol'] for item in metadata['inputs']}
         rows += ['', '## 未平持仓', '', '| 合约 | 有符号手数 | 剩余开仓成本（元） |', '| --- | ---: | ---: |']
         for row in positions:
             rows.append(f"| {symbols[row['instrument']]} | {row['quantity']} | {money(row['cost_cents'])} |")
         rows += ['', '正数为多头，负数为空头；期货成本列为入场价格×乘数×手数的名义价值，并非支付了该金额。期权成本列为入场权利金金额；均不是保证金或浮亏。期末不虚构平仓，需延长行情范围后继续评估。']
+    rows += capital_report_rows(output, metadata)
     rows += fee_report_rows(output, cycles)
     chart_path = output / 'chart-metadata.json'
     if chart_path.exists():
@@ -305,6 +308,7 @@ def main():
     parser.add_argument('--seed', type=int, default=20261201)
     parser.add_argument('--shared-fraction', type=float, default=0.5)
     parser.add_argument('--max-bridge-gap-ms', type=int, default=1000)
+    parser.add_argument('--capital-config', type=Path, help='资金/保证金/融资/增仓配置；启用后按配置内费率计费')
     parser.add_argument('--future-fee', type=Decimal, help='每手期货开平费用情景，人民币元；须与期权费用一同提供')
     parser.add_argument('--option-fee', type=Decimal, help='每手期权开平费用情景，人民币元')
     args = parser.parse_args()
@@ -314,6 +318,8 @@ def main():
         parser.error('损失权重0—100、共同因素0—1、64位无符号种子、跨度1—5000ms')
     if (args.future_fee is None) != (args.option_fee is None):
         parser.error('期货和期权费用必须同时提供，或同时省略')
+    if args.capital_config and args.future_fee is not None:
+        parser.error("资金配置已含费率，不能同时指定固定每手费用")
     fees = []
     for value in (args.future_fee, args.option_fee):
         if value is not None and (not value.is_finite() or value < 0 or value * 100 != (value * 100).to_integral_value() or value > 10000):
@@ -336,11 +342,16 @@ def main():
                    path=str(path), bytes=path.stat().st_size, sha256=digest(path)) for path in paths]
     command = [str(binary), str(root), start_key, end_key, str(args.output.resolve()), str(args.latency_ms), str(fees[0] or 0), str(fees[1] or 0),
                args.model, str(args.loss_weight), str(args.seed), str(args.shared_fraction), str(args.max_bridge_gap_ms)]
-    metadata = dict(start=str(args.week), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
+    capital_policy = load_policy(args.capital_config) if args.capital_config else None
+    if args.capital_config:
+        config_copy = args.output / 'capital-config.cfg'
+        config_copy.write_text(args.capital_config.read_text(encoding='utf-8-sig'), encoding='utf8')
+        command.append(str(config_copy.resolve()))
+    metadata = dict(capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(args.week), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
                     seed=args.seed, max_bridge_gap_ms=args.max_bridge_gap_ms, command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
                     source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/csv_replay.cpp'),
-                                     Path('src/probability_matcher.cpp'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
+                                     Path('src/probability_matcher.cpp'), Path('src/backtest_capital.cpp'), Path('include/option_arb/backtest_capital.hpp'), Path('tools/capital_report.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
                                      Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
                     state='running')
     metadata_path = args.output / 'run-metadata.json'

@@ -68,13 +68,15 @@ public:
     // 批次全部候选更新后才选优；原单事件入口保持不变。
     Result on_books(std::span<const Book> books, SessionTime time);
     Result on_future_trade(std::uint32_t underlying, PriceUnits price, SessionTime time);
-    Result on_funds(const AccountFunds& funds, SessionTime time);
+    Result on_funds(const AccountFunds& funds, SessionTime time, bool select_opening = true);
     Result on_fill(const TradeFill& fill, SessionTime time);
     Result on_update(const OrderUpdate& update, SessionTime time);
     Result on_verification(std::size_t candidate, const SimulatedVerification& proof, SessionTime time);
     Result roll_day(SessionTime time, std::span<const SimulatedVerification> proofs, std::uint64_t fee_version);
     void advance(SessionTime time);
-    void stop(SessionTime time);
+    void stop(SessionTime time, ExitReason reason = ExitReason::AccountStop);
+    // 适配层重估空闲候选预算；不覆盖已锁定周期的预占身份。
+    Result update_opening_reservation(std::size_t index, std::int64_t amount, Quantities target);
     Result resume(SessionTime time);
     const ComboEngine& candidate(std::size_t index) const;
     std::size_t candidate_count() const { return count_; }

@@ -1,0 +1,1 @@
+{"rows":4609652,"batches":143996,"cycles":0,"orders":0,"cancels":0,"fill_events":0,"realized_gross_cents":0,"fee_cents":0,"active":0,"gate":"trading","execution_stopped":false,"stop_reason":"","stop_day":0,"stop_time":"00:00:00.000","decision_events":0,"latency_ms":10,"model":"probability_bridge_v1","seed":20261201,"loss_weight":1,"shared_fraction":0.5,"max_bridge_gap_ms":1000}

@@ -5,7 +5,7 @@
     "fills.csv": "54004d91ae47115f78e9e1c81c05b7e1b9902a3741b872fbbfb4b1dd96553db5",
     "decisions.csv": "d2acfee2e37887b2657b365a52c0bcc50264100f29bf5bfe10c4da0e8e80a453"
   },
-  "generator_sha256": "8a4cb7ca42711d4d4031dfeb8f2fafc595519cc4d4b8002660690bcf1ae65026",
+  "generator_sha256": "ae8227188fe9cb212561611bb0acec01d00baf06a1e5333d153220219ff477cb",
   "charts": [
     {
       "cycle": 1,
@@ -17,7 +17,7 @@
       "trades": 6,
       "cancels": 3,
       "png_sha256": "96ada69d15ce4ec21bdd0685418ae4c585e12714a6dd17f8ecd030a31d08f830",
-      "svg_sha256": "f2a85211c5295654072116a39b60c048c511f435c525218bccd533b00853251a"
+      "svg_sha256": "23323107868f99e4d6cffba9e67d720dc48cefcbffdeef9f83f2085c74397323"
     },
     {
       "cycle": 2,
@@ -29,7 +29,7 @@
       "trades": 6,
       "cancels": 0,
       "png_sha256": "01247c570f11567411c9ffca9e7a93db106f149aa4b4d615039ad057397986ce",
-      "svg_sha256": "8f448d7ab9cd866c2a028afbfe59c11a8d22f9e545f07b96cf74980736353302"
+      "svg_sha256": "d21b675113bdd25d970800396b0cac0b4de001f055b67c247501a20ff88f8424"
     },
     {
       "cycle": 3,
@@ -41,7 +41,7 @@
       "trades": 6,
       "cancels": 0,
       "png_sha256": "708d75b73a55004ed3f43778222c22bbe729189d839effa920b2bf08fba736e3",
-      "svg_sha256": "19daf99bbcbdf55a03ec1d670ada404dd6b3eb88b793c8e09ae8c3454ba6aa4f"
+      "svg_sha256": "7caa1f3362ee39e7a96610c47101daf772d9e4e1c77598f7ef4c28b956b8f0af"
     },
     {
       "cycle": 4,
@@ -53,15 +53,15 @@
       "trades": 3,
       "cancels": 0,
       "png_sha256": "3257412484ca1434b11b27ee01cc97759b0ba078cbb0b10873b7806127c30f8d",
-      "svg_sha256": "43884976141b8508287f307a82634023f2c673d5e9ef3c7e42907fe422fe1a06"
+      "svg_sha256": "eec82ff1b36ca15d5c941fe932ba116f693f584e2dcbab527196576c3d5bbe99"
     }
   ],
   "note": "逐点参考价差与条件符号；交互默认10分钟、完整原始点及滑块/缩放；静态图为事件±15秒。",
   "generator_sources": {
-    "readable_charts.py": "8a4cb7ca42711d4d4031dfeb8f2fafc595519cc4d4b8002660690bcf1ae65026",
-    "plot_backtest.py": "3278ea4d70bb71479d6d05cbf326ee50cd4de9a8389b1032e30e32e782543047",
-    "spread_viewer.html": "e487b9287ecbddf4a4d884c97eea7919278cb72599d40e3b9ff557a0a2f96b84"
+    "readable_charts.py": "ae8227188fe9cb212561611bb0acec01d00baf06a1e5333d153220219ff477cb",
+    "plot_backtest.py": "cb77258662e5b3b548ae2b764970fe1db9b5d24adb0f15a0577da382e2aed989",
+    "spread_viewer.html": "f65b9cdcab15dae9252642fd641f050a51c0a53ada85ebaf952ce1d453d3d9a7"
   },
   "interactive": "spread-interactive.html",
-  "interactive_sha256": "33aa4fbf391eb2d55a407d1bad5a121a2c98a0e6e3392930a86c5bdc9b03dceb"
+  "interactive_sha256": "f37ffa8da36deacd99da24ef4dbf16c1e3cea502d50709ebf52f9090a11d6fb8"
 }

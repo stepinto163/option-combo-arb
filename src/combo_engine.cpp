@@ -636,6 +636,12 @@ void ComboEngine::on_risk(bool allow_open, MonoNs now, ExitReason reason) {
     drive(false);
 }
 
+Result ComboEngine::set_idle_target(Quantities target) {
+    if (locked_ || state_ != ComboState::Idle || processing_) { return Result::Blocked; }
+    quotes_.set_target(target);
+    return Result::Applied;
+}
+
 void ComboEngine::request_exit(MonoNs now, ExitReason reason, unsigned schedule_second) {
     EventGuard guard(*this, now);
     begin_exit(reason, 0, schedule_second);

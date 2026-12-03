@@ -9,7 +9,8 @@ body{font:17px/1.5 'Microsoft YaHei',sans-serif;color:#111;background:#fff;margi
 <button id="pan">拖动平移</button><button id="zoom">框选放大</button><button id="reset">恢复窗口</button>
 <button id="previous">← 前一窗口</button><button id="next">后一窗口 →</button>
 <p id="caption"></p>
-<div class="key"><b>● 条件满足且达到阈值</b><b>○ 条件满足但未达阈值</b><b>□ 数量不足</b><b>◇ 时间不齐／报价过旧</b><b>× 时间与数量均不符</b><b>＋ 其他条件不符</b></div>
+<div class="key"><b>● 盘口合格且价差达阈值</b><b>○ 盘口合格但未达阈值</b><b>□ 数量不足</b><b>◇ 时间不齐／报价过旧</b><b>× 时间与数量均不符</b><b>＋ 其他条件不符</b></div>
+<p class="hint"><strong>小实心点只是价差机会，不是下单信号。</strong>实际开仓还要检查已有持仓、未决订单、资金与风控。batch模式持仓期间不再追加，但首次可开多份；大号黑色空心圆才是模拟成交事件。</p>
 <p class="hint">深蓝实线＝开仓方向；橙色点划线＝平仓方向；黑虚线＝阈值。▲报单、大○模拟成交、大×撤单请求。符号优先显示失败类别，悬停列出全部原因和阈值比较；达阈值不代表通过完整策略门禁。</p>
 <p class="hint">底部滑块：拖动中间选区平移，拖动两端改变时间范围。也可用滚轮缩放、框选放大或切换拖动平移。主图不抽样，每个可计算价差的原始观测点都有符号；密集重叠时请放大。休市保留真实时间空白，不补造行情或500ms内部路径。</p>
 <div id="chart"></div><p id="status"></p><div id="facts"></div>
@@ -20,7 +21,8 @@ const el = document.getElementById.bind(document);
 const stamp = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, -1);
 DATA.forEach((data, index) => el('cycle').add(new Option(`周期 ${data.cycle} · K=${data.strike}`, index)));
 function reasons(flag) {
-    const names = [[1, '三腿时间差超过100ms'], [2, '报价年龄超过1秒'], [4, '买卖一数量不足1:2:2'], [8, '单腿买卖价差异常'], [16, '非连续竞价时段'], [32, '缺必要报价／长间隔占位']];
+    const units = DATA[selected].units || 1;
+    const names = [[1, '三腿时间差超过100ms'], [2, '报价年龄超过1秒'], [4, `买卖一数量不足${units}:${units*2}:${units*2}`], [8, '单腿买卖价差异常'], [16, '非连续竞价时段'], [32, '缺必要报价／长间隔占位']];
     return names.filter(([bit]) => flag & bit).map(([, name]) => name).join('；') || '时间、数量及单腿价差检查通过';
 }
 function symbol(flag, met) {

@@ -5,8 +5,8 @@
 namespace option_arb {
 
 RationalLine parity_line_from_costs(Direction direction, PriceUnits strike,
-                                   Quantity option_quantity, const Prices& costs) {
-    if (option_quantity < 1 || option_quantity > 10 || strike <= 0 || strike > max_price) {
+                                   Quantity option_quantity, const Prices& costs, Quantity future_quantity) {
+    if (option_quantity < 1 || option_quantity > 10 || future_quantity < 1 || future_quantity > 10 || strike <= 0 || strike > max_price) {
         throw std::invalid_argument("价差公式的行权价或配比无效");
     }
     for (const auto cost : costs) {
@@ -14,8 +14,8 @@ RationalLine parity_line_from_costs(Direction direction, PriceUnits strike,
             throw std::invalid_argument("价差公式的价量积越界");
         }
     }
-    const auto line = strike * option_quantity + costs[1] - costs[2] - costs[0] * option_quantity;
-    return {direction == Direction::SellSynthetic ? line : -line, option_quantity};
+    const auto line = strike * option_quantity * future_quantity + (costs[1] - costs[2]) * future_quantity - costs[0] * option_quantity;
+    return {direction == Direction::SellSynthetic ? line : -line, option_quantity * future_quantity};
 }
 
 const char* name(QuoteIssue issue) {
@@ -38,7 +38,7 @@ const char* name(QuoteIssue issue) {
 
 QuoteCalculator::QuoteCalculator(ComboSpec spec, QuotePolicy policy) : spec_(spec), policy_(policy) {
     const auto& future = spec.contracts[0];
-    if (spec.target[0] != 1 || spec.target[1] < 1 || spec.target[1] > 10 || spec.target[1] != spec.target[2] ||
+    if (spec.target[0] < 1 || spec.target[0] > 10 || spec.target[1] < 1 || spec.target[1] > 10 || spec.target[1] != spec.target[2] ||
         spec.trading_day == 0 || spec.clock_epoch == 0 || future.spec.price_scale == 0 ||
         future.spec.price_scale > 1'000'000 || policy.freshness_ns == 0 || policy.max_exchange_skew_ns == 0 ||
         policy.max_timestamp_resolution_ns == 0 || policy.max_spread <= 0 || policy.max_spread > max_price ||
@@ -54,7 +54,7 @@ QuoteCalculator::QuoteCalculator(ComboSpec spec, QuotePolicy policy) : spec_(spe
             contract.spec.price_scale != future.spec.price_scale || contract.spec.tick_size <= 0 ||
             contract.spec.tick_size > max_price || contract.spec.quantity_step != 1 ||
             contract.spec.multiplier == 0 || contract.spec.multiplier > 1000 ||
-            contract.spec.multiplier * spec.target[leg] != future.spec.multiplier ||
+            contract.spec.multiplier * spec.target[leg] != future.spec.multiplier * spec.target[0] ||
             contract.lower_limit <= 0 || contract.upper_limit > max_price ||
             contract.upper_limit < contract.lower_limit ||
             (leg > 0 && (contract.strike <= 0 || contract.strike > max_price ||
@@ -199,9 +199,16 @@ Valuation QuoteCalculator::value(Direction direction, MonoNs now) const {
             return result;
         }
     }
-    result.line = parity_line_from_costs(direction, spec_.contracts[1].strike, spec_.target[1], costs);
+    result.line = parity_line_from_costs(direction, spec_.contracts[1].strike, spec_.target[1], costs, spec_.target[0]);
     result.costs = costs;
     return result;
+}
+
+void QuoteCalculator::set_target(Quantities target) {
+    auto updated = spec_;
+    updated.target = target;
+    const QuoteCalculator checked(updated, policy_);
+    spec_ = checked.spec_;
 }
 
 QuoteIssue QuoteCalculator::execution_prices(const std::array<Side, leg_count>& sides,

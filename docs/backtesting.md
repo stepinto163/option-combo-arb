@@ -1,5 +1,7 @@
 # 历史CSV周回测
 
+新增[资金、融资与整批多份说明](capital-and-sizing.md)：传入 `--capital-config configs/capital-borrowed-1m.cfg` 后，资金检查实际参与开平仓。已分别保存[100万元默认场景](reports/2026-05-11-capital-1m/report.html)与[400万元多份验证场景](reports/2026-05-11-capital-validation-4m/report.html)；后者不替代用户默认本金。旧报告不含这些实时资金约束。
+
 这是独立于真实CTP的离线回放入口，直接读取用户录制的 IM2606/MO2606 五档CSV。复用现有 QuoteCalculator、PortfolioEngine、ComboEngine 和 OrderLedger，不另写一套开平仓公式；交易端口接独立的模拟柜台，结果明确标注为假设成交。
 
 [2026-05-11—05-15概率模型10ms报告](reports/2026-05-11-probability-10ms/report.html) / [Markdown版](reports/2026-05-11-probability-10ms/report.md) / [概率公式与设计](probability-execution.md) / [数据质量评估](testing/tick-data-evaluation-2026-11-30.md)。实际结果与限制以报告和运行元数据为准。

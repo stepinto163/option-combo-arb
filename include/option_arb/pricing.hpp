@@ -89,9 +89,9 @@ struct RationalLine {
     bool at_least(PriceUnits threshold) const { return numerator >= threshold * denominator; }
 };
 
-// 共享整数价差公式；调用方分别负责行情质量与执行许可，不在这里开放交易门禁。
+// 共享整数价差公式；整批价量积按实际两腿数量归一化。调用方负责行情质量与执行许可。
 RationalLine parity_line_from_costs(Direction direction, PriceUnits strike,
-                                   Quantity option_quantity, const Prices& costs);
+                                   Quantity option_quantity, const Prices& costs, Quantity future_quantity = 1);
 
 enum class QuoteIssue { None, Missing, Invalid, Stale, Timestamp, Insufficient, NeedsDepth,
                         FeedUnverified, FeedMismatch, Level2Required, Frequency, IncompleteFeed };
@@ -106,7 +106,7 @@ struct Valuation {
     Prices costs{};
 };
 
-// 输入必须已转换为相同指数点尺度；P1限定一个期货与最多10手同月份期权。
+// 输入必须已转换为相同指数点尺度；按乘数匹配整批数量，每腿最多10手同月份合约。
 class QuoteCalculator {
 public:
     QuoteCalculator(ComboSpec spec, QuotePolicy policy);
@@ -117,6 +117,7 @@ public:
     QuoteVector vector() const;
     void roll_simulated_day(std::uint32_t day);
     const ComboSpec& spec() const { return spec_; }
+    void set_target(Quantities target);
     static std::array<Side, leg_count> sides(Direction direction);
 
 private:

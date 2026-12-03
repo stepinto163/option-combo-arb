@@ -1,4 +1,5 @@
 #include "option_arb/csv_replay.hpp"
+#include "option_arb/backtest_capital.hpp"
 #include "option_arb/probability_matcher.hpp"
 #include <algorithm>
 #include <array>
@@ -49,6 +50,7 @@ struct Cycle {
     unsigned cancels{};
     unsigned fills{};
     unsigned repairs{};
+    Quantity units{1};
     bool held{};
     bool flat{};
 };
@@ -81,15 +83,19 @@ struct ReplayPort final : TradingPort {
     bool restart{};
     bool probabilistic{};
     ProbabilityMatcher matcher;
+    BacktestCapital capital;
+    bool capital_risk_latched{};
     std::ofstream probabilities_log;
     std::ofstream fills_log;
     std::ofstream orders_log;
     std::ofstream decisions_log;
     std::ofstream alerts_log;
+    std::ofstream budgets_log;
+    std::array<MonoNs, 5> last_budget_minute{};
 
     ReplayPort(const fs::path& output, MonoNs delay, std::int64_t future_cost, std::int64_t option_cost,
-               bool probability_mode, ProbabilityPolicy probability_policy)
-        : latency(delay), future_fee(future_cost), option_fee(option_cost), probabilistic(probability_mode), matcher(probability_policy),
+               bool probability_mode, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy)
+        : latency(delay), future_fee(future_cost), option_fee(option_cost), probabilistic(probability_mode), matcher(probability_policy), capital(capital_policy, output),
           probabilities_log(output / "probabilities.csv"), fills_log(output / "fills.csv"),
           orders_log(output / "orders.csv"), decisions_log(output / "decisions.csv"), alerts_log(output / "alerts.csv") {
         if (!fills_log || !orders_log || !decisions_log || !alerts_log || !probabilities_log) { throw std::runtime_error("无法创建回测日志"); }
@@ -97,8 +103,13 @@ struct ReplayPort final : TradingPort {
         probabilities_log << "day,time,mono_ns,session,reference,instrument,side,previous_ns,next_ns,status,elapsed_fraction,retention,adverse,unit_probability,full_probability,available,slot_start,allocated,filled,price_points,draws\n";
         fills_log << "day,time,mono_ns,session,reference,trade_id,instrument,side,offset,quantity,price_points,fee_cents,realized_cents\n";
         orders_log << "day,time,mono_ns,session,reference,action,instrument,side,offset,quantity,limit_points\n";
-        decisions_log << "day,time,session,candidate,kind,direction,issue,line_points,threshold_points,future_cost_units,call_cost_units,put_cost_units,reason\n";
+        decisions_log << "day,time,session,candidate,kind,direction,issue,line_points,threshold_points,future_cost_units,call_cost_units,put_cost_units,reason,future_target,option_target\n";
         alerts_log << "day,time,session,message\n";
+        if (capital_policy.enabled) {
+            budgets_log.open(output / "opening-budgets.csv");
+            if (!budgets_log) { throw std::runtime_error("无法创建开仓预算日志"); }
+            budgets_log << "day,time,mono_ns,session,candidate,strike,units,liquidity_units,required_cents,collateral_cents,allowed\n";
+        }
     }
 
     SubmitResult submit(const OutboundOrder& order, const ActionContext& context) override {
@@ -135,6 +146,7 @@ struct ReplayPort final : TradingPort {
             cycle.open_day = time.trading_day;
             cycle.opened = context.time;
             cycle.strike = configs[context.strategy_id - 1].spec.contracts[1].strike;
+            cycle.units = configs[context.strategy_id - 1].spec.target[0];
             cycle.direction = check.direction;
             cycle.entry_line = check.valuation.line.numerator / (10.0 * check.valuation.line.denominator);
             cycles.push_back(cycle);
@@ -164,7 +176,8 @@ struct ReplayPort final : TradingPort {
             << static_cast<unsigned>(value.kind) << ',' << direction_name(value.direction) << ',' << name(value.valuation.issue) << ',';
         if (value.valuation.issue == QuoteIssue::None) { decisions_log << value.valuation.line.numerator / (10.0 * value.valuation.line.denominator); }
         decisions_log << ',' << value.threshold / 10.0 << ',' << value.valuation.costs[0] << ',' << value.valuation.costs[1] << ','
-            << value.valuation.costs[2] << ',' << (value.kind == DecisionKind::Exit ? reason_name(value.exit_reason) : "") << '\n';
+            << value.valuation.costs[2] << ',' << (value.kind == DecisionKind::Exit ? reason_name(value.exit_reason) : "")
+            << ',' << configs[context.strategy_id - 1].spec.target[0] << ',' << configs[context.strategy_id - 1].spec.target[1] << '\n';
     }
 
     SimulatedVerification proof(const PortfolioEngine& engine, std::size_t index, std::uint32_t day) const {
@@ -275,7 +288,8 @@ struct ReplayPort final : TradingPort {
                 position.quantity += fill.side == Side::Buy ? fill.quantity : -fill.quantity;
                 position.cost_cents -= basis;
             }
-            const auto fee = fill.quantity * (leg == 0 ? future_fee : option_fee);
+            const auto fee = capital.policy.enabled ? capital.fee(fill) : fill.quantity * (leg == 0 ? future_fee : option_fee);
+            if (capital.policy.enabled) { capital.on_fill(fill, fee); }
             gross += realized;
             fees += fee;
             cycles.back().gross_cents += realized;
@@ -354,19 +368,85 @@ std::vector<CandidateConfig> candidates(std::uint32_t day, PriceUnits atm) {
     return result;
 }
 
-void funds(PortfolioEngine& engine, ReplayPort& port, std::uint64_t sequence) {
+void funds(PortfolioEngine& engine, ReplayPort& port, std::uint64_t sequence, const std::map<InstrumentId, Book>& known) {
     AccountFunds account;
     account.trading_day = port.time.trading_day;
     account.received_ns = port.time.mono_ns;
     account.sequence = sequence;
     account.equity = 100'000'000 + port.gross - port.fees;
     account.complete = true;
-    if (engine.on_funds(account, port.time) != Result::Applied) { throw std::runtime_error("模拟资金快照失败"); }
+    if (port.capital.policy.enabled) {
+        port.capital.observe(known, port.time);
+        const auto value = port.capital.value(port.time, port.orders);
+        const bool trigger = !port.capital_risk_latched &&
+            (value.collateral <= 0 || (engine.active_count() != 0 && port.capital.breach(value)));
+        port.capital_risk_latched |= trigger;
+        port.capital.record(port.time, value, port.trade_sequence, port.submissions + port.cancellations, trigger, port.capital_risk_latched);
+        // 已归零会话等待归档时只更新资金账，不让资金回报再次触发旧会话选优。
+        if (port.restart) { return; }
+        if (port.capital_risk_latched) { engine.stop(port.time, ExitReason::AccountRisk); }
+        // 负现金仍记录真实金额并继续撤平，不能伪造正权益快照。
+        if (value.collateral <= 0) { return; }
+        account.equity = static_cast<std::int64_t>(std::floor(value.collateral));
+        account.margin_used = static_cast<std::int64_t>(std::ceil(value.margin));
+        account.frozen_open = static_cast<std::int64_t>(std::ceil(value.frozen));
+        for (std::size_t index = 0; index < port.configs.size(); ++index) {
+            if (engine.candidate(index).locked()) {
+                account.reflected_cycles[account.reflected_count++] = engine.reservation_token(index);
+            } else {
+                auto& candidate = port.configs[index];
+                Quantity liquidity_units = 1;
+                bool opportunity = false;
+                for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
+                    const auto sides = QuoteCalculator::sides(direction);
+                    Quantity available = static_cast<Quantity>(port.capital.policy.max_batch_units);
+                    Prices costs{};
+                    MonoNs earliest = port.time.mono_ns;
+                    MonoNs latest = 0;
+                    for (std::size_t leg = 0; leg < 3; ++leg) {
+                        const auto found = known.find(candidate.spec.contracts[leg].spec.instrument);
+                        if (found == known.end()) { available = 0; break; }
+                        const auto& book = found->second;
+                        if (!book.continuous || book.trading_day != port.time.trading_day || port.time.mono_ns - book.received_ns > 1'000'000'000ULL ||
+                            book.asks[0].price - book.bids[0].price > 1000) { available = 0; break; }
+                        earliest = std::min(earliest, book.received_ns);
+                        latest = std::max(latest, book.received_ns);
+                        const auto level = sides[leg] == Side::Buy ? found->second.asks[0] : found->second.bids[0];
+                        const Quantity ratio = leg == 0 ? 1 : 2;
+                        available = std::min(available, level.quantity / ratio);
+                        costs[leg] = level.price * ratio;
+                    }
+                    if (available > 0 && latest - earliest <= 100'000'000 && parity_line_from_costs(direction, candidate.spec.contracts[1].strike, 2, costs).at_least(candidate.execution.open_threshold)) {
+                        liquidity_units = std::max(liquidity_units, available);
+                        opportunity = true;
+                    }
+                }
+                std::int64_t reservation = 0;
+                for (Quantity units = liquidity_units; units >= 1; --units) {
+                    candidate.spec.target = {units, 2 * units, 2 * units};
+                    reservation = port.capital.opening_reservation(candidate);
+                    if (reservation <= value.collateral * port.capital.policy.liquidation_utilization) { break; }
+                }
+                if (engine.update_opening_reservation(index, reservation, candidate.spec.target) != Result::Applied) {
+                    throw std::runtime_error("动态开仓资金预算更新失败");
+                }
+                if (opportunity && engine.active_count() == 0 && !port.capital_risk_latched && port.last_budget_minute[index] != port.time.mono_ns / 60'000'000'000ULL) {
+                    port.last_budget_minute[index] = port.time.mono_ns / 60'000'000'000ULL;
+                    const auto required = reservation / port.capital.policy.liquidation_utilization;
+                    port.budgets_log << std::setprecision(18) << port.time.trading_day << ',' << stamp(port.time.mono_ns) << ',' << port.time.mono_ns
+                        << ',' << port.session << ',' << index + 1 << ',' << candidate.spec.contracts[1].strike / 10 << ',' << candidate.spec.target[0]
+                        << ',' << liquidity_units << ',' << required << ',' << value.collateral << ',' << (required <= value.collateral) << '\n';
+                }
+            }
+        }
+    }
+    // 新资金已按本批盘口估值，开仓选优延后到on_books安装同批盘口之后。
+    if (engine.on_funds(account, port.time, !port.capital.policy.enabled) != Result::Applied) { throw std::runtime_error("模拟资金快照失败"); }
 }
 
 void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
          unsigned latency_ms, std::int64_t future_fee, std::int64_t option_fee,
-         bool probabilistic, ProbabilityPolicy probability_policy) {
+         bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy) {
     std::map<std::uint32_t, fs::path> folders;
     for (const auto& week : fs::directory_iterator(root)) {
         if (!week.is_directory()) { continue; }
@@ -383,7 +463,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
     fs::create_directories(output);
     std::vector<std::uint32_t> days;
     for (const auto& [day, folder] : folders) { (void)folder; days.push_back(day); }
-    ReplayPort port(output, latency_ms * 1'000'000ULL, future_fee, option_fee, probabilistic, probability_policy);
+    ReplayPort port(output, latency_ms * 1'000'000ULL, future_fee, option_fee, probabilistic, probability_policy, capital_policy);
     std::ofstream daily(output / "daily.csv");
     std::ofstream inputs(output / "inputs.csv");
     daily << "day,rows,batches,proxy_atm,cycles_started,cycles_flat,orders,cancels,fill_events,realized_gross_cents,fee_cents,active,gate,execution_stopped\n";
@@ -430,7 +510,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
                 stop_day = day;
                 stop_time = port.time.mono_ns;
             } else {
-                funds(*engine, port, ++funds_sequence);
+                funds(*engine, port, ++funds_sequence, known);
                 // 昨日已归零的候选不能沿用旧ATM窗口；持仓未平时则保留原组合。
                 if (engine->active_count() == 0) { port.restart = true; }
             }
@@ -456,6 +536,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
                     engine->advance(port.time);
                     port.acknowledge_cancels(*engine);
                     if (probabilistic) { port.match(*engine, {}, known, future); }
+                    if (capital_policy.enabled) { funds(*engine, port, ++funds_sequence, known); }
                     next_timer = next + 100'000'000;
                     if (engine->gate() == Gate::Trading) { continue; }
                     stopped = true;
@@ -477,7 +558,14 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
                 }
             }
             ++batches;
-            if (stopped) { continue; }
+            if (stopped) {
+                if (capital_policy.enabled) {
+                    port.capital.observe(known, port.time);
+                    port.capital.record(port.time, port.capital.value(port.time, port.orders), port.trade_sequence,
+                        port.submissions + port.cancellations, false, port.capital_risk_latched);
+                }
+                continue;
+            }
             if (!engine || port.restart) {
                 if (engine && (engine->active_count() != 0 || engine->gate() != Gate::Trading || !port.verifications.empty())) {
                     throw std::runtime_error("不能归档未核对归零的回放会话");
@@ -491,8 +579,10 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
                 port.positions = {};
                 port.restart = false;
                 port.configs = candidates(day, atm);
-                engine = std::make_unique<PortfolioEngine>(policy_for(days, day_index, ++port.session), port.configs, port);
-                funds(*engine, port, ++funds_sequence);
+                auto policy = policy_for(days, day_index, ++port.session);
+                if (capital_policy.enabled) { policy.utilization_limit_bps = static_cast<unsigned>(std::llround(capital_policy.liquidation_utilization * 10000)); }
+                engine = std::make_unique<PortfolioEngine>(policy, port.configs, port);
+                funds(*engine, port, ++funds_sequence, known);
                 atm_seeded = false;
                 batch.clear();
                 for (const auto& [instrument, book] : known) { (void)instrument; batch.push_back(book); }
@@ -504,6 +594,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
             // 已到期的撤单先确认；随后撮合旧订单，最后把整个新批次交给策略。
             port.acknowledge_cancels(*engine);
             port.match(*engine, batch, known, future);
+            if (capital_policy.enabled) { funds(*engine, port, ++funds_sequence, known); }
             if (!port.restart) { engine->on_books(batch, port.time); }
             port.verify_pending(*engine);
             if (engine->gate() != Gate::Trading) {
@@ -528,13 +619,18 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
         std::cout << "DAY " << day << " rows=" << rows << " cycles=" << port.cycles.size() - cycles_before << " gross_realized="
             << (port.gross - gross_before) / 100.0 << " active=" << engine->active_count() << " gate=" << name(engine->gate()) << " stopped=" << stopped << std::endl;
     }
+    port.capital.finish();
+    if (capital_policy.enabled) {
+        port.budgets_log.flush();
+        if (!port.budgets_log) { throw std::runtime_error("开仓资金预算日志写入失败"); }
+    }
     std::ofstream cycles(output / "cycles.csv");
-    cycles << "session,open_day,open_time,close_day,close_time,strike,direction,entry_line,exit_reason,reached_holding,flat_verified,orders,cancels,fill_events,repair_rounds,realized_gross_cents,fee_cents\n";
+    cycles << "session,open_day,open_time,close_day,close_time,strike,direction,entry_line,exit_reason,reached_holding,flat_verified,orders,cancels,fill_events,repair_rounds,realized_gross_cents,fee_cents,units\n";
     for (const auto& cycle : port.cycles) {
         cycles << cycle.session << ',' << cycle.open_day << ',' << stamp(cycle.opened) << ',' << cycle.close_day << ','
             << (cycle.flat ? stamp(cycle.closed) : "") << ',' << cycle.strike / 10 << ',' << direction_name(cycle.direction) << ',' << cycle.entry_line
             << ',' << cycle.reason << ',' << cycle.held << ',' << cycle.flat << ',' << cycle.orders << ',' << cycle.cancels << ',' << cycle.fills
-            << ',' << cycle.repairs << ',' << cycle.gross_cents << ',' << cycle.fee_cents << '\n';
+            << ',' << cycle.repairs << ',' << cycle.gross_cents << ',' << cycle.fee_cents << ',' << cycle.units << '\n';
     }
     std::ofstream positions(output / "positions.csv");
     positions << "instrument,quantity,cost_cents\n";
@@ -560,10 +656,10 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 8 && argc != 13) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS]"); }
+        if (argc != 8 && argc != 13 && argc != 14) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG]]"); }
         ProbabilityPolicy probability_policy;
         bool probabilistic = false;
-        if (argc == 13) {
+        if (argc >= 13) {
             const std::string model(argv[8]);
             if (model != "probability-bridge" && model != "next-quote") { throw std::runtime_error("未知撮合模型"); }
             probabilistic = model == "probability-bridge";
@@ -573,7 +669,7 @@ int main(int argc, char** argv) {
             probability_policy.max_gap_ns = std::stoull(argv[12]) * 1'000'000;
         }
         run(argv[1], static_cast<std::uint32_t>(std::stoul(argv[2])), static_cast<std::uint32_t>(std::stoul(argv[3])), argv[4],
-            static_cast<unsigned>(std::stoul(argv[5])), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy);
+            static_cast<unsigned>(std::stoul(argv[5])), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, argc == 14 ? CapitalPolicy::read(argv[13]) : CapitalPolicy{});
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "回测失败: " << error.what() << '\n';

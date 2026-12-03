@@ -342,7 +342,7 @@ Result PortfolioEngine::on_future_trade(std::uint32_t underlying, PriceUnits pri
     return Result::Invalid;
 }
 
-Result PortfolioEngine::on_funds(const AccountFunds& funds, SessionTime time) {
+Result PortfolioEngine::on_funds(const AccountFunds& funds, SessionTime time, bool select_opening) {
     enter_time(time);
     if (funds.sequence <= funds_.sequence) { return Result::Stale; }
     if (funds.trading_day != time.trading_day || funds.received_ns > time.mono_ns || funds.equity <= 0 ||
@@ -365,7 +365,7 @@ Result PortfolioEngine::on_funds(const AccountFunds& funds, SessionTime time) {
     }
     funds_ = funds;
     manage_risk();
-    select_candidates();
+    if (select_opening) { select_candidates(); }
     return Result::Applied;
 }
 
@@ -446,11 +446,20 @@ void PortfolioEngine::advance(SessionTime time) {
     manage_risk();
 }
 
-void PortfolioEngine::stop(SessionTime time) {
+Result PortfolioEngine::update_opening_reservation(std::size_t index, std::int64_t amount, Quantities target) {
+    if (index >= count_ || amount <= 0 || amount > max_money_units) { return Result::Invalid; }
+    if (entries_[index].engine->locked()) { return Result::Blocked; }
+    if (entries_[index].engine->set_idle_target(target) != Result::Applied) { return Result::Blocked; }
+    entries_[index].config.spec.target = target;
+    entries_[index].config.margin_reservation = amount;
+    return Result::Applied;
+}
+
+void PortfolioEngine::stop(SessionTime time, ExitReason reason) {
     enter_time(time);
     reduce_only_ = true;
     for (std::size_t index = 0; index < count_; ++index) {
-        entries_[index].engine->on_risk(false, time.mono_ns, ExitReason::AccountStop);
+        entries_[index].engine->on_risk(false, time.mono_ns, reason);
     }
 }
 
