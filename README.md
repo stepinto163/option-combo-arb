@@ -1,5 +1,7 @@
 # Option Combo Arb
 
+个人私有仓库：[stepinto163/option-combo-arb](https://github.com/stepinto163/option-combo-arb)。保留代码、测试、小型夹具、文档及回测报告；`data/`原始行情、`external/`外部资料/账户配置、`build/`编译和本机产物不上传。克隆后运行历史数据回测需自行在本机准备对应行情及SDK，仓库不包含账户凭据。
+
 个人期权组合套利项目，独立于 FICC 与 Great Wall。项目目录为 `D:/workspace/personal/option-combo-arb`，拥有独立 Git 仓库，不继承 FICC 的产品发布、命名或公司工作档案流程。
 
 已实现 P0 离线账本、P1 单组合仿真及 P3 账户级仿真扩展：ATM 五档竞争、多指数共享预占、超限减仓、跨交易日核对和平昨退出。P2已开始首个增量：CTP 6.7.7 Linux只读连接探针、回调队列与查询完整性检查；真实连接验收、报撤单和账本恢复尚未完成。按用户要求先在仿真层开发 P3，不表示已完成策略的生产验收。

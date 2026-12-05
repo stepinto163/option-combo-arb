@@ -1,5 +1,8 @@
-# 外部演示仅供查阅账户连接资料，不导入源码或凭据。
-/external/Parity-Arbitrage-System-Pro/
+# 外部资料仅供本机查阅，不导入源码、账户配置或凭据。
+/external/
+
+# 原始录制行情和大体积数据仅保留本机；小型tests/fixtures仍正常纳入Git。
+/data/
 
 # 本机编译与功能验证产物。
 /build/
