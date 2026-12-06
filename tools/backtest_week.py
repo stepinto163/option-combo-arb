@@ -15,6 +15,7 @@ from fee_scenario import report_rows as fee_report_rows
 from capital_report import report_rows as capital_report_rows, load_policy
 from strategy_config import load_strategy, save_strategy
 from performance_report import report_rows as performance_report_rows
+from backtest_config import load_backtest, save_backtest
 
 
 def digest(path):
@@ -143,6 +144,9 @@ def report(output, metadata, risk_free_rate=None):
     probabilistic = metadata.get('model') == 'probability-bridge'
     if 'quote_depth' in metadata and summary.get('quote_depth') != metadata['quote_depth']:
         raise ValueError('引擎实际深度与报告配置不一致')
+    for key, value in metadata.get('backtest_policy', {}).items():
+        if metadata.get(key) != value or summary.get(key) != value:
+            raise ValueError(f'引擎实际撮合参数与归档配置不一致：{key}')
     strategy = metadata.get('strategy_policy', dict(open_threshold_points=5, repair_threshold_points=3,
         exit_threshold_points=-.5, exit_1030_points=-1, exit_1330_points=-1.5, exit_1430_points=-2))
     period = '区间' if metadata.get('range_mode') else '周'
@@ -170,6 +174,8 @@ def report(output, metadata, risk_free_rate=None):
             f"| 原模拟手续费 | {'¥' + money(summary['fee_cents']) if fees_known else '未计入；下方另列用户费率情景' if (output / 'fee-scenario-config.json').exists() else '未提供，不计算净收益'} |",
             f"| 扣假设费用后的已实现收益 | {'¥' + money(summary['realized_gross_cents'] - summary['fee_cents']) if fees_known else '见下方事后扣费情景，未重跑资金门禁' if (output / 'fee-scenario-config.json').exists() else '未知'} |", '',
             '上表已实现收益不含未平浮盈亏，且扣费用行尚未扣借款利息；含资金成本的双口径收益率、年化与夏普见下表。', '']
+    if metadata.get('backtest_policy'):
+        rows += ['[本次生效的延迟与惩罚权重配置](backtest-config.cfg)（包含命令行覆盖值）', '']
     rows += performance_report_rows(output, metadata, risk_free_rate)
     held_pnl = sum(int(row['realized_gross_cents']) for row in held)
     rows += [f'完整建仓后退出的 {len(held)} 个周期合计毛收益 ¥{money(held_pnl)}；未建齐即撤回/减仓并归零的 {len(closed) - len(held)} 个周期合计 ¥{money(flat_pnl - held_pnl)}。这一区分有助于识别价差收敛与缺腿处置各自的影响。', '']
@@ -330,9 +336,10 @@ def main():
     parser.add_argument('--end', type=dt.date.fromisoformat, help='连续回测结束日期（包含），最多32个交易日')
     parser.add_argument('--binary', type=Path, default=Path('build/linux/option_arb_backtest'))
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--latency-ms', type=int, default=10)
+    parser.add_argument('--backtest-config', type=Path, default=Path(__file__).resolve().parents[1] / 'configs/backtest.cfg', help='离线撮合延迟和惩罚权重配置，默认configs/backtest.cfg')
+    parser.add_argument('--latency-ms', type=int, help='覆盖配置中的延迟毫秒，整数1—5000')
     parser.add_argument('--model', choices=['probability-bridge', 'next-quote'], default='probability-bridge')
-    parser.add_argument('--loss-weight', type=float, default=1.0)
+    parser.add_argument('--loss-weight', type=float, help='覆盖配置中的损失惩罚权重，0—100')
     parser.add_argument('--seed', type=int, default=20261201)
     parser.add_argument('--shared-fraction', type=float, default=0.5)
     parser.add_argument('--max-bridge-gap-ms', type=int, default=1000)
@@ -345,8 +352,11 @@ def main():
     args = parser.parse_args()
     try:
         strategy_policy = load_strategy(args.strategy_config, args.quote_depth)
+        backtest_policy = load_backtest(args.backtest_config, args.latency_ms, args.loss_weight)
     except (ValueError, ArithmeticError, OSError) as error:
         parser.error(str(error))
+    args.latency_ms = backtest_policy['latency_ms']
+    args.loss_weight = backtest_policy['loss_weight']
     if args.week and (args.week.weekday() != 0 or args.end):
         parser.error('week必须为周一，且不能与end同时使用')
     if args.start and (args.end is None or args.start > args.end):
@@ -396,12 +406,15 @@ def main():
         command.append('-')
     strategy_copy = args.output / 'strategy-config.cfg'
     save_strategy(strategy_copy, strategy_policy)
+    backtest_copy = args.output / 'backtest-config.cfg'
+    save_backtest(backtest_copy, backtest_policy)
     command += [args.exit_mode, str(strategy_copy.resolve())]
     metadata = dict(quote_depth=strategy_policy['quote_depth'], strategy_policy=strategy_policy, strategy_config_sha256=digest(strategy_copy), exit_mode=args.exit_mode, range_mode=bool(args.start), capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(start), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
+                    backtest_policy=backtest_policy, backtest_config_sha256=digest(backtest_copy),
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
                     seed=args.seed, max_bridge_gap_ms=args.max_bridge_gap_ms, command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
                     source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/backtest_strategy.cpp'), Path('include/option_arb/backtest_strategy.hpp'), Path('tools/strategy_config.py'), Path('src/csv_replay.cpp'),
-                                     Path('src/probability_matcher.cpp'), Path('src/backtest_capital.cpp'), Path('include/option_arb/backtest_capital.hpp'), Path('tools/capital_report.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
+                                     Path('src/probability_matcher.cpp'), Path('tools/backtest_config.py'), Path('src/backtest_capital.cpp'), Path('include/option_arb/backtest_capital.hpp'), Path('tools/capital_report.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
                                      Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('include/option_arb/portfolio.hpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
                     state='running')
     metadata_path = args.output / 'run-metadata.json'

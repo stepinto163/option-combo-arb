@@ -61,6 +61,8 @@ p表示分配到的每手前盘口数量在尝试时可成交的概率。r=0时p
 
 ## 参数与异常区间
 
+延迟和惩罚权重现已加入`configs/backtest.cfg`：`latency_ms=10`、`loss_weight=1`。Python回测入口默认读取，无需重新编译；可用`--backtest-config`指定其他文件。下表中的`--latency-ms`、`--loss-weight`仅在显式指定时覆盖文件，最终值归档为报告目录中的`backtest-config.cfg`并核对哈希。修改后须新建输出目录重新回测，不能用旧成交仅刷新报告。其他参数仍沿用命令行入口。
+
 | 命令参数 | 默认值 | 用途 |
 | --- | ---: | --- |
 | --model | probability-bridge | 新概率模型；next-quote仅保留旧情景对照 |

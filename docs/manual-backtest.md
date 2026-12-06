@@ -55,7 +55,16 @@ nano configs/strategy-local.cfg
 | `max_batch_units` | 一次开仓最大组合份数，范围1—5，还受盘口与资金限制 |
 | `entry_mode` | 目前支持`batch`；`staged`尚未实现，启动会拒绝 |
 
-只修改这两个配置文件不需要编译。改变状态转换、概率公式、风险规则等代码逻辑则必须重新编译和测试。
+撮合参数使用`configs/backtest.cfg`，Python回测入口默认自动读取：
+
+```ini
+latency_ms=10
+loss_weight=1
+```
+
+`latency_ms`为报单/撤单延迟毫秒，整数1—5000；`loss_weight`为流动性流失和不利价格变化的惩罚权重，0—100，允许小数，不是损失百分比。想改为20ms、权重2，就把文件改为`latency_ms=20`、`loss_weight=2`。可用`--backtest-config configs/backtest-local.cfg`选择自己的文件；显式`--latency-ms`或`--loss-weight`优先于文件，省略的项仍读取文件。文件两项都必须提供，未知、重复、缺失及非法值均拒绝启动。
+
+只修改这些配置文件不需要编译。改变状态转换、概率公式、风险规则等代码逻辑则必须重新编译和测试。
 
 例如把借贷年利率改为3%，在资金文件中设置`annual_rate=0.03`、`funding_spread_bps=0`，然后按下文命令重新运行回测。配置在启动时读取，不会热更新正在运行的进程；也不会改写已有报告。若额外设置`funding_spread_bps=50`，实际计息年利率为3.5%。
 
@@ -83,7 +92,7 @@ python3 tools/backtest_week.py \
   --binary build/linux/option_arb_backtest \
   --strategy-config configs/strategy.cfg \
   --capital-config configs/capital-borrowed-1m.cfg \
-  --latency-ms 10 \
+  --backtest-config configs/backtest.cfg \
   --exit-mode spread-only \
   --output "$REPORT_DIR"
 ```
@@ -92,7 +101,7 @@ python3 tools/backtest_week.py \
 
 `--exit-mode spread-only`取消第二日14:50定时退出，保留价差、资金风险和异常退出；`scheduled`保留定时退出。不填写该参数时仍是`scheduled`，并非取消定时退出。
 
-`--latency-ms 10`是假设报单到达撮合端的10毫秒，不是每笔订单保证10毫秒成交。行情快照间隔仍由原始CSV决定；模型允许在两张快照之间撮合。
+`latency_ms=10`是假设报单到达撮合端的10毫秒，不是每笔订单保证10毫秒成交。行情快照间隔仍由原始CSV决定；模型允许在两张快照之间撮合。此配置由Python入口读取并传入现有二进制；直接运行C++二进制仍使用其位置参数，不会自动读取backtest.cfg。
 
 ## 5. 回测整个数据集
 
@@ -104,7 +113,7 @@ python3 tools/backtest_week.py \
   --binary build/linux/option_arb_backtest \
   --strategy-config configs/strategy.cfg \
   --capital-config configs/capital-borrowed-1m.cfg \
-  --latency-ms 10 --exit-mode spread-only \
+  --backtest-config configs/backtest.cfg --exit-mode spread-only \
   --output "$REPORT_DIR"
 ```
 
@@ -117,7 +126,7 @@ python3 tools/backtest_week.py \
 | 文件 | 内容 |
 | --- | --- |
 | `report.html` / `report.md` | 中文汇总、开平事件、逐腿成交与资金结果 |
-| `strategy-config.cfg` / `capital-config.cfg` | 本次实际采用的参数快照 |
+| `strategy-config.cfg` / `capital-config.cfg` / `backtest-config.cfg` | 本次实际采用的参数快照，包含命令行覆盖后的值 |
 | `run-metadata.json` | 完整命令、源文件/二进制哈希、输入清单、参数及运行状态 |
 | `orders.csv` / `fills.csv` | 每笔订单和每一档的模拟成交 |
 | `probabilities.csv` | 每档概率、抽样值、容量与档位编号`level` |
