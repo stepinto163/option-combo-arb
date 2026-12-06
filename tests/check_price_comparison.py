@@ -97,9 +97,40 @@ with sync_playwright() as playwright:
     page.locator('#cycle').select_option('3')
     page.wait_for_function("document.getElementById('close').disabled")
     assert '尚未退出' in page.locator('#selection').inner_text()
+    # 从真实HTML操作每个开关，检查曲线、时间窗口和周期切换后的状态。
+    page.locator('#cycle').select_option('0')
+    page.wait_for_function("document.getElementById('selection').textContent.includes('周期1')")
+    keys = ['future_bid', 'future_ask', 'synthetic_bid', 'synthetic_ask', 'line1', 'line2']
+    for index, key in enumerate(keys):
+        before = page.evaluate(f'{chart}._fullLayout.xaxis.range')
+        page.locator(f'[data-line="{key}"]').uncheck()
+        page.wait_for_function(f'{chart}.data[{index}].visible===false')
+        assert page.evaluate(f'{chart}._fullLayout.xaxis.range') == before
+        page.locator(f'[data-line="{key}"]').check()
+        page.wait_for_function(f'{chart}.data[{index}].visible===true')
+    presets = {'none': [], 'future': [0, 1], 'synthetic': [2, 3], 'line1': [4], 'line2': [5],
+               'compare1': [1, 2, 4], 'compare2': [0, 3, 5], 'all': list(range(6))}
+    for name, indices in presets.items():
+        page.locator(f'[data-preset="{name}"]').click()
+        page.wait_for_function(f'(indices)=>{chart}.data.every((trace,index)=>trace.visible===indices.includes(index))', arg=indices)
+        assert [page.locator(f'[data-line="{key}"]').is_checked() for key in keys] == [index in indices for index in range(6)]
+    all_lines_lower = page.evaluate(f'{chart}._fullLayout.yaxis2.range[0]')
+    page.locator('[data-preset="compare1"]').click()
+    page.wait_for_function(f'(previous)=>{chart}.data[5].visible===false && {chart}._fullLayout.yaxis2.range[0]>previous', arg=all_lines_lower)
+    page.screenshot(path=str(root / 'build/price-comparison-selected.png'), full_page=True)
+    page.locator('#next').click()
+    page.locator('#cycle').select_option('2')
+    page.wait_for_function("document.getElementById('selection').textContent.includes('周期3')")
+    page.wait_for_function(f'{chart}.data[0].x.length===DATA[2].time.length')
+    assert page.evaluate(f'{chart}.data.map(trace=>trace.visible)') == [False, True, True, False, True, False]
+    page.locator('[data-preset="none"]').click()
+    page.wait_for_function(f'{chart}.data.every(trace=>trace.visible===false)')
+    assert '隐藏全部六条' in page.locator('#visible-lines').inner_text()
+    page.locator('[data-preset="all"]').click()
+    page.wait_for_function(f'{chart}.data.every(trace=>trace.visible===true)')
     page.goto((report / 'report.html').as_uri(), timeout=60000)
     page.locator('a[href="price-comparison.html"]').click()
     page.wait_for_function("document.getElementById('chart').data?.length === 6")
     assert not errors, errors
     browser.close()
-print(f'PASS {count} price/Line identities; source bid/ask checks; Edge six traces, fixed directions, hover, synchronized range/slider and unfinished cycle')
+print(f'PASS {count} price/Line identities; source bid/ask checks; Edge hover, range/slider, six visibility controls, eight presets, rescaling and persistence across cycles')

@@ -2,12 +2,31 @@
 <style>
 body{font:16px/1.6 'Microsoft YaHei',sans-serif;margin:24px;color:#172333;background:#fff}h1{font-size:25px;margin:0 0 12px}button,select{font:inherit;padding:7px 10px;border:1px solid #456;margin:3px;background:#fff;border-radius:5px}button.active{background:#003f70;color:#fff}.info{padding:12px 16px;background:#f1f5f9;border-left:4px solid #003f70;margin:12px 0}.info p{margin:3px 0}.hint{font-size:14px}#chart{height:850px;min-width:600px}.scroll{overflow-x:auto}#status{font-size:14px}a{color:#003f70}
 </style>
+<style>
+.line-controls{border:2px solid #456;border-radius:6px;padding:12px 16px;margin:14px 0}.line-controls legend{font-weight:bold;padding:0 8px}.line-options{display:flex;flex-wrap:wrap;gap:8px 20px;margin:8px 0}.line-options label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}.line-options input{width:22px;height:22px;accent-color:#003f70}.line-controls button{cursor:pointer}.line-controls input:focus-visible{outline:3px solid #172333;outline-offset:3px}#visible-lines{font-weight:bold;margin:8px 0 0}
+</style>
 <h1>实际期货与合成期货价格 · Line1 / Line2</h1>
 <label>周期 <select id="cycle"></select></label>
 <button id="open" class="active">开仓附近</button><button id="close">退出附近</button><button id="all">整个周期</button>
 <label>窗口 <select id="window"><option value="30" selected>30秒</option><option value="120">2分钟</option><option value="600">10分钟</option><option value="1800">30分钟</option></select></label>
 <button id="previous">← 前一窗口</button><button id="next">后一窗口 →</button><button id="reset">恢复窗口</button>
 <a href="spread-interactive.html">查看原价差与交易事件图</a>
+<fieldset class="line-controls"><legend>选择要显示的线（取消勾选即可隐藏）</legend>
+<strong>上图：价格</strong><div class="line-options">
+<label><input type="checkbox" data-line="future_bid" checked>① 实际期货买一 · F bid</label>
+<label><input type="checkbox" data-line="future_ask" checked>② 实际期货卖一 · F ask</label>
+<label><input type="checkbox" data-line="synthetic_bid" checked>③ 合成期货买价 · S bid</label>
+<label><input type="checkbox" data-line="synthetic_ask" checked>④ 合成期货卖价 · S ask</label>
+</div><strong>下图：价差</strong><div class="line-options">
+<label><input type="checkbox" data-line="line1" checked>⑤ Line1 · 买期货／卖合成</label>
+<label><input type="checkbox" data-line="line2" checked>⑥ Line2 · 卖期货／买合成</label>
+</div><div>
+<button type="button" data-preset="all">全部显示</button><button type="button" data-preset="none">全部隐藏</button>
+<button type="button" data-preset="future">只看期货</button><button type="button" data-preset="synthetic">只看合成期货</button>
+<button type="button" data-preset="line1">只看 Line1</button><button type="button" data-preset="line2">只看 Line2</button>
+<button type="button" data-preset="compare1">Line1 与对应价格</button><button type="button" data-preset="compare2">Line2 与对应价格</button>
+</div><p id="visible-lines" role="status" aria-live="polite"></p>
+<span class="hint">可先全部隐藏，再勾选一条。切换周期或时间窗口会保留选择；隐藏线不参与悬停及纵轴缩放，时间窗口不变。参考阈值与报单竖线保留。</span></fieldset>
 <div class="info"><p id="selection"></p>
 <p><strong>上图价格：</strong>实际期货 F bid / F ask；合成买价 S bid＝K＋Call bid−Put ask；合成卖价 S ask＝K＋Call ask−Put bid。</p>
 <p><strong>下图两条Line：</strong>Line1＝S bid−F ask（买期货、卖Call、买Put）；Line2＝F bid−S ask（卖期货、买Call、卖Put）。两方向新开仓均比较＋5点。</p>
@@ -19,6 +38,41 @@ body{font:16px/1.6 'Microsoft YaHei',sans-serif;margin:24px;color:#172333;backgr
 const DATA = __DATA__;
 let selected = 0, mode = 'open';
 const el = id => document.getElementById(id);
+const lineKeys = ['future_bid','future_ask','synthetic_bid','synthetic_ask','line1','line2'];
+const lineLabels = ['① 期货买一','② 期货卖一','③ 合成买价','④ 合成卖价','⑤ Line1','⑥ Line2'];
+const visibleLines = Object.fromEntries(lineKeys.map(key=>[key,true]));
+function visibleSummary() {
+    const names = lineKeys.filter(key=>visibleLines[key]).map(key=>lineLabels[lineKeys.indexOf(key)]);
+    el('visible-lines').textContent = names.length ? `当前显示：${names.join('、')}` : '当前已隐藏全部六条数据线；请勾选需要查看的线。';
+}
+async function applyVisibility() {
+    const chart = el('chart');
+    visibleSummary();
+    if(!chart.data) return;
+    await Plotly.restyle(chart, {visible:lineKeys.map(key=>visibleLines[key])});
+    const data = DATA[selected], range = chart._fullLayout.xaxis.range;
+    await Plotly.relayout(chart, {
+        'yaxis.range':yRange(data,lineKeys.slice(0,4),range),
+        'yaxis2.range':yRange(data,lineKeys.slice(4),range,[0,5])
+    });
+}
+document.querySelectorAll('[data-line]').forEach(input=>{
+    input.onchange = ()=>{
+        visibleLines[input.dataset.line] = input.checked;
+        applyVisibility();
+    };
+});
+const presets = {all:lineKeys,none:[],future:lineKeys.slice(0,2),synthetic:lineKeys.slice(2,4),
+    line1:['line1'],line2:['line2'],compare1:['future_ask','synthetic_bid','line1'],compare2:['future_bid','synthetic_ask','line2']};
+document.querySelectorAll('[data-preset]').forEach(button=>{
+    button.onclick = ()=>{
+        document.querySelectorAll('[data-line]').forEach(input=>{
+            input.checked = presets[button.dataset.preset].includes(input.dataset.line);
+            visibleLines[input.dataset.line] = input.checked;
+        });
+        applyVisibility();
+    };
+});
 const stamp = date => new Date(date.getTime() - date.getTimezoneOffset()*60000).toISOString().slice(0,-1);
 DATA.forEach((data,index)=>el('cycle').add(new Option(`周期${data.cycle} · K=${data.strike}`,index)));
 function reasons(flag, data) {
@@ -26,6 +80,8 @@ function reasons(flag, data) {
     return labels.filter(([bit])=>flag&bit).map(([,label])=>label).join('；') || '盘口检查通过';
 }
 function yRange(data, keys, range, levels=[]) {
+    const isSpread = keys.some(key=>key==='line1'||key==='line2');
+    keys = keys.filter(key=>visibleLines[key]);
     let low = Infinity, high = -Infinity;
     const first = +new Date(range[0]), last = +new Date(range[1]);
     data.time.forEach((time,index)=>{
@@ -36,7 +92,7 @@ function yRange(data, keys, range, levels=[]) {
             if(number!==null) {low=Math.min(low,number);high=Math.max(high,number);}
         });
     });
-    if(!Number.isFinite(low)) return keys.includes('line1') ? [-5,10] : [Number(data.strike)-10,Number(data.strike)+10];
+    if(!Number.isFinite(low)) return isSpread ? [-5,10] : [Number(data.strike)-10,Number(data.strike)+10];
     levels.forEach(number=>{low=Math.min(low,number);high=Math.max(high,number);});
     const pad = Math.max(.5,(high-low)*.12);
     return [low-pad,high+pad];
@@ -45,6 +101,7 @@ function status(range) {
     el('status').textContent=`当前范围：${String(range[0]).replace('T',' ')} — ${String(range[1]).replace('T',' ')}；上下图共用时间轴，各自按可见数据调整纵轴。＋5点线是新开仓阈值，零线只是价差参考，不是当前持仓平仓阈值。`;
 }
 async function draw() {
+    visibleSummary();
     const data=DATA[selected];
     const direction=data.direction==='sell_synthetic'?'Line1：买期货、卖Call、买Put':'Line2：卖期货、买Call、卖Put';
     const reason=!data.closing?'尚未退出':data.exit_reason==='schedule'?'第二个交易日14:50定时退出':data.exit_reason==='spread'?'价差触发退出':data.exit_reason;
@@ -60,11 +117,11 @@ async function draw() {
     for(const [key,name,color,dash] of [
         ['future_bid','F bid · 实际期货买一','#003f70','dash'],['future_ask','F ask · 实际期货卖一','#003f70','solid'],
         ['synthetic_bid','S bid · 合成期货买价','#b45309','dash'],['synthetic_ask','S ask · 合成期货卖价','#b45309','solid']]) {
-        traces.push({type:'scattergl',x:data.time,y:data[key],yaxis:'y',name,mode:'lines+markers',connectgaps:false,
+        traces.push({type:'scattergl',x:data.time,y:data[key],yaxis:'y',name:lineLabels[lineKeys.indexOf(key)]+' · '+name,visible:visibleLines[key],mode:'lines+markers',connectgaps:false,
             line:{color,dash,width:1.5},marker:{color,size:3},hovertemplate:name+'：%{y:.2f}点<extra></extra>'});
     }
     for(const [key,flags,name,color,dash] of [['line1','flags1','Line1 · 买期货／卖合成','#003f70','solid'],['line2','flags2','Line2 · 卖期货／买合成','#b45309','dashdot']]) {
-        traces.push({type:'scattergl',x:data.time,y:data[key],yaxis:'y2',name,mode:'lines+markers',connectgaps:false,
+        traces.push({type:'scattergl',x:data.time,y:data[key],yaxis:'y2',name:lineLabels[lineKeys.indexOf(key)]+' · '+name,visible:visibleLines[key],mode:'lines+markers',connectgaps:false,
             line:{color,dash,width:1.4},marker:{color,size:5,symbol:data[flags].map((flag,index)=>flag?'x':data[key][index]>=5-1e-8?'circle':'circle-open')},
             customdata:data[flags].map((flag,index)=>[reasons(flag,data),data.skew_ms[index],data.age_ms[index]]),
             hovertemplate:name+'：%{y:.2f}点<br>%{customdata[0]}<br>三腿时差%{customdata[1]}ms，最老报价%{customdata[2]}ms<extra></extra>'});
@@ -85,7 +142,7 @@ async function draw() {
         xaxis:{type:'date',anchor:'y2',range,tickformat:'%m-%d<br>%H:%M:%S',rangeslider:{visible:true,thickness:.07,range:[data.time[0],data.time.at(-1)]}},
         yaxis:{domain:[.47,1],title:{text:'价格 / 指数点'},range:yRange(data,['future_bid','future_ask','synthetic_bid','synthetic_ask'],range),fixedrange:false},
         yaxis2:{domain:[0,.32],title:{text:'Line / 点'},range:yRange(data,['line1','line2'],range,[0,5]),fixedrange:false},
-        legend:{orientation:'h',y:1.19,x:0},hovermode:'x unified',dragmode:'pan',shapes,annotations
+        legend:{orientation:'h',y:1.23,x:0,itemclick:false,itemdoubleclick:false},hovermode:'x unified',dragmode:'pan',shapes,annotations
     },{responsive:true,displaylogo:false,scrollZoom:true});
     status(range);
     chart.on('plotly_relayout',async change=>{
