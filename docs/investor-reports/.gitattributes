@@ -1,0 +1,3 @@
+# 独立HTML与ZIP内文件保持相同换行，便于校验和外发。
+*.html text eol=lf
+*.zip -text
