@@ -10,6 +10,7 @@
 - [当前架构与源码导读](docs/architecture.md)
 - [手动运行：配置、编译、回测与生成报告](docs/manual-backtest.md)
 - [150万元固定点差比较](docs/reports/2026-05-11-to-06-05-spread-study-1.5m/report.html)：六组训练、最后一周检验与连续20日；7/−4提高周转，但最后一周净收益落后，保留默认策略。
+- [7/−4候选独立完整报告](docs/reports/2026-05-11-to-06-05-depth5-1.5m-rate3-0.5ms-open7-exit4/report.html)：150万元、3%年息、0.5ms，68个周期归零，含开平明细与资金账单。
 - [编码与中文注释规范](docs/coding-guidelines.md)
 - [P2 CTP接入与只读验证命令](docs/p2-ctp.md)
 - [高频Level-2行情输入契约与验证范围](docs/market-data.md)

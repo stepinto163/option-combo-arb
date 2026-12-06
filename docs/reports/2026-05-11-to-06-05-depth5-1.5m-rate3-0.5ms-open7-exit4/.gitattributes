@@ -1,0 +1,2 @@
+# 保留归档字节及SHA256，识别Windows/Python输出的CRLF。
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

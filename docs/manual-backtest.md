@@ -184,7 +184,11 @@ python3 tools/evaluate_spread_parameters.py --data-root "$DATA_ROOT" --output "$
 
 成功完成的阶段可续跑；若程序、二进制或配置发生变化，使用新的输出目录。失败或未核验的子目录不会被当作成功复用，需保留失败记录后换新目录重做。
 
-本轮训练候选另存为 `configs/strategy-candidate-open7-exit4.cfg`，150万元完整研究见[点差比较报告](reports/2026-05-11-to-06-05-spread-study-1.5m/report.html)。该候选在最后一周收益落后原规则，不替换默认配置。单独复跑候选：
+本轮训练候选另存为 `configs/strategy-candidate-open7-exit4.cfg`，150万元完整研究见[点差比较报告](reports/2026-05-11-to-06-05-spread-study-1.5m/report.html)。该候选在最后一周收益落后原规则，不替换默认配置。
+
+只看该组连续20日的账户、收益及逐笔开平仓，可直接打开[7/−4候选独立完整报告](reports/2026-05-11-to-06-05-depth5-1.5m-rate3-0.5ms-open7-exit4/report.html)；其[来源说明](reports/2026-05-11-to-06-05-depth5-1.5m-rate3-0.5ms-open7-exit4/README.md)记录原交易证据与重新核验方式。
+
+单独复跑候选：
 
 ```bash
 python3 tools/backtest_week.py \
