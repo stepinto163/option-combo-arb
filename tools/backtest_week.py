@@ -16,6 +16,7 @@ from capital_report import report_rows as capital_report_rows, load_policy
 from strategy_config import load_strategy, save_strategy
 from performance_report import report_rows as performance_report_rows
 from backtest_config import load_backtest, save_backtest
+from account_report import report_rows as account_report_rows
 
 
 def digest(path):
@@ -176,6 +177,7 @@ def report(output, metadata, risk_free_rate=None):
             '上表已实现收益不含未平浮盈亏，且扣费用行尚未扣借款利息；含资金成本的双口径收益率、年化与夏普见下表。', '']
     if metadata.get('backtest_policy'):
         rows += ['[本次生效的延迟与惩罚权重配置](backtest-config.cfg)（包含命令行覆盖值）', '']
+    rows += account_report_rows(output, metadata)
     rows += performance_report_rows(output, metadata, risk_free_rate)
     held_pnl = sum(int(row['realized_gross_cents']) for row in held)
     rows += [f'完整建仓后退出的 {len(held)} 个周期合计毛收益 ¥{money(held_pnl)}；未建齐即撤回/减仓并归零的 {len(closed) - len(held)} 个周期合计 ¥{money(flat_pnl - held_pnl)}。这一区分有助于识别价差收敛与缺腿处置各自的影响。', '']

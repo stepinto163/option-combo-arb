@@ -129,6 +129,7 @@ python3 tools/backtest_week.py \
 | `strategy-config.cfg` / `capital-config.cfg` / `backtest-config.cfg` | 本次实际采用的参数快照，包含命令行覆盖后的值 |
 | `run-metadata.json` | 完整命令、源文件/二进制哈希、输入清单、参数及运行状态 |
 | `orders.csv` / `fills.csv` | 每笔订单和每一档的模拟成交 |
+| `account-breakdown.json` | 首个完整组合、保证金最高、可用最低及期末的资金拆解；在报告收益率之前展示 |
 | `probabilities.csv` | 每档概率、抽样值、容量与档位编号`level` |
 | `cycles.csv` / `capital.csv` | 组合周期与资金快照 |
 
