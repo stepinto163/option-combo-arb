@@ -147,6 +147,7 @@ def report(output, metadata):
             '| 指标 | 结果 |', '| --- | ---: |',
             f"| 实际输入 | {len(metadata['inputs'])} 文件 / {summary['rows']:,} 行 / {len(daily)} 日 |",
             f"| 撮合模型 | {'前后盘口概率模型 v1（未校准）' if probabilistic else '旧下一快照模型（不适用于低延迟结论）'} |",
+            f"| 退出模式 | {'取消定时退出；保留价差、资金风险及异常退出' if metadata.get('exit_mode') == 'spread-only' else '保留第二个交易日14:50定时退出'} |",
             f"| 到达延迟 / 损失权重 / 随机种子 | {metadata['latency_ms']}ms / {metadata.get('loss_weight', '不适用')} / {metadata.get('seed', '不适用')} |",
             f"| 开仓尝试周期 | {len(cycles)} |",
             f"| 已核对归零周期 | {len(closed)}（其中完整三腿持有后退出 {len(held)}，其余为开仓撤回/缺腿处置） |",
@@ -218,7 +219,8 @@ def report(output, metadata):
     rows += event_sections(cycles, records(output / 'decisions.csv'), records(output / 'orders.csv'),
                            records(output / 'fills.csv'), {item['instrument']: item['symbol'] for item in metadata['inputs']})
     rows += ['', '## 固定规则与模拟假设', '',
-             '- 配比1:2:2；开仓≥5点、补齐≥3点；首日反向平仓线≥−0.5点，第二日分时放宽并在14:50强退，14:55仍未完成则保留异常。每日14:50后不再新开。',
+             ('- 退出模式spread-only：取消第二个交易日起14:50定时退出、14:55截止失败及最多持有两日限制；保留价差平仓、资金风险退出和异常处置。配比1:2:2、开仓≥5点、补齐≥3点；首日反向平仓线≥−0.5点，第二日起仍按原时段放宽至−1/−1.5/−2点。每日14:50后不再新开。不是只允许盈利平仓，也不是自动持有到期结算。'
+              if metadata.get('exit_mode') == 'spread-only' else '- 配比1:2:2；开仓≥5点、补齐≥3点；首日反向平仓线≥−0.5点，第二日分时放宽并在14:50强退，14:55仍未完成则保留异常。每日14:50后不再新开。'),
              '- 同一指数最多一个组合；每日第一张期货快照最新价代理ATM，取ATM±200的五个行权价。它不是已确认的当天第一笔成交价。',
              '- 等时间标签作为一个批次；全部候选更新后选优。只使用已观察到的报价，不从未来补齐三腿。100ms配对、1秒回放新鲜度、100点最大单腿价差和TopOfBookOnly执行继续检查。',
              (f"- 报单/撤单延迟为{metadata['latency_ms']}ms；新单在到达时刻处理，无需等到下一张500ms快照。前盘口决定可成交限价和最多可用手数；后盘口仅供模拟柜台计算挂单留存概率，不传给策略。未成交剩余单只在下一张已到时的新盘口重新尝试，不能对同一盘口重复抽样。" if probabilistic else f"- 旧下一快照模型：延迟{metadata['latency_ms']}ms后仍需等新记录；不用于当前低延迟策略结论。"),
@@ -323,6 +325,7 @@ def main():
     parser.add_argument('--shared-fraction', type=float, default=0.5)
     parser.add_argument('--max-bridge-gap-ms', type=int, default=1000)
     parser.add_argument('--capital-config', type=Path, help='资金/保证金/融资/增仓配置；启用后按配置内费率计费')
+    parser.add_argument('--exit-mode', choices=['scheduled', 'spread-only'], default='scheduled', help='scheduled保留定时退出；spread-only仅取消定时退出，保留价差/资金风险退出')
     parser.add_argument('--future-fee', type=Decimal, help='每手期货开平费用情景，人民币元；须与期权费用一同提供')
     parser.add_argument('--option-fee', type=Decimal, help='每手期权开平费用情景，人民币元')
     args = parser.parse_args()
@@ -371,12 +374,16 @@ def main():
         config_copy = args.output / 'capital-config.cfg'
         config_copy.write_text(args.capital_config.read_text(encoding='utf-8-sig'), encoding='utf8')
         command.append(str(config_copy.resolve()))
-    metadata = dict(range_mode=bool(args.start), capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(start), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
+    if args.exit_mode != 'scheduled':
+        if not args.capital_config:
+            command.append('-')
+        command.append(args.exit_mode)
+    metadata = dict(exit_mode=args.exit_mode, range_mode=bool(args.start), capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(start), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
                     seed=args.seed, max_bridge_gap_ms=args.max_bridge_gap_ms, command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
                     source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/csv_replay.cpp'),
                                      Path('src/probability_matcher.cpp'), Path('src/backtest_capital.cpp'), Path('include/option_arb/backtest_capital.hpp'), Path('tools/capital_report.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
-                                     Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
+                                     Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('include/option_arb/portfolio.hpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
                     state='running')
     metadata_path = args.output / 'run-metadata.json'
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf8')

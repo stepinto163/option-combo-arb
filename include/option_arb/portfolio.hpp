@@ -37,6 +37,8 @@ struct PortfolioPolicy {
     std::array<int, 4> exit_threshold_tenths{};
     unsigned force_exit_second{};
     unsigned final_exit_second{};
+    // 默认保留第二日定时退出；离线对照可关闭，价差阈值和资金风控仍生效。
+    bool scheduled_exit_enabled{true};
 };
 
 struct CandidateConfig {

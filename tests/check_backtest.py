@@ -180,6 +180,32 @@ with tempfile.TemporaryDirectory() as temporary:
     assert result.returncode != 0 and '清单内全部交易日' in result.stderr
     print('PASS continuous date-range CLI, six trading days, weekend position retained and missing manifest day rejected')
 
+    # 关闭定时退出后经过第二日14:55仍保留完整持仓，第三日仍能按价差平仓。
+    holding_root = Path(temporary) / 'long_holding'
+    holding_counts = {}
+    for day, day_times, closing in [
+        (20260511, times[:2], False),
+        (20260512, ['09:30:00.100000', '14:50:00.100000', '14:56:00.100000'], False),
+        (20260513, times, True),
+    ]:
+        fixture(holding_root, day, day_times, closing=closing)
+        holding_counts[str(day)] = len(day_times) * 41
+    (holding_root / 'pull_summary.json').write_text(json.dumps({'rows_per_day': holding_counts}), encoding='utf8')
+    holding_output = Path(temporary) / 'holding_result'
+    result = subprocess.run([sys.executable, str(project / 'tools/backtest_week.py'), '--data-root', str(holding_root),
+                             '--start', '2026-05-11', '--end', '2026-05-13', '--exit-mode', 'spread-only',
+                             '--binary', str(Path(sys.argv[1]).resolve()), '--output', str(holding_output)],
+                            cwd=project, capture_output=True, text=True, timeout=25)
+    assert result.returncode == 0, result.stderr
+    holding_summary = json.loads((holding_output / 'summary.json').read_text())
+    assert not holding_summary['execution_stopped'] and holding_summary['active'] == 0
+    assert holding_summary['daily'][1]['active'] == '1'
+    assert len(holding_summary['cycles_detail']) == 1
+    held_cycle = holding_summary['cycles_detail'][0]
+    assert held_cycle['open_day'] == '20260511' and held_cycle['close_day'] == '20260513' and held_cycle['exit_reason'] == 'spread'
+    assert all(row['offset'] == '2' for row in records(holding_output / 'fills.csv')[3:])
+    print('PASS spread-only: retain position after day-two deadline, reconcile third day and close on spread with CloseYesterday')
+
     # 输入错误必须显式失败，不能无声排序、去重或替换为人工行情。
     path = folder / 'IM2606.csv'
     lines = path.read_text().splitlines()

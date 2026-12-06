@@ -43,8 +43,10 @@ def deepen(folder, shock=False, partial=False):
             writer.writeheader()
             writer.writerows(rows)
 
-def run(root, output, config, start='20260511', end='20260511', legacy=False):
+def run(root, output, config, start='20260511', end='20260511', legacy=False, exit_mode='scheduled'):
     command=[binary,str(root),start,end,str(output),'10','0','0','next-quote' if legacy else 'probability-bridge','1','20261201','.5','1000',str(config)]
+    if exit_mode != 'scheduled':
+        command.append(exit_mode)
     result=subprocess.run(command,capture_output=True,text=True,timeout=30)
     assert result.returncode == 0, result.stderr
     inputs=[]
@@ -120,6 +122,11 @@ with tempfile.TemporaryDirectory() as directory:
         cycles=list(csv.DictReader(stream))
     assert cycles[0]['exit_reason']=='account_risk' and summary['active']==0,(summary,cycles)
     print('PASS adverse-price margin breach -> risk exit requests -> delayed simulated fills -> verified flat; no instant liquidation')
+    summary,capital=run(riskroot,temp/'risk_no_schedule',config,exit_mode='spread-only')
+    with (temp/'risk_no_schedule/cycles.csv').open() as stream:
+        cycles=list(csv.DictReader(stream))
+    assert capital['risk_exit_triggers']==1 and summary['active']==0 and cycles[0]['exit_reason']=='account_risk'
+    print('PASS disabling scheduled exit preserves capital-risk liquidation and independent cash/margin checks')
     weekend=temp/'weekenddata'
     for day in [20260515,20260518]:
         deepen(fixture(weekend,day,times[:3],closing=False))

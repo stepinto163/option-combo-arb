@@ -304,7 +304,7 @@ struct ReplayPort final : TradingPort {
     }
 };
 
-PortfolioPolicy policy_for(const std::vector<std::uint32_t>& days, std::size_t index, std::uint64_t session) {
+PortfolioPolicy policy_for(const std::vector<std::uint32_t>& days, std::size_t index, std::uint64_t session, bool scheduled_exit_enabled) {
     PortfolioPolicy policy;
     policy.acknowledgement = SimulationChoice::ExplicitSimulationOnly;
     policy.day_count = days.size() - index;
@@ -327,6 +327,7 @@ PortfolioPolicy policy_for(const std::vector<std::uint32_t>& days, std::size_t i
     policy.exit_threshold_tenths = {-5, -10, -15, -20};
     policy.force_exit_second = 53400;
     policy.final_exit_second = 53700;
+    policy.scheduled_exit_enabled = scheduled_exit_enabled;
     return policy;
 }
 
@@ -446,7 +447,7 @@ void funds(PortfolioEngine& engine, ReplayPort& port, std::uint64_t sequence, co
 
 void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
          unsigned latency_ms, std::int64_t future_fee, std::int64_t option_fee,
-         bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy) {
+         bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, bool scheduled_exit_enabled) {
     std::map<std::uint32_t, fs::path> folders;
     for (const auto& week : fs::directory_iterator(root)) {
         if (!week.is_directory()) { continue; }
@@ -579,7 +580,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
                 port.positions = {};
                 port.restart = false;
                 port.configs = candidates(day, atm);
-                auto policy = policy_for(days, day_index, ++port.session);
+                auto policy = policy_for(days, day_index, ++port.session, scheduled_exit_enabled);
                 if (capital_policy.enabled) { policy.utilization_limit_bps = static_cast<unsigned>(std::llround(capital_policy.liquidation_utilization * 10000)); }
                 engine = std::make_unique<PortfolioEngine>(policy, port.configs, port);
                 funds(*engine, port, ++funds_sequence, known);
@@ -656,7 +657,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 8 && argc != 13 && argc != 14) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG]]"); }
+        if (argc != 8 && argc != 13 && argc != 14 && argc != 15) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG或- [scheduled|spread-only]]]"); }
         ProbabilityPolicy probability_policy;
         bool probabilistic = false;
         if (argc >= 13) {
@@ -668,8 +669,11 @@ int main(int argc, char** argv) {
             probability_policy.shared_fraction = std::stod(argv[11]);
             probability_policy.max_gap_ns = std::stoull(argv[12]) * 1'000'000;
         }
+        const std::string exit_mode = argc == 15 ? argv[14] : "scheduled";
+        if (exit_mode != "scheduled" && exit_mode != "spread-only") { throw std::runtime_error("未知退出模式"); }
+        const auto capital_policy = argc >= 14 && std::string(argv[13]) != "-" ? CapitalPolicy::read(argv[13]) : CapitalPolicy{};
         run(argv[1], static_cast<std::uint32_t>(std::stoul(argv[2])), static_cast<std::uint32_t>(std::stoul(argv[3])), argv[4],
-            static_cast<unsigned>(std::stoul(argv[5])), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, argc == 14 ? CapitalPolicy::read(argv[13]) : CapitalPolicy{});
+            static_cast<unsigned>(std::stoul(argv[5])), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled");
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "回测失败: " << error.what() << '\n';

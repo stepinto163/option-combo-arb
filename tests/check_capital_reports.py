@@ -22,6 +22,10 @@ with sync_playwright() as playwright:
         assert f"{summary['initial_cents']/100:,.2f}" in body
         with (report / 'cycles.csv').open(encoding='utf8', newline='') as stream:
             cycles = list(csv.DictReader(stream))
+        metadata = json.loads((report / 'run-metadata.json').read_text(encoding='utf8'))
+        if metadata.get('exit_mode') == 'spread-only':
+            assert '取消定时退出；保留价差、资金风险及异常退出' in body
+            assert all(cycle['exit_reason'] != 'schedule' for cycle in cycles)
         if cycles:
             units = int(cycles[0]['units'])
             assert f'{units}（{units}:{2*units}:{2*units}）' in body

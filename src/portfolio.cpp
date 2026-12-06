@@ -186,11 +186,11 @@ void PortfolioEngine::apply_schedule() {
         auto& engine = *entry.engine;
         if (!engine.locked()) { continue; }
         const auto holding_days = day_index_ - entry.opened_day + 1;
-        if (holding_days >= 2 && time_.second_of_day >= policy_.final_exit_second) {
+        if (policy_.scheduled_exit_enabled && holding_days >= 2 && time_.second_of_day >= policy_.final_exit_second) {
             final_incomplete_ = true;
             fail("最后处置时点到达，仍有组合锁、持仓或在途；退出未完成");
         }
-        if (holding_days >= 2 && time_.second_of_day >= policy_.force_exit_second) {
+        if (policy_.scheduled_exit_enabled && holding_days >= 2 && time_.second_of_day >= policy_.force_exit_second) {
             engine.request_exit(time_.mono_ns, ExitReason::Schedule, policy_.force_exit_second);
             continue;
         }
@@ -415,7 +415,7 @@ Result PortfolioEngine::roll_day(SessionTime time, std::span<const SimulatedVeri
         const auto& proof = proofs[index];
         if (!time_fits(time.mono_ns, entries_[index].config.execution) ||
             (engine.state() != ComboState::Idle && engine.state() != ComboState::Holding) ||
-            (engine.locked() && day_index_ - entries_[index].opened_day >= 1) ||
+            (policy_.scheduled_exit_enabled && engine.locked() && day_index_ - entries_[index].opened_day >= 1) ||
             proof.cycle != engine.cycle() || proof.ledger_revision != engine.revision() || proof.trading_day != time.trading_day ||
             !proof.orders_complete || !proof.trades_complete || !proof.positions_complete || !proof.funds_complete ||
             proof.signed_positions != engine.positions() || proof.active_orders != 0 || proof.unknown_orders ||
