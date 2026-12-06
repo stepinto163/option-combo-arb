@@ -4,14 +4,24 @@ from decimal import Decimal
 KEYS = ('latency_ms', 'loss_weight')
 
 
+def latency_nanoseconds(value):
+    """毫秒配置精确到1微秒，验证和时间相加均用整数纳秒，避免长时间戳浮点丢精度。"""
+    number = Decimal(str(value))
+    if not number.is_finite() or not Decimal('0.001') <= number <= 5000:
+        raise ValueError('latency_ms须为0.001—5000毫秒，最小步长0.001毫秒（1微秒）')
+    microseconds = number * 1000
+    if microseconds != microseconds.to_integral_value():
+        raise ValueError('latency_ms必须是0.001毫秒（1微秒）的整数倍')
+    return int(microseconds) * 1000
+
+
 def validate(values):
     """先验证文件，再验证覆盖值，不能用命令行掩盖拼错或损坏的配置。"""
     if set(values) != set(KEYS):
         raise ValueError('回测配置必须提供latency_ms和loss_weight两项参数')
     latency = values['latency_ms']
     weight = values['loss_weight']
-    if not latency.is_finite() or latency != latency.to_integral_value() or not 1 <= latency <= 5000:
-        raise ValueError('latency_ms须为1—5000的整数毫秒')
+    latency_nanoseconds(latency)
     if not weight.is_finite() or not 0 <= weight <= 100:
         raise ValueError('loss_weight须为0—100的有限数值')
 
@@ -33,7 +43,9 @@ def load_backtest(path, latency_ms=None, loss_weight=None):
         if override is not None:
             values[key] = Decimal(str(override))
     validate(values)
-    return dict(latency_ms=int(values['latency_ms']), loss_weight=float(values['loss_weight']))
+    latency = values['latency_ms']
+    return dict(latency_ms=int(latency) if latency == latency.to_integral_value() else float(latency),
+                loss_weight=float(values['loss_weight']))
 
 
 def save_backtest(path, values):

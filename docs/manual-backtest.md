@@ -62,7 +62,9 @@ latency_ms=10
 loss_weight=1
 ```
 
-`latency_ms`为报单/撤单延迟毫秒，整数1—5000；`loss_weight`为流动性流失和不利价格变化的惩罚权重，0—100，允许小数，不是损失百分比。想改为20ms、权重2，就把文件改为`latency_ms=20`、`loss_weight=2`。可用`--backtest-config configs/backtest-local.cfg`选择自己的文件；显式`--latency-ms`或`--loss-weight`优先于文件，省略的项仍读取文件。文件两项都必须提供，未知、重复、缺失及非法值均拒绝启动。
+`latency_ms`为报单/撤单延迟毫秒，范围0.001—5000、步长0.001ms（1微秒）；`loss_weight`为流动性流失和不利价格变化的惩罚权重，0—100，允许小数，不是损失百分比。想改为20ms、权重2，就把文件改为`latency_ms=20`、`loss_weight=2`。可用`--backtest-config configs/backtest-local.cfg`选择自己的文件；显式`--latency-ms`或`--loss-weight`优先于文件，省略的项仍读取文件。文件两项都必须提供，未知、重复、缺失及非法值均拒绝启动。
+
+亚毫秒情景可使用`--backtest-config configs/backtest-0.5ms.cfg`，其中`latency_ms=0.5`表示500微秒，权重仍为1。首次更新至支持亚毫秒的源码版本需按下文编译一次；之后改参数不用编译。模型事件按整数纳秒调度，CSV和报告对亚毫秒事件显示6位秒小数；整数毫秒保留原3位格式。原始盘口仍约500ms一张，不能把插值成交模型当成真实微秒行情或实测通道性能。
 
 只修改这些配置文件不需要编译。改变状态转换、概率公式、风险规则等代码逻辑则必须重新编译和测试。
 

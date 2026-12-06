@@ -3,6 +3,7 @@ import csv
 import math
 from decimal import Decimal
 from pathlib import Path
+from backtest_config import latency_nanoseconds
 
 MASK = (1 << 64) - 1
 
@@ -22,6 +23,7 @@ def draw(seed, previous, instrument, side, slot, shared):
 
 
 def verify_probability(output, metadata, fills, submitted, canceled):
+    latency_ns = latency_nanoseconds(metadata['latency_ms'])
     with (output / 'probabilities.csv').open(encoding='utf8', newline='') as handle:
         attempts = list(csv.DictReader(handle))
     wanted = {}
@@ -65,7 +67,7 @@ def verify_probability(output, metadata, fills, submitted, canceled):
         if identity in seen:
             raise ValueError('同一委托在同一前盘口重复抽样')
         seen.add(identity)
-        if instrument != order['instrument'] or side != order['side'] or now < int(order['mono_ns']) + metadata['latency_ms'] * 1_000_000 or now >= canceled.get(key, 2**64):
+        if instrument != order['instrument'] or side != order['side'] or now < int(order['mono_ns']) + latency_ns or now >= canceled.get(key, 2**64):
             raise ValueError('概率尝试身份或有效时段不符')
         previous = source[day, instrument, previous_ns]
         market_side = 'ask' if side == 'buy' else 'bid'

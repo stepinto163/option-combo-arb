@@ -15,7 +15,7 @@ from fee_scenario import report_rows as fee_report_rows
 from capital_report import report_rows as capital_report_rows, load_policy
 from strategy_config import load_strategy, save_strategy
 from performance_report import report_rows as performance_report_rows
-from backtest_config import load_backtest, save_backtest
+from backtest_config import load_backtest, save_backtest, latency_nanoseconds
 from account_report import report_rows as account_report_rows
 
 
@@ -37,10 +37,11 @@ def money(cents):
 
 
 def verify_results(output, inputs, latency, metadata=None):
+    latency_ns = latency_nanoseconds(latency)
     fills = records(output / 'fills.csv')
     orders = records(output / 'orders.csv')
     submitted = {(row['session'], row['reference']): row for row in orders if row['action'] == 'submit'}
-    canceled = {(row['session'], row['reference']): int(row['mono_ns']) + latency * 1_000_000
+    canceled = {(row['session'], row['reference']): int(row['mono_ns']) + latency_ns
                 for row in orders if row['action'] == 'cancel'}
     identities = set()
     executed = {}
@@ -55,7 +56,7 @@ def verify_results(output, inputs, latency, metadata=None):
         key = (fill['session'], fill['reference'])
         order = submitted[key]
         timestamp = int(fill['mono_ns'])
-        if timestamp < int(order['mono_ns']) + latency * 1_000_000 or timestamp >= canceled.get(key, 2**64):
+        if timestamp < int(order['mono_ns']) + latency_ns or timestamp >= canceled.get(key, 2**64):
             raise ValueError('成交早于报单延迟或晚于撤单生效')
         quantity = int(fill['quantity'])
         executed[key] = executed.get(key, 0) + quantity
@@ -339,7 +340,7 @@ def main():
     parser.add_argument('--binary', type=Path, default=Path('build/linux/option_arb_backtest'))
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--backtest-config', type=Path, default=Path(__file__).resolve().parents[1] / 'configs/backtest.cfg', help='离线撮合延迟和惩罚权重配置，默认configs/backtest.cfg')
-    parser.add_argument('--latency-ms', type=int, help='覆盖配置中的延迟毫秒，整数1—5000')
+    parser.add_argument('--latency-ms', type=Decimal, help='覆盖延迟毫秒，0.001—5000，步长0.001毫秒（1微秒）')
     parser.add_argument('--model', choices=['probability-bridge', 'next-quote'], default='probability-bridge')
     parser.add_argument('--loss-weight', type=float, help='覆盖配置中的损失惩罚权重，0—100')
     parser.add_argument('--seed', type=int, default=20261201)
@@ -363,8 +364,6 @@ def main():
         parser.error('week必须为周一，且不能与end同时使用')
     if args.start and (args.end is None or args.start > args.end):
         parser.error('start须配合不早于开始日期的end')
-    if not 1 <= args.latency_ms <= 5000:
-        parser.error('延迟范围为1—5000ms')
     if not 0 <= args.loss_weight <= 100 or not 0 <= args.shared_fraction <= 1 or not 0 <= args.seed < 2**64 or not 1 <= args.max_bridge_gap_ms <= 5000:
         parser.error('损失权重0—100、共同因素0—1、64位无符号种子、跨度1—5000ms')
     if (args.future_fee is None) != (args.option_fee is None):

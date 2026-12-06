@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 from decimal import Decimal, ROUND_HALF_UP
+from backtest_config import latency_nanoseconds
 
 
 def load_policy(path):
@@ -33,6 +34,7 @@ def records(path):
 
 
 def verify_capital(output, metadata):
+    latency_ns = latency_nanoseconds(metadata['latency_ms'])
     policy = metadata['capital_policy']
     summary = json.loads((output / 'capital-summary.json').read_text(encoding='utf8'))
     fills = records(output / 'fills.csv')
@@ -140,7 +142,7 @@ def verify_capital(output, metadata):
             key = order['reference']
             if order['action'] == 'submit':
                 pending[key] = dict(order, canceled=False)
-            elif key in pending and int(order['mono_ns']) + metadata['latency_ms'] * 10**6 <= mono:
+            elif key in pending and int(order['mono_ns']) + latency_ns <= mono:
                 pending[key]['canceled'] = True
         for order in pending.values():
             if order['canceled'] or order['offset'] != '0':

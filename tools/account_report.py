@@ -65,11 +65,12 @@ def full_combo(marks):
 
 
 def timestamp(frame):
-    milliseconds = int(frame['mono_ns']) // 1000000 % 86400000
-    hours, remainder = divmod(milliseconds, 3600000)
-    minutes, remainder = divmod(remainder, 60000)
-    seconds, millis = divmod(remainder, 1000)
-    return f"{frame['day']} {hours:02d}:{minutes:02d}:{seconds:02d}.{millis:03d}"
+    microseconds = int(frame['mono_ns']) // 1000 % 86400000000
+    hours, remainder = divmod(microseconds, 3600000000)
+    minutes, remainder = divmod(remainder, 60000000)
+    seconds, micros = divmod(remainder, 1000000)
+    fraction = f'{micros // 1000:03d}' if micros % 1000 == 0 else f'{micros:06d}'
+    return f"{frame['day']} {hours:02d}:{minutes:02d}:{seconds:02d}.{fraction}"
 
 
 def example_rows(example, policy):

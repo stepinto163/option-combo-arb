@@ -19,12 +19,33 @@ namespace fs = std::filesystem;
 namespace {
 constexpr MonoNs second = 1'000'000'000;
 
+// 位置参数仍以毫秒输入，支持1微秒步长；拒绝截断0.5为0或忽略非法尾部。
+MonoNs parse_latency(const std::string& text) {
+    std::size_t consumed = 0;
+    const auto milliseconds = std::stold(text, &consumed);
+    if (consumed != text.size() || !std::isfinite(milliseconds) || milliseconds < .001L || milliseconds > 5000.L) {
+        throw std::runtime_error("延迟须为0.001—5000毫秒");
+    }
+    const auto microseconds = milliseconds * 1000.L;
+    const auto rounded = std::round(microseconds);
+    if (std::abs(microseconds - rounded) > 1e-9L) {
+        throw std::runtime_error("延迟必须是0.001毫秒（1微秒）的整数倍");
+    }
+    return static_cast<MonoNs>(rounded) * 1000;
+}
+
 std::string stamp(MonoNs now) {
     const auto milliseconds = now / 1'000'000 % 86'400'000;
     std::ostringstream out;
     out << std::setfill('0') << std::setw(2) << milliseconds / 3'600'000 << ':'
         << std::setw(2) << milliseconds / 60'000 % 60 << ':' << std::setw(2) << milliseconds / 1000 % 60
-        << '.' << std::setw(3) << milliseconds % 1000;
+        << '.';
+    // 整毫秒保留旧格式，亚毫秒事件显示6位小数，不能在报告中伪装成零延迟。
+    if (now % 1'000'000 == 0) {
+        out << std::setw(3) << milliseconds % 1000;
+    } else {
+        out << std::setw(6) << now / 1000 % 1'000'000;
+    }
     return out.str();
 }
 
@@ -516,7 +537,7 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
                        std::ofstream& daily, std::ofstream& inputs,
                        std::uint64_t total_rows, std::uint64_t total_batches, bool stopped,
                        const std::string& stop_reason, std::uint32_t stop_day, MonoNs stop_time,
-                       unsigned latency_ms, bool probabilistic, ProbabilityPolicy probability_policy,
+                       MonoNs latency_ns, bool probabilistic, ProbabilityPolicy probability_policy,
                        CapitalPolicy capital_policy) {
     port.capital.finish();
     if (capital_policy.enabled) {
@@ -542,7 +563,7 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
         << ",\"realized_gross_cents\":" << port.gross << ",\"fee_cents\":" << port.fees << ",\"active\":" << engine->active_count()
         << ",\"gate\":\"" << name(engine->gate()) << "\",\"execution_stopped\":" << (stopped ? "true" : "false")
         << ",\"stop_reason\":\"" << stop_reason << "\",\"stop_day\":" << stop_day << ",\"stop_time\":\"" << stamp(stop_time)
-        << "\",\"decision_events\":" << port.decisions_seen << ",\"latency_ms\":" << latency_ms
+        << "\",\"decision_events\":" << port.decisions_seen << ",\"latency_ms\":" << std::setprecision(9) << latency_ns / 1'000'000.L
         << ",\"model\":\"" << (probabilistic ? "probability_bridge_depth_v2" : "legacy_next_quote") << "\",\"seed\":" << probability_policy.seed
         << ",\"loss_weight\":" << probability_policy.loss_weight << ",\"shared_fraction\":" << probability_policy.shared_fraction
         << ",\"quote_depth\":" << probability_policy.depth_limit
@@ -554,7 +575,7 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
 }
 
 void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
-         unsigned latency_ms, std::int64_t future_fee, std::int64_t option_fee,
+         MonoNs latency_ns, std::int64_t future_fee, std::int64_t option_fee,
          bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, bool scheduled_exit_enabled, const BacktestStrategyPolicy& strategy) {
     std::map<std::uint32_t, fs::path> folders;
     for (const auto& week : fs::directory_iterator(root)) {
@@ -566,13 +587,13 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
             if (date >= from && date <= through && !folders.emplace(date, day.path()).second) { throw std::runtime_error("重复交易日期目录"); }
         }
     }
-    if (folders.empty() || folders.size() > PortfolioPolicy{}.trading_days.size() || from > through || through >= 20260622 || latency_ms == 0 || latency_ms > 5000 || future_fee < 0 || option_fee < 0) {
+    if (folders.empty() || folders.size() > PortfolioPolicy{}.trading_days.size() || from > through || through >= 20260622 || latency_ns < 1000 || latency_ns > 5 * second || future_fee < 0 || option_fee < 0) {
         throw std::runtime_error("回测范围、到期日或延迟/费用参数无效");
     }
     fs::create_directories(output);
     std::vector<std::uint32_t> days;
     for (const auto& [day, folder] : folders) { (void)folder; days.push_back(day); }
-    ReplayPort port(output, latency_ms * 1'000'000ULL, future_fee, option_fee, probabilistic, probability_policy, capital_policy);
+    ReplayPort port(output, latency_ns, future_fee, option_fee, probabilistic, probability_policy, capital_policy);
     std::ofstream daily(output / "daily.csv");
     std::ofstream inputs(output / "inputs.csv");
     daily << "day,rows,batches,proxy_atm,cycles_started,cycles_flat,orders,cancels,fill_events,realized_gross_cents,fee_cents,active,gate,execution_stopped\n";
@@ -729,7 +750,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
             << (port.gross - gross_before) / 100.0 << " active=" << engine->active_count() << " gate=" << name(engine->gate()) << " stopped=" << stopped << std::endl;
     }
     write_run_outputs(output, port, engine.get(), daily, inputs, total_rows, total_batches,
-                      stopped, stop_reason, stop_day, stop_time, latency_ms, probabilistic,
+                      stopped, stop_reason, stop_day, stop_time, latency_ns, probabilistic,
                       probability_policy, capital_policy);
 }
 }
@@ -754,7 +775,7 @@ int main(int argc, char** argv) {
         probability_policy.depth_limit = strategy.quote_depth;
         const auto capital_policy = argc >= 14 && std::string(argv[13]) != "-" ? CapitalPolicy::read(argv[13]) : CapitalPolicy{};
         run(argv[1], static_cast<std::uint32_t>(std::stoul(argv[2])), static_cast<std::uint32_t>(std::stoul(argv[3])), argv[4],
-            static_cast<unsigned>(std::stoul(argv[5])), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled", strategy);
+            parse_latency(argv[5]), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled", strategy);
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "回测失败: " << error.what() << '\n';

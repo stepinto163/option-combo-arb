@@ -10,7 +10,7 @@ import tempfile
 from backtest_fixtures import fixture
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from backtest_config import load_backtest
-from backtest_week import records
+from backtest_week import records, verify_results
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -45,7 +45,11 @@ with tempfile.TemporaryDirectory() as directory:
     (root / 'pull_summary.json').write_text(json.dumps({'rows_per_day': {'20260511': 205}}))
     for name, overrides, latency, weight in [('file', (), 20, 2),
             ('override', ('--latency-ms', '30', '--loss-weight', '0'), 30, 0),
-            ('partial_override', ('--latency-ms', '40'), 40, 2)]:
+            ('partial_override', ('--latency-ms', '40'), 40, 2),
+            ('submillisecond_file', (), .5, 1),
+            ('microsecond_override', ('--latency-ms', '.001'), .001, 1)]:
+        if name == 'submillisecond_file':
+            config.write_text('latency_ms=0.5\nloss_weight=1\n')
         output = base / name
         result = run(sys.argv[1], root, output, config, overrides)
         assert result.returncode == 0, result.stderr
@@ -56,7 +60,25 @@ with tempfile.TemporaryDirectory() as directory:
         assert engine['latency_ms'] == latency and engine['loss_weight'] == weight
         assert load_backtest(output / 'backtest-config.cfg') == metadata['backtest_policy']
         fills = records(output / 'fills.csv')
-        assert fills and fills[0]['time'] == f'09:30:00.{100 + latency:03d}'
+        expected_time = {0.5: '09:30:00.100500', 0.001: '09:30:00.100001'}.get(latency)
+        if expected_time is None:
+            expected_time = f'09:30:00.{100 + latency:03d}'
+        assert fills and fills[0]['time'] == expected_time
+        if latency < 1:
+            # 亚毫秒不能被截断；比到达时间早1纳秒的成交也必须被独立核验拒绝。
+            original = (output / 'fills.csv').read_bytes()
+            fills[0]['mono_ns'] = str(int(fills[0]['mono_ns']) - 1)
+            with (output / 'fills.csv').open('w', newline='') as stream:
+                writer = csv.DictWriter(stream, fieldnames=fills[0].keys())
+                writer.writeheader()
+                writer.writerows(fills)
+            try:
+                verify_results(output, metadata['inputs'], latency, metadata)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('早于亚毫秒到达时刻的成交未被拒绝')
+            (output / 'fills.csv').write_bytes(original)
         # 独立代入非平稳盘口的实际证据，确认权重已进入概率公式，不只显示在报告。
         evidence = [row for row in records(output / 'probabilities.csv') if row['status'] == 'sampled']
         assert any(float(row['retention']) < 1 for row in evidence)
@@ -71,7 +93,7 @@ with tempfile.TemporaryDirectory() as directory:
         (output / 'backtest-config.cfg').write_text(valid + '# tampered\n')
         assert subprocess.run(regenerate, cwd=REPO, capture_output=True, timeout=40).returncode != 0
     invalids = ['latency_ms=0\nloss_weight=1', 'latency_ms=5001\nloss_weight=1',
-                'latency_ms=1.5\nloss_weight=1', 'latency_ms=10\nloss_weight=nan',
+                'latency_ms=0.0005\nloss_weight=1', 'latency_ms=10\nloss_weight=nan',
                 'latency_ms=10\nloss_weight=inf', 'latency_ms=10\nloss_weight=-1',
                 'latency_ms=10\nloss_weight=101', 'latency_ms=10', valid+'latency_ms=1',
                 valid+'unknown=1', valid+'broken']
@@ -82,4 +104,7 @@ with tempfile.TemporaryDirectory() as directory:
         assert result.returncode != 0 and not output.exists()
     config.unlink()
     assert run(sys.argv[1], root, base/'missing', config).returncode != 0
+    for value in ['0', '0.0005', 'nan', 'inf', '5000.001', '0.5oops']:
+        command = [sys.argv[1], str(root), '20260511', '20260511', str(base/'invalid-binary'), value, '0', '0']
+        assert subprocess.run(command, capture_output=True, timeout=10).returncode != 0
     print('PASS config -> engine latency/probability -> archived effective values -> report; overrides and invalid inputs')
