@@ -1721,7 +1721,7 @@
   },
   "state": "completed_and_independently_checked",
   "report_render_source_sha256": {
-    "tools/backtest_week.py": "00a9cebb0ae002ff9ebcaf976b14066365891a120f71fc80f051d0688bd0abaf",
+    "tools/backtest_week.py": "a99666e8cb7ed0caaea38de66e192ed8fce70f3999b306ebc30bea29ced5861e",
     "tools/report_events.py": "0545c1812e17337f497bea0b65d68adfb907260edd8a1fa912e375fd3a7ff522",
     "tools/fee_scenario.py": "d8a854fb36eb4a54b164bfd9f1c5cebbe7520082d1b2618b9ccab73253f29083",
     "tools/capital_report.py": "338f802a57cba6236b20b5f807134b6be264bffceddf1094df83562007c8662f",
@@ -1819,6 +1819,16 @@
         "tools/report_events.py": "d40de20c10f0d8071644eab189760c4d3912d00c249d7dc9ca044f3b8c429758",
         "tools/fee_scenario.py": "d8a854fb36eb4a54b164bfd9f1c5cebbe7520082d1b2618b9ccab73253f29083",
         "tools/refresh_backtest_report.py": "c339eed989008debb79e6b2156d02532796a137438e481bf0484cd58f7e50d8b"
+      },
+      "note": "从既有日志及源CSV重新独立复核后刷新图文报告；未重新运行交易核心，原始日志和收益汇总哈希不变。"
+    },
+    {
+      "source_sha256": {
+        "tools/backtest_week.py": "00a9cebb0ae002ff9ebcaf976b14066365891a120f71fc80f051d0688bd0abaf",
+        "tools/report_events.py": "0545c1812e17337f497bea0b65d68adfb907260edd8a1fa912e375fd3a7ff522",
+        "tools/fee_scenario.py": "d8a854fb36eb4a54b164bfd9f1c5cebbe7520082d1b2618b9ccab73253f29083",
+        "tools/capital_report.py": "338f802a57cba6236b20b5f807134b6be264bffceddf1094df83562007c8662f",
+        "tools/refresh_backtest_report.py": "9e0038467ba3fe83a4264db3722fba130435ccaed040435904ea543a9a5bdb37"
       },
       "note": "从既有日志及源CSV重新独立复核后刷新图文报告；未重新运行交易核心，原始日志和收益汇总哈希不变。"
     },

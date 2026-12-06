@@ -117,6 +117,20 @@ python3 tools/refresh_backtest_report.py docs/reports/2026-05-11-probability-10m
 
 工具读取报告metadata中的原始CSV路径及SHA256；Windows绘图支持本数据的`/mnt/d/`映射。缺失数据或哈希改变即失败。刷新只重算核验并生成图文报告，不重跑交易核心；图表来源/图片哈希保存在chart-metadata.json，日志改变后必须重画，不能把旧图挂到新结果上。
 
+## 实际期货与合成期货价格对照
+
+[独立价格对照图](reports/2026-05-11-probability-10ms/price-comparison.html)上图展示实际期货买一/卖一与合成期货买价/卖价，下图始终展示固定方向的Line1和Line2，共用时间轴。合成买价为K+Call bid−Put ask，合成卖价为K+Call ask−Put bid；Line1=合成买价−期货卖一，Line2=期货买一−合成卖价。这里是盘口报价，不是最新成交价；价格统一为指数点，1:2:2手数不意味着合成报价乘2。
+
+默认显示开仓前后各15秒，可切换退出附近、整个周期及长窗口，支持拖动、滚轮和底部滑块，两幅图各自按可见范围调整纵轴。蓝/橙配合实/虚线区分报价，下图●表示盘口检查通过且达到+5，○表示检查通过未达到，×表示盘口条件不满足，悬停可查原因；盘口检查不代表完整策略允许开仓。黑色竖线标记实际开仓报单/首次退出报单，未平周期不会生成退出事件。
+
+保留原始三腿观察点和休市断线；不补造500ms内部路径。生成器逐点核对上下图差值，并记录源CSV、日志及生成器哈希。此图按原报告的四个交易周期展示，并非所有行权价全天候选扫描。生成后使用上面的refresh命令更新主报告入口：
+
+```powershell
+build/chart-venv/Scripts/python.exe tools/plot_price_comparison.py docs/reports/2026-05-11-probability-10ms
+# 可选浏览器验证，需要本机Edge、Playwright及原始CSV
+build/chart-venv/Scripts/python.exe tests/check_price_comparison.py
+```
+
 ## 用户费率的事后情景
 
 存在fee-scenario-config.json时，刷新入口同时按配置逐笔计算手续费，保存fee-scenario.csv/json并显示周期汇总。期货费率按成交名义金额计，当前IM乘数200；平今offset=1使用独立费率，其余开仓/平昨使用普通费率。期权按每次成交手数收费。当前配置来自用户提供：0.000023/0.00023及15元/手，每条成交四舍五入到分作为假设。该情景不修改原fills.csv手续费或核心资金轨迹；未重跑含费用资金门禁，不包含未来平仓费用、期货公司额外加收或未平浮盈亏。来源核验状态见配置和报告。

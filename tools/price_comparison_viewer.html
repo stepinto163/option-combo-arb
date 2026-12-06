@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>实际期货与合成期货 · 双向价差</title>
+<style>
+body{font:16px/1.6 'Microsoft YaHei',sans-serif;margin:24px;color:#172333;background:#fff}h1{font-size:25px;margin:0 0 12px}button,select{font:inherit;padding:7px 10px;border:1px solid #456;margin:3px;background:#fff;border-radius:5px}button.active{background:#003f70;color:#fff}.info{padding:12px 16px;background:#f1f5f9;border-left:4px solid #003f70;margin:12px 0}.info p{margin:3px 0}.hint{font-size:14px}#chart{height:850px;min-width:600px}.scroll{overflow-x:auto}#status{font-size:14px}a{color:#003f70}
+</style>
+<h1>实际期货与合成期货价格 · Line1 / Line2</h1>
+<label>周期 <select id="cycle"></select></label>
+<button id="open" class="active">开仓附近</button><button id="close">退出附近</button><button id="all">整个周期</button>
+<label>窗口 <select id="window"><option value="30" selected>30秒</option><option value="120">2分钟</option><option value="600">10分钟</option><option value="1800">30分钟</option></select></label>
+<button id="previous">← 前一窗口</button><button id="next">后一窗口 →</button><button id="reset">恢复窗口</button>
+<a href="spread-interactive.html">查看原价差与交易事件图</a>
+<div class="info"><p id="selection"></p>
+<p><strong>上图价格：</strong>实际期货 F bid / F ask；合成买价 S bid＝K＋Call bid−Put ask；合成卖价 S ask＝K＋Call ask−Put bid。</p>
+<p><strong>下图两条Line：</strong>Line1＝S bid−F ask（买期货、卖Call、买Put）；Line2＝F bid−S ask（卖期货、买Call、卖Put）。两方向新开仓均比较＋5点。</p>
+<p class="hint">蓝色＝实际期货，橙色＝合成期货；上图实线为卖一、虚线为买一。下图Line1蓝实线、Line2橙点划线，方向固定，不随持仓交换。</p></div>
+<p class="hint">这里是买卖一报价与合成参考价格，不是最新成交价。合成买价表示卖出合成头寸可获得的报价，合成卖价表示买入成本。每份配比F1:C2:P2，统一为指数点，不把两手期权价格再乘2。保留每个三腿观察点；午休、隔夜及长缺口断线，无500ms内部插值。</p>
+<p class="hint">下图●＝盘口检查通过且达到＋5点；○＝检查通过但未达；×＝时间、数量或其他盘口条件不满足。参考价格仍显示，悬停给出原因；不代表完整开仓许可。黑色竖线仅标实际开仓报单/退出首笔报单时间，不代表三腿同时成交。默认事件附近30秒，可选长窗口或整个周期；滚轮缩放、拖动平移，底部滑块同步两图。</p>
+<div class="scroll"><div id="chart"></div></div><p id="status"></p>
+<script>__PLOTLY__</script><script>
+const DATA = __DATA__;
+let selected = 0, mode = 'open';
+const el = id => document.getElementById(id);
+const stamp = date => new Date(date.getTime() - date.getTimezoneOffset()*60000).toISOString().slice(0,-1);
+DATA.forEach((data,index)=>el('cycle').add(new Option(`周期${data.cycle} · K=${data.strike}`,index)));
+function reasons(flag, data) {
+    const labels = [[1,'三腿时间差超过100ms'],[2,'报价年龄超过1秒'],[4,`买卖一数量不足${data.units}:${2*data.units}:${2*data.units}`],[8,'单腿买卖价差异常'],[16,'非连续竞价时段'],[32,'缺报价或长间隔']];
+    return labels.filter(([bit])=>flag&bit).map(([,label])=>label).join('；') || '盘口检查通过';
+}
+function yRange(data, keys, range, levels=[]) {
+    let low = Infinity, high = -Infinity;
+    const first = +new Date(range[0]), last = +new Date(range[1]);
+    data.time.forEach((time,index)=>{
+        const value = +new Date(time);
+        if(value<first || value>last) return;
+        keys.forEach(key=>{
+            const number = data[key][index];
+            if(number!==null) {low=Math.min(low,number);high=Math.max(high,number);}
+        });
+    });
+    if(!Number.isFinite(low)) return keys.includes('line1') ? [-5,10] : [Number(data.strike)-10,Number(data.strike)+10];
+    levels.forEach(number=>{low=Math.min(low,number);high=Math.max(high,number);});
+    const pad = Math.max(.5,(high-low)*.12);
+    return [low-pad,high+pad];
+}
+function status(range) {
+    el('status').textContent=`当前范围：${String(range[0]).replace('T',' ')} — ${String(range[1]).replace('T',' ')}；上下图共用时间轴，各自按可见数据调整纵轴。＋5点线是新开仓阈值，零线只是价差参考，不是当前持仓平仓阈值。`;
+}
+async function draw() {
+    const data=DATA[selected];
+    const direction=data.direction==='sell_synthetic'?'Line1：买期货、卖Call、买Put':'Line2：卖期货、买Call、卖Put';
+    const reason=!data.closing?'尚未退出':data.exit_reason==='schedule'?'第二个交易日14:50定时退出':data.exit_reason==='spread'?'价差触发退出':data.exit_reason;
+    el('selection').textContent=`周期${data.cycle} · K=${data.strike} · 实际开仓 ${direction} · F:C:P=${data.units}:${2*data.units}:${2*data.units}手 · ${reason}`;
+    ['open','close','all'].forEach(id=>el(id).classList.toggle('active',mode===id));
+    el('close').disabled=!data.closing;
+    const origin=mode==='close'?(data.closing || data.opening):data.opening;
+    const first=+new Date(data.time[0]), last=+new Date(data.time.at(-1));
+    const width=Number(el('window').value)*1000;
+    const left=Math.max(first,Math.min(last-width,+new Date(origin)-width/2));
+    const range=mode==='all'?[data.time[0],data.time.at(-1)]:[stamp(new Date(left)),stamp(new Date(Math.min(last,left+width)))];
+    const traces=[];
+    for(const [key,name,color,dash] of [
+        ['future_bid','F bid · 实际期货买一','#003f70','dash'],['future_ask','F ask · 实际期货卖一','#003f70','solid'],
+        ['synthetic_bid','S bid · 合成期货买价','#b45309','dash'],['synthetic_ask','S ask · 合成期货卖价','#b45309','solid']]) {
+        traces.push({type:'scattergl',x:data.time,y:data[key],yaxis:'y',name,mode:'lines+markers',connectgaps:false,
+            line:{color,dash,width:1.5},marker:{color,size:3},hovertemplate:name+'：%{y:.2f}点<extra></extra>'});
+    }
+    for(const [key,flags,name,color,dash] of [['line1','flags1','Line1 · 买期货／卖合成','#003f70','solid'],['line2','flags2','Line2 · 卖期货／买合成','#b45309','dashdot']]) {
+        traces.push({type:'scattergl',x:data.time,y:data[key],yaxis:'y2',name,mode:'lines+markers',connectgaps:false,
+            line:{color,dash,width:1.4},marker:{color,size:5,symbol:data[flags].map((flag,index)=>flag?'x':data[key][index]>=5-1e-8?'circle':'circle-open')},
+            customdata:data[flags].map((flag,index)=>[reasons(flag,data),data.skew_ms[index],data.age_ms[index]]),
+            hovertemplate:name+'：%{y:.2f}点<br>%{customdata[0]}<br>三腿时差%{customdata[1]}ms，最老报价%{customdata[2]}ms<extra></extra>'});
+    }
+    const shapes=[{type:'line',xref:'paper',x0:0,x1:1,yref:'y2',y0:5,y1:5,line:{color:'#111',dash:'dash',width:1.5}},
+        {type:'line',xref:'paper',x0:0,x1:1,yref:'y2',y0:0,y1:0,line:{color:'#777',dash:'dot',width:1}}];
+    const annotations=[{xref:'paper',yref:'paper',x:0,y:1.04,text:'实际期货与合成期货 · 买卖一价格',showarrow:false,xanchor:'left'},
+        {xref:'paper',yref:'paper',x:0,y:.38,text:'双向Line（固定方向） · 黑虚线＝新开仓阈值＋5点',showarrow:false,xanchor:'left'}];
+    for(const [time,label] of [[data.opening,'实际开仓报单'],[data.closing,'退出首笔报单']]) {
+        if(!time) continue;
+        shapes.push({type:'line',xref:'x',x0:time,x1:time,yref:'paper',y0:0,y1:1,line:{color:'#222',dash:'dot',width:1}});
+        annotations.push({xref:'x',x:time,yref:'paper',y:.99,text:label,showarrow:false,xanchor:'left',bgcolor:'#fff'});
+    }
+    const chart=el('chart');
+    if(chart.removeAllListeners) chart.removeAllListeners('plotly_relayout');
+    await Plotly.react(chart,traces,{
+        margin:{l:80,r:30,t:100,b:35},font:{size:14,color:'#172333'},paper_bgcolor:'#fff',plot_bgcolor:'#fff',
+        xaxis:{type:'date',anchor:'y2',range,tickformat:'%m-%d<br>%H:%M:%S',rangeslider:{visible:true,thickness:.07,range:[data.time[0],data.time.at(-1)]}},
+        yaxis:{domain:[.47,1],title:{text:'价格 / 指数点'},range:yRange(data,['future_bid','future_ask','synthetic_bid','synthetic_ask'],range),fixedrange:false},
+        yaxis2:{domain:[0,.32],title:{text:'Line / 点'},range:yRange(data,['line1','line2'],range,[0,5]),fixedrange:false},
+        legend:{orientation:'h',y:1.19,x:0},hovermode:'x unified',dragmode:'pan',shapes,annotations
+    },{responsive:true,displaylogo:false,scrollZoom:true});
+    status(range);
+    chart.on('plotly_relayout',async change=>{
+        if(change['xaxis.range'] || change['xaxis.range[0]'] || change['xaxis.autorange']) {
+            const current=chart._fullLayout.xaxis.range;
+            status(current);
+            await Plotly.relayout(chart,{'yaxis.range':yRange(data,['future_bid','future_ask','synthetic_bid','synthetic_ask'],current),'yaxis2.range':yRange(data,['line1','line2'],current,[0,5])});
+        }
+    });
+}
+el('cycle').onchange=()=>{selected=+el('cycle').value;if(mode==='close'&&!DATA[selected].closing) mode='open';draw();};
+['open','close','all'].forEach(id=>el(id).onclick=()=>{mode=id;draw();});
+el('window').onchange=draw;el('reset').onclick=draw;
+['previous','next'].forEach(id=>el(id).onclick=()=>{
+    const chart=el('chart'), data=DATA[selected], current=chart._fullLayout.xaxis.range.map(value=>+new Date(value));
+    const width=current[1]-current[0], first=+new Date(data.time[0]), last=+new Date(data.time.at(-1));
+    const left=Math.max(first,Math.min(last-width,current[0]+(id==='next'?width:-width)));
+    Plotly.relayout(chart,{'xaxis.range':[stamp(new Date(left)),stamp(new Date(Math.min(last,left+width)))]});
+});
+draw();
+</script></html>

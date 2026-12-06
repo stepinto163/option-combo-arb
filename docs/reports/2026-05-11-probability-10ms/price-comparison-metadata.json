@@ -1,0 +1,31 @@
+{
+  "interactive": "price-comparison.html",
+  "interactive_sha256": "73bba81fbc0f4d00bee070b2b76d4978a961f1910ba3facd8877042e905865a7",
+  "price_line_checks": 143643,
+  "source_sha256": {
+    "cycles.csv": "f96c570a33fd486298aabc228de3db3719dc267d70199805a47b623782c222a6",
+    "orders.csv": "c1cadc897ad5eded2cea73149617857d01dad25f0224102b40131cf555e56469"
+  },
+  "source_quote_sha256": {
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260511\\IM2606.csv": "b564f0f422ff6c185e70eac60a86afb7d38b2a58d3410087299ee32e9f890c2f",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260511\\MO2606-C-8700.csv": "7633bbfa48d7e107b6b3df287784d7fae1c49e33cc50ea979ba34df5cc0cafd5",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260511\\MO2606-P-8700.csv": "e8172f70f4f9c265d9b3135f6a9cd9d96771cd31509fd372ebea6b792d46903d",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260512\\IM2606.csv": "59d41252a2e1f8e15700075d46c62e4fe42dbd88437c8e442cea46916d58c6ba",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260512\\MO2606-C-8700.csv": "23ef1c3d8510b54d294fabae049f115d85a17581697f409860895dd1c05e46ba",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260512\\MO2606-P-8700.csv": "da400dc7fa9435577292bcdfdf8ca11b388254d3574831f08d37a046adaa5b90",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260513\\IM2606.csv": "199a362e35255257bb72537d0f91c4c415d63a09731f84290b18197c8312e94a",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260513\\MO2606-C-8800.csv": "a628b1dcf8e64d0a685dc1af3050316af283677bf18d6a3e5fc1815a6be5be07",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260513\\MO2606-P-8800.csv": "c1187cfa127ffced59ae7b620e00033f45b90b0fab01a5de9babe443b4c1c65e",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260514\\IM2606.csv": "45b84740590ef0e00780615beffaac7a5355dff1d5004c19bcf638f54e23d38a",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260514\\MO2606-C-8800.csv": "6745a2ff3c33ab39ee6e77f0f351d538b42d73d983b7a863fe8affd41069bab8",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260514\\MO2606-P-8800.csv": "10b1ddb6f935cee447aa37744b511a3a49432202bc2a3ca969b69359e6c90de7",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260515\\IM2606.csv": "9a174a7c21c2397dce18de3730af1c903b06121eac774e2869777ac8483c525f",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260515\\MO2606-C-8800.csv": "9d52e2aa7c8c53b06381919dbc4287c243d4b71f483b26afbad139e4a6211dbb",
+    "D:\\workspace\\personal\\option-combo-arb\\data\\IM2606 26.5.11-26.6.5\\IM2606 26.5.11-26.6.5\\20260511-20260515\\20260515\\MO2606-P-8800.csv": "4c5a82fce9b27b4731592ae489a737dedb89cedcafec64676084777d146895be"
+  },
+  "generator_sha256": {
+    "plot_price_comparison.py": "d0a834034242fc3f35ef6880cca0c5f69029d5a6a2c5d27970a26489463b32e7",
+    "price_comparison_viewer.html": "7b39c366487b2d427f4a43debf5f9d9838611dfc005b1f590f3d124218b9a116",
+    "plot_backtest.py": "cb77258662e5b3b548ae2b764970fe1db9b5d24adb0f15a0577da382e2aed989"
+  }
+}

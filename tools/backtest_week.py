@@ -183,6 +183,16 @@ def report(output, metadata):
         rows += ['', '正数为多头，负数为空头；期货成本列为入场价格×乘数×手数的名义价值，并非支付了该金额。期权成本列为入场权利金金额；均不是保证金或浮亏。期末不虚构平仓，需延长行情范围后继续评估。']
     rows += capital_report_rows(output, metadata)
     rows += fee_report_rows(output, cycles)
+    comparison_path = output / 'price-comparison-metadata.json'
+    if comparison_path.exists():
+        comparison = json.loads(comparison_path.read_text(encoding='utf8'))
+        if any(digest(output / name) != expected for name, expected in comparison['source_sha256'].items()):
+            raise ValueError('价格对照图来源已变化，请重新生成')
+        if digest(output / comparison['interactive']) != comparison['interactive_sha256']:
+            raise ValueError('价格对照图哈希不一致')
+        rows += ['', '## 实际期货与合成期货价格对照', '',
+                 f"[打开价格对照图：实际期货／合成期货买卖价＋Line1／Line2]({comparison['interactive']})", '',
+                 '上下图共用时间轴。合成买价=K+Call bid−Put ask；合成卖价=K+Call ask−Put bid；Line1=合成买价−期货卖一，Line2=期货买一−合成卖价。两个方向固定显示，新开仓均比较＋5点。原始三腿观察点不抽样，失败条件以符号和悬停说明；按周期切换K，报价不是最新成交价。', '']
     chart_path = output / 'chart-metadata.json'
     if chart_path.exists():
         chart_metadata = json.loads(chart_path.read_text(encoding='utf8'))

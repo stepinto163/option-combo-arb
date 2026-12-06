@@ -71,6 +71,13 @@
 [逐笔手续费核算](fee-scenario.csv)
 
 
+## 实际期货与合成期货价格对照
+
+[打开价格对照图：实际期货／合成期货买卖价＋Line1／Line2](price-comparison.html)
+
+上下图共用时间轴。合成买价=K+Call bid−Put ask；合成卖价=K+Call ask−Put bid；Line1=合成买价−期货卖一，Line2=期货买一−合成卖价。两个方向固定显示，新开仓均比较＋5点。原始三腿观察点不抽样，失败条件以符号和悬停说明；按周期切换K，报价不是最新成交价。
+
+
 ## 价差曲线与报单／成交标记
 
 深蓝实线=开仓价差，橙色点划线=平仓价差，黑虚线=阈值。上下分图、线型、符号和文字同时区分事件，不依赖颜色识别。卖合成组合：开仓线=K+Call bid−Put ask−Future ask，平仓线=Future bid−K−Call ask+Put bid。
