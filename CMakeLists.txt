@@ -92,6 +92,7 @@ if(BUILD_TESTING)
     add_test(NAME backtest_config_cli COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/check_backtest_config.py $<TARGET_FILE:option_arb_backtest>)
     set_tests_properties(backtest_config_cli PROPERTIES TIMEOUT 90)
     add_test(NAME performance_report COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_performance_report.py)
+    add_test(NAME spread_parameter_selection COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_spread_parameter_selection.py)
     add_test(NAME depth_backtest_cli COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/check_depth.py $<TARGET_FILE:option_arb_backtest>)
     set_tests_properties(depth_backtest_cli PROPERTIES TIMEOUT 90)
     add_test(NAME historical_backtest_cli COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_backtest.py"

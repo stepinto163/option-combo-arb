@@ -9,6 +9,7 @@
 - [总体架构与实施计划](docs/design/README.md)
 - [当前架构与源码导读](docs/architecture.md)
 - [手动运行：配置、编译、回测与生成报告](docs/manual-backtest.md)
+- [150万元固定点差比较](docs/reports/2026-05-11-to-06-05-spread-study-1.5m/report.html)：六组训练、最后一周检验与连续20日；7/−4提高周转，但最后一周净收益落后，保留默认策略。
 - [编码与中文注释规范](docs/coding-guidelines.md)
 - [P2 CTP接入与只读验证命令](docs/p2-ctp.md)
 - [高频Level-2行情输入契约与验证范围](docs/market-data.md)

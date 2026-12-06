@@ -162,3 +162,37 @@ python3 tools/regenerate_report.py "$REPORT_DIR" --risk-free-rate 0.02
 程序退出码为0，且`run-metadata.json`的`state`为`completed_and_independently_checked`，表示本次离线核验完成；检查`report.html`是否有“执行提前停止”或“期末仍有持仓”。后两种状态不能当作全部平仓。
 
 期末未平仓浮盈亏、已实现损益、手续费和借款利息分开展示。回测通过不代表实盘接口验收或盈利保证。WSL代理/systemd启动警告与策略撮合耗时应分开判断；本手册不修改系统环境。
+
+## 8. 用历史数据筛选固定开平仓参数
+
+使用 `tools/evaluate_spread_parameters.py` 串行比较六组预先指定的参数，不修改 `configs/strategy.cfg`。训练段为2026-05-11至05-29，检验段为06-01至06-05；各段独立从150万元空仓开始，最后再对训练优选组连续跑完整20日。该日期划分针对当前IM2606数据，换数据需要重新设计实验，而不是把旧结果当作当前市场参数。
+
+```bash
+cd /mnt/d/workspace/personal/option-combo-arb
+DATA_ROOT='data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5'
+STUDY_DIR='build/my-spread-study'
+python3 tools/evaluate_spread_parameters.py --data-root "$DATA_ROOT" --output "$STUDY_DIR" --phase train
+python3 tools/evaluate_spread_parameters.py --data-root "$DATA_ROOT" --output "$STUDY_DIR" --phase validate
+python3 tools/evaluate_spread_parameters.py --data-root "$DATA_ROOT" --output "$STUDY_DIR" --phase full
+```
+
+默认采用0.5ms、权重1、150万元全部借入（`configs/capital-borrowed-1.5m.cfg`）、年利率3%、前5档可见且可交易；可用 `--backtest-config`、`--capital-config`、`--strategy-config` 指定文件。候选中的固定平仓组会同时覆盖全部四个时间段的平仓阈值，避免下午仍套用旧阈值；补腿、资金风险退出和全部其他规则保留。原100万元配置保留，通用回测入口仍按显式传入的资金文件运行。
+
+`experiment-plan.json`在回测前保存候选、日期、排名规则和程序/配置哈希；`training-results.json`保存训练结果，`selection.json`在查看检验结果前冻结收益优选组及交易次数最多组，`validate-results.json`与`full-results.json`保存后续结果。每个子目录都有正式回测报告及源盘口、成交、现金、手续费、保证金独立核验。完整原始结果保留在本机build目录；公开研究报告提供汇总证据、哈希和选中组合的完整报告。
+
+训练排名使用扣费、扣息并包含浮动损益的账户收益；仅接受至少3次核对归零、没有停止执行或资金风险退出的候选。另列不含浮动损益净收益、当日平仓数、持仓时长和资金快照上的最大回撤。检验段不用于重新选参；未通过检验时应保留原参数并说明失败。所有报告仍为固定种子下的未校准概率撮合情景，不是实盘最优参数证明。
+
+成功完成的阶段可续跑；若程序、二进制或配置发生变化，使用新的输出目录。失败或未核验的子目录不会被当作成功复用，需保留失败记录后换新目录重做。
+
+本轮训练候选另存为 `configs/strategy-candidate-open7-exit4.cfg`，150万元完整研究见[点差比较报告](reports/2026-05-11-to-06-05-spread-study-1.5m/report.html)。该候选在最后一周收益落后原规则，不替换默认配置。单独复跑候选：
+
+```bash
+python3 tools/backtest_week.py \
+  --data-root "$DATA_ROOT" --start 2026-05-11 --end 2026-06-05 \
+  --strategy-config configs/strategy-candidate-open7-exit4.cfg \
+  --capital-config configs/capital-borrowed-1.5m.cfg \
+  --backtest-config configs/backtest-0.5ms.cfg \
+  --exit-mode spread-only --output build/my-open7-exit4-full
+```
+
+如需同资金基线，换成 `--strategy-config configs/strategy.cfg` 并使用另一个空输出目录。比较时必须保持资金、费率、延迟、随机种子和起止日期一致，不能拿100万元旧报告直接判断点差调整的收益。

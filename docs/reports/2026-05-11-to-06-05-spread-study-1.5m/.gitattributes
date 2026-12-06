@@ -1,0 +1,3 @@
+# 保留报告归档原始字节，避免换行转换使元数据中的SHA256失效。
+# Windows生成的展示文档和Python CSV使用CRLF；仍检查真正的尾部空格。
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

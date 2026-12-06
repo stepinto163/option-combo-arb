@@ -1,0 +1,52 @@
+{
+  "training": [
+    "2026-05-11",
+    "2026-05-29"
+  ],
+  "validation": [
+    "2026-06-01",
+    "2026-06-05"
+  ],
+  "candidates": [
+    [
+      "baseline",
+      5,
+      null
+    ],
+    [
+      "open5_exit1",
+      5,
+      -1
+    ],
+    [
+      "open5_exit2",
+      5,
+      -2
+    ],
+    [
+      "open6_exit2",
+      6,
+      -2
+    ],
+    [
+      "open6_exit3",
+      6,
+      -3
+    ],
+    [
+      "open7_exit4",
+      7,
+      -4
+    ]
+  ],
+  "independent_initial_capital": true,
+  "selection": "训练段无停止、无风险退出、至少3次平仓，按含浮动损益净收益排序；平仓数仅作同值次序",
+  "hashes": {
+    "build/linux/option_arb_backtest": "a25a650093119da0dc853155e5647d9ae67dd3c157dbc68a4755033b2d58b907",
+    "configs/strategy.cfg": "a770ff6c1fd4e66cb61fa1a788ff0d7d80e652ca6bbddb1b67f351a86f55644d",
+    "configs/capital-borrowed-1.5m.cfg": "988d49d969ce460ec8225a400301b58262e883a976b97af11fe466f54dfe5c61",
+    "configs/backtest-0.5ms.cfg": "f1b1c8e723ffd1c111dd84b42564b8892293fce093263765df1dbf90f4ad68b2",
+    "/mnt/d/workspace/personal/option-combo-arb/tools/evaluate_spread_parameters.py": "a6cea82e67fb1939b5982739d4e22519fb54f10eec17ac5a954f010b439b2063",
+    "data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/pull_summary.json": "1671eddf025b67122c6fa14cada79f81a6a0e10e4f529bb28dd88a1f743d283a"
+  }
+}

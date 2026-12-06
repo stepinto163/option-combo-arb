@@ -1,0 +1,43 @@
+{
+  "name": "baseline",
+  "stage": "full",
+  "start": "2026-05-11",
+  "end": "2026-06-05",
+  "seed": 20261201,
+  "closed": 22,
+  "same_day_closed": 13,
+  "active": 1,
+  "gross_yuan": 31660.0,
+  "fees_yuan": 8929.96,
+  "interest_yuan": 3110.4450627853885,
+  "net_realized_yuan": 19619.594937214613,
+  "net_equity_yuan": 20279.594937214613,
+  "unrealized_yuan": 660.0,
+  "max_recorded_drawdown_yuan": 9028.167808219194,
+  "median_closed_hours": 2.3935418055555555,
+  "max_closed_hours": 173.01644458333334,
+  "margin_max_yuan": 594265.0,
+  "risk_exits": 0,
+  "stopped": false,
+  "strategy": {
+    "quote_depth": 5,
+    "open_threshold_points": 5.0,
+    "repair_threshold_points": 3.0,
+    "exit_threshold_points": -0.5,
+    "exit_1030_points": -1.0,
+    "exit_1330_points": -1.5,
+    "exit_1430_points": -2.0
+  },
+  "rows": 19625500,
+  "verification": "completed_and_independently_checked",
+  "report": "build/spread-parameter-study-1.5m/full/baseline/report.html",
+  "evidence_sha256": {
+    "run-metadata.json": "815d524c0afdda85bfc7bb3b950b3cc9c50c82acacfc4fb71cde32c8e1b3232e",
+    "engine-summary.json": "b709d32d2071f25155b799be660a7e84ee5e8f905aae2aa0d4aded87986d8a27",
+    "capital-summary.json": "3295080b82c60673dcf09b3f92918c04bebbe8b81a1716e983e5204982db78f1",
+    "capital-verification.json": "499f4a4645c2188dcfe5199720ec65d0fa2c72a21443287e8b5a8471badaa202",
+    "cycles.csv": "c52ad905b8ddc024593eb9ab1e66bf1736d5cc32c5cb874a466ebec914b7ca0f",
+    "fills.csv": "493b6cc9506a5e2c02178402697a7b2bd3eee9acc6e35ae6135809fde188e9d5",
+    "orders.csv": "de14901fde0a2d3eb5ba5458d98c294e160fa9a87b050c7f1613c46b11619b43"
+  }
+}
