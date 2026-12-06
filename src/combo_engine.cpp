@@ -341,21 +341,11 @@ void ComboEngine::begin_close() {
 
 void ComboEngine::drive(bool new_quote) {
     if (state_ == ComboState::Idle) {
-        if (!new_quote || !risk_permitted_ || ledger_.gate() != Gate::Trading) {
-            return;
-        }
-        for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
-            const auto valuation = quotes_.value(direction, now_);
-            if (valuation.issue == QuoteIssue::None) {
-                explain_check(DecisionKind::OpenCheck, direction, valuation, policy_.open_threshold);
-            }
-            if (valuation.issue == QuoteIssue::None && valuation.top_sufficient && valuation.line.at_least(policy_.open_threshold)) {
-                begin_open(direction);
-                return;
-            }
-        }
+        evaluate_idle(new_quote);
         return;
     }
+
+    // 退出优先于原阶段；旧开仓单仍可能迟到成交，预占释放前不能创建平仓意图。
     if (exit_requested_ && state_ != ComboState::Closing && state_ != ComboState::VerifyingFlat) {
         begin_exit();
         if (outstanding(false) || ledger_.gate() != Gate::Trading) {
@@ -366,87 +356,148 @@ void ComboEngine::drive(bool new_quote) {
     if (ledger_.gate() != Gate::Trading) {
         return;
     }
-    if (state_ == ComboState::Opening || state_ == ComboState::RepairingOpen || state_ == ComboState::CancelingOpen) {
-        if (targets_filled() && !outstanding(false)) {
-            verify_state(ComboState::VerifyingOpen);
+
+    // begin_close可能在同一次事件中切换状态，所以必须在退出处理之后分派。
+    switch (state_) {
+    case ComboState::Opening:
+    case ComboState::RepairingOpen:
+    case ComboState::CancelingOpen:
+        advance_opening(new_quote);
+        return;
+    case ComboState::VerifyingOpen:
+    case ComboState::VerifyingFlat:
+        refresh_verification();
+        return;
+    case ComboState::Holding:
+        if (new_quote) {
+            evaluate_holding_exit();
+        }
+        return;
+    case ComboState::Closing:
+        advance_closing(new_quote);
+        return;
+    case ComboState::Idle:
+        return;
+    }
+}
+
+// 只有新行情才尝试开仓；保持原有方向优先级与一档足量限制。
+void ComboEngine::evaluate_idle(bool new_quote) {
+    if (!new_quote || !risk_permitted_ || ledger_.gate() != Gate::Trading) {
+        return;
+    }
+    for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
+        const auto valuation = quotes_.value(direction, now_);
+        if (valuation.issue == QuoteIssue::None) {
+            explain_check(DecisionKind::OpenCheck, direction, valuation, policy_.open_threshold);
+        }
+        if (valuation.issue == QuoteIssue::None && valuation.top_sufficient &&
+            valuation.line.at_least(policy_.open_threshold)) {
+            begin_open(direction);
             return;
         }
-        if (state_ == ComboState::Opening && any_position()) {
-            set_state(ComboState::RepairingOpen);
-            observations_ = 0;
-            observed_ = quotes_.vector();
-            phase_deadline_ = deadline(policy_.observation_timeout);
-        }
-        if (state_ == ComboState::CancelingOpen && !outstanding(false)) {
-            const auto valuation = quotes_.value(direction_, now_);
-            explain_check(DecisionKind::RepairSubmit, direction_, valuation, policy_.repair_threshold);
-            if (!risk_permitted_ || repairs_ >= policy_.max_repairs || valuation.issue != QuoteIssue::None ||
-                !valuation.line.at_least(policy_.repair_threshold)) {
-                const auto reason = !risk_permitted_ ? ExitReason::RiskPermission :
-                    repairs_ >= policy_.max_repairs ? ExitReason::RepairLimit :
-                    valuation.issue != QuoteIssue::None ? ExitReason::RepairQuotes : ExitReason::RepairSpread;
-                begin_exit(reason);
-                drive(false);
-                return;
-            }
-            Quantities remaining{};
-            Prices prices{};
-            for (std::size_t leg = 0; leg < leg_count; ++leg) {
-                remaining[leg] = ledger_.exposure(open_intents_[leg]).remaining;
-            }
-            if (quotes_.execution_prices(QuoteCalculator::sides(direction_), remaining, now_, prices) != QuoteIssue::None) {
-                begin_exit(ExitReason::RepairExecution);
-                drive(false);
-                return;
-            }
-            ++repairs_;
-            observations_ = 0;
-            observed_ = quotes_.vector();
-            phase_deadline_ = deadline(policy_.observation_timeout);
-            set_state(ComboState::RepairingOpen);
-            send_orders(false, remaining, prices);
-            return;
-        }
-        if (state_ == ComboState::RepairingOpen && new_quote && quotes_.vector() != observed_) {
-            const auto valuation = quotes_.value(direction_, now_);
-            if (valuation.issue != QuoteIssue::None) {
-                return;
-            }
-            observed_ = quotes_.vector();
-            ++observations_;
-            explain_check(DecisionKind::RepairCheck, direction_, valuation, policy_.repair_threshold);
-            if (valuation.line.at_least(policy_.repair_threshold) && repairs_ < policy_.max_repairs) {
-                set_state(ComboState::CancelingOpen);
-                phase_deadline_ = deadline(policy_.cancel_timeout);
-                cancel_orders(false);
-                drive(false);
-            } else if (observations_ >= 2 || repairs_ >= policy_.max_repairs) {
-                begin_exit(repairs_ >= policy_.max_repairs ? ExitReason::RepairLimit : ExitReason::RepairSpread);
-                drive(false);
-            }
-        }
+    }
+}
+
+// 成交数量齐备仍需柜台对账；部分成交则进入缺腿观察，不能直接视为完整持仓。
+void ComboEngine::advance_opening(bool new_quote) {
+    if (targets_filled() && !outstanding(false)) {
+        verify_state(ComboState::VerifyingOpen);
         return;
     }
-    if (state_ == ComboState::VerifyingOpen || state_ == ComboState::VerifyingFlat) {
-        if (revision_ != requested_revision_) {
-            requested_revision_ = revision_;
-            port_.verify(state_, context());
+    if (state_ == ComboState::Opening && any_position()) {
+        set_state(ComboState::RepairingOpen);
+        observations_ = 0;
+        observed_ = quotes_.vector();
+        phase_deadline_ = deadline(policy_.observation_timeout);
+    }
+    if (state_ == ComboState::CancelingOpen && !outstanding(false)) {
+        submit_repair_after_cancel();
+        return;
+    }
+    if (state_ == ComboState::RepairingOpen && new_quote && quotes_.vector() != observed_) {
+        observe_incomplete_opening();
+    }
+}
+
+// 撤单确认后重读账本剩余量，纳入撤单期间的迟到成交，避免补单超量。
+void ComboEngine::submit_repair_after_cancel() {
+    const auto valuation = quotes_.value(direction_, now_);
+    explain_check(DecisionKind::RepairSubmit, direction_, valuation, policy_.repair_threshold);
+    if (!risk_permitted_ || repairs_ >= policy_.max_repairs || valuation.issue != QuoteIssue::None ||
+        !valuation.line.at_least(policy_.repair_threshold)) {
+        ExitReason reason = ExitReason::RepairSpread;
+        if (!risk_permitted_) {
+            reason = ExitReason::RiskPermission;
+        } else if (repairs_ >= policy_.max_repairs) {
+            reason = ExitReason::RepairLimit;
+        } else if (valuation.issue != QuoteIssue::None) {
+            reason = ExitReason::RepairQuotes;
         }
+        begin_exit(reason);
+        drive(false);
         return;
     }
-    if (state_ == ComboState::Holding && new_quote) {
-        const auto reverse = direction_ == Direction::SellSynthetic ? Direction::BuySynthetic : Direction::SellSynthetic;
-        const auto valuation = quotes_.value(reverse, now_);
-        explain_check(DecisionKind::CloseCheck, reverse, valuation, policy_.exit_threshold);
-        if (valuation.issue == QuoteIssue::None && valuation.line.at_least(policy_.exit_threshold)) {
-            begin_exit(ExitReason::Spread);
-            drive(false);
-        }
+    Quantities remaining{};
+    for (std::size_t leg = 0; leg < leg_count; ++leg) {
+        remaining[leg] = ledger_.exposure(open_intents_[leg]).remaining;
+    }
+    Prices prices{};
+    if (quotes_.execution_prices(QuoteCalculator::sides(direction_), remaining, now_, prices) != QuoteIssue::None) {
+        begin_exit(ExitReason::RepairExecution);
+        drive(false);
         return;
     }
-    if (state_ != ComboState::Closing) {
+    ++repairs_;
+    observations_ = 0;
+    observed_ = quotes_.vector();
+    phase_deadline_ = deadline(policy_.observation_timeout);
+    set_state(ComboState::RepairingOpen);
+    send_orders(false, remaining, prices);
+}
+
+// 只计新的有效三腿快照；无效行情不消耗“两次观察”的机会。
+void ComboEngine::observe_incomplete_opening() {
+    const auto valuation = quotes_.value(direction_, now_);
+    if (valuation.issue != QuoteIssue::None) {
         return;
     }
+    observed_ = quotes_.vector();
+    ++observations_;
+    explain_check(DecisionKind::RepairCheck, direction_, valuation, policy_.repair_threshold);
+    if (valuation.line.at_least(policy_.repair_threshold) && repairs_ < policy_.max_repairs) {
+        set_state(ComboState::CancelingOpen);
+        phase_deadline_ = deadline(policy_.cancel_timeout);
+        cancel_orders(false);
+        drive(false);
+    } else if (observations_ >= 2 || repairs_ >= policy_.max_repairs) {
+        begin_exit(repairs_ >= policy_.max_repairs ? ExitReason::RepairLimit : ExitReason::RepairSpread);
+        drive(false);
+    }
+}
+
+// 对账期间发生新成交或订单变化，旧版本证明不再足够，须重新请求核对。
+void ComboEngine::refresh_verification() {
+    if (revision_ != requested_revision_) {
+        requested_revision_ = revision_;
+        port_.verify(state_, context());
+    }
+}
+
+// 已知限制：信号按多档估值，但执行仍是一档足量；本次重构不改变退出锁定政策。
+// 跨档执行与零成交时重新核验退出条件须在独立行为变更中一起解决。
+void ComboEngine::evaluate_holding_exit() {
+    const auto reverse = direction_ == Direction::SellSynthetic ? Direction::BuySynthetic : Direction::SellSynthetic;
+    const auto valuation = quotes_.value(reverse, now_);
+    explain_check(DecisionKind::CloseCheck, reverse, valuation, policy_.exit_threshold);
+    if (valuation.issue == QuoteIssue::None && valuation.line.at_least(policy_.exit_threshold)) {
+        begin_exit(ExitReason::Spread);
+        drive(false);
+    }
+}
+
+// 退出已锁定：先确认旧平仓单不再预占，再按真实剩余持仓重报。
+void ComboEngine::advance_closing(bool new_quote) {
     if (!any_position() && !outstanding(true) && !outstanding(false)) {
         verify_state(ComboState::VerifyingFlat);
         return;

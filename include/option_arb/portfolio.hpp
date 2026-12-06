@@ -110,8 +110,16 @@ private:
     bool trading_session() const;
     void reconcile_locks();
     void apply_schedule();
+    // 账户风险先阻止新增敞口，再按有效估值选择减仓对象。
     void manage_risk(bool select_liquidation = true);
+    void suspend_openings();
+    std::size_t select_liquidation_candidate();
+    void request_account_reduction(std::size_t selected);
+    // 同一标的只授予一个候选开仓权；资金预占发生在授权之前。
     void select_candidates();
+    bool underlying_locked(std::uint32_t underlying) const;
+    std::size_t select_opening_candidate(const IndexSelection& selection) const;
+    void authorize_candidate(std::size_t index);
     std::size_t owner(OrderKey key) const;
     void fail(const char* message);
     bool can_submit(std::size_t count, const ActionContext& context) noexcept override;

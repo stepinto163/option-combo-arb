@@ -149,7 +149,15 @@ private:
     MonoNs deadline(MonoNs duration) const;
     void set_state(ComboState state);
     void fail(const char* reason);
+    // 事件入口只负责分派；各阶段保持原有回报、撤单及对账顺序。
     void drive(bool new_quote);
+    void evaluate_idle(bool new_quote);
+    void advance_opening(bool new_quote);
+    void submit_repair_after_cancel();
+    void observe_incomplete_opening();
+    void refresh_verification();
+    void evaluate_holding_exit();
+    void advance_closing(bool new_quote);
     void begin_open(Direction direction);
     void begin_exit(ExitReason reason = ExitReason::Manual, MonoNs trigger_deadline = 0, unsigned schedule_second = 0);
     void explain_check(DecisionKind kind, Direction direction, const Valuation& valuation, PriceUnits threshold);
@@ -163,6 +171,7 @@ private:
     bool any_position() const;
     bool current_order(const OrderRecord& order, bool closing) const;
 
+    // 单组合离线模式自有账本；账户模式共享账本，仍由同一事件线程修改。
     std::unique_ptr<OrderLedger> owned_ledger_;
     OrderLedger& ledger_;
     QuoteCalculator quotes_;
@@ -177,14 +186,18 @@ private:
     std::uint64_t fee_version_{};
     ComboState state_{ComboState::Idle};
     Direction direction_{Direction::SellSynthetic};
+    // 一轮组合各有三条开/平意图；重报属于原意图，不另建目标数量。
     std::array<IntentId, leg_count> open_intents_{};
     std::array<IntentId, leg_count> close_intents_{};
+    // 三腿序号向量用于识别新的有效观察，不以回调次数代替快照次数。
     QuoteVector observed_{};
     MonoNs now_{};
+    // 阶段超时与整个退出超时分别管理；对账等待不能冒充平仓完成。
     MonoNs phase_deadline_{};
     MonoNs close_deadline_{};
     std::uint64_t sequence_{};
     std::uint64_t cycle_{};
+    // 账本版本改变后，旧版本对账证明失效。
     std::uint64_t revision_{};
     std::uint64_t requested_revision_{};
     std::uint64_t next_order_{1};
@@ -195,6 +208,7 @@ private:
     unsigned cancels_{};
     std::int64_t fees_{};
     bool risk_permitted_{};
+    // 组合锁表示该生命周期尚未核对结束，并非线程互斥锁或保证金。
     bool locked_{};
     bool exit_requested_{};
     bool closing_cancel_{};

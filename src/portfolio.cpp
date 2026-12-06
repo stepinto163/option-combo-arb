@@ -207,88 +207,150 @@ void PortfolioEngine::apply_schedule() {
 
 void PortfolioEngine::manage_risk(bool select_liquidation) {
     const bool breach = funds_fresh() && over_limit();
-    if (breach) { reduce_only_ = true; }
+    if (breach) {
+        reduce_only_ = true;
+    }
     if (!funds_fresh() || reduce_only_) {
-        for (std::size_t index = 0; index < count_; ++index) {
-            auto& engine = *entries_[index].engine;
-            engine.authorize_open(false, time_.mono_ns);
-            if (engine.locked() && (engine.state() == ComboState::Opening || engine.state() == ComboState::RepairingOpen ||
-                                   engine.state() == ComboState::CancelingOpen)) {
-                engine.on_risk(false, time_.mono_ns);
-            }
-        }
+        suspend_openings();
     }
-    if (!select_liquidation || !breach || ledger_.gate() != Gate::Trading || funds_.sequence <= last_reduction_sequence_) { return; }
-    std::size_t selected = count_;
-    std::int64_t best = std::numeric_limits<std::int64_t>::min();
-    for (std::size_t index = 0; index < count_; ++index) {
-        auto& engine = *entries_[index].engine;
-        if (!engine.locked()) { continue; }
-        if (engine.state() != ComboState::Holding) { return; }
-        const auto pnl = engine.unrealized_minor_units(time_.mono_ns);
-        if (!pnl) {
-            alert("浮盈排序缺少有效估值，停止开仓但不以缺省零值选择平仓组合", engine.context());
-            return;
-        }
-        if (*pnl > best) { best = *pnl; selected = index; }
+    // 一份资金回报最多触发一次减仓，避免反复使用尚未反映平仓结果的权益。
+    if (!select_liquidation || !breach || ledger_.gate() != Gate::Trading ||
+        funds_.sequence <= last_reduction_sequence_) {
+        return;
     }
+    const auto selected = select_liquidation_candidate();
     if (selected != count_) {
-        last_reduction_sequence_ = funds_.sequence;
-        Decision evidence;
-        evidence.kind = DecisionKind::AccountReduction;
-        evidence.account = {funds_.margin_used, funds_.frozen_open, unreflected_margin(), 0, funds_.equity, policy_.utilization_limit_bps};
-        decision(evidence, entries_[selected].engine->context());
-        entries_[selected].engine->request_exit(time_.mono_ns, ExitReason::AccountRisk);
+        request_account_reduction(selected);
     }
 }
 
+// 已完整持有的组合不在此处强退；仅中断仍在增加敞口的开仓或补腿流程。
+void PortfolioEngine::suspend_openings() {
+    for (std::size_t index = 0; index < count_; ++index) {
+        auto& engine = *entries_[index].engine;
+        engine.authorize_open(false, time_.mono_ns);
+        if (engine.locked() && (engine.state() == ComboState::Opening || engine.state() == ComboState::RepairingOpen ||
+                               engine.state() == ComboState::CancelingOpen)) {
+            engine.on_risk(false, time_.mono_ns);
+        }
+    }
+}
+
+// count_表示本次不能选择；任一持仓未完成或估值缺失，都不能用零浮盈代替后继续排序。
+std::size_t PortfolioEngine::select_liquidation_candidate() {
+    std::size_t selected = count_;
+    std::int64_t largest_profit = std::numeric_limits<std::int64_t>::min();
+    for (std::size_t index = 0; index < count_; ++index) {
+        auto& engine = *entries_[index].engine;
+        if (!engine.locked()) {
+            continue;
+        }
+        if (engine.state() != ComboState::Holding) {
+            return count_;
+        }
+        const auto pnl = engine.unrealized_minor_units(time_.mono_ns);
+        if (!pnl) {
+            alert("浮盈排序缺少有效估值，停止开仓但不以缺省零值选择平仓组合", engine.context());
+            return count_;
+        }
+        if (*pnl > largest_profit) {
+            largest_profit = *pnl;
+            selected = index;
+        }
+    }
+    return selected;
+}
+
+// 留存本次资金依据后发出退出请求；请求不等于平仓完成或保证金已经释放。
+void PortfolioEngine::request_account_reduction(std::size_t selected) {
+    last_reduction_sequence_ = funds_.sequence;
+    Decision evidence;
+    evidence.kind = DecisionKind::AccountReduction;
+    evidence.account = {funds_.margin_used, funds_.frozen_open, unreflected_margin(), 0,
+                        funds_.equity, policy_.utilization_limit_bps};
+    decision(evidence, entries_[selected].engine->context());
+    entries_[selected].engine->request_exit(time_.mono_ns, ExitReason::AccountRisk);
+}
+
+// 按标的逐组选优；前一组开仓的预占立即参与后一组资金检查。
 void PortfolioEngine::select_candidates() {
     if (reduce_only_ || ledger_.gate() != Gate::Trading || !funds_fresh() || !trading_session() ||
-        time_.second_of_day >= policy_.last_open) { return; }
+        time_.second_of_day >= policy_.last_open) {
+        return;
+    }
     for (std::size_t group = 0; group < index_count_; ++group) {
-        if (active_count() >= policy_.max_active_combos || submissions_ + 3 > policy_.submit_budget_per_day) { return; }
-        const auto& selection = indices_[group];
-        if (selection.atm == 0) { continue; }
-        bool locked = false;
-        for (std::size_t index = 0; index < count_; ++index) {
-            locked |= entries_[index].config.spec.contracts[0].underlying == selection.underlying && entries_[index].engine->locked();
+        if (active_count() >= policy_.max_active_combos || submissions_ + 3 > policy_.submit_budget_per_day) {
+            return;
         }
-        if (locked) { continue; }
-        std::size_t winner = count_;
-        RationalLine best{};
-        PriceUnits best_strike = 0;
-        const auto step = static_cast<PriceUnits>(policy_.strike_step_points) * selection.scale;
-        for (std::size_t index = 0; index < count_; ++index) {
-            auto& entry = entries_[index];
-            const auto strike = entry.config.spec.contracts[1].strike;
-            if (entry.config.spec.contracts[0].underlying != selection.underlying || entry.engine->locked() ||
-                entry.engine->state() != ComboState::Idle || time_.trading_day >= entry.config.spec.contracts[0].expiry ||
-                strike < selection.atm - 2 * step || strike > selection.atm + 2 * step ||
-                (strike - selection.atm) % step != 0 || over_limit(entry.config.margin_reservation)) { continue; }
-            for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
-                const auto valuation = entry.engine->quotes().value(direction, time_.mono_ns);
-                if (valuation.issue != QuoteIssue::None || !valuation.top_sufficient ||
-                    !valuation.line.at_least(entry.config.execution.open_threshold)) { continue; }
-                const auto cross = valuation.line.numerator * best.denominator - best.numerator * valuation.line.denominator;
-                if (winner == count_ || cross > 0 || (cross == 0 && strike < best_strike)) {
-                    winner = index;
-                    best = valuation.line;
-                    best_strike = strike;
-                }
+        const auto& selection = indices_[group];
+        if (selection.atm == 0 || underlying_locked(selection.underlying)) {
+            continue;
+        }
+        const auto winner = select_opening_candidate(selection);
+        if (winner != count_) {
+            authorize_candidate(winner);
+        }
+    }
+}
+
+// 组合锁覆盖在途及未完成对账；不能只按已成交持仓判断标的是否空闲。
+bool PortfolioEngine::underlying_locked(std::uint32_t underlying) const {
+    for (std::size_t index = 0; index < count_; ++index) {
+        if (entries_[index].config.spec.contracts[0].underlying == underlying && entries_[index].engine->locked()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 在ATM上下两档中比较双方向价差；有理数交叉相乘避免浮点舍入改变优先级。
+std::size_t PortfolioEngine::select_opening_candidate(const IndexSelection& selection) const {
+    std::size_t winner = count_;
+    RationalLine best_line{};
+    PriceUnits best_strike = 0;
+    const auto step = static_cast<PriceUnits>(policy_.strike_step_points) * selection.scale;
+    for (std::size_t index = 0; index < count_; ++index) {
+        const auto& entry = entries_[index];
+        const auto strike = entry.config.spec.contracts[1].strike;
+        if (entry.config.spec.contracts[0].underlying != selection.underlying || entry.engine->locked() ||
+            entry.engine->state() != ComboState::Idle || time_.trading_day >= entry.config.spec.contracts[0].expiry ||
+            strike < selection.atm - 2 * step || strike > selection.atm + 2 * step ||
+            (strike - selection.atm) % step != 0 || over_limit(entry.config.margin_reservation)) {
+            continue;
+        }
+        for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
+            const auto valuation = entry.engine->quotes().value(direction, time_.mono_ns);
+            if (valuation.issue != QuoteIssue::None || !valuation.top_sufficient ||
+                !valuation.line.at_least(entry.config.execution.open_threshold)) {
+                continue;
+            }
+            const auto difference = valuation.line.numerator * best_line.denominator -
+                                    best_line.numerator * valuation.line.denominator;
+            // 价差相同时保持较低行权价优先；同一行权价保持原遍历顺序。
+            if (winner == count_ || difference > 0 || (difference == 0 && strike < best_strike)) {
+                winner = index;
+                best_line = valuation.line;
+                best_strike = strike;
             }
         }
-        if (winner == count_) { continue; }
-        auto& entry = entries_[winner];
-        Decision evidence;
-        evidence.kind = DecisionKind::AccountEntry;
-        evidence.account = {funds_.margin_used, funds_.frozen_open, unreflected_margin(), entry.config.margin_reservation,
-                            funds_.equity, policy_.utilization_limit_bps};
-        decision(evidence, entry.engine->context());
-        entry.reserved_margin = entry.config.margin_reservation;
-        entry.opened_day = day_index_;
-        entry.engine->authorize_open(true, time_.mono_ns);
-        entry.engine->evaluate_open(time_.mono_ns);
-        if (!entry.engine->locked()) { entry.reserved_margin = 0; }
+    }
+    return winner;
+}
+
+// 授权前先占用账户额度；核心拒绝开仓且未加锁时才释放本次预占。
+void PortfolioEngine::authorize_candidate(std::size_t index) {
+    auto& entry = entries_[index];
+    Decision evidence;
+    evidence.kind = DecisionKind::AccountEntry;
+    evidence.account = {funds_.margin_used, funds_.frozen_open, unreflected_margin(), entry.config.margin_reservation,
+                        funds_.equity, policy_.utilization_limit_bps};
+    decision(evidence, entry.engine->context());
+    entry.reserved_margin = entry.config.margin_reservation;
+    entry.opened_day = day_index_;
+    entry.engine->authorize_open(true, time_.mono_ns);
+    entry.engine->evaluate_open(time_.mono_ns);
+    if (!entry.engine->locked()) {
+        entry.reserved_margin = 0;
     }
 }
 

@@ -369,6 +369,91 @@ std::vector<CandidateConfig> candidates(std::uint32_t day, PriceUnits atm) {
     return result;
 }
 
+// 可见一档允许的整份组合数；本次重构保留旧深度政策，后续统一深度配置。
+struct OpeningLiquidity {
+    Quantity units{1};
+    bool opportunity{};
+};
+
+// 先以三腿1:2:2检查报价，再决定批量手数，不能把单腿可见量当组合份数。
+OpeningLiquidity opening_liquidity(const CandidateConfig& candidate, const std::map<InstrumentId, Book>& known,
+                                   SessionTime time, Quantity max_batch_units) {
+    Quantity liquidity_units = 1;
+    bool opportunity = false;
+    for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
+        const auto sides = QuoteCalculator::sides(direction);
+        Quantity available = static_cast<Quantity>(max_batch_units);
+        Prices costs{};
+        MonoNs earliest = time.mono_ns;
+        MonoNs latest = 0;
+        for (std::size_t leg = 0; leg < 3; ++leg) {
+            const auto found = known.find(candidate.spec.contracts[leg].spec.instrument);
+            if (found == known.end()) { available = 0; break; }
+            const auto& book = found->second;
+            if (!book.continuous || book.trading_day != time.trading_day || time.mono_ns - book.received_ns > 1'000'000'000ULL ||
+                book.asks[0].price - book.bids[0].price > 1000) { available = 0; break; }
+            earliest = std::min(earliest, book.received_ns);
+            latest = std::max(latest, book.received_ns);
+            const auto level = sides[leg] == Side::Buy ? found->second.asks[0] : found->second.bids[0];
+            const Quantity ratio = leg == 0 ? 1 : 2;
+            available = std::min(available, level.quantity / ratio);
+            costs[leg] = level.price * ratio;
+        }
+        if (available > 0 && latest - earliest <= 100'000'000 && parity_line_from_costs(direction, candidate.spec.contracts[1].strike, 2, costs).at_least(candidate.execution.open_threshold)) {
+            liquidity_units = std::max(liquidity_units, available);
+            opportunity = true;
+        }
+    }
+    return {liquidity_units, opportunity};
+}
+
+// 从流动性上限逐份下调，保留原来至少尝试一份的预算口径；最终开仓仍受账户门禁约束。
+std::int64_t resize_opening_candidate(CandidateConfig& candidate, ReplayPort& port,
+                                      Quantity liquidity_units, const CapitalSnapshot& value) {
+    std::int64_t reservation = 0;
+    for (Quantity units = liquidity_units; units >= 1; --units) {
+        candidate.spec.target = {units, 2 * units, 2 * units};
+        reservation = port.capital.opening_reservation(candidate);
+        if (reservation <= value.collateral * port.capital.policy.liquidation_utilization) { break; }
+    }
+    return reservation;
+}
+
+// 同候选每分钟仅记录一次资金机会，避免逐tick输出放大离线报告。
+void record_opening_budget(PortfolioEngine& engine, ReplayPort& port, std::size_t index,
+                           const CapitalSnapshot& value, OpeningLiquidity liquidity, std::int64_t reservation) {
+    const auto& candidate = port.configs[index];
+    const auto liquidity_units = liquidity.units;
+    const bool opportunity = liquidity.opportunity;
+    if (opportunity && engine.active_count() == 0 && !port.capital_risk_latched && port.last_budget_minute[index] != port.time.mono_ns / 60'000'000'000ULL) {
+        port.last_budget_minute[index] = port.time.mono_ns / 60'000'000'000ULL;
+        const auto required = reservation / port.capital.policy.liquidation_utilization;
+        port.budgets_log << std::setprecision(18) << port.time.trading_day << ',' << stamp(port.time.mono_ns) << ',' << port.time.mono_ns
+            << ',' << port.session << ',' << index + 1 << ',' << candidate.spec.contracts[1].strike / 10 << ',' << candidate.spec.target[0]
+            << ',' << liquidity_units << ',' << required << ',' << value.collateral << ',' << (required <= value.collateral) << '\n';
+    }
+}
+
+// 已加锁的组合只登记已反映预占；空闲候选才允许调整目标份数。
+void update_candidate_budgets(PortfolioEngine& engine, ReplayPort& port, AccountFunds& account,
+                              const CapitalSnapshot& value, const std::map<InstrumentId, Book>& known) {
+    for (std::size_t index = 0; index < port.configs.size(); ++index) {
+        if (engine.candidate(index).locked()) {
+            account.reflected_cycles[account.reflected_count++] = engine.reservation_token(index);
+            continue;
+        }
+        auto& candidate = port.configs[index];
+        const auto liquidity = opening_liquidity(candidate, known, port.time,
+            static_cast<Quantity>(port.capital.policy.max_batch_units));
+        const auto reservation = resize_opening_candidate(candidate, port, liquidity.units, value);
+        if (engine.update_opening_reservation(index, reservation, candidate.spec.target) != Result::Applied) {
+            throw std::runtime_error("动态开仓资金预算更新失败");
+        }
+        record_opening_budget(engine, port, index, value, liquidity, reservation);
+    }
+}
+
+// 资金快照更新与开仓选优分离：先估值，待整批盘口安装后才允许发单。
 void funds(PortfolioEngine& engine, ReplayPort& port, std::uint64_t sequence, const std::map<InstrumentId, Book>& known) {
     AccountFunds account;
     account.trading_day = port.time.trading_day;
@@ -391,58 +476,51 @@ void funds(PortfolioEngine& engine, ReplayPort& port, std::uint64_t sequence, co
         account.equity = static_cast<std::int64_t>(std::floor(value.collateral));
         account.margin_used = static_cast<std::int64_t>(std::ceil(value.margin));
         account.frozen_open = static_cast<std::int64_t>(std::ceil(value.frozen));
-        for (std::size_t index = 0; index < port.configs.size(); ++index) {
-            if (engine.candidate(index).locked()) {
-                account.reflected_cycles[account.reflected_count++] = engine.reservation_token(index);
-            } else {
-                auto& candidate = port.configs[index];
-                Quantity liquidity_units = 1;
-                bool opportunity = false;
-                for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
-                    const auto sides = QuoteCalculator::sides(direction);
-                    Quantity available = static_cast<Quantity>(port.capital.policy.max_batch_units);
-                    Prices costs{};
-                    MonoNs earliest = port.time.mono_ns;
-                    MonoNs latest = 0;
-                    for (std::size_t leg = 0; leg < 3; ++leg) {
-                        const auto found = known.find(candidate.spec.contracts[leg].spec.instrument);
-                        if (found == known.end()) { available = 0; break; }
-                        const auto& book = found->second;
-                        if (!book.continuous || book.trading_day != port.time.trading_day || port.time.mono_ns - book.received_ns > 1'000'000'000ULL ||
-                            book.asks[0].price - book.bids[0].price > 1000) { available = 0; break; }
-                        earliest = std::min(earliest, book.received_ns);
-                        latest = std::max(latest, book.received_ns);
-                        const auto level = sides[leg] == Side::Buy ? found->second.asks[0] : found->second.bids[0];
-                        const Quantity ratio = leg == 0 ? 1 : 2;
-                        available = std::min(available, level.quantity / ratio);
-                        costs[leg] = level.price * ratio;
-                    }
-                    if (available > 0 && latest - earliest <= 100'000'000 && parity_line_from_costs(direction, candidate.spec.contracts[1].strike, 2, costs).at_least(candidate.execution.open_threshold)) {
-                        liquidity_units = std::max(liquidity_units, available);
-                        opportunity = true;
-                    }
-                }
-                std::int64_t reservation = 0;
-                for (Quantity units = liquidity_units; units >= 1; --units) {
-                    candidate.spec.target = {units, 2 * units, 2 * units};
-                    reservation = port.capital.opening_reservation(candidate);
-                    if (reservation <= value.collateral * port.capital.policy.liquidation_utilization) { break; }
-                }
-                if (engine.update_opening_reservation(index, reservation, candidate.spec.target) != Result::Applied) {
-                    throw std::runtime_error("动态开仓资金预算更新失败");
-                }
-                if (opportunity && engine.active_count() == 0 && !port.capital_risk_latched && port.last_budget_minute[index] != port.time.mono_ns / 60'000'000'000ULL) {
-                    port.last_budget_minute[index] = port.time.mono_ns / 60'000'000'000ULL;
-                    const auto required = reservation / port.capital.policy.liquidation_utilization;
-                    port.budgets_log << std::setprecision(18) << port.time.trading_day << ',' << stamp(port.time.mono_ns) << ',' << port.time.mono_ns
-                        << ',' << port.session << ',' << index + 1 << ',' << candidate.spec.contracts[1].strike / 10 << ',' << candidate.spec.target[0]
-                        << ',' << liquidity_units << ',' << required << ',' << value.collateral << ',' << (required <= value.collateral) << '\n';
-                }
-            }
-        }
+        update_candidate_budgets(engine, port, account, value, known);
     }
     // 新资金已按本批盘口估值，开仓选优延后到on_books安装同批盘口之后。
     if (engine.on_funds(account, port.time, !port.capital.policy.enabled) != Result::Applied) { throw std::runtime_error("模拟资金快照失败"); }
+}
+
+// 仅离线回测使用同步文件输出；交易核心热路径不得调用此函数。
+void write_run_outputs(const fs::path& output, ReplayPort& port, const PortfolioEngine* engine,
+                       std::ofstream& daily, std::ofstream& inputs,
+                       std::uint64_t total_rows, std::uint64_t total_batches, bool stopped,
+                       const std::string& stop_reason, std::uint32_t stop_day, MonoNs stop_time,
+                       unsigned latency_ms, bool probabilistic, ProbabilityPolicy probability_policy,
+                       CapitalPolicy capital_policy) {
+    port.capital.finish();
+    if (capital_policy.enabled) {
+        port.budgets_log.flush();
+        if (!port.budgets_log) { throw std::runtime_error("开仓资金预算日志写入失败"); }
+    }
+    std::ofstream cycles(output / "cycles.csv");
+    cycles << "session,open_day,open_time,close_day,close_time,strike,direction,entry_line,exit_reason,reached_holding,flat_verified,orders,cancels,fill_events,repair_rounds,realized_gross_cents,fee_cents,units\n";
+    for (const auto& cycle : port.cycles) {
+        cycles << cycle.session << ',' << cycle.open_day << ',' << stamp(cycle.opened) << ',' << cycle.close_day << ','
+            << (cycle.flat ? stamp(cycle.closed) : "") << ',' << cycle.strike / 10 << ',' << direction_name(cycle.direction) << ',' << cycle.entry_line
+            << ',' << cycle.reason << ',' << cycle.held << ',' << cycle.flat << ',' << cycle.orders << ',' << cycle.cancels << ',' << cycle.fills
+            << ',' << cycle.repairs << ',' << cycle.gross_cents << ',' << cycle.fee_cents << ',' << cycle.units << '\n';
+    }
+    std::ofstream positions(output / "positions.csv");
+    positions << "instrument,quantity,cost_cents\n";
+    for (const auto& [instrument, position] : port.costs) {
+        if (position.quantity) { positions << instrument << ',' << position.quantity << ',' << position.cost_cents << '\n'; }
+    }
+    std::ofstream summary(output / "engine-summary.json");
+    summary << "{\"rows\":" << total_rows << ",\"batches\":" << total_batches << ",\"cycles\":" << port.cycles.size()
+        << ",\"orders\":" << port.submissions << ",\"cancels\":" << port.cancellations << ",\"fill_events\":" << port.trade_sequence
+        << ",\"realized_gross_cents\":" << port.gross << ",\"fee_cents\":" << port.fees << ",\"active\":" << engine->active_count()
+        << ",\"gate\":\"" << name(engine->gate()) << "\",\"execution_stopped\":" << (stopped ? "true" : "false")
+        << ",\"stop_reason\":\"" << stop_reason << "\",\"stop_day\":" << stop_day << ",\"stop_time\":\"" << stamp(stop_time)
+        << "\",\"decision_events\":" << port.decisions_seen << ",\"latency_ms\":" << latency_ms
+        << ",\"model\":\"" << (probabilistic ? "probability_bridge_v1" : "legacy_next_quote") << "\",\"seed\":" << probability_policy.seed
+        << ",\"loss_weight\":" << probability_policy.loss_weight << ",\"shared_fraction\":" << probability_policy.shared_fraction
+        << ",\"max_bridge_gap_ms\":" << probability_policy.max_gap_ns / 1'000'000 << "}\n";
+    for (auto* stream : {&daily, &inputs, &cycles, &positions, &summary, &port.fills_log, &port.orders_log, &port.decisions_log, &port.alerts_log, &port.probabilities_log}) {
+        stream->flush();
+        if (!*stream) { throw std::runtime_error("回测输出写入失败"); }
+    }
 }
 
 void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
@@ -620,38 +698,9 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
         std::cout << "DAY " << day << " rows=" << rows << " cycles=" << port.cycles.size() - cycles_before << " gross_realized="
             << (port.gross - gross_before) / 100.0 << " active=" << engine->active_count() << " gate=" << name(engine->gate()) << " stopped=" << stopped << std::endl;
     }
-    port.capital.finish();
-    if (capital_policy.enabled) {
-        port.budgets_log.flush();
-        if (!port.budgets_log) { throw std::runtime_error("开仓资金预算日志写入失败"); }
-    }
-    std::ofstream cycles(output / "cycles.csv");
-    cycles << "session,open_day,open_time,close_day,close_time,strike,direction,entry_line,exit_reason,reached_holding,flat_verified,orders,cancels,fill_events,repair_rounds,realized_gross_cents,fee_cents,units\n";
-    for (const auto& cycle : port.cycles) {
-        cycles << cycle.session << ',' << cycle.open_day << ',' << stamp(cycle.opened) << ',' << cycle.close_day << ','
-            << (cycle.flat ? stamp(cycle.closed) : "") << ',' << cycle.strike / 10 << ',' << direction_name(cycle.direction) << ',' << cycle.entry_line
-            << ',' << cycle.reason << ',' << cycle.held << ',' << cycle.flat << ',' << cycle.orders << ',' << cycle.cancels << ',' << cycle.fills
-            << ',' << cycle.repairs << ',' << cycle.gross_cents << ',' << cycle.fee_cents << ',' << cycle.units << '\n';
-    }
-    std::ofstream positions(output / "positions.csv");
-    positions << "instrument,quantity,cost_cents\n";
-    for (const auto& [instrument, position] : port.costs) {
-        if (position.quantity) { positions << instrument << ',' << position.quantity << ',' << position.cost_cents << '\n'; }
-    }
-    std::ofstream summary(output / "engine-summary.json");
-    summary << "{\"rows\":" << total_rows << ",\"batches\":" << total_batches << ",\"cycles\":" << port.cycles.size()
-        << ",\"orders\":" << port.submissions << ",\"cancels\":" << port.cancellations << ",\"fill_events\":" << port.trade_sequence
-        << ",\"realized_gross_cents\":" << port.gross << ",\"fee_cents\":" << port.fees << ",\"active\":" << engine->active_count()
-        << ",\"gate\":\"" << name(engine->gate()) << "\",\"execution_stopped\":" << (stopped ? "true" : "false")
-        << ",\"stop_reason\":\"" << stop_reason << "\",\"stop_day\":" << stop_day << ",\"stop_time\":\"" << stamp(stop_time)
-        << "\",\"decision_events\":" << port.decisions_seen << ",\"latency_ms\":" << latency_ms
-        << ",\"model\":\"" << (probabilistic ? "probability_bridge_v1" : "legacy_next_quote") << "\",\"seed\":" << probability_policy.seed
-        << ",\"loss_weight\":" << probability_policy.loss_weight << ",\"shared_fraction\":" << probability_policy.shared_fraction
-        << ",\"max_bridge_gap_ms\":" << probability_policy.max_gap_ns / 1'000'000 << "}\n";
-    for (auto* stream : {&daily, &inputs, &cycles, &positions, &summary, &port.fills_log, &port.orders_log, &port.decisions_log, &port.alerts_log, &port.probabilities_log}) {
-        stream->flush();
-        if (!*stream) { throw std::runtime_error("回测输出写入失败"); }
-    }
+    write_run_outputs(output, port, engine.get(), daily, inputs, total_rows, total_batches,
+                      stopped, stop_reason, stop_day, stop_time, latency_ms, probabilistic,
+                      probability_policy, capital_policy);
 }
 }
 
