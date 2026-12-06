@@ -28,6 +28,9 @@ def generate(output):
     manifest['generator_sources'] = {name: digest(Path(__file__).with_name(name)) for name in ['readable_charts.py', 'plot_backtest.py', 'spread_viewer.html']}
     payload = []
     for index, cycle in enumerate(cycles, 1):
+        if cycle['direction'] not in ('sell_synthetic', 'buy_synthetic'):
+            raise ValueError('图表缺少可识别的开仓方向')
+        direction_label = '方向1：买期货、卖Call、买Put' if cycle['direction'] == 'sell_synthetic' else '方向2：卖期货、买Call、卖Put'
         opening = instant(cycle['open_day'], cycle['open_time'])
         flat = cycle['flat_verified'] == '1'
         finish = instant(cycle['close_day'], cycle['close_time']) if flat else dt.datetime.fromisoformat(metadata['end'] + ' 14:57:00')
@@ -51,7 +54,7 @@ def generate(output):
                 if point < 0 or (time - times[point]).total_seconds() > 1:
                     value = math.nan
                     flag |= 32 if point < 0 else 2
-                detail = f"{symbols[original['instrument']]} {'买' if original['side'] == 'buy' else '卖'} {row.get('quantity', original['quantity'])}手"
+                detail = f"{'开仓' if phase == 0 else '平仓'} · {symbols[original['instrument']]} {'买' if original['side'] == 'buy' else '卖'} {row.get('quantity', original['quantity'])}手"
                 if label == '成交':
                     detail += f" @ {row['price_points']}（模拟）"
                 elif label == '报单':
@@ -71,7 +74,7 @@ def generate(output):
                 checks += 1
         fig = plt.figure(figsize=(13, 9), facecolor='white')
         grid = fig.add_gridspec(2, 2, width_ratios=[3.1, 1.7])
-        fig.subplots_adjust(left=.075, right=.98, bottom=.09, top=.82, hspace=.66, wspace=.2)
+        fig.subplots_adjust(left=.075, right=.98, bottom=.13, top=.82, hspace=.66, wspace=.2)
         for phase, origin in enumerate([opening, close_time]):
             axis = fig.add_subplot(grid[phase, 0])
             notes = fig.add_subplot(grid[phase, 1])
@@ -123,7 +126,7 @@ def generate(output):
                 descriptions.append(f"{time:%H:%M:%S}.{time.microsecond // 1000:03d}  {kind} · {legs}")
             # 每个事实保留时间，较多的撤改按更紧的行距排版。
             notes.text(0, .84, '\n'.join(descriptions), fontsize=11 if len(descriptions) > 5 else 13, va='top', linespacing=1.35)
-        fig.suptitle(f"周期 {index}  ·  K={cycle['strike']}  ·  {'已平仓' if flat else '仍持有'}\n▲ 报单   ○ 模拟成交   × 撤单请求", fontsize=20, ha='left', x=.075, y=.98)
+        fig.suptitle(f"周期 {index}  ·  K={cycle['strike']}  ·  {'已平仓' if flat else '仍持有'}\n实际开仓 {direction_label}（{units}:{2*units}:{2*units}手）\n▲ 报单   ○ 模拟成交   × 撤单请求", fontsize=17, ha='left', x=.075, y=.98)
         fig.supxlabel('● 达阈值  ○ 未达阈值  □ 数量不足  ◇ 时间不齐/过旧  × 时间与数量均不符  + 其他条件\n静态图为事件±15秒；交互图提供长时间轴、全部观测点及拖动缩放。参考价差不代表可成交。', fontsize=10, y=.01)
         png, svg = f'spread-cycle-{index}.png', f'spread-cycle-{index}.svg'
         fig.savefig(output / png, dpi=140)
@@ -134,7 +137,7 @@ def generate(output):
         manifest['charts'].append(dict(cycle=index, png=png, svg=svg, points=len(times), decision_checks=checks,
             orders=sum(e['kind'] == '报单' for e in events), trades=sum(e['kind'] == '成交' for e in events), cancels=sum(e['kind'] == '撤单请求' for e in events),
             png_sha256=digest(output / png), svg_sha256=digest(output / svg)))
-        payload.append(dict(cycle=index, units=units, strike=cycle['strike'], opening=opening.isoformat(), closing=close_time.isoformat() if close_time else None,
+        payload.append(dict(cycle=index, units=units, strike=cycle['strike'], direction=cycle['direction'], exit_reason=cycle['exit_reason'], entry_line=float(cycle['entry_line']), opening=opening.isoformat(), closing=close_time.isoformat() if close_time else None,
             time=[time.isoformat() for time in times], entry=[v if math.isfinite(v) else None for v in entry],
             exit=[v if math.isfinite(v) else None for v in closing], thresholds=thresholds,
             **observations,

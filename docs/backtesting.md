@@ -1,5 +1,7 @@
 # 历史CSV周回测
 
+价差图按每个实际交易周期标明开仓方向、三腿操作和公式：方向1＝买Future/卖Call/买Put；方向2＝卖Future/买Call/卖Put，不用未定义的“正向/反向”简称。图中平仓方向是该持仓的反向操作，初始平仓阈值−0.5点不等于反方向新开仓阈值＋5点；退出原因另列定时、价差触发或尚未退出。周期图不是全部候选的双向开仓扫描图。
+
 新增[资金、融资与整批多份说明](capital-and-sizing.md)：传入 `--capital-config configs/capital-borrowed-1m.cfg` 后，资金检查实际参与开平仓。已分别保存[100万元默认场景](reports/2026-05-11-capital-1m/report.html)与[400万元多份验证场景](reports/2026-05-11-capital-validation-4m/report.html)；后者不替代用户默认本金。旧报告不含这些实时资金约束。
 
 这是独立于真实CTP的离线回放入口，直接读取用户录制的 IM2606/MO2606 五档CSV。复用现有 QuoteCalculator、PortfolioEngine、ComboEngine 和 OrderLedger，不另写一套开平仓公式；交易端口接独立的模拟柜台，结果明确标注为假设成交。

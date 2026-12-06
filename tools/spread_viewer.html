@@ -9,6 +9,7 @@ body{font:17px/1.5 'Microsoft YaHei',sans-serif;color:#111;background:#fff;margi
 <button id="pan">拖动平移</button><button id="zoom">框选放大</button><button id="reset">恢复窗口</button>
 <button id="previous">← 前一窗口</button><button id="next">后一窗口 →</button>
 <p id="caption"></p>
+<div id="direction" class="key" aria-live="polite"></div>
 <div class="key"><b>● 盘口合格且价差达阈值</b><b>○ 盘口合格但未达阈值</b><b>□ 数量不足</b><b>◇ 时间不齐／报价过旧</b><b>× 时间与数量均不符</b><b>＋ 其他条件不符</b></div>
 <p class="hint"><strong>小实心点只是价差机会，不是下单信号。</strong>实际开仓还要检查已有持仓、未决订单、资金与风控。batch模式持仓期间不再追加，但首次可开多份；大号黑色空心圆才是模拟成交事件。</p>
 <p class="hint">深蓝实线＝开仓方向；橙色点划线＝平仓方向；黑虚线＝阈值。▲报单、大○模拟成交、大×撤单请求。符号优先显示失败类别，悬停列出全部原因和阈值比较；达阈值不代表通过完整策略门禁。</p>
@@ -19,7 +20,14 @@ const DATA = __DATA__;
 let selected = 0, mode = 'open', navigation = 'pan';
 const el = document.getElementById.bind(document);
 const stamp = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, -1);
-DATA.forEach((data, index) => el('cycle').add(new Option(`周期 ${data.cycle} · K=${data.strike}`, index)));
+function directionInfo(data) {
+    const first = {name: '方向1：买期货／卖合成期货', formula: 'K + Call bid − Put ask − Future ask', legs: '买Future、卖Call、买Put'};
+    const second = {name: '方向2：卖期货／买合成期货', formula: 'Future bid − K − Call ask + Put bid', legs: '卖Future、买Call、卖Put'};
+    if (data.direction === 'sell_synthetic') return {entry: first, exit: second};
+    if (data.direction === 'buy_synthetic') return {entry: second, exit: first};
+    throw new Error('图表缺少可识别的开仓方向');
+}
+DATA.forEach((data, index) => el('cycle').add(new Option(`周期 ${data.cycle} · K=${data.strike} · ${directionInfo(data).entry.name}`, index)));
 function reasons(flag) {
     const units = DATA[selected].units || 1;
     const names = [[1, '三腿时间差超过100ms'], [2, '报价年龄超过1秒'], [4, `买卖一数量不足${units}:${units*2}:${units*2}`], [8, '单腿买卖价差异常'], [16, '非连续竞价时段'], [32, '缺必要报价／长间隔占位']];
@@ -63,6 +71,10 @@ function visibleRange(data, left, right) {
 }
 async function draw() {
     const data = DATA[selected];
+    const directions = directionInfo(data);
+    const units = data.units || 1;
+    const exitReason = !data.closing ? '尚未触发平仓' : data.exit_reason === 'schedule' ? '持有第二个交易日14:50定时退出，不代表价差达到平仓阈值' : data.exit_reason === 'spread' ? '平仓价差达到当时阈值' : `其他退出原因：${data.exit_reason || '未记录'}`;
+    el('direction').innerHTML = `<p><strong>实际开仓：${directions.entry.name}</strong> · ${directions.entry.legs} · F:C:P＝${units}:${2*units}:${2*units}手</p><p>开仓公式：${directions.entry.formula}；本次触发 ${data.entry_line} ≥ 5点</p><p>平仓执行：${directions.exit.legs}；平仓公式：${directions.exit.formula}；比较当时平仓阈值（初始−0.5点）。</p><p><strong>退出原因：${exitReason}</strong></p><p class="hint">方向1/2固定按三腿操作定义，不用含义不明的“正向/反向”。两个方向若用于新开仓，都比较＋5点；此图按已发生周期区分入场方向与平仓方向。</p>`;
     const origin = mode === 'close' ? data.closing : data.opening;
     ['open', 'close', 'all'].forEach(id => el(id).classList.toggle('active', mode === id));
     ['pan', 'zoom'].forEach(id => el(id).classList.toggle('active', navigation === id));
@@ -96,8 +108,8 @@ async function draw() {
             hovertemplate: '%{x|%m-%d %H:%M:%S.%L}<br>参考价差 %{y:.2f}点<br>%{customdata[0]}<br>三腿时间差 %{customdata[1]}ms；最老报价年龄 %{customdata[2]}ms<br>阈值 %{customdata[3]:.2f}点：%{customdata[4]}<extra>' + name + '</extra>'
         });
     }
-    if (mode !== 'close') addDirection('raw_entry', 'entry_flags', '开仓参考价差', '#003f70', 'solid');
-    if (mode !== 'open') addDirection('raw_exit', 'exit_flags', '平仓参考价差', '#b45309', 'dashdot');
+    if (mode !== 'close') addDirection('raw_entry', 'entry_flags', `开仓 · ${directions.entry.name}`, '#003f70', 'solid');
+    if (mode !== 'open') addDirection('raw_exit', 'exit_flags', `平仓 · ${directions.exit.name}`, '#b45309', 'dashdot');
     traces.push({type: 'scattergl', x: data.time, y: data.time.map((_, index) => mode === 'open' ? 5 : data.thresholds[index]), name: mode === 'open' ? '开仓阈值5' : '平仓阈值', mode: 'lines', line: {color: '#111', dash: 'dash', width: 1.5}, hoverinfo: 'skip'});
     if (mode === 'all') traces.push({type: 'scattergl', x: data.time, y: data.time.map(() => 5), name: '开仓阈值5', mode: 'lines', line: {color: '#111', dash: 'dot', width: 1.5}, hoverinfo: 'skip'});
     const events = data.events.filter(event => mode === 'all' || event.phase === (mode === 'open' ? 0 : 1));

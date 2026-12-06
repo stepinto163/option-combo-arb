@@ -34,6 +34,32 @@ with sync_playwright() as p:
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto((report / 'spread-interactive.html').as_uri(), timeout=60000)
     page.wait_for_function("document.querySelectorAll('#facts tr').length === 7", timeout=60000)
+    with (report / 'cycles.csv').open(encoding='utf8', newline='') as stream:
+        cycles = list(csv.DictReader(stream))
+    with (report / 'orders.csv').open(encoding='utf8', newline='') as stream:
+        orders = list(csv.DictReader(stream))
+    for index, cycle in enumerate(cycles):
+        page.locator('#cycle').select_option(str(index))
+        page.wait_for_function('(n) => selected === n && document.querySelector("#direction").textContent.includes(DATA[n].entry_line + " ≥ 5")', arg=index)
+        panel = page.locator('#direction').inner_text()
+        opening_orders = [row for row in orders if row['session'] == cycle['session'] and row['action'] == 'submit' and row['offset'] == '0'][:3]
+        assert [row['side'] for row in opening_orders] == ['buy', 'sell', 'buy']
+        assert '实际开仓：方向1：买期货／卖合成期货' in panel
+        assert '买Future、卖Call、买Put' in panel
+        assert 'K + Call bid − Put ask − Future ask' in panel
+        assert 'Future bid − K − Call ask + Put bid' in panel
+        if cycle['exit_reason'] == 'schedule':
+            assert '定时退出，不代表价差达到平仓阈值' in panel
+        elif cycle['exit_reason'] == 'spread':
+            assert '平仓价差达到当时阈值' in panel
+        else:
+            assert '尚未触发平仓' in panel
+    # 当前历史四批都是方向1；方向2的映射单独检查，不冒称历史出现了该成交。
+    reverse = page.evaluate("directionInfo({direction:'buy_synthetic'})")
+    assert reverse['entry']['legs'] == '卖Future、买Call、卖Put'
+    assert reverse['entry']['formula'] == 'Future bid − K − Call ask + Put bid'
+    page.locator('#cycle').select_option('0')
+    page.wait_for_function("document.querySelectorAll('#facts tr').length === 7")
     chart = "document.getElementById('chart')"
     def bounds():
         return page.evaluate(f'{chart}.layout.xaxis.range')
@@ -76,6 +102,7 @@ with sync_playwright() as p:
     page.locator('#window').select_option('30')
     page.wait_for_function(f"new Date({chart}.layout.xaxis.range[1]) - new Date({chart}.layout.xaxis.range[0]) === 30000")
     # 实际鼠标悬停在此前隐藏的数量不足报价上。
+    page.locator('#chart').scroll_into_view_if_needed()
     position = page.evaluate("""([time, value]) => {
         const chart = document.getElementById('chart'), box = chart.getBoundingClientRect();
         return {x: box.x + chart._fullLayout.xaxis._offset + chart._fullLayout.xaxis.d2p(time), y: box.y + chart._fullLayout.yaxis._offset + chart._fullLayout.yaxis.d2p(value)};

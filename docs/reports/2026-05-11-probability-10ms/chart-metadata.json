@@ -5,7 +5,7 @@
     "fills.csv": "54004d91ae47115f78e9e1c81c05b7e1b9902a3741b872fbbfb4b1dd96553db5",
     "decisions.csv": "d2acfee2e37887b2657b365a52c0bcc50264100f29bf5bfe10c4da0e8e80a453"
   },
-  "generator_sha256": "ae8227188fe9cb212561611bb0acec01d00baf06a1e5333d153220219ff477cb",
+  "generator_sha256": "e3caf794d08a963dd3ba815381ac5832647a4e8c5af2912940bcc5a618eb701d",
   "charts": [
     {
       "cycle": 1,
@@ -16,8 +16,8 @@
       "orders": 9,
       "trades": 6,
       "cancels": 3,
-      "png_sha256": "96ada69d15ce4ec21bdd0685418ae4c585e12714a6dd17f8ecd030a31d08f830",
-      "svg_sha256": "23323107868f99e4d6cffba9e67d720dc48cefcbffdeef9f83f2085c74397323"
+      "png_sha256": "a965c7035ac8d1eaee0459e829d80ca0c3636575a4f46d6cac4ac862f2aef4f5",
+      "svg_sha256": "465d2d48812803950ac208876d3a2efe965b9c9340bd6ec0b1aecefca5671a01"
     },
     {
       "cycle": 2,
@@ -28,8 +28,8 @@
       "orders": 6,
       "trades": 6,
       "cancels": 0,
-      "png_sha256": "01247c570f11567411c9ffca9e7a93db106f149aa4b4d615039ad057397986ce",
-      "svg_sha256": "d21b675113bdd25d970800396b0cac0b4de001f055b67c247501a20ff88f8424"
+      "png_sha256": "63adb78e1620de5fedea2156f3d1c557c6903ad42b5c91dae6fd77b655aea5fd",
+      "svg_sha256": "5222caa2a7eb8f363409e5b58c2c3b49f9aff36225240de07c5c91f3b6992c20"
     },
     {
       "cycle": 3,
@@ -40,8 +40,8 @@
       "orders": 6,
       "trades": 6,
       "cancels": 0,
-      "png_sha256": "708d75b73a55004ed3f43778222c22bbe729189d839effa920b2bf08fba736e3",
-      "svg_sha256": "7caa1f3362ee39e7a96610c47101daf772d9e4e1c77598f7ef4c28b956b8f0af"
+      "png_sha256": "51368e34c352d110b472a43039088a98398c61852caa7e8ff45c98e7d1151b7c",
+      "svg_sha256": "0b29ba05b5aefd0e78588d7dd4c65ace1ff6cb560bf87080cd6effcfb27f4073"
     },
     {
       "cycle": 4,
@@ -52,16 +52,16 @@
       "orders": 3,
       "trades": 3,
       "cancels": 0,
-      "png_sha256": "3257412484ca1434b11b27ee01cc97759b0ba078cbb0b10873b7806127c30f8d",
-      "svg_sha256": "eec82ff1b36ca15d5c941fe932ba116f693f584e2dcbab527196576c3d5bbe99"
+      "png_sha256": "375a55c84a87a81c2dadcf113920aa76996bbc35b365a277957d02b90232ae1c",
+      "svg_sha256": "6758de94bd76b1f26c165d3639a45d4cc3f7da97fc07bf70ab511dbd93d23c4b"
     }
   ],
   "note": "逐点参考价差与条件符号；交互默认10分钟、完整原始点及滑块/缩放；静态图为事件±15秒。",
   "generator_sources": {
-    "readable_charts.py": "ae8227188fe9cb212561611bb0acec01d00baf06a1e5333d153220219ff477cb",
+    "readable_charts.py": "e3caf794d08a963dd3ba815381ac5832647a4e8c5af2912940bcc5a618eb701d",
     "plot_backtest.py": "cb77258662e5b3b548ae2b764970fe1db9b5d24adb0f15a0577da382e2aed989",
-    "spread_viewer.html": "f65b9cdcab15dae9252642fd641f050a51c0a53ada85ebaf952ce1d453d3d9a7"
+    "spread_viewer.html": "7b913a4a2735cca277add606394d5e4995aa34bebbe456a48125a7fd8595150f"
   },
   "interactive": "spread-interactive.html",
-  "interactive_sha256": "f37ffa8da36deacd99da24ef4dbf16c1e3cea502d50709ebf52f9090a11d6fb8"
+  "interactive_sha256": "c7a6478527c79c16a81eb65c5055f17c69e73b36a8dc6979927f299c17aff6cf"
 }
