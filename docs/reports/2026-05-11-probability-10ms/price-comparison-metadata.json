@@ -1,6 +1,6 @@
 {
   "interactive": "price-comparison.html",
-  "interactive_sha256": "f8f6cd3c14d2df38632b120f3b25ab7eb4f60d2623e0c4106f99f6f76bc6aa9c",
+  "interactive_sha256": "3874c305cd138d669cd7dbcff7083066077fc230c3bfac70ca9ac7450a2c7f70",
   "price_line_checks": 143643,
   "source_sha256": {
     "cycles.csv": "f96c570a33fd486298aabc228de3db3719dc267d70199805a47b623782c222a6",
@@ -25,7 +25,7 @@
   },
   "generator_sha256": {
     "plot_price_comparison.py": "d0a834034242fc3f35ef6880cca0c5f69029d5a6a2c5d27970a26489463b32e7",
-    "price_comparison_viewer.html": "4ef752d2cae815e3378abcfe98a54d023d48045cfe9c2ae4fafb523a73fc3207",
+    "price_comparison_viewer.html": "20bda909e53a842f34aa464b4fb887a5e8b0fe1b3c494e44228e1a6bbad351ae",
     "plot_backtest.py": "cb77258662e5b3b548ae2b764970fe1db9b5d24adb0f15a0577da382e2aed989"
   }
 }
