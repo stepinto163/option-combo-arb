@@ -133,7 +133,7 @@ with tempfile.TemporaryDirectory() as directory:
     policy(config,dict(initial_cents=100000000,borrowed_cents=100000000,max_batch_units=1))
     summary,capital=run(weekend,temp/'weekend',config,'20260515','20260518')
     elapsed=capital['end_calendar_seconds']-capital['start_calendar_seconds']
-    assert elapsed>3*86400 and math.isclose(capital['interest_cents'],100000000*.013231*elapsed/365/86400,abs_tol=.001)
+    assert elapsed>3*86400 and math.isclose(capital['interest_cents'],100000000*.03*elapsed/365/86400,abs_tol=.001)
     print('PASS Friday-to-Monday calendar financing includes weekend')
     policy(config,dict(entry_mode='staged'))
     result=subprocess.run([binary,str(root),'20260511','20260511',str(temp/'unsupported'),'10','0','0','probability-bridge','1','20261201','.5','1000',str(config)],capture_output=True,text=True,timeout=10)

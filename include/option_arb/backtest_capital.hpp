@@ -10,7 +10,7 @@ struct CapitalPolicy {
     bool enabled{};
     long double initial_cents{100'000'000};
     long double borrowed_cents{100'000'000};
-    long double annual_rate{.013231L};
+    long double annual_rate{.03L};
     long double funding_spread_bps{};
     long double day_basis{365};
     long double future_margin_rate{.15L};

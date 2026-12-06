@@ -9,7 +9,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 
 def load_policy(path):
-    result = dict(initial_cents=100000000, borrowed_cents=100000000, annual_rate=.013231,
+    result = dict(initial_cents=100000000, borrowed_cents=100000000, annual_rate=.03,
                   funding_spread_bps=0, day_basis=365, future_margin_rate=.15, option_margin_rate=.15,
                   option_floor=.5, open_utilization=.70, warning_utilization=.80, liquidation_utilization=.90,
                   stress_utilization=.95, stress_move=.10, stress_time_value_multiplier=1.5,
@@ -221,7 +221,7 @@ def report_rows(output, metadata):
             f"| 风险退出触发 / 实际资金缺口观测次数 | {summary['risk_exit_triggers']} / {summary['margin_call_frames']} |",
             f"| 期末估值超过1秒或跨日 | {'是，末值仅供参考' if summary['ending_stale'] else '否'} |", '',
             '融资按借款本金×（年利率＋加点）×自然经过秒数÷年计息基准÷86400计算，包含午休、隔夜、周末；起止为本次回放观察范围，借款未自动偿还或追加。全部借入时不计算自有本金收益率。', '',
-            '[默认R007参考来源](https://www.cnfin.com/hb-lb/detail/20261202/4503577_1.html)：2026-12-02为1.3231%。这是当前利率的历史回测情景，不是2026年5月实际融资报价，也不保证个人可按该利率借入。', '',
+            '融资利率采用本次归档资金配置的年化基础利率与加点，见上表；属于回测假设，不代表已取得的贷款报价。当前默认情景为用户指定的年化3%，历史报告以各自归档配置为准。', '',
             '[保证金公式参考](https://app.guosenqh.com.cn/main/custservice/helpcenter/marginjsq/index.html)：期货按名义金额×比例；卖方期权按权利金市值加风险保证金；买方支付权利金。默认15%为公司保证金情景，用户账户标准待确认。未假定组合保证金优惠。', '',
             '录制缺少标的指数及正式每日结算字段，使用同期货买卖一中点作指数代理、持仓平仓侧盘口作市值及保证金动态代理；期货浮动盈亏进入现金权益，期权浮盈不自动充抵现金。此处不是完整结算单复刻。', '',
             f"压力情景：指数代理上下{policy['stress_move']:.0%}，期权内在价值重算、剩余时间价值乘{policy['stress_time_value_multiplier']}，保证金率乘{policy['stress_margin_multiplier']}。压力占用达到{policy['stress_utilization']:.0%}或实际占用达到{policy['liquidation_utilization']:.0%}时撤开仓、请求整批退出并停开。无自动补款。", '',

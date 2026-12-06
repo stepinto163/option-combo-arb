@@ -47,7 +47,7 @@ nano configs/strategy-local.cfg
 | 参数 | 修改说明 |
 | --- | --- |
 | `initial_cents` / `borrowed_cents` | 单位分；100万元填100000000，自有资金情景借款填0 |
-| `annual_rate` | 年化小数，例如0.013231表示1.3231%；既有参考情景，不自动更新市场利率 |
+| `annual_rate` | 年化小数，默认0.03表示3%；2026-12-06用户指定借贷成本，不自动更新市场利率 |
 | `funding_spread_bps` | 融资加点，单位基点 |
 | `future_margin_rate` / `option_margin_rate` | 保证金比例小数；示例0.15，不代表真实柜台标准 |
 | `open_utilization` / `liquidation_utilization` | 开仓预算及风险退出比例；风险规则保留 |
@@ -56,6 +56,8 @@ nano configs/strategy-local.cfg
 | `entry_mode` | 目前支持`batch`；`staged`尚未实现，启动会拒绝 |
 
 只修改这两个配置文件不需要编译。改变状态转换、概率公式、风险规则等代码逻辑则必须重新编译和测试。
+
+例如把借贷年利率改为3%，在资金文件中设置`annual_rate=0.03`、`funding_spread_bps=0`，然后按下文命令重新运行回测。配置在启动时读取，不会热更新正在运行的进程；也不会改写已有报告。若额外设置`funding_spread_bps=50`，实际计息年利率为3.5%。
 
 这些配置供下述历史CSV入口使用。`option_arb_sim xxx.events`及P3脚本仍使用各自脚本里的参数，不自动读取此文件。直接使用旧的位置参数调用`option_arb_backtest`且不传策略文件时，兼容默认仍为一档；日常操作推荐统一使用Python入口，避免混淆参数来源。
 
