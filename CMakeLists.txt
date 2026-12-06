@@ -88,6 +88,7 @@ if(BUILD_TESTING)
     add_test(NAME core_contracts COMMAND option_arb_tests)
     set_tests_properties(core_contracts PROPERTIES TIMEOUT 20)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME performance_report COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_performance_report.py)
     add_test(NAME depth_backtest_cli COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/check_depth.py $<TARGET_FILE:option_arb_backtest>)
     set_tests_properties(depth_backtest_cli PROPERTIES TIMEOUT 90)
     add_test(NAME historical_backtest_cli COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_backtest.py"

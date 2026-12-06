@@ -14,6 +14,7 @@ from report_events import event_sections
 from fee_scenario import report_rows as fee_report_rows
 from capital_report import report_rows as capital_report_rows, load_policy
 from strategy_config import load_strategy, save_strategy
+from performance_report import report_rows as performance_report_rows
 
 
 def digest(path):
@@ -119,7 +120,7 @@ def verify_results(output, inputs, latency, metadata=None):
                 order_limit_quantity_latency_check='passed', independent_pnl_and_positions_check='passed', **{key: value for key, value in probability_check.items() if key != 'checked_source_quotes'})
 
 
-def report(output, metadata):
+def report(output, metadata, risk_free_rate=None):
     summary = json.loads((output / 'engine-summary.json').read_text(encoding='utf8'))
     daily = records(output / 'daily.csv')
     cycles = records(output / 'cycles.csv')
@@ -147,6 +148,8 @@ def report(output, metadata):
     period = '区间' if metadata.get('range_mode') else '周'
     status = '执行提前停止，后续仅扫描行情' if summary['execution_stopped'] else f'完整{period}已回放，期末仍有持仓或在途' if summary['active'] else f'完整{period}已回放，期末已核对归零'
     title = f"IM2606/MO2606 {period}回测：{metadata['start']}—{metadata['end']}"
+    # 先独立核验资金，再从同一份权益轨迹生成收益率，避免展示未经核对的净值。
+    capital_rows = capital_report_rows(output, metadata)
     rows = [f'# {title}', '', f'**状态：{status}。**', '',
             '真实录制盘口驱动现有 QuoteCalculator → PortfolioEngine/ComboEngine → OrderLedger；订单由独立的离线模拟柜台撮合。不是实盘成交，也不是单纯统计公式出现次数。', '',
             '| 指标 | 结果 |', '| --- | ---: |',
@@ -166,7 +169,8 @@ def report(output, metadata):
             f"| 期末活动组合 / 核心门禁 | {summary['active']} / {summary['gate']} |",
             f"| 原模拟手续费 | {'¥' + money(summary['fee_cents']) if fees_known else '未计入；下方另列用户费率情景' if (output / 'fee-scenario-config.json').exists() else '未提供，不计算净收益'} |",
             f"| 扣假设费用后的已实现收益 | {'¥' + money(summary['realized_gross_cents'] - summary['fee_cents']) if fees_known else '见下方事后扣费情景，未重跑资金门禁' if (output / 'fee-scenario-config.json').exists() else '未知'} |", '',
-            '已实现收益不含未平持仓浮盈亏；若期末有持仓，不能把该数当作整周策略总收益。没有计算年化、夏普或不含浮亏的“账户收益率”。', '']
+            '上表已实现收益不含未平浮盈亏，且扣费用行尚未扣借款利息；含资金成本的双口径收益率、年化与夏普见下表。', '']
+    rows += performance_report_rows(output, metadata, risk_free_rate)
     held_pnl = sum(int(row['realized_gross_cents']) for row in held)
     rows += [f'完整建仓后退出的 {len(held)} 个周期合计毛收益 ¥{money(held_pnl)}；未建齐即撤回/减仓并归零的 {len(closed) - len(held)} 个周期合计 ¥{money(flat_pnl - held_pnl)}。这一区分有助于识别价差收敛与缺腿处置各自的影响。', '']
     if summary['execution_stopped']:
@@ -191,7 +195,7 @@ def report(output, metadata):
         for row in positions:
             rows.append(f"| {symbols[row['instrument']]} | {row['quantity']} | {money(row['cost_cents'])} |")
         rows += ['', '正数为多头，负数为空头；期货成本列为入场价格×乘数×手数的名义价值，并非支付了该金额。期权成本列为入场权利金金额；均不是保证金或浮亏。期末不虚构平仓，需延长行情范围后继续评估。']
-    rows += capital_report_rows(output, metadata)
+    rows += capital_rows
     rows += fee_report_rows(output, cycles)
     comparison_path = output / 'price-comparison-metadata.json'
     if comparison_path.exists():
