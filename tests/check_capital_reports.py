@@ -1,6 +1,7 @@
 """在本机Edge打开两个真实历史资金报告，核对展示、链接和源日志；需Playwright。"""
 import csv
 import json
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -10,7 +11,7 @@ with sync_playwright() as playwright:
     page = browser.new_page(viewport={'width': 1500, 'height': 1100})
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    for name in ['2026-05-11-capital-1m', '2026-05-11-capital-validation-4m']:
+    for name in sys.argv[1:] or ['2026-05-11-capital-1m', '2026-05-11-capital-validation-4m']:
         report = root / 'docs/reports' / name
         summary = json.loads((report / 'capital-summary.json').read_text(encoding='utf8'))
         verification = json.loads((report / 'capital-verification.json').read_text(encoding='utf8'))
@@ -24,7 +25,8 @@ with sync_playwright() as playwright:
         if cycles:
             units = int(cycles[0]['units'])
             assert f'{units}（{units}:{2*units}:{2*units}）' in body
-            assert '仍有敞口/在途' in body
+            if any(cycle['flat_verified'] != '1' for cycle in cycles):
+                assert '仍有敞口/在途' in body
         else:
             assert summary['fee_cents'] == 0
         for link in page.locator('a[href]').all():
@@ -35,4 +37,4 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(root / 'build' / f'{name}.png'))
     assert not errors, errors
     browser.close()
-print('PASS actual weekly capital reports: batch quantities, net P&L, account capital, local evidence links and browser rendering')
+print('PASS actual capital reports: batch quantities, net P&L, account capital, local evidence links and browser rendering')

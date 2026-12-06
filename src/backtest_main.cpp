@@ -457,7 +457,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
             if (date >= from && date <= through && !folders.emplace(date, day.path()).second) { throw std::runtime_error("重复交易日期目录"); }
         }
     }
-    if (folders.empty() || folders.size() > 5 || from > through || through >= 20260622 || latency_ms == 0 || latency_ms > 5000 || future_fee < 0 || option_fee < 0) {
+    if (folders.empty() || folders.size() > PortfolioPolicy{}.trading_days.size() || from > through || through >= 20260622 || latency_ms == 0 || latency_ms > 5000 || future_fee < 0 || option_fee < 0) {
         throw std::runtime_error("回测范围、到期日或延迟/费用参数无效");
     }
     fs::create_directories(output);

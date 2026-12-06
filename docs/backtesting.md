@@ -68,6 +68,20 @@ python3 tools/backtest_week.py \
 
 ## 验证入口与覆盖
 
+### 连续多周回测
+
+`--week`保留原五日入口；`--start`与`--end`可连续回放最多32个交易日，必须与数据集中的交易日期对应。按下载清单检查全部日期和每日41个指定合约，缺日、缺合约和重复合约均拒绝运行。整个区间只有一次引擎运行，周末不清空持仓、订单或资金，融资按自然时间延续；不将四个独立周结果相加冒充连续回测。
+
+```bash
+python3 tools/backtest_week.py \
+  --data-root 'data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5' \
+  --start 2026-05-11 --end 2026-06-05 \
+  --capital-config configs/capital-borrowed-1m.cfg \
+  --output build/backtests/full-range-1m
+```
+
+此前400万元多份验证情景可使用`docs/reports/2026-05-11-capital-validation-4m/capital-config.cfg`，另选空输出目录。默认仍为100万元全部借入、10ms概率模型、种子20261201及原有第二个交易日14:50退出规则。5月11日至6月5日未覆盖6月合约到期，不能用期末估值声称验证了持有至交割的最终收益。输出区间明细和独立核验同周回测；原始行情由程序处理，不进入对话上下文。
+
 ```bash
 ctest --test-dir build/linux --output-on-failure
 # 仅检查新适配器和从文件到结果的链路

@@ -153,6 +153,33 @@ with tempfile.TemporaryDirectory() as temporary:
     assert len(cycles) == 2 and cycles[1]['strike'] == '8300' and cycles[1]['flat_verified'] == '1', cycles
     print('PASS flat-day rollover refreshes all five ATM candidates')
 
+    # 连续六个交易日跨周运行：周五未平头寸必须保留到下周一，不能按周重置。
+    multi_root = Path(temporary) / 'multi_week'
+    trading_days = [20260511, 20260512, 20260513, 20260514, 20260515, 20260518]
+    counts = {}
+    for day in trading_days:
+        day_times = times if day != 20260518 else ['09:30:00.100000', '14:49:59.600000', '14:50:00.100000', '14:50:00.600000']
+        fixture(multi_root, day, day_times, closing=day < 20260515)
+        counts[str(day)] = len(day_times) * 41
+    manifest_path = multi_root / 'pull_summary.json'
+    manifest_path.write_text(json.dumps({'rows_per_day': counts}), encoding='utf8')
+    multi_output = Path(temporary) / 'multi_result'
+    project = Path(__file__).resolve().parents[1]
+    command = [sys.executable, str(project / 'tools/backtest_week.py'), '--data-root', str(multi_root),
+               '--start', '2026-05-11', '--end', '2026-05-18', '--binary', str(Path(sys.argv[1]).resolve()),
+               '--output', str(multi_output)]
+    result = subprocess.run(command, cwd=project, capture_output=True, text=True, timeout=25)
+    assert result.returncode == 0, result.stderr
+    multi_summary = json.loads((multi_output / 'summary.json').read_text())
+    assert len(multi_summary['daily']) == 6 and not multi_summary['execution_stopped']
+    assert any(cycle['open_day'] == '20260515' and cycle['close_day'] == '20260518'
+               and cycle['flat_verified'] == '1' for cycle in multi_summary['cycles_detail'])
+    counts['20260517'] = 1
+    manifest_path.write_text(json.dumps({'rows_per_day': counts}), encoding='utf8')
+    result = subprocess.run(command, cwd=project, capture_output=True, text=True, timeout=25)
+    assert result.returncode != 0 and '清单内全部交易日' in result.stderr
+    print('PASS continuous date-range CLI, six trading days, weekend position retained and missing manifest day rejected')
+
     # 输入错误必须显式失败，不能无声排序、去重或替换为人工行情。
     path = folder / 'IM2606.csv'
     lines = path.read_text().splitlines()

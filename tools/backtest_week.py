@@ -1,4 +1,4 @@
-"""运行指定周的真实CSV离线回测，独立核对成交与收益并生成中文报告。"""
+"""运行指定周或连续日期区间的真实CSV离线回测，独立核对成交与收益并生成中文报告。"""
 import argparse
 import csv
 import datetime as dt
@@ -139,8 +139,9 @@ def report(output, metadata):
     flat_pnl = sum(int(row['realized_gross_cents']) for row in closed)
     fees_known = metadata['future_fee_cents'] is not None or bool(metadata.get('capital_policy'))
     probabilistic = metadata.get('model') == 'probability-bridge'
-    status = '执行提前停止，后续仅扫描行情' if summary['execution_stopped'] else '完整周已回放，期末仍有持仓或在途' if summary['active'] else '完整周已回放，期末已核对归零'
-    title = f"IM2606/MO2606 周回测：{metadata['start']}—{metadata['end']}"
+    period = '区间' if metadata.get('range_mode') else '周'
+    status = '执行提前停止，后续仅扫描行情' if summary['execution_stopped'] else f'完整{period}已回放，期末仍有持仓或在途' if summary['active'] else f'完整{period}已回放，期末已核对归零'
+    title = f"IM2606/MO2606 {period}回测：{metadata['start']}—{metadata['end']}"
     rows = [f'# {title}', '', f'**状态：{status}。**', '',
             '真实录制盘口驱动现有 QuoteCalculator → PortfolioEngine/ComboEngine → OrderLedger；订单由独立的离线模拟柜台撮合。不是实盘成交，也不是单纯统计公式出现次数。', '',
             '| 指标 | 结果 |', '| --- | ---: |',
@@ -309,7 +310,10 @@ def report(output, metadata):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-root', type=Path, required=True)
-    parser.add_argument('--week', type=dt.date.fromisoformat, required=True, help='周一日期，例如2026-05-11')
+    dates = parser.add_mutually_exclusive_group(required=True)
+    dates.add_argument('--week', type=dt.date.fromisoformat, help='周一日期，例如2026-05-11')
+    dates.add_argument('--start', type=dt.date.fromisoformat, help='连续回测开始日期，须同时提供--end')
+    parser.add_argument('--end', type=dt.date.fromisoformat, help='连续回测结束日期（包含），最多32个交易日')
     parser.add_argument('--binary', type=Path, default=Path('build/linux/option_arb_backtest'))
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--latency-ms', type=int, default=10)
@@ -322,8 +326,12 @@ def main():
     parser.add_argument('--future-fee', type=Decimal, help='每手期货开平费用情景，人民币元；须与期权费用一同提供')
     parser.add_argument('--option-fee', type=Decimal, help='每手期权开平费用情景，人民币元')
     args = parser.parse_args()
-    if args.week.weekday() != 0 or not 1 <= args.latency_ms <= 5000:
-        parser.error('week必须为周一，延迟范围为1—5000ms')
+    if args.week and (args.week.weekday() != 0 or args.end):
+        parser.error('week必须为周一，且不能与end同时使用')
+    if args.start and (args.end is None or args.start > args.end):
+        parser.error('start须配合不早于开始日期的end')
+    if not 1 <= args.latency_ms <= 5000:
+        parser.error('延迟范围为1—5000ms')
     if not 0 <= args.loss_weight <= 100 or not 0 <= args.shared_fraction <= 1 or not 0 <= args.seed < 2**64 or not 1 <= args.max_bridge_gap_ms <= 5000:
         parser.error('损失权重0—100、共同因素0—1、64位无符号种子、跨度1—5000ms')
     if (args.future_fee is None) != (args.option_fee is None):
@@ -337,17 +345,23 @@ def main():
         fees.append(None if value is None else int(value * 100))
     root = args.data_root.resolve()
     binary = args.binary.resolve()
-    end = args.week + dt.timedelta(days=4)
-    start_key, end_key = args.week.strftime('%Y%m%d'), end.strftime('%Y%m%d')
+    start = args.week or args.start
+    end = args.week + dt.timedelta(days=4) if args.week else args.end
+    start_key, end_key = start.strftime('%Y%m%d'), end.strftime('%Y%m%d')
     manifest = json.loads((root / 'pull_summary.json').read_text(encoding='utf-8-sig'))
     paths = sorted(path for path in root.glob('*/*/*.csv') if start_key <= path.parent.name <= end_key)
     days = sorted({path.parent.name for path in paths})
-    if len(days) != 5 or len(paths) != 205 or any(sum(path.parent.name == day for path in paths) != 41 for day in days):
-        parser.error('此IM2606周回测要求完整5日，每日41合约；缺失不能默认为零')
+    expected_days = sorted(day for day in manifest['rows_per_day'] if start_key <= day <= end_key)
+    symbols = ['IM2606'] + [f'MO2606-{side}-{strike}' for strike in range(7600, 9501, 100) for side in 'CP']
+    if not days or len(days) > 32 or days != expected_days or (args.week and len(days) != 5):
+        parser.error('回测须包含清单内全部交易日，周模式须5日，连续区间最多32日；缺失不能默认为零')
+    if args.start and (days[0] != start_key or days[-1] != end_key):
+        parser.error('连续区间起止日期必须在数据集中，不能静默缩短范围')
+    if any(sorted(path.stem for path in paths if path.parent.name == day) != sorted(symbols) for day in days):
+        parser.error('每个交易日必须恰有41个指定合约，不允许缺失或重复')
     if args.output.exists() and any(args.output.iterdir()):
         parser.error('输出目录须为空，避免覆盖既有回测；请为新参数指定新目录')
     args.output.mkdir(parents=True, exist_ok=True)
-    symbols = ['IM2606'] + [f'MO2606-{side}-{strike}' for strike in range(7600, 9501, 100) for side in 'CP']
     inputs = [dict(day=path.parent.name, instrument=str(symbols.index(path.stem) + 1), symbol=path.stem,
                    path=str(path), bytes=path.stat().st_size, sha256=digest(path)) for path in paths]
     command = [str(binary), str(root), start_key, end_key, str(args.output.resolve()), str(args.latency_ms), str(fees[0] or 0), str(fees[1] or 0),
@@ -357,7 +371,7 @@ def main():
         config_copy = args.output / 'capital-config.cfg'
         config_copy.write_text(args.capital_config.read_text(encoding='utf-8-sig'), encoding='utf8')
         command.append(str(config_copy.resolve()))
-    metadata = dict(capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(args.week), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
+    metadata = dict(range_mode=bool(args.start), capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(start), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
                     seed=args.seed, max_bridge_gap_ms=args.max_bridge_gap_ms, command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
                     source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/csv_replay.cpp'),
@@ -366,9 +380,9 @@ def main():
                     state='running')
     metadata_path = args.output / 'run-metadata.json'
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf8')
-    print(f'BACKTEST {args.week}..{end} files={len(paths)} latency_ms={args.latency_ms} model={args.model} seed={args.seed}', flush=True)
+    print(f'BACKTEST {start}..{end} files={len(paths)} latency_ms={args.latency_ms} model={args.model} seed={args.seed}', flush=True)
     try:
-        subprocess.run(command, check=True, timeout=300)
+        subprocess.run(command, check=True, timeout=300 if args.week else 1200)
         report(args.output, metadata)
         metadata['state'] = 'completed_and_independently_checked'
     except Exception:
