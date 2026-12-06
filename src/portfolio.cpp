@@ -320,7 +320,7 @@ std::size_t PortfolioEngine::select_opening_candidate(const IndexSelection& sele
         }
         for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
             const auto valuation = entry.engine->quotes().value(direction, time_.mono_ns);
-            if (valuation.issue != QuoteIssue::None || !valuation.top_sufficient ||
+            if (valuation.issue != QuoteIssue::None ||
                 !valuation.line.at_least(entry.config.execution.open_threshold)) {
                 continue;
             }

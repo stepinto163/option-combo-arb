@@ -33,6 +33,6 @@
 | `src/combo_engine.cpp` | `drive`分派 → `evaluate_idle` / `advance_opening` / `evaluate_holding_exit` / `advance_closing` |
 | `src/portfolio.cpp` | `select_candidates` → `select_opening_candidate` → `authorize_candidate`；风险看`manage_risk` |
 | `src/probability_matcher.cpp` | 到达与盘口检查 → 留存概率计算 → 数量预算与抽样 |
-| `src/backtest_main.cpp` | 资金更新 → 候选预算；事件循环；`write_run_outputs`输出 |
+| `src/backtest_main.cpp` | 资金更新 → 候选预算；`collect_probability_fills` → `apply_simulated_fill`；事件循环；`write_run_outputs`输出 |
 
 本轮拆分聚焦交易主流程、账户选优、概率撮合和回测资金计算；尚未宣称全仓库所有历史函数都已符合长度及注释要求。

@@ -195,12 +195,22 @@ void simulate(std::istream& input, std::ostream& destination, ReportMode mode) {
                     quotes.max_spread = reader.number<PriceUnits>();
                 } else if (command == "POLICY") {
                     slot = 5;
-                    if (reader.word() != "simulation_only" || reader.word() != "top_only") {
-                        throw std::invalid_argument("必须显式选择simulation_only top_only");
+                    if (reader.word() != "simulation_only") {
+                        throw std::invalid_argument("必须显式选择simulation_only");
                     }
+                    const auto depth_mode = reader.word();
                     policy.acknowledgement = SimulationChoice::ExplicitSimulationOnly;
                     quotes.market_data_mode = MarketDataMode::OfflineSimulation;
-                    policy.limit_policy = LimitPolicy::TopOfBookOnly;
+                    if (depth_mode == "top_only") {
+                        policy.limit_policy = LimitPolicy::TopOfBookOnly;
+                        quotes.depth_limit = 1;
+                    } else if (depth_mode.size() == 7 && depth_mode.substr(0, 6) == "depth_" &&
+                               depth_mode[6] >= '1' && depth_mode[6] <= '5') {
+                        policy.limit_policy = LimitPolicy::ConfiguredDepth;
+                        quotes.depth_limit = static_cast<std::size_t>(depth_mode[6] - '0');
+                    } else {
+                        throw std::invalid_argument("执行深度必须为top_only或depth_1到depth_5");
+                    }
                     policy.version = reader.number<std::uint64_t>();
                     policy.open_threshold = reader.number<PriceUnits>();
                     policy.repair_threshold = reader.number<PriceUnits>();

@@ -42,6 +42,7 @@ QuoteCalculator::QuoteCalculator(ComboSpec spec, QuotePolicy policy) : spec_(spe
         spec.trading_day == 0 || spec.clock_epoch == 0 || future.spec.price_scale == 0 ||
         future.spec.price_scale > 1'000'000 || policy.freshness_ns == 0 || policy.max_exchange_skew_ns == 0 ||
         policy.max_timestamp_resolution_ns == 0 || policy.max_spread <= 0 || policy.max_spread > max_price ||
+        policy.depth_limit == 0 || policy.depth_limit > book_depth ||
         (policy.market_data_mode != MarketDataMode::RequireLevel2 &&
          policy.market_data_mode != MarketDataMode::OfflineSimulation)) {
         throw std::invalid_argument("组合数量、价格尺度或行情策略配置无效");
@@ -185,7 +186,8 @@ Valuation QuoteCalculator::value(Direction direction, MonoNs now) const {
     result.top_sufficient = true;
     for (std::size_t leg = 0; leg < leg_count; ++leg) {
         const auto& levels = side[leg] == Side::Buy ? books_[leg].asks : books_[leg].bids;
-        const auto count = side[leg] == Side::Buy ? books_[leg].ask_count : books_[leg].bid_count;
+        const auto count = std::min(policy_.depth_limit,
+            side[leg] == Side::Buy ? books_[leg].ask_count : books_[leg].bid_count);
         auto remaining = spec_.target[leg];
         result.top_sufficient &= levels[0].quantity >= remaining;
         for (std::size_t level = 0; level < count && remaining > 0; ++level) {
@@ -221,11 +223,21 @@ QuoteIssue QuoteCalculator::execution_prices(const std::array<Side, leg_count>& 
         if (issue != QuoteIssue::None) {
             return issue;
         }
-        const auto& top = sides[leg] == Side::Buy ? books_[leg].asks[0] : books_[leg].bids[0];
-        if (quantities[leg] < 0 || top.quantity < quantities[leg]) {
+        if (quantities[leg] < 0) {
             return QuoteIssue::NeedsDepth;
         }
-        prices[leg] = top.price;
+        // 限价取凑足目标量的最后一档；实际成交可获得更优档位价格，不用均价报单。
+        const auto& levels = sides[leg] == Side::Buy ? books_[leg].asks : books_[leg].bids;
+        const auto count = std::min(policy_.depth_limit,
+            sides[leg] == Side::Buy ? books_[leg].ask_count : books_[leg].bid_count);
+        auto remaining = quantities[leg];
+        for (std::size_t level = 0; level < count && remaining > 0; ++level) {
+            remaining -= std::min(remaining, levels[level].quantity);
+            prices[leg] = levels[level].price;
+        }
+        if (remaining != 0) {
+            return QuoteIssue::NeedsDepth;
+        }
     }
     return QuoteIssue::None;
 }

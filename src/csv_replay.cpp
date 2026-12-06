@@ -117,26 +117,42 @@ bool CsvTickReader::next() {
     return true;
 }
 
-std::vector<ReplayMatch> match_next_quote(const Book& book, MonoNs now, std::vector<RestingReplayOrder>& orders) {
+std::vector<ReplayMatch> match_next_quote(const Book& book, MonoNs now, std::vector<RestingReplayOrder>& orders,
+                                         std::size_t depth_limit) {
+    if (depth_limit == 0 || depth_limit > book_depth) {
+        throw std::invalid_argument("撮合深度必须是1到5档");
+    }
     std::vector<ReplayMatch> result;
     if (!book.continuous || book.received_ns != now || book.bid_count == 0 || book.ask_count == 0) { return result; }
-    auto bid_available = book.bids[0].quantity;
-    auto ask_available = book.asks[0].quantity;
+    std::array<Quantity, book_depth> bid_available{};
+    std::array<Quantity, book_depth> ask_available{};
+    for (std::size_t level = 0; level < depth_limit; ++level) {
+        bid_available[level] = book.bids[level].quantity;
+        ask_available[level] = book.asks[level].quantity;
+    }
     for (std::size_t index = 0; index < orders.size(); ++index) {
         auto& resting = orders[index];
         const auto& order = resting.order;
         if (!resting.active || order.instrument != book.instrument || now < resting.eligible_at ||
             (resting.cancel_at != 0 && resting.cancel_at <= now)) { continue; }
         const bool buy = order.side == Side::Buy;
-        const auto executable = buy ? book.asks[0].price : book.bids[0].price;
-        auto& available = buy ? ask_available : bid_available;
-        if (buy ? executable > order.request.limit_price : executable < order.request.limit_price) { continue; }
-        const auto quantity = std::min(available, order.request.quantity - resting.filled);
-        if (quantity <= 0) { continue; }
-        resting.filled += quantity;
-        available -= quantity;
-        resting.active = resting.filled != order.request.quantity;
-        result.push_back({index, quantity, executable});
+        const auto count = std::min(depth_limit, buy ? book.ask_count : book.bid_count);
+        // 每档独立扣量，后续订单不能重复消费前面订单吃过的数量。
+        for (std::size_t level = 0; level < count && resting.active; ++level) {
+            const auto executable = buy ? book.asks[level].price : book.bids[level].price;
+            auto& available = buy ? ask_available[level] : bid_available[level];
+            if (buy ? executable > order.request.limit_price : executable < order.request.limit_price) {
+                break;
+            }
+            const auto quantity = std::min(available, order.request.quantity - resting.filled);
+            if (quantity <= 0) {
+                continue;
+            }
+            resting.filled += quantity;
+            available -= quantity;
+            resting.active = resting.filled != order.request.quantity;
+            result.push_back({index, quantity, executable});
+        }
     }
     return result;
 }

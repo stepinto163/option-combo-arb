@@ -147,6 +147,7 @@ with tempfile.TemporaryDirectory() as directory:
     depth = source.split("1000000 EXPECT", 1)[0].replace(
         "BOOK 1 1 1000000 1000000 1 1 1100 10 1 1110 10",
         "BOOK 1 1 1000000 1000000 1 2 1100 1 1090 2 1 1110 10")
+    depth = depth.replace('simulation_only top_only', 'simulation_only depth_5')
     decision_cases.append((depth, ["4000 + 109.3333 - 100 - 4005 = 4.3333 points", "depth-weighted averages", "NO TRADES / NO ACTIVE COMBINATIONS"]))
     for scenario, fragments in decision_cases:
         path.write_text(scenario, encoding="utf-8")

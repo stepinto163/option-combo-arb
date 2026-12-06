@@ -1,4 +1,7 @@
 {
+  "Q16": {"checks": ["tests/check_depth.py", "tests/p1_tests.cpp#no_signal_or_depth_no_orders"], "fixtures": [], "gap": "离线已覆盖；真实CTP跨档报单与成交链路未验。"},
+  "Q17": {"checks": ["tests/csv_replay_tests.cpp"], "fixtures": [], "gap": "probability_depth_budget覆盖模拟容量消耗，不是实际逐笔队列重建。"},
+  "Q18": {"checks": ["tests/check_depth.py"], "fixtures": [], "gap": "配置及源CSV核验，不代表概率已实盘校准。"},
   "Q11": {"checks": ["tests/p1_tests.cpp#level2_capabilities_fail_closed", "tests/ctp_tests.cpp#five_levels_and_fast_callbacks_do_not_certify_level2"], "fixtures": [], "gap": "已验证默认严格门禁；真实Level-2订阅权限、来源及适配器端到端尚未验证。"},
   "Q12": {"checks": ["tests/p1_tests.cpp#level2_capabilities_fail_closed", "tests/p1_tests.cpp#level2_publication_intervals_are_configurable", "tests/p1_tests.cpp#level2_timing_and_depth_are_independent"], "fixtures": [], "gap": "已按用户确认验证250ms/500ms可配置；真实订阅的发布周期及时间精度证据尚未核实。"},
   "Q13": {"checks": ["tests/p1_tests.cpp#level2_timing_and_depth_are_independent"], "fixtures": [], "gap": "仅人工完整盘口；真实深度覆盖及稀疏盘口来源证明尚未验。"},

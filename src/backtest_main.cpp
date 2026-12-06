@@ -1,5 +1,6 @@
 #include "option_arb/csv_replay.hpp"
 #include "option_arb/backtest_capital.hpp"
+#include "option_arb/backtest_strategy.hpp"
 #include "option_arb/probability_matcher.hpp"
 #include <algorithm>
 #include <array>
@@ -100,7 +101,7 @@ struct ReplayPort final : TradingPort {
           orders_log(output / "orders.csv"), decisions_log(output / "decisions.csv"), alerts_log(output / "alerts.csv") {
         if (!fills_log || !orders_log || !decisions_log || !alerts_log || !probabilities_log) { throw std::runtime_error("无法创建回测日志"); }
         probabilities_log << std::setprecision(17);
-        probabilities_log << "day,time,mono_ns,session,reference,instrument,side,previous_ns,next_ns,status,elapsed_fraction,retention,adverse,unit_probability,full_probability,available,slot_start,allocated,filled,price_points,draws\n";
+        probabilities_log << "day,time,mono_ns,session,reference,instrument,side,previous_ns,next_ns,status,elapsed_fraction,retention,adverse,unit_probability,full_probability,available,slot_start,allocated,filled,price_points,draws,level\n";
         fills_log << "day,time,mono_ns,session,reference,trade_id,instrument,side,offset,quantity,price_points,fee_cents,realized_cents\n";
         orders_log << "day,time,mono_ns,session,reference,action,instrument,side,offset,quantity,limit_points\n";
         decisions_log << "day,time,session,candidate,kind,direction,issue,line_points,threshold_points,future_cost_units,call_cost_units,put_cost_units,reason,future_target,option_target\n";
@@ -229,82 +230,116 @@ struct ReplayPort final : TradingPort {
         verify_pending(engine);
     }
 
-    void match(PortfolioEngine& engine, const std::vector<Book>& batch,
-               const std::map<InstrumentId, Book>& known, const std::map<InstrumentId, Book>& future) {
-        std::vector<TradeFill> fills;
-        if (probabilistic) {
-            for (auto& resting : orders) {
-                const auto& order = resting.order;
-                const auto found = known.find(order.instrument);
-                if (!resting.active || time.mono_ns < resting.eligible_at || found == known.end() ||
-                    resting.last_attempt_book_ns == found->second.received_ns) { continue; }
-                const auto right = future.find(order.instrument);
-                const auto* next = right == future.end() ? nullptr : &right->second;
-                const auto evidence = matcher.attempt(found->second, next, resting, time.mono_ns);
-                probabilities_log << time.trading_day << ',' << stamp(time.mono_ns) << ',' << time.mono_ns << ',' << session << ','
-                    << order.request.key.reference << ',' << order.instrument << ',' << (order.side == Side::Buy ? "buy" : "sell") << ','
-                    << found->second.received_ns << ',' << (next ? next->received_ns : 0) << ',' << evidence.status << ','
-                    << evidence.elapsed_fraction << ',' << evidence.retention << ',' << evidence.adverse << ',' << evidence.unit_probability << ','
-                    << evidence.full_probability << ',' << evidence.available << ',' << evidence.slot_start << ',' << evidence.allocated << ','
-                    << evidence.filled << ',' << std::fixed << std::setprecision(1) << evidence.price / 10.0
-                    << ',' << std::defaultfloat << std::setprecision(17);
-                for (std::size_t index = 0; index < evidence.draws.size(); ++index) {
-                    if (index) { probabilities_log << ';'; }
-                    probabilities_log << evidence.draws[index];
-                }
-                probabilities_log << '\n';
+    // 一行对应一个档位；价格、数量、随机数与源盘口可逐项独立核对。
+    void record_probability(const OutboundOrder& order, const Book& previous, const Book* next,
+                            const ProbabilityEvidence& evidence) {
+        probabilities_log << time.trading_day << ',' << stamp(time.mono_ns) << ',' << time.mono_ns << ',' << session << ','
+            << order.request.key.reference << ',' << order.instrument << ',' << (order.side == Side::Buy ? "buy" : "sell") << ','
+            << previous.received_ns << ',' << (next ? next->received_ns : 0) << ',' << evidence.status << ','
+            << evidence.elapsed_fraction << ',' << evidence.retention << ',' << evidence.adverse << ',' << evidence.unit_probability << ','
+            << evidence.full_probability << ',' << evidence.available << ',' << evidence.slot_start << ',' << evidence.allocated << ','
+            << evidence.filled << ',' << std::fixed << std::setprecision(1) << evidence.price / 10.0
+            << ',' << std::defaultfloat << std::setprecision(17);
+        for (std::size_t index = 0; index < evidence.draws.size(); ++index) {
+            if (index) {
+                probabilities_log << ';';
+            }
+            probabilities_log << evidence.draws[index];
+        }
+        probabilities_log << ',' << evidence.level << '\n';
+    }
+
+    // 未来盘口只在模拟柜台内使用；核心策略只看到已经到时的known。
+    void collect_probability_fills(const std::map<InstrumentId, Book>& known,
+                                   const std::map<InstrumentId, Book>& future, std::vector<TradeFill>& fills) {
+        for (auto& resting : orders) {
+            const auto& order = resting.order;
+            const auto found = known.find(order.instrument);
+            if (!resting.active || time.mono_ns < resting.eligible_at || found == known.end() ||
+                resting.last_attempt_book_ns == found->second.received_ns) {
+                continue;
+            }
+            const auto right = future.find(order.instrument);
+            const auto* next = right == future.end() ? nullptr : &right->second;
+            for (const auto& evidence : matcher.attempt(found->second, next, resting, time.mono_ns)) {
+                record_probability(order, found->second, next, evidence);
                 if (evidence.filled) {
                     fills.push_back({{1, 1, time.trading_day, session, ++trade_sequence}, order.request.key,
                         order.instrument, order.side, order.open_close, evidence.filled, evidence.price});
                 }
             }
+        }
+    }
+
+    // 独立柜台先更新自己的持仓、成本和费用，再向核心发送成交回报。
+    // 对账使用这份独立状态，不能复制核心持仓作为“核对成功”的证明。
+    void apply_simulated_fill(PortfolioEngine& engine, const TradeFill& fill) {
+        const auto owner = (fill.order.reference >> 32) - 1;
+        std::size_t leg = 0;
+        while (leg < 3 && configs[owner].spec.contracts[leg].spec.instrument != fill.instrument) {
+            ++leg;
+        }
+        if (leg == 3) {
+            throw std::runtime_error("模拟成交合约未登记");
+        }
+        positions[owner][leg] += fill.side == Side::Buy ? fill.quantity : -fill.quantity;
+        const auto multiplier = configs[owner].spec.contracts[leg].spec.multiplier;
+        auto& position = costs[fill.instrument];
+        const auto amount = fill.price * multiplier * 10 * fill.quantity;
+        std::int64_t realized = 0;
+        if (fill.open_close == OpenClose::Open) {
+            if (position.quantity && ((position.quantity > 0) != (fill.side == Side::Buy))) {
+                throw std::runtime_error("模拟柜台开仓方向冲突");
+            }
+            position.quantity += fill.side == Side::Buy ? fill.quantity : -fill.quantity;
+            position.cost_cents += amount;
+        } else {
+            if (std::abs(position.quantity) < fill.quantity || ((position.quantity > 0) == (fill.side == Side::Buy))) {
+                throw std::runtime_error("模拟柜台超额平仓或方向错误");
+            }
+            const auto basis = position.cost_cents * fill.quantity / std::abs(position.quantity);
+            realized = position.quantity > 0 ? amount - basis : basis - amount;
+            position.quantity += fill.side == Side::Buy ? fill.quantity : -fill.quantity;
+            position.cost_cents -= basis;
+        }
+        const auto fee = capital.policy.enabled ? capital.fee(fill) : fill.quantity * (leg == 0 ? future_fee : option_fee);
+        if (capital.policy.enabled) {
+            capital.on_fill(fill, fee);
+        }
+        gross += realized;
+        fees += fee;
+        cycles.back().gross_cents += realized;
+        cycles.back().fee_cents += fee;
+        ++cycles.back().fills;
+        fills_log << time.trading_day << ',' << stamp(time.mono_ns) << ',' << time.mono_ns << ',' << session << ','
+            << fill.order.reference << ',' << fill.key.reference << ',' << fill.instrument << ',' << (fill.side == Side::Buy ? "buy" : "sell")
+            << ',' << static_cast<unsigned>(fill.open_close) << ',' << fill.quantity << ',' << fill.price / 10.0 << ',' << fee << ',' << realized << '\n';
+        if (engine.on_fill(fill, time) != Result::Applied) {
+            throw std::runtime_error("成交回报未被核心接受");
+        }
+    }
+
+    // 先收集本事件所有成交，再依序回报；避免回调中新订单混入当前撮合批次。
+    void match(PortfolioEngine& engine, const std::vector<Book>& batch,
+               const std::map<InstrumentId, Book>& known, const std::map<InstrumentId, Book>& future) {
+        std::vector<TradeFill> fills;
+        if (probabilistic) {
+            collect_probability_fills(known, future, fills);
         } else for (const auto& book : batch) {
-            for (const auto& match : match_next_quote(book, time.mono_ns, orders)) {
+            for (const auto& match : match_next_quote(book, time.mono_ns, orders, matcher.policy().depth_limit)) {
                 const auto& order = orders[match.order_index].order;
                 fills.push_back({{1, 1, time.trading_day, session, ++trade_sequence}, order.request.key,
                     order.instrument, order.side, order.open_close, match.quantity, match.price});
             }
         }
         for (const auto& fill : fills) {
-            const auto owner = (fill.order.reference >> 32) - 1;
-            std::size_t leg = 0;
-            while (leg < 3 && configs[owner].spec.contracts[leg].spec.instrument != fill.instrument) { ++leg; }
-            if (leg == 3) { throw std::runtime_error("模拟成交合约未登记"); }
-            positions[owner][leg] += fill.side == Side::Buy ? fill.quantity : -fill.quantity;
-            const auto multiplier = configs[owner].spec.contracts[leg].spec.multiplier;
-            auto& position = costs[fill.instrument];
-            const auto amount = fill.price * multiplier * 10 * fill.quantity;
-            std::int64_t realized = 0;
-            if (fill.open_close == OpenClose::Open) {
-                if (position.quantity && ((position.quantity > 0) != (fill.side == Side::Buy))) { throw std::runtime_error("模拟柜台开仓方向冲突"); }
-                position.quantity += fill.side == Side::Buy ? fill.quantity : -fill.quantity;
-                position.cost_cents += amount;
-            } else {
-                if (std::abs(position.quantity) < fill.quantity || ((position.quantity > 0) == (fill.side == Side::Buy))) {
-                    throw std::runtime_error("模拟柜台超额平仓或方向错误");
-                }
-                const auto basis = position.cost_cents * fill.quantity / std::abs(position.quantity);
-                realized = position.quantity > 0 ? amount - basis : basis - amount;
-                position.quantity += fill.side == Side::Buy ? fill.quantity : -fill.quantity;
-                position.cost_cents -= basis;
-            }
-            const auto fee = capital.policy.enabled ? capital.fee(fill) : fill.quantity * (leg == 0 ? future_fee : option_fee);
-            if (capital.policy.enabled) { capital.on_fill(fill, fee); }
-            gross += realized;
-            fees += fee;
-            cycles.back().gross_cents += realized;
-            cycles.back().fee_cents += fee;
-            ++cycles.back().fills;
-            fills_log << time.trading_day << ',' << stamp(time.mono_ns) << ',' << time.mono_ns << ',' << session << ','
-                << fill.order.reference << ',' << fill.key.reference << ',' << fill.instrument << ',' << (fill.side == Side::Buy ? "buy" : "sell")
-                << ',' << static_cast<unsigned>(fill.open_close) << ',' << fill.quantity << ',' << fill.price / 10.0 << ',' << fee << ',' << realized << '\n';
-            if (engine.on_fill(fill, time) != Result::Applied) { throw std::runtime_error("成交回报未被核心接受"); }
+            apply_simulated_fill(engine, fill);
         }
         verify_pending(engine);
     }
 };
 
-PortfolioPolicy policy_for(const std::vector<std::uint32_t>& days, std::size_t index, std::uint64_t session, bool scheduled_exit_enabled) {
+PortfolioPolicy policy_for(const std::vector<std::uint32_t>& days, std::size_t index, std::uint64_t session, bool scheduled_exit_enabled, const BacktestStrategyPolicy& strategy) {
     PortfolioPolicy policy;
     policy.acknowledgement = SimulationChoice::ExplicitSimulationOnly;
     policy.day_count = days.size() - index;
@@ -324,14 +359,16 @@ PortfolioPolicy policy_for(const std::vector<std::uint32_t>& days, std::size_t i
     policy.last_open = 53400;
     policy.strike_step_points = 100;
     policy.relaxation_seconds = {37800, 48600, 52200};
-    policy.exit_threshold_tenths = {-5, -10, -15, -20};
+    for (std::size_t stage = 0; stage < strategy.exit_thresholds.size(); ++stage) {
+        policy.exit_threshold_tenths[stage] = static_cast<int>(strategy.exit_thresholds[stage]);
+    }
     policy.force_exit_second = 53400;
     policy.final_exit_second = 53700;
     policy.scheduled_exit_enabled = scheduled_exit_enabled;
     return policy;
 }
 
-std::vector<CandidateConfig> candidates(std::uint32_t day, PriceUnits atm) {
+std::vector<CandidateConfig> candidates(std::uint32_t day, PriceUnits atm, const BacktestStrategyPolicy& strategy) {
     std::vector<CandidateConfig> result;
     for (int offset = -2; offset <= 2; ++offset) {
         const auto strike = atm + offset * 1000;
@@ -346,13 +383,14 @@ std::vector<CandidateConfig> candidates(std::uint32_t day, PriceUnits atm) {
         config.spec.contracts[2] = {{call + 1, 10, 2, 100, 1}, ContractKind::Put, 1, 20260622, strike, 2, max_price};
         config.quotes = {second, 100'000'000, 100'000'000, 1000};
         config.quotes.market_data_mode = MarketDataMode::OfflineSimulation;
+        config.quotes.depth_limit = strategy.quote_depth;
         auto& execution = config.execution;
         execution.acknowledgement = SimulationChoice::ExplicitSimulationOnly;
-        execution.limit_policy = LimitPolicy::TopOfBookOnly;
+        execution.limit_policy = LimitPolicy::ConfiguredDepth;
         execution.version = 1;
-        execution.open_threshold = 50;
-        execution.repair_threshold = 30;
-        execution.exit_threshold = -5;
+        execution.open_threshold = strategy.open_threshold;
+        execution.repair_threshold = strategy.repair_threshold;
+        execution.exit_threshold = strategy.exit_thresholds[0];
         execution.opening_timeout = 5 * second;
         execution.observation_timeout = 2 * second;
         execution.cancel_timeout = second;
@@ -369,7 +407,7 @@ std::vector<CandidateConfig> candidates(std::uint32_t day, PriceUnits atm) {
     return result;
 }
 
-// 可见一档允许的整份组合数；本次重构保留旧深度政策，后续统一深度配置。
+// 配置深度内允许的整份组合数；不是某一条腿的手数。
 struct OpeningLiquidity {
     Quantity units{1};
     bool opportunity{};
@@ -378,33 +416,24 @@ struct OpeningLiquidity {
 // 先以三腿1:2:2检查报价，再决定批量手数，不能把单腿可见量当组合份数。
 OpeningLiquidity opening_liquidity(const CandidateConfig& candidate, const std::map<InstrumentId, Book>& known,
                                    SessionTime time, Quantity max_batch_units) {
-    Quantity liquidity_units = 1;
-    bool opportunity = false;
-    for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
-        const auto sides = QuoteCalculator::sides(direction);
-        Quantity available = static_cast<Quantity>(max_batch_units);
-        Prices costs{};
-        MonoNs earliest = time.mono_ns;
-        MonoNs latest = 0;
-        for (std::size_t leg = 0; leg < 3; ++leg) {
-            const auto found = known.find(candidate.spec.contracts[leg].spec.instrument);
-            if (found == known.end()) { available = 0; break; }
-            const auto& book = found->second;
-            if (!book.continuous || book.trading_day != time.trading_day || time.mono_ns - book.received_ns > 1'000'000'000ULL ||
-                book.asks[0].price - book.bids[0].price > 1000) { available = 0; break; }
-            earliest = std::min(earliest, book.received_ns);
-            latest = std::max(latest, book.received_ns);
-            const auto level = sides[leg] == Side::Buy ? found->second.asks[0] : found->second.bids[0];
-            const Quantity ratio = leg == 0 ? 1 : 2;
-            available = std::min(available, level.quantity / ratio);
-            costs[leg] = level.price * ratio;
-        }
-        if (available > 0 && latest - earliest <= 100'000'000 && parity_line_from_costs(direction, candidate.spec.contracts[1].strike, 2, costs).at_least(candidate.execution.open_threshold)) {
-            liquidity_units = std::max(liquidity_units, available);
-            opportunity = true;
+    QuoteCalculator quotes(candidate.spec, candidate.quotes);
+    for (const auto& contract : candidate.spec.contracts) {
+        const auto found = known.find(contract.spec.instrument);
+        if (found != known.end()) {
+            quotes.accept(found->second, time.mono_ns);
         }
     }
-    return {liquidity_units, opportunity};
+    // 每一个批量档都重算加权价，不能把一份的好价格套到五份的更深盘口上。
+    for (Quantity units = max_batch_units; units >= 1; --units) {
+        quotes.set_target({units, 2 * units, 2 * units});
+        for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
+            const auto valuation = quotes.value(direction, time.mono_ns);
+            if (valuation.issue == QuoteIssue::None && valuation.line.at_least(candidate.execution.open_threshold)) {
+                return {units, true};
+            }
+        }
+    }
+    return {1, false};
 }
 
 // 从流动性上限逐份下调，保留原来至少尝试一份的预算口径；最终开仓仍受账户门禁约束。
@@ -514,8 +543,9 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
         << ",\"gate\":\"" << name(engine->gate()) << "\",\"execution_stopped\":" << (stopped ? "true" : "false")
         << ",\"stop_reason\":\"" << stop_reason << "\",\"stop_day\":" << stop_day << ",\"stop_time\":\"" << stamp(stop_time)
         << "\",\"decision_events\":" << port.decisions_seen << ",\"latency_ms\":" << latency_ms
-        << ",\"model\":\"" << (probabilistic ? "probability_bridge_v1" : "legacy_next_quote") << "\",\"seed\":" << probability_policy.seed
+        << ",\"model\":\"" << (probabilistic ? "probability_bridge_depth_v2" : "legacy_next_quote") << "\",\"seed\":" << probability_policy.seed
         << ",\"loss_weight\":" << probability_policy.loss_weight << ",\"shared_fraction\":" << probability_policy.shared_fraction
+        << ",\"quote_depth\":" << probability_policy.depth_limit
         << ",\"max_bridge_gap_ms\":" << probability_policy.max_gap_ns / 1'000'000 << "}\n";
     for (auto* stream : {&daily, &inputs, &cycles, &positions, &summary, &port.fills_log, &port.orders_log, &port.decisions_log, &port.alerts_log, &port.probabilities_log}) {
         stream->flush();
@@ -525,7 +555,7 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
 
 void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
          unsigned latency_ms, std::int64_t future_fee, std::int64_t option_fee,
-         bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, bool scheduled_exit_enabled) {
+         bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, bool scheduled_exit_enabled, const BacktestStrategyPolicy& strategy) {
     std::map<std::uint32_t, fs::path> folders;
     for (const auto& week : fs::directory_iterator(root)) {
         if (!week.is_directory()) { continue; }
@@ -657,8 +687,8 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
                 port.orders.clear();
                 port.positions = {};
                 port.restart = false;
-                port.configs = candidates(day, atm);
-                auto policy = policy_for(days, day_index, ++port.session, scheduled_exit_enabled);
+                port.configs = candidates(day, atm, strategy);
+                auto policy = policy_for(days, day_index, ++port.session, scheduled_exit_enabled, strategy);
                 if (capital_policy.enabled) { policy.utilization_limit_bps = static_cast<unsigned>(std::llround(capital_policy.liquidation_utilization * 10000)); }
                 engine = std::make_unique<PortfolioEngine>(policy, port.configs, port);
                 funds(*engine, port, ++funds_sequence, known);
@@ -706,7 +736,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 8 && argc != 13 && argc != 14 && argc != 15) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG或- [scheduled|spread-only]]]"); }
+        if (argc != 8 && argc != 13 && argc != 14 && argc != 15 && argc != 16) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG或- [scheduled|spread-only [STRATEGY_CONFIG]]]]"); }
         ProbabilityPolicy probability_policy;
         bool probabilistic = false;
         if (argc >= 13) {
@@ -718,11 +748,13 @@ int main(int argc, char** argv) {
             probability_policy.shared_fraction = std::stod(argv[11]);
             probability_policy.max_gap_ns = std::stoull(argv[12]) * 1'000'000;
         }
-        const std::string exit_mode = argc == 15 ? argv[14] : "scheduled";
+        const std::string exit_mode = argc >= 15 ? argv[14] : "scheduled";
         if (exit_mode != "scheduled" && exit_mode != "spread-only") { throw std::runtime_error("未知退出模式"); }
+        const auto strategy = argc == 16 ? BacktestStrategyPolicy::read(argv[15]) : BacktestStrategyPolicy{};
+        probability_policy.depth_limit = strategy.quote_depth;
         const auto capital_policy = argc >= 14 && std::string(argv[13]) != "-" ? CapitalPolicy::read(argv[13]) : CapitalPolicy{};
         run(argv[1], static_cast<std::uint32_t>(std::stoul(argv[2])), static_cast<std::uint32_t>(std::stoul(argv[3])), argv[4],
-            static_cast<unsigned>(std::stoul(argv[5])), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled");
+            static_cast<unsigned>(std::stoul(argv[5])), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled", strategy);
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "回测失败: " << error.what() << '\n';

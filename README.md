@@ -8,6 +8,8 @@
 
 - [总体架构与实施计划](docs/design/README.md)
 - [当前架构与源码导读](docs/architecture.md)
+- [手动运行：配置、编译、回测与生成报告](docs/manual-backtest.md)
+- [编码与中文注释规范](docs/coding-guidelines.md)
 - [P2 CTP接入与只读验证命令](docs/p2-ctp.md)
 - [高频Level-2行情输入契约与验证范围](docs/market-data.md)
 - [IM2606/MO2606历史五档盘口评估与审计命令](docs/testing/tick-data-evaluation-2026-11-30.md)

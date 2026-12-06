@@ -60,6 +60,8 @@ struct QuotePolicy {
     std::uint64_t max_publication_interval_ns{};
     // 启动时绑定各腿的已核实来源和会话；更换来源不能沿用旧盘口。
     std::array<FeedIdentity, leg_count> feeds{};
+    // 策略可见且可交易的最大档数；计算成本和生成限价必须使用同一值。
+    std::size_t depth_limit{book_depth};
 };
 
 struct Level {
@@ -117,6 +119,7 @@ public:
     QuoteVector vector() const;
     void roll_simulated_day(std::uint32_t day);
     const ComboSpec& spec() const { return spec_; }
+    std::size_t depth_limit() const { return policy_.depth_limit; }
     void set_target(Quantities target);
     static std::array<Side, leg_count> sides(Direction direction);
 

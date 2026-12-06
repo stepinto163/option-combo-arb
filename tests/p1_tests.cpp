@@ -240,9 +240,20 @@ void no_signal_or_depth_no_orders() {
     call.bid_count = 2;
     call.bids[1] = {1109, 2};
     test.engine.on_book(call, 2);
-    CHECK(test.engine.quotes().value(Direction::SellSynthetic, 2).line.at_least(50));
+    CHECK(test.engine.quotes().value(Direction::SellSynthetic, 2).issue == QuoteIssue::Insufficient);
     CHECK(test.port.orders.empty());
     CHECK(!test.engine.locked());
+
+    // 同一盘口在多档模式中可计算且可报到第二档，不能继续套用一档门禁。
+    auto policy = execution_policy();
+    policy.limit_policy = LimitPolicy::ConfiguredDepth;
+    Harness sweeping(policy);
+    sweeping.engine.on_risk(true, 0);
+    sweeping.engine.on_book(book(0, 40040, 40052), 1);
+    sweeping.engine.on_book(book(2, 990, 1000), 1);
+    sweeping.engine.on_book(call, 2);
+    CHECK(sweeping.port.orders.size() == 3);
+    CHECK(sweeping.port.orders[1].request.limit_price == 1109);
 }
 
 void opening_reservations_and_single_lock() {

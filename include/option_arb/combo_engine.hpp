@@ -9,7 +9,7 @@ namespace option_arb {
 enum class ComboState { Idle, Opening, RepairingOpen, CancelingOpen, VerifyingOpen, Holding, Closing, VerifyingFlat };
 const char* name(ComboState state);
 enum class SimulationChoice { Unspecified, ExplicitSimulationOnly };
-enum class LimitPolicy { Unspecified, TopOfBookOnly };
+enum class LimitPolicy { Unspecified, TopOfBookOnly, ConfiguredDepth };
 
 struct ExecutionPolicy {
     SimulationChoice acknowledgement{};

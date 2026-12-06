@@ -259,7 +259,7 @@ void TraderReport::decision(const Decision& evidence, const ActionContext& conte
                 stream << "  Prices above are depth-weighted averages; top-of-book quantity is insufficient.\n";
             }
             if (evidence.kind == DecisionKind::OpenCheck) {
-                stream << "  Action: " << (met && valuation.top_sufficient ?
+                stream << "  Action: " << (met ?
                     "start opening prechecks; reserve the three-leg batch before submission.\n" : "do not open in this direction.\n");
             } else if (evidence.kind == DecisionKind::CloseCheck) {
                 stream << "  Action: " << (met ? "request exit; actual closing still needs valid executable prices.\n" : "keep holding; reverse spread has not reached the exit threshold.\n");

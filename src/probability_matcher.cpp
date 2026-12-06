@@ -34,11 +34,12 @@ bool brackets_arrival(const Book& previous, const Book* next, MonoNs now) {
 
 // 后盘口只用于估算旧价位流动性的留存；它不是策略可见行情，也不是成交价来源。
 void calculate_survival(const Book& previous, const Book& next, Side side, MonoNs now,
-                        const ProbabilityPolicy& policy, ProbabilityEvidence& evidence) {
+                        const ProbabilityPolicy& policy, ProbabilityEvidence& evidence,
+                        std::size_t level, Quantity preceding_quantity) {
     const bool buy = side == Side::Buy;
-    const auto& top = buy ? previous.asks[0] : previous.bids[0];
+    const auto& top = buy ? previous.asks[level] : previous.bids[level];
     const auto& levels = buy ? next.asks : next.bids;
-    const auto count = buy ? next.ask_count : next.bid_count;
+    const auto count = std::min(policy.depth_limit, buy ? next.ask_count : next.bid_count);
     Quantity retained = 0;
     for (std::size_t index = 0; index < count; ++index) {
         if (buy ? levels[index].price <= top.price : levels[index].price >= top.price) {
@@ -47,7 +48,9 @@ void calculate_survival(const Book& previous, const Book& next, Side side, MonoN
     }
     const auto gap = next.received_ns - previous.received_ns;
     evidence.elapsed_fraction = static_cast<double>(now - previous.received_ns) / gap;
-    evidence.retention = std::min(1.0, static_cast<double>(retained) / top.quantity);
+    // 累计可接受价格范围扣除前面档位的原数量，避免将容量重复归属给各档。
+    const auto retained_at_level = std::max<Quantity>(0, retained - preceding_quantity);
+    evidence.retention = std::min(1.0, static_cast<double>(retained_at_level) / top.quantity);
     const auto adverse_move = buy ? levels[0].price - top.price : top.price - levels[0].price;
     const auto spread = std::max<PriceUnits>(2, previous.asks[0].price - previous.bids[0].price);
     evidence.adverse = static_cast<double>(std::max<PriceUnits>(0, adverse_move)) / spread;
@@ -74,69 +77,96 @@ double liquidity_draw(const ProbabilityPolicy& policy, const Book& previous, Sid
 ProbabilityMatcher::ProbabilityMatcher(ProbabilityPolicy policy) : policy_(policy) {
     if (!std::isfinite(policy.loss_weight) || policy.loss_weight < 0 || policy.loss_weight > 100 ||
         !std::isfinite(policy.shared_fraction) || policy.shared_fraction < 0 || policy.shared_fraction > 1 ||
-        policy.max_gap_ns == 0 || policy.max_gap_ns > 5'000'000'000ULL) {
+        policy.max_gap_ns == 0 || policy.max_gap_ns > 5'000'000'000ULL ||
+        policy.depth_limit == 0 || policy.depth_limit > book_depth) {
         throw std::invalid_argument("概率撮合权重、共同因素或跨度参数无效");
     }
 }
 
-ProbabilityEvidence ProbabilityMatcher::attempt(const Book& previous, const Book* next, RestingReplayOrder& resting, MonoNs now) {
+std::vector<ProbabilityEvidence> ProbabilityMatcher::attempt(const Book& previous, const Book* next,
+                                                            RestingReplayOrder& resting, MonoNs now) {
     ProbabilityEvidence evidence;
     const auto& order = resting.order;
     // 先确认订单到达且撤单尚未生效；此次重构保留同刻撤单优先的约定。
     if (!resting.active || previous.instrument != order.instrument || now < resting.eligible_at ||
         (resting.cancel_at && resting.cancel_at <= now)) {
         evidence.status = "inactive";
-        return evidence;
+        return {evidence};
     }
     resting.arrival_processed = true;
     // 失败也算一次尝试，不能在同一盘口反复抽样直到成交。
     if (resting.last_attempt_book_ns == previous.received_ns) {
         evidence.status = "already_attempted";
-        return evidence;
+        return {evidence};
     }
     resting.last_attempt_book_ns = previous.received_ns;
     if (!previous.continuous || previous.bid_count == 0 || previous.ask_count == 0 || previous.received_ns > now) {
         evidence.status = "invalid_previous";
-        return evidence;
+        return {evidence};
     }
     const bool buy = order.side == Side::Buy;
     const auto& top = buy ? previous.asks[0] : previous.bids[0];
     evidence.price = top.price;
     if (buy ? top.price > order.request.limit_price : top.price < order.request.limit_price) {
         evidence.status = "limit_not_marketable";
-        return evidence;
+        return {evidence};
     }
     if (!brackets_arrival(previous, next, now)) {
         evidence.status = "missing_bracket";
-        return evidence;
+        return {evidence};
     }
     const auto gap = next->received_ns - previous.received_ns;
     if (gap > policy_.max_gap_ns) {
         evidence.status = "gap_too_long";
-        return evidence;
+        return {evidence};
     }
-    calculate_survival(previous, *next, order.side, now, policy_, evidence);
-    sample_available_quantity(previous, resting, evidence);
-    return evidence;
+    return sweep_visible_levels(previous, *next, resting, now);
 }
 
-// 已知限制：这里只消耗前盘口一档预算；多档信号对应的逐档撮合尚待独立修复。
+// 同一次到达事件即可扫多档；无需等待下一张500ms快照，不把均价伪造成成交价。
+std::vector<ProbabilityEvidence> ProbabilityMatcher::sweep_visible_levels(
+    const Book& previous, const Book& next, RestingReplayOrder& resting, MonoNs now) {
+    const bool buy = resting.order.side == Side::Buy;
+    const auto& levels = buy ? previous.asks : previous.bids;
+    const auto count = std::min(policy_.depth_limit, buy ? previous.ask_count : previous.bid_count);
+    std::vector<ProbabilityEvidence> result;
+    Quantity slot_offset = 0;
+    for (std::size_t level = 0; level < count && resting.active; ++level) {
+        const auto price = levels[level].price;
+        const auto limit = resting.order.request.limit_price;
+        if (buy ? price > limit : price < limit) {
+            break;
+        }
+        ProbabilityEvidence evidence;
+        evidence.level = level + 1;
+        evidence.price = price;
+        calculate_survival(previous, next, resting.order.side, now, policy_, evidence, level, slot_offset);
+        sample_available_quantity(previous, resting, evidence, level, slot_offset);
+        result.push_back(std::move(evidence));
+        slot_offset += levels[level].quantity;
+    }
+    return result;
+}
+
+// 档位预算按快照共享；失败也消耗容量，重报不能重新抽取同一份流动性。
 void ProbabilityMatcher::sample_available_quantity(const Book& previous, RestingReplayOrder& resting,
-                                                   ProbabilityEvidence& evidence) {
+                                                   ProbabilityEvidence& evidence, std::size_t level,
+                                                   Quantity slot_offset) {
     const auto& order = resting.order;
-    const auto& top = order.side == Side::Buy ? previous.asks[0] : previous.bids[0];
+    const auto& top = order.side == Side::Buy ? previous.asks[level] : previous.bids[level];
     auto& budget = budgets_[{previous.instrument, order.side}];
     if (budget.snapshot != previous.received_ns) {
-        budget = {previous.received_ns, 0};
+        budget = {previous.received_ns, {}};
     }
-    evidence.slot_start = budget.claimed;
-    evidence.available = std::max<Quantity>(0, top.quantity - budget.claimed);
+    auto& claimed = budget.claimed[level];
+    evidence.slot_start = slot_offset + claimed;
+    evidence.available = std::max<Quantity>(0, top.quantity - claimed);
     const auto remaining = order.request.quantity - resting.filled;
     evidence.allocated = std::min(remaining, evidence.available);
     evidence.full_probability = evidence.allocated == remaining ? std::pow(evidence.unit_probability, remaining) : 0;
     // 成交或推定流失均占用此批可见数量；重报/归档不得重新使用同一份数量。
     for (Quantity index = 0; index < evidence.allocated; ++index) {
-        const auto draw = liquidity_draw(policy_, previous, order.side, budget.claimed++);
+        const auto draw = liquidity_draw(policy_, previous, order.side, slot_offset + claimed++);
         evidence.draws.push_back(draw);
         evidence.filled += draw < evidence.unit_probability;
     }

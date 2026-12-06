@@ -3,6 +3,15 @@
 #include <stdexcept>
 
 namespace option_arb {
+namespace {
+// 兼容旧的一档配置，但同时限制其信号可见档数，禁止深档信号绕过执行约束。
+QuotePolicy executable_quote_policy(QuotePolicy quotes, const ExecutionPolicy& execution) {
+    if (execution.limit_policy == LimitPolicy::TopOfBookOnly) {
+        quotes.depth_limit = 1;
+    }
+    return quotes;
+}
+}
 
 const char* name(ComboState state) {
     switch (state) {
@@ -23,7 +32,7 @@ ComboEngine::ComboEngine(ComboSpec spec, QuotePolicy quotes, ExecutionPolicy exe
                          OrderLedger* shared_ledger, std::uint32_t strategy_id)
     : owned_ledger_(shared_ledger == nullptr ? std::make_unique<OrderLedger>() : nullptr),
       ledger_(shared_ledger == nullptr ? *owned_ledger_ : *shared_ledger),
-      quotes_(spec, quotes), policy_(execution), port_(port), account_(account), session_(session),
+      quotes_(spec, executable_quote_policy(quotes, execution)), policy_(execution), port_(port), account_(account), session_(session),
       strategy_id_(strategy_id), identity_base_(static_cast<std::uint64_t>(strategy_id) << 32) {
     if (strategy_id > 15 || (shared_ledger != nullptr && strategy_id == 0)) {
         throw std::invalid_argument("共享账本必须使用1到15的独立策略身份");
@@ -31,7 +40,8 @@ ComboEngine::ComboEngine(ComboSpec spec, QuotePolicy quotes, ExecutionPolicy exe
     next_order_ = identity_base_ + 1;
     fee_version_ = execution.version;
     if (account == 0 || session == 0 || execution.acknowledgement != SimulationChoice::ExplicitSimulationOnly ||
-        execution.limit_policy != LimitPolicy::TopOfBookOnly || execution.version == 0 ||
+        (execution.limit_policy != LimitPolicy::TopOfBookOnly && execution.limit_policy != LimitPolicy::ConfiguredDepth) ||
+        execution.version == 0 ||
         execution.open_threshold < 0 || execution.open_threshold > max_price ||
         execution.repair_threshold < 0 || execution.repair_threshold > max_price ||
         execution.exit_threshold < -max_price || execution.exit_threshold > max_price ||
@@ -381,7 +391,7 @@ void ComboEngine::drive(bool new_quote) {
     }
 }
 
-// 只有新行情才尝试开仓；保持原有方向优先级与一档足量限制。
+// 只有新行情才尝试开仓；估值成功已代表配置深度内数量足够。
 void ComboEngine::evaluate_idle(bool new_quote) {
     if (!new_quote || !risk_permitted_ || ledger_.gate() != Gate::Trading) {
         return;
@@ -391,7 +401,7 @@ void ComboEngine::evaluate_idle(bool new_quote) {
         if (valuation.issue == QuoteIssue::None) {
             explain_check(DecisionKind::OpenCheck, direction, valuation, policy_.open_threshold);
         }
-        if (valuation.issue == QuoteIssue::None && valuation.top_sufficient &&
+        if (valuation.issue == QuoteIssue::None &&
             valuation.line.at_least(policy_.open_threshold)) {
             begin_open(direction);
             return;
@@ -484,8 +494,8 @@ void ComboEngine::refresh_verification() {
     }
 }
 
-// 已知限制：信号按多档估值，但执行仍是一档足量；本次重构不改变退出锁定政策。
-// 跨档执行与零成交时重新核验退出条件须在独立行为变更中一起解决。
+// 反向估值与下单使用同一深度，达标后在当前事件中生成三腿跨档限价。
+// 退出一旦开始仍保持原有锁定政策，后续部分成交交给平仓流程管理。
 void ComboEngine::evaluate_holding_exit() {
     const auto reverse = direction_ == Direction::SellSynthetic ? Direction::BuySynthetic : Direction::SellSynthetic;
     const auto valuation = quotes_.value(reverse, now_);
@@ -529,7 +539,7 @@ void ComboEngine::advance_closing(bool new_quote) {
     Prices prices{};
     const auto issue = quotes_.execution_prices(side, remaining, now_, prices);
     if (issue != QuoteIssue::None) {
-        port_.alert("平仓缺少有效一档价格或足量盘口，退出未完成", context());
+        port_.alert("平仓在配置深度内缺少有效价格或足量盘口，退出未完成", context());
         return;
     }
     ++close_rounds_;

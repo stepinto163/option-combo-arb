@@ -1,5 +1,7 @@
 # 历史CSV周回测
 
+**手动操作统一入口：[配置、编译、启动与报告手册](manual-backtest.md)。** 2026-12-06起Python入口默认加载`configs/strategy.cfg`（前5档），可用`--quote-depth 1`切换一档。估值、报单与模拟成交共享深度；旧报告保留当时政策，不能直接当作新版结果。修改参数后用新目录完整回测。
+
 价差图按每个实际交易周期标明开仓方向、三腿操作和公式：方向1＝买Future/卖Call/买Put；方向2＝卖Future/买Call/卖Put，不用未定义的“正向/反向”简称。图中平仓方向是该持仓的反向操作，初始平仓阈值−0.5点不等于反方向新开仓阈值＋5点；退出原因另列定时、价差触发或尚未退出。周期图不是全部候选的双向开仓扫描图。
 
 新增[资金、融资与整批多份说明](capital-and-sizing.md)：传入 `--capital-config configs/capital-borrowed-1m.cfg` 后，资金检查实际参与开平仓。已分别保存[100万元默认场景](reports/2026-05-11-capital-1m/report.html)与[400万元多份验证场景](reports/2026-05-11-capital-validation-4m/report.html)；后者不替代用户默认本金。旧报告不含这些实时资金约束。

@@ -57,7 +57,11 @@ def verify_probability(output, metadata, fills, submitted, canceled):
         previous_ns, next_ns, now = (int(attempt[field]) for field in ('previous_ns', 'next_ns', 'mono_ns'))
         key = (attempt['session'], attempt['reference'])
         order = submitted[key]
-        identity = (*key, previous_ns)
+        level = int(attempt.get('level', 1))
+        depth = metadata.get('quote_depth', 1)
+        if not 1 <= level <= depth:
+            raise ValueError('概率证据越过配置的可见/可交易深度')
+        identity = (*key, previous_ns, level)
         if identity in seen:
             raise ValueError('同一委托在同一前盘口重复抽样')
         seen.add(identity)
@@ -65,8 +69,9 @@ def verify_probability(output, metadata, fills, submitted, canceled):
             raise ValueError('概率尝试身份或有效时段不符')
         previous = source[day, instrument, previous_ns]
         market_side = 'ask' if side == 'buy' else 'bid'
-        price = Decimal(previous[f'{market_side}_price_1'] or '0')
-        top_quantity = int(previous[f'{market_side}_volume_1'])
+        price = Decimal(previous[f'{market_side}_price_{level}'] or '0')
+        top_quantity = int(previous[f'{market_side}_volume_{level}'])
+        preceding_quantity = sum(int(previous[f'{market_side}_volume_{index}']) for index in range(1, level))
         def session(timestamp):
             seconds = timestamp // 1_000_000_000 % 86400
             return 1 if 34200 <= seconds < 41400 else 2 if 46800 <= seconds < 53820 else 0
@@ -89,20 +94,23 @@ def verify_probability(output, metadata, fills, submitted, canceled):
         sampled += 1
         following = source[day, instrument, next_ns]
         retained = 0
-        for level in range(1, 6):
-            size = int(following[f'{market_side}_volume_{level}'])
+        # 旧证据没有level列，当时后盘口固定看五档；新版本严格遵循同一深度配置。
+        following_depth = depth if 'level' in attempt else 5
+        for next_level in range(1, following_depth + 1):
+            size = int(following[f'{market_side}_volume_{next_level}'])
             if not size:
                 continue
-            next_price = Decimal(following[f'{market_side}_price_{level}'])
+            next_price = Decimal(following[f'{market_side}_price_{next_level}'])
             if (side == 'buy' and next_price <= price) or (side == 'sell' and next_price >= price):
                 retained += size
-        retention = min(1, retained / top_quantity)
+        retention = min(1, max(0, retained - preceding_quantity) / top_quantity)
         spread = max(Decimal('.2'), Decimal(previous['ask_price_1']) - Decimal(previous['bid_price_1']))
         adverse = float(max(Decimal(0), (Decimal(following[f'{market_side}_price_1']) - price) * (1 if side == 'buy' else -1)) / spread)
         elapsed = (now - previous_ns) / (next_ns - previous_ns)
         probability = retention + (1 - retention) * (1 - elapsed) * math.exp(-weight * elapsed * (adverse + 1 - retention))
-        budget_key = (day, instrument, side, previous_ns)
+        budget_key = (day, instrument, side, previous_ns, level)
         start = claimed.get(budget_key, 0)
+        slot_start = preceding_quantity + start
         available = top_quantity - start
         previous_fills = matched.get(key, 0)
         remaining = int(order['quantity']) - previous_fills
@@ -112,9 +120,9 @@ def verify_probability(output, metadata, fills, submitted, canceled):
                                 ('unit_probability', probability), ('full_probability', full_probability)]:
             if not math.isclose(float(attempt[field]), expected, rel_tol=1e-12, abs_tol=1e-12):
                 raise ValueError(f'独立概率公式核对失败: {field}')
-        if (int(attempt['slot_start']), int(attempt['available']), int(attempt['allocated'])) != (start, available, allocated):
+        if (int(attempt['slot_start']), int(attempt['available']), int(attempt['allocated'])) != (slot_start, available, allocated):
             raise ValueError('同一盘口流动性被重复消费或预算不符')
-        draws = [draw(metadata['seed'], previous_ns, int(instrument), side, slot, shared) for slot in range(start, start + allocated)]
+        draws = [draw(metadata['seed'], previous_ns, int(instrument), side, slot, shared) for slot in range(slot_start, slot_start + allocated)]
         reported_draws = [float(item) for item in attempt['draws'].split(';') if item]
         if len(draws) != len(reported_draws) or any(abs(a - b) > 1e-15 for a, b in zip(draws, reported_draws)):
             raise ValueError('独立随机数重建失败')
@@ -123,7 +131,8 @@ def verify_probability(output, metadata, fills, submitted, canceled):
             raise ValueError('概率抽样或成交价不符')
         claimed[budget_key] = start + allocated
         matched[key] = previous_fills + filled
-        corresponding = [fill for fill in fills if (fill['session'], fill['reference'], int(fill['mono_ns'])) == (*key, now)]
+        corresponding = [fill for fill in fills if (fill['session'], fill['reference'], int(fill['mono_ns'])) == (*key, now)
+                         and Decimal(fill['price_points']) == price]
         if filled:
             if len(corresponding) != 1 or int(corresponding[0]['quantity']) != filled or Decimal(corresponding[0]['price_points']) != price:
                 raise ValueError('概率证据没有对应唯一成交')

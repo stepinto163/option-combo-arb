@@ -5,15 +5,15 @@
 :root{font-family:system-ui,sans-serif;color:#233045;background:#f4f6fa}body{margin:0;padding:32px;line-height:1.6}main{max-width:1600px;margin:auto}h1{margin:0;font-size:30px}h2{margin-top:32px}a{color:#185c9e}small{display:block;color:#586578}p{margin:8px 0}.notice{border-left:4px solid #836119;padding:12px 18px;background:#fff6df;margin:20px 0}.metrics{display:flex;gap:16px;flex-wrap:wrap}.metric{padding:14px 24px;border-radius:8px;min-width:170px}.metric strong{display:block;font-size:32px}.mapped{background:#dceaf8;color:#164c75}.partial{background:#fff0c7;color:#684b0a}.missing{background:#f9dedf;color:#8a262c}.filters{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 12px}input,select{padding:9px;font:inherit;border:1px solid #8b96a7;border-radius:4px}input{min-width:280px}.scroll{overflow:auto;background:white;border:1px solid #d9dfe8}table{border-collapse:collapse;width:100%;min-width:1180px}th,td{padding:14px;text-align:left;vertical-align:top;border-bottom:1px solid #d9dfe8}thead th{background:#e8edf5;white-space:nowrap}td:nth-child(2){width:26%}td:nth-child(3){width:27%}td:nth-child(4){width:30%}.badge{display:inline-block;padding:3px 8px;border-radius:5px;font-size:13px;font-weight:600}.evidence{font-size:13px;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #e0e5ed}summary{cursor:pointer;color:#185c9e;margin-top:10px}article{background:white;border:1px solid #d9dfe8;padding:20px;margin:14px 0;border-radius:8px;scroll-margin-top:20px}dt{font-weight:600}dd{margin:0 0 8px}code{background:#e8edf5;padding:3px 6px}footer{margin:28px 0;color:#586578}[hidden]{display:none!important}@media(max-width:600px){body{padding:14px}h1{font-size:24px}input{min-width:0;width:100%}}
 </style><main>
 <h1>期权组合套利 · 测试覆盖矩阵</h1>
-<p>62 个验收场景 · 10 份可运行事件脚本 · L1离线 / L2 CTP / L3生产独立记录</p>
+<p>65 个验收场景 · 10 份可运行事件脚本 · L1离线 / L2 CTP / L3生产独立记录</p>
 <div class="notice"><strong>这是证据与缺口地图，不是测试通过率。</strong>“已有L1检查”表示已关联可执行检查；“局部检查”明确列出剩余条件。最新运行结果请看 CTest 日志。2026-11-26热点复查已完成双通道连接及独立行情登录，完整查询与报价仍未完成，<a href="../p2-ctp.md">详见连接证据</a>。新增Q11—Q15覆盖<a href="../market-data.md">高频Level-2行情契约</a>；这里的数据Level-2与验收层次L2不同。真实Level-2数据、L2业务场景和L3均未验收。模拟成交、持仓核对和资金输入不能替代真实接口验收；矩阵不是全部可能场景的穷举。</div>
-<div class="metrics"><div class="metric mapped"><strong>29</strong>已有L1检查</div><div class="metric partial"><strong>30</strong>局部检查 / 有缺口</div><div class="metric missing"><strong>3</strong>尚未实现</div></div>
+<div class="metrics"><div class="metric mapped"><strong>29</strong>已有L1检查</div><div class="metric partial"><strong>33</strong>局部检查 / 有缺口</div><div class="metric missing"><strong>3</strong>尚未实现</div></div>
 <p><a href="../design/03-acceptance-scenarios.md">验收基线与业务规则</a> · <a href="../../tests/coverage.json">结构化证据映射</a> · <a href="#scripts">查看每份脚本的目的</a></p>
 <section aria-label="覆盖筛选"><div class="filters">
 <label>搜索 <input id="search" type="search" placeholder="场景编号、风险、函数或脚本名称"></label>
 <label>模块 <select id="group"><option value="">全部</option><option value="Q">行情与信号</option><option value="O">订单与缺腿</option><option value="R">撤单竞态与账本</option><option value="E">平仓与风险</option><option value="S">恢复与运行边界</option></select></label>
 <label>覆盖 <select id="status"><option value="">全部</option><option value="mapped">已有L1检查</option><option value="partial">局部检查 / 有缺口</option><option value="missing">尚未实现</option></select></label>
-</div><p id="visible" role="status" aria-live="polite">显示 62 / 62 个场景</p></section>
+</div><p id="visible" role="status" aria-live="polite">显示 65 / 65 个场景</p></section>
 <div class="scroll" tabindex="0" aria-label="测试覆盖矩阵，可横向滚动"><table><thead><tr><th>场景</th><th>输入 / 交易情况</th><th>L1覆盖与缺口</th><th>可执行证据 / 脚本目的</th><th>L2 CTP</th><th>L3生产</th></tr></thead><tbody><tr data-status="mapped" data-group="Q">
 <th scope="row">Q01<small>行情与信号</small></th>
 <td>看涨/看跌同行权价K=4000、同到期；C买一110、P卖一100、F卖一4005，目标F/C/P=1/3/3且量足<details><summary>预期结果与约束</summary><p>Line1=K+C买价−P卖价−F卖价=4000+110−100−4005=5点，达到开仓门槛5点；方向为卖C买P买F；仅一次组合意图</p><small>L1；I05、I08</small></details></td>
@@ -89,6 +89,21 @@
 <td>人工连续三腿行情，100微秒后仍低于阈值，再100微秒达到阈值<details><summary>预期结果与约束</summary><p>逐事件驱动现有ComboEngine，不按一秒日志采样决策；仅发一次三腿意图，持仓仍零</p><small>L1；功能时序，不是性能测量</small></details></td>
 <td><span class="badge partial">局部检查 / 有缺口</span><p>仅逐事件功能测试，不证明真实高频服务、吞吐或微秒延迟。</p></td>
 <td class="evidence"><a href="../../tests/p1_tests.cpp">p1_tests.cpp · level2_engine_uses_each_event_without_assumed_fills</a><br><a href="../../tests/ctp_tests.cpp">ctp_tests.cpp · five_levels_and_fast_callbacks_do_not_certify_level2</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="Q">
+<th scope="row">Q16<small>行情与信号</small></th>
+<td>同一CSV盘口一档不够两手，二档合计足够；分别配置深度1、2、5<details><summary>预期结果与约束</summary><p>深度1不发信号；2和5按相同可见范围估值、报到所需档，10ms同事件分档成交</p><small>L1；离线深度一致性</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>离线已覆盖；真实CTP跨档报单与成交链路未验。</p></td>
+<td class="evidence"><a href="../../tests/check_depth.py">tests/check_depth.py</a><br><a href="../../tests/p1_tests.cpp">p1_tests.cpp · no_signal_or_depth_no_orders</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="Q">
+<th scope="row">Q17<small>行情与信号</small></th>
+<td>前两档被不同订单消耗、第三档仍有量；深度2或限价只到一档<details><summary>预期结果与约束</summary><p>不重复消耗原数量，不越深度或限价；保留未成交余量</p><small>L1；容量与限价</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>probability_depth_budget覆盖模拟容量消耗，不是实际逐笔队列重建。</p></td>
+<td class="evidence"><a href="../../tests/csv_replay_tests.cpp">tests/csv_replay_tests.cpp</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
+<tr data-status="partial" data-group="Q">
+<th scope="row">Q18<small>行情与信号</small></th>
+<td>修改策略阈值；缺键、重复键、深度越界；篡改概率档位证据<details><summary>预期结果与约束</summary><p>参数无需编译即生效；非法配置拒绝；独立源CSV核验拒绝被篡改证据</p><small>L1；配置及回测审计</small></details></td>
+<td><span class="badge partial">局部检查 / 有缺口</span><p>配置及源CSV核验，不代表概率已实盘校准。</p></td>
+<td class="evidence"><a href="../../tests/check_depth.py">tests/check_depth.py</a><hr>无独立事件脚本</td><td>未执行</td><td>未执行</td></tr>
 <tr data-status="mapped" data-group="O">
 <th scope="row">O01<small>订单与缺腿</small></th>
 <td>三腿提交本地接受，无成交回报<details><summary>预期结果与约束</summary><p>Opening，实际持仓为零但在途占用非零，不称开仓完成</p><small>L1/L2；I01、I05</small></details></td>

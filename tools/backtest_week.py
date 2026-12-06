@@ -13,6 +13,7 @@ from verify_probability import verify_probability
 from report_events import event_sections
 from fee_scenario import report_rows as fee_report_rows
 from capital_report import report_rows as capital_report_rows, load_policy
+from strategy_config import load_strategy, save_strategy
 
 
 def digest(path):
@@ -61,10 +62,8 @@ def verify_results(output, inputs, latency, metadata=None):
         limit = Decimal(order['limit_points'])
         if (fill['side'] == 'buy' and price > limit) or (fill['side'] == 'sell' and price < limit):
             raise ValueError('成交越过限价')
-        usage_key = (fill['day'], fill['instrument'], fill['time'], fill['side'])
+        usage_key = (fill['day'], fill['instrument'], fill['time'], fill['side'], price)
         old_quantity, old_price = quote_usage.get(usage_key, (0, price))
-        if old_price != price:
-            raise ValueError('同一买卖一盘口出现不同成交价')
         quote_usage[usage_key] = (old_quantity + quantity, price)
         held, basis = position.get(fill['instrument'], (0, 0))
         sign = 1 if fill['side'] == 'buy' else -1
@@ -99,14 +98,16 @@ def verify_results(output, inputs, latency, metadata=None):
         with Path(item['path']).open(encoding='utf-8-sig', newline='') as handle:
             for row in csv.DictReader(handle):
                 for side in ('buy', 'sell'):
-                    key = (item['day'], item['instrument'], row['exch_time'][11:23], side)
-                    if key not in wanted:
-                        continue
-                    quantity, price = quote_usage[key]
                     source_side = 'ask' if side == 'buy' else 'bid'
-                    if price != Decimal(row[f'{source_side}_price_1']) or quantity > int(row[f'{source_side}_volume_1']):
-                        raise ValueError('成交价格或数量不受真实CSV盘口支持')
-                    checked.add(key)
+                    for level in range(1, (metadata or {}).get('quote_depth', 1) + 1):
+                        price = Decimal(row[f'{source_side}_price_{level}'] or '0')
+                        key = (item['day'], item['instrument'], row['exch_time'][11:23], side, price)
+                        if key not in wanted:
+                            continue
+                        quantity, _ = quote_usage[key]
+                        if quantity > int(row[f'{source_side}_volume_{level}']):
+                            raise ValueError('成交数量超过配置深度内源CSV档位容量')
+                        checked.add(key)
         if not wanted <= checked:
             raise ValueError('真实CSV中找不到成交对应时刻')
     expected_positions = {key: value for key, value in position.items() if value[0]}
@@ -139,6 +140,10 @@ def report(output, metadata):
     flat_pnl = sum(int(row['realized_gross_cents']) for row in closed)
     fees_known = metadata['future_fee_cents'] is not None or bool(metadata.get('capital_policy'))
     probabilistic = metadata.get('model') == 'probability-bridge'
+    if 'quote_depth' in metadata and summary.get('quote_depth') != metadata['quote_depth']:
+        raise ValueError('引擎实际深度与报告配置不一致')
+    strategy = metadata.get('strategy_policy', dict(open_threshold_points=5, repair_threshold_points=3,
+        exit_threshold_points=-.5, exit_1030_points=-1, exit_1330_points=-1.5, exit_1430_points=-2))
     period = '区间' if metadata.get('range_mode') else '周'
     status = '执行提前停止，后续仅扫描行情' if summary['execution_stopped'] else f'完整{period}已回放，期末仍有持仓或在途' if summary['active'] else f'完整{period}已回放，期末已核对归零'
     title = f"IM2606/MO2606 {period}回测：{metadata['start']}—{metadata['end']}"
@@ -146,8 +151,11 @@ def report(output, metadata):
             '真实录制盘口驱动现有 QuoteCalculator → PortfolioEngine/ComboEngine → OrderLedger；订单由独立的离线模拟柜台撮合。不是实盘成交，也不是单纯统计公式出现次数。', '',
             '| 指标 | 结果 |', '| --- | ---: |',
             f"| 实际输入 | {len(metadata['inputs'])} 文件 / {summary['rows']:,} 行 / {len(daily)} 日 |",
-            f"| 撮合模型 | {'前后盘口概率模型 v1（未校准）' if probabilistic else '旧下一快照模型（不适用于低延迟结论）'} |",
+            f"| 撮合模型 | {'前后盘口逐档概率模型（未校准）' if probabilistic else '旧下一快照模型（不适用于低延迟结论）'} |",
             f"| 退出模式 | {'取消定时退出；保留价差、资金风险及异常退出' if metadata.get('exit_mode') == 'spread-only' else '保留第二个交易日14:50定时退出'} |",
+            f"| 可见 / 可交易深度 | 前{metadata.get('quote_depth', 1)}档；同档位范围估值、生成限价及撮合 |",
+            f"| 开仓 / 补腿阈值（点） | {strategy['open_threshold_points']} / {strategy['repair_threshold_points']} |",
+            f"| 平仓阈值（默认 / 次日10:30 / 13:30 / 14:30） | {strategy['exit_threshold_points']} / {strategy['exit_1030_points']} / {strategy['exit_1330_points']} / {strategy['exit_1430_points']} |",
             f"| 到达延迟 / 损失权重 / 随机种子 | {metadata['latency_ms']}ms / {metadata.get('loss_weight', '不适用')} / {metadata.get('seed', '不适用')} |",
             f"| 开仓尝试周期 | {len(cycles)} |",
             f"| 已核对归零周期 | {len(closed)}（其中完整三腿持有后退出 {len(held)}，其余为开仓撤回/缺腿处置） |",
@@ -219,10 +227,10 @@ def report(output, metadata):
     rows += event_sections(cycles, records(output / 'decisions.csv'), records(output / 'orders.csv'),
                            records(output / 'fills.csv'), {item['instrument']: item['symbol'] for item in metadata['inputs']})
     rows += ['', '## 固定规则与模拟假设', '',
-             ('- 退出模式spread-only：取消第二个交易日起14:50定时退出、14:55截止失败及最多持有两日限制；保留价差平仓、资金风险退出和异常处置。配比1:2:2、开仓≥5点、补齐≥3点；首日反向平仓线≥−0.5点，第二日起仍按原时段放宽至−1/−1.5/−2点。每日14:50后不再新开。不是只允许盈利平仓，也不是自动持有到期结算。'
-              if metadata.get('exit_mode') == 'spread-only' else '- 配比1:2:2；开仓≥5点、补齐≥3点；首日反向平仓线≥−0.5点，第二日分时放宽并在14:50强退，14:55仍未完成则保留异常。每日14:50后不再新开。'),
+             ('- 退出模式spread-only：取消第二个交易日起14:50定时退出、14:55截止失败及最多持有两日限制；保留价差平仓、资金风险退出和异常处置。配比1:2:2；开仓、补腿及分时平仓阈值见上方配置。每日14:50后不再新开。不是只允许盈利平仓，也不是自动持有到期结算。'
+              if metadata.get('exit_mode') == 'spread-only' else '- 配比1:2:2；阈值见上方配置，第二日分时调整并在14:50强退，14:55仍未完成则保留异常。每日14:50后不再新开。'),
              '- 同一指数最多一个组合；每日第一张期货快照最新价代理ATM，取ATM±200的五个行权价。它不是已确认的当天第一笔成交价。',
-             '- 等时间标签作为一个批次；全部候选更新后选优。只使用已观察到的报价，不从未来补齐三腿。100ms配对、1秒回放新鲜度、100点最大单腿价差和TopOfBookOnly执行继续检查。',
+             '- 等时间标签作为一个批次；全部候选更新后选优。只使用已观察到的报价，不从未来补齐三腿。100ms配对、1秒回放新鲜度、100点最大单腿价差和配置深度内的执行价量继续检查。',
              (f"- 报单/撤单延迟为{metadata['latency_ms']}ms；新单在到达时刻处理，无需等到下一张500ms快照。前盘口决定可成交限价和最多可用手数；后盘口仅供模拟柜台计算挂单留存概率，不传给策略。未成交剩余单只在下一张已到时的新盘口重新尝试，不能对同一盘口重复抽样。" if probabilistic else f"- 旧下一快照模型：延迟{metadata['latency_ms']}ms后仍需等新记录；不用于当前低延迟策略结论。"),
              '- 行情之间独立处理报单到达、撤单到期和计时器；在行情时刻先确认到期撤单，再撮合旧订单，再将新盘口批次交给策略。撤单生效前订单仍可成交。没有逐笔队列、真实撤单回报或市场冲击；这是一种明确的模拟假设，不能称为真实成交证明或保证收益的保守下界。',
              '- 开仓超时5秒、缺腿观察超时2秒、撤单/核对超时1秒、退出超时60秒、最多补齐2轮/平仓重报16轮；100ms虚拟计时器不意味着100ms供应商行情。',
@@ -240,10 +248,10 @@ def report(output, metadata):
              '本次真实CSV→现有策略核心→模拟柜台→独立复核→报告链路完成；这不替代真实行情接入、真实柜台报撤单或实盘成交验收。']
     if probabilistic:
         rows += ['', '## 概率模型参数与可追溯证据', '',
-                 '设前后盘口时间为 t−、t+，订单到达时间为 ta，r=(ta−t−)/(t+−t−)。后盘口中不差于前盘口对手一档价的五档数量合计为V+，前盘口对手一档量为V−；s=min(1,V+/V−)。不利价格移动除以前盘口买卖价差（至少一个tick）得到a。', '',
+                 '设前后盘口时间为 t−、t+，订单到达时间为 ta，r=(ta−t−)/(t+−t−)。对每个可交易档位分别计算：后盘口配置深度内不差于该档价的累计量，扣除前盘口更优档原数量并取非负，得到V+；该档原量为V−，s=min(1,V+/V−)。旧报告无档位字段时沿用旧模型口径。不利价格移动除以前盘口买卖价差（至少一个tick）得到a。', '',
                  '`p = s + (1−s) × (1−r) × exp[−w × r × (a + 1−s)]`', '',
                  f"本次w={metadata['loss_weight']}，共同随机因素占比={metadata['shared_fraction']}，seed={metadata['seed']}，最大插值跨度={metadata['max_bridge_gap_ms']}ms。跨度超界、缺后盘口、跨午休或集合竞价不做概率插值；该委托保留到新盘口/撤单，缺失不会被默认为成交。",
-                 'p是拟占用的每手可见流动性的留存概率。每张盘口先分配最多剩余目标手数，再逐手以u<p抽样；未成交抽样代表该手流失，同样从该张盘口预算中扣除。全量目标有足额可分配手数时单笔全成概率为p的剩余手数次方，否则为0；不同腿共享部分随机因素，共同因素占比不等于实际相关系数。成交价采用前盘口对手一档价，严格受原限价约束，不从后盘口挑选更有利的价格。',
+                 'p是拟占用的每手可见流动性的留存概率。每张盘口先分配最多剩余目标手数，再逐手以u<p抽样；未成交抽样代表该手流失，同样从该张盘口预算中扣除。单档足以覆盖当前剩余量时，该档全成概率为p的剩余手数次方，否则为0；这不是跨档整单的联合成交概率；不同腿共享部分随机因素，共同因素占比不等于实际相关系数。成交按前盘口各档分别计价和扣量，同一次10ms到达可跨档成交，严格受原限价和深度约束，不从后盘口挑选更有利的价格。',
                  f"概率尝试 {checked['attempts']} 次，其中可抽样 {checked['sampled_attempts']} 次；状态分布：{checked['statuses']}。", '',
                  '[逐笔概率、两端时间、抽样值与数量预算](probabilities.csv)', '',
                  '**本报告是一组固定种子、未校准参数下的情景结果，不是期望收益或获利保证；尚未用真实委托/成交录制校准，也未给出多种子分布。**']
@@ -325,10 +333,16 @@ def main():
     parser.add_argument('--shared-fraction', type=float, default=0.5)
     parser.add_argument('--max-bridge-gap-ms', type=int, default=1000)
     parser.add_argument('--capital-config', type=Path, help='资金/保证金/融资/增仓配置；启用后按配置内费率计费')
+    parser.add_argument('--strategy-config', type=Path, default=Path(__file__).resolve().parents[1] / 'configs/strategy.cfg', help='策略深度与开仓/补腿/平仓阈值')
+    parser.add_argument('--quote-depth', type=int, choices=range(1, 6), help='覆盖策略配置：可见与可交易统一使用前N档')
     parser.add_argument('--exit-mode', choices=['scheduled', 'spread-only'], default='scheduled', help='scheduled保留定时退出；spread-only仅取消定时退出，保留价差/资金风险退出')
     parser.add_argument('--future-fee', type=Decimal, help='每手期货开平费用情景，人民币元；须与期权费用一同提供')
     parser.add_argument('--option-fee', type=Decimal, help='每手期权开平费用情景，人民币元')
     args = parser.parse_args()
+    try:
+        strategy_policy = load_strategy(args.strategy_config, args.quote_depth)
+    except (ValueError, ArithmeticError, OSError) as error:
+        parser.error(str(error))
     if args.week and (args.week.weekday() != 0 or args.end):
         parser.error('week必须为周一，且不能与end同时使用')
     if args.start and (args.end is None or args.start > args.end):
@@ -374,14 +388,15 @@ def main():
         config_copy = args.output / 'capital-config.cfg'
         config_copy.write_text(args.capital_config.read_text(encoding='utf-8-sig'), encoding='utf8')
         command.append(str(config_copy.resolve()))
-    if args.exit_mode != 'scheduled':
-        if not args.capital_config:
-            command.append('-')
-        command.append(args.exit_mode)
-    metadata = dict(exit_mode=args.exit_mode, range_mode=bool(args.start), capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(start), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
+    if not args.capital_config:
+        command.append('-')
+    strategy_copy = args.output / 'strategy-config.cfg'
+    save_strategy(strategy_copy, strategy_policy)
+    command += [args.exit_mode, str(strategy_copy.resolve())]
+    metadata = dict(quote_depth=strategy_policy['quote_depth'], strategy_policy=strategy_policy, strategy_config_sha256=digest(strategy_copy), exit_mode=args.exit_mode, range_mode=bool(args.start), capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(start), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
                     seed=args.seed, max_bridge_gap_ms=args.max_bridge_gap_ms, command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
-                    source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/csv_replay.cpp'),
+                    source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/backtest_strategy.cpp'), Path('include/option_arb/backtest_strategy.hpp'), Path('tools/strategy_config.py'), Path('src/csv_replay.cpp'),
                                      Path('src/probability_matcher.cpp'), Path('src/backtest_capital.cpp'), Path('include/option_arb/backtest_capital.hpp'), Path('tools/capital_report.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
                                      Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('include/option_arb/portfolio.hpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
                     state='running')

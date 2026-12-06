@@ -50,6 +50,6 @@ struct ReplayMatch {
 };
 
 std::vector<ReplayMatch> match_next_quote(const Book& book, MonoNs now,
-                                         std::vector<RestingReplayOrder>& orders);
+                                         std::vector<RestingReplayOrder>& orders, std::size_t depth_limit = 1);
 
 }
