@@ -9,6 +9,8 @@ import math
 from pathlib import Path
 import zipfile
 
+from investor_report_events import render_events
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = (
@@ -51,6 +53,8 @@ def load_case(name):
         ('capital', 'capital-summary.json'), ('metrics', 'performance-metrics.json'))}
     data['daily'] = read_csv(folder / 'daily-returns.csv')
     data['cycles'] = read_csv(folder / 'cycles.csv')
+    for key in ('decisions', 'orders', 'fills'):
+        data[key] = read_csv(folder / f'{key}.csv')
     metadata, summary, capital, metrics = (data[key] for key in ('metadata', 'summary', 'capital', 'metrics'))
     if metadata['state'] != 'completed_and_independently_checked' or summary['execution_stopped']:
         raise ValueError(f'回测未完整核验或提前停止：{name}')
@@ -167,12 +171,14 @@ STYLE = '''
 *{box-sizing:border-box}body{margin:0;background:#eceff2;color:#1d2731;font:15px/1.6 "Microsoft YaHei","PingFang SC",sans-serif}
 main{max-width:1100px;margin:28px auto;background:#fff;padding:40px 46px}header{border-bottom:2px solid #213f5a;padding-bottom:19px}
 .eyebrow{font-size:13px;letter-spacing:2px;color:#4e5b66}h1{font-size:27px;line-height:1.35;margin:7px 0 8px;font-weight:650}
-.subtitle{font-size:17px}.period{font-size:13px;color:#53616d;margin-top:8px}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:24px 0 12px;border-bottom:1px solid #d4dbe1;padding-bottom:20px}
-.kpi{padding-left:20px;border-left:1px solid #d4dbe1}.kpi:first-child{padding-left:0;border:0}.kpi span{display:block;color:#52616e;font-size:13px}.kpi strong{display:block;font-size:28px;font-weight:600;color:#183d60;margin:5px 0}.kpi small{font-size:12px;color:#52616e}
+.subtitle{font-size:17px}.period{font-size:13px;color:#53616d;margin-top:8px}.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:24px 0 12px;border-bottom:1px solid #d4dbe1;padding-bottom:20px}
+.kpi{padding-left:14px;border-left:1px solid #d4dbe1}.kpi:first-child{padding-left:0;border:0}.kpi span{display:block;color:#52616e;font-size:12px}.kpi strong{display:block;font-size:25px;font-weight:600;color:#183d60;margin:5px 0}.kpi small{font-size:12px;color:#52616e}
 h2{font-size:17px;margin:22px 0 11px;border-left:3px solid #213f5a;padding-left:10px}.chart{width:100%;height:auto;display:block}.caption,.small{font-size:12px;color:#52616e;line-height:1.6;margin:5px 0 9px}
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:28px}table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}th,td{padding:8px 9px;border-bottom:1px solid #dce2e7;vertical-align:top;overflow-wrap:anywhere}th{text-align:left;font-weight:400;color:#445360;width:53%}td{text-align:right;font-variant-numeric:tabular-nums}tr:nth-child(odd){background:#f5f7f9}.parameters th{width:29%}.parameters td{text-align:left}.selection p{font-size:13px;margin:7px 0}.selection table{max-width:650px}.notes{margin-top:25px;border-top:1px solid #aab6c1;padding-top:13px}.notes h2{margin:0 0 8px;border:0;padding:0;font-size:14px}.notes p{font-size:12px;line-height:1.65;margin:6px 0;color:#46545f}footer{font-size:11px;color:#63707a;margin-top:22px;text-align:right}
-@media(max-width:700px){main{margin:0;padding:22px 18px}h1{font-size:23px}.columns{grid-template-columns:1fr;gap:0}.kpi{padding-left:9px}.kpi strong{font-size:21px}.kpi span{font-size:11px}table{font-size:12px}.parameters th{width:33%}}
+.cycle-scroll,.event-scroll{overflow:auto;max-width:100%}.cycle-scroll{max-height:550px;border:1px solid #c8d1d9}.cycle-table{min-width:900px;table-layout:fixed}.cycle-table th,.cycle-table td{width:auto;font-size:12px}.cycle-table th:nth-child(1){width:10%}.cycle-table th:nth-child(2){width:23%}.cycle-table th:nth-child(3){width:25%}.cycle-table td:nth-child(-n+3){text-align:left}.cycle-table thead th{position:sticky;top:0;background:#e7edf2;color:#243f56;font-weight:600;z-index:1}.trading-events h3{font-size:15px;margin:20px 0 8px}.cycle-detail{margin:8px 0;border:1px solid #c8d1d9;border-radius:2px}.cycle-detail summary{cursor:pointer;padding:12px 13px;background:#f1f5f8;font-size:13px;font-weight:600}.event-body{padding:10px 13px}.event-table{min-width:850px;margin:10px 0 16px}.event-table th,.event-table td{width:auto;text-align:left;font-size:12px}.event-table th:nth-child(1){width:23%}.event-table th:nth-child(2){width:16%}.event-table thead th,.leg-table thead th{background:#e7edf2;color:#243f56;font-weight:600}.event-table .time{white-space:nowrap}.leg-table{min-width:760px}.leg-table th,.leg-table td{width:auto;font-size:12px}.leg-table th:first-child{width:27%;text-align:left}.leg-table td:first-child{text-align:left}.position-note{font-size:13px;font-weight:600}.trading-events{margin-top:30px}
+@media(max-width:700px){main{margin:0;padding:22px 18px}h1{font-size:23px}.columns{grid-template-columns:1fr;gap:0}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 0}.kpi{padding-left:9px}.kpi:nth-child(odd){padding-left:0;border:0}.kpi strong{font-size:21px}.kpi span{font-size:11px}table{font-size:12px}.parameters th{width:33%}.cycle-detail summary{font-size:12px}}
 @media print{@page{size:A4;margin:12mm}body{background:white;font-size:10pt}main{margin:0;padding:0;max-width:none}h1{font-size:20pt}.chart{max-height:53mm;object-fit:contain}.kpis{margin:15px 0 8px;padding-bottom:12px}.kpi strong{font-size:21pt}h2{font-size:12pt;margin-top:15px}table{font-size:9pt}th,td{padding:5px 7px}section,.columns,.notes{break-inside:avoid}h2{break-after:avoid}p{orphans:3;widows:3}header{break-inside:avoid}.notes p,.caption,.small{font-size:8.5pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{.kpi strong{font-size:16pt}.trading-events{break-inside:auto}.cycle-scroll{max-height:none;overflow:visible}.cycle-table{min-width:0}.cycle-table th,.cycle-table td{font-size:7.5pt;padding:4px}.cycle-table thead th{position:static}.cycle-detail{break-inside:auto}.event-table,.leg-table{min-width:0}.event-table th,.event-table td,.leg-table th,.leg-table td{font-size:7.5pt}.event-scroll{overflow:visible}.event-table .time{white-space:normal}}
 '''
 
 
@@ -184,7 +190,9 @@ def render_case(name, number, title, data, chart):
                     for label, value, note in (
                         ('已实现净收益（元）', money(metrics['net_realized_cents']), '已扣交易手续费及融资利息'),
                         ('含浮动损益净收益（元）', money(capital['net_pnl_cents']), '含期末未平仓估值'),
-                        ('账户收益率', percent(metrics['account_return']), '按初始账户资金计算')))
+                        ('账户收益率', percent(metrics['account_return']), '按初始账户资金计算'),
+                        ('简单年化收益率', percent(metrics['annualized_account_return']), '含浮动损益；样本折算'),
+                        ('夏普比率', '不适用' if metrics['sharpe'] is None else f"{metrics['sharpe']:.4f}", '日估值样本；无风险利率0%')))
     notes = [
         '本报告为历史模拟回测，不代表实盘业绩。样本为IM2606/MO2606五档盘口，约500ms快照；撮合采用前后盘口概率模型，成交概率未经真实委托记录校准。延迟为模拟参数，结果仅基于一组固定随机序列。',
         f'资金口径：{funding}。收益率分母包含借款，非自有资金收益率。已扣模型交易手续费和全额借款利息；未平仓按期末买一/卖一价估值，未扣未来平仓费用。',
@@ -196,7 +204,8 @@ def render_case(name, number, title, data, chart):
         + '<div class="kpis">' + cards + '</div><section><h2>账户净值</h2><img class="chart" alt="每日末次账户估值净值，包含浮动损益，期初为1" src="data:image/png;base64,' + chart + '"><p class="caption">期初净值为1；每日末次账户估值，含持仓浮盈亏，已扣交易手续费及融资利息。</p></section>' \
         + '<div class="columns"><section><h2>收益与成本</h2>' + table(performance_rows(data)) + '</section><section><h2>交易与资金</h2>' + table(activity_rows(data)) + '<p class="small">周期包含完整组合平仓及未建齐后的异常处置；各资金极值分别统计，不一定发生在同一时点。</p></section></div>' \
         + '<section><h2>策略设置</h2>' + table(strategy_rows(data), 'parameters') + '<p class="small">价差以各腿可执行盘口计算；平仓门槛指反向交易价差。支持双向组合，按资金与盘口容量整批开平。</p></section>' \
-        + selection_note(name) + '<section class="notes"><h2>统计口径与假设</h2>' + ''.join('<p>' + note + '</p>' for note in notes) + '</section><footer>报告编制日期：2026年12月6日</footer></main></body></html>'
+        + selection_note(name) + '<section class="notes"><h2>统计口径与假设</h2>' + ''.join('<p>' + note + '</p>' for note in notes) + '</section>' \
+        + render_events(data) + '<footer>报告编制日期：2026年12月6日</footer></main></body></html>'
 
 
 def main():
