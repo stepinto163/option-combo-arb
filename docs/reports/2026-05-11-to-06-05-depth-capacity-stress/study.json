@@ -1,0 +1,25 @@
+{
+  "state": "completed_and_independently_checked",
+  "start": "2026-05-11",
+  "end": "2026-06-05",
+  "cases": [
+    [
+      "baseline",
+      100
+    ],
+    [
+      "depth50",
+      50
+    ],
+    [
+      "depth20",
+      20
+    ]
+  ],
+  "binary_sha256": "2ab294a1f4fef793a80ecc90bc067f0c329223f5ba3dd187c647f2cb8f5c85d8",
+  "completed": [
+    "baseline",
+    "depth50",
+    "depth20"
+  ]
+}

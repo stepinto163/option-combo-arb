@@ -1,0 +1,2 @@
+# 保留核验文件字节与SHA256，CSV自身可能包含CRLF。
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

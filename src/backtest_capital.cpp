@@ -154,7 +154,8 @@ CapitalSnapshot BacktestCapital::value(SessionTime time, const std::vector<Resti
         else { option_value += value; }
         result.margin += margin(instrument, position.quantity, price, underlying);
         const auto& book = books_.at(instrument);
-        result.stale |= book.trading_day != time.trading_day || time.mono_ns - book.received_ns > 1'000'000'000ULL;
+        result.stale |= book.trading_day != time.trading_day || time.mono_ns - book.received_ns > 1'000'000'000ULL ||
+                        book.bid_count == 0 || book.ask_count == 0;
     }
     result.equity = result.collateral + option_value;
     for (const auto& resting : orders) {

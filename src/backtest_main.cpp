@@ -538,7 +538,7 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
                        std::uint64_t total_rows, std::uint64_t total_batches, bool stopped,
                        const std::string& stop_reason, std::uint32_t stop_day, MonoNs stop_time,
                        MonoNs latency_ns, bool probabilistic, ProbabilityPolicy probability_policy,
-                       CapitalPolicy capital_policy) {
+                       CapitalPolicy capital_policy, unsigned retained_percent) {
     port.capital.finish();
     if (capital_policy.enabled) {
         port.budgets_log.flush();
@@ -567,7 +567,11 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
         << ",\"model\":\"" << (probabilistic ? "probability_bridge_depth_v2" : "legacy_next_quote") << "\",\"seed\":" << probability_policy.seed
         << ",\"loss_weight\":" << probability_policy.loss_weight << ",\"shared_fraction\":" << probability_policy.shared_fraction
         << ",\"quote_depth\":" << probability_policy.depth_limit
-        << ",\"max_bridge_gap_ms\":" << probability_policy.max_gap_ns / 1'000'000 << "}\n";
+        << ",\"max_bridge_gap_ms\":" << probability_policy.max_gap_ns / 1'000'000;
+    if (retained_percent != 100) {
+        summary << ",\"depth_retained_percent\":" << retained_percent;
+    }
+    summary << "}\n";
     for (auto* stream : {&daily, &inputs, &cycles, &positions, &summary, &port.fills_log, &port.orders_log, &port.decisions_log, &port.alerts_log, &port.probabilities_log}) {
         stream->flush();
         if (!*stream) { throw std::runtime_error("回测输出写入失败"); }
@@ -576,7 +580,8 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
 
 void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
          MonoNs latency_ns, std::int64_t future_fee, std::int64_t option_fee,
-         bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, bool scheduled_exit_enabled, const BacktestStrategyPolicy& strategy) {
+         bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, bool scheduled_exit_enabled,
+         const BacktestStrategyPolicy& strategy, unsigned retained_percent) {
     std::map<std::uint32_t, fs::path> folders;
     for (const auto& week : fs::directory_iterator(root)) {
         if (!week.is_directory()) { continue; }
@@ -618,7 +623,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
         }
         std::vector<bool> available;
         for (std::size_t index = 0; index < symbols.size(); ++index) {
-            readers.push_back(std::make_unique<CsvTickReader>(folders.at(day) / (symbols[index] + ".csv"), static_cast<InstrumentId>(index + 1), day, day_index));
+            readers.push_back(std::make_unique<CsvTickReader>(folders.at(day) / (symbols[index] + ".csv"), static_cast<InstrumentId>(index + 1), day, day_index, retained_percent));
             available.push_back(readers.back()->next());
         }
         const auto first_future = readers[0]->tick();
@@ -751,13 +756,13 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
     }
     write_run_outputs(output, port, engine.get(), daily, inputs, total_rows, total_batches,
                       stopped, stop_reason, stop_day, stop_time, latency_ns, probabilistic,
-                      probability_policy, capital_policy);
+                      probability_policy, capital_policy, retained_percent);
 }
 }
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 8 && argc != 13 && argc != 14 && argc != 15 && argc != 16) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG或- [scheduled|spread-only [STRATEGY_CONFIG]]]]"); }
+        if (argc != 8 && argc != 13 && argc != 14 && argc != 15 && argc != 16 && argc != 17) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG或- [scheduled|spread-only [STRATEGY_CONFIG [DEPTH_RETAINED_PERCENT]]]]]"); }
         ProbabilityPolicy probability_policy;
         bool probabilistic = false;
         if (argc >= 13) {
@@ -771,11 +776,23 @@ int main(int argc, char** argv) {
         }
         const std::string exit_mode = argc >= 15 ? argv[14] : "scheduled";
         if (exit_mode != "scheduled" && exit_mode != "spread-only") { throw std::runtime_error("未知退出模式"); }
-        const auto strategy = argc == 16 ? BacktestStrategyPolicy::read(argv[15]) : BacktestStrategyPolicy{};
+        const auto strategy = argc >= 16 ? BacktestStrategyPolicy::read(argv[15]) : BacktestStrategyPolicy{};
+        unsigned retained_percent = 100;
+        if (argc == 17) {
+            const std::string text(argv[16]);
+            if (text.empty() || text.find_first_not_of("0123456789") != std::string::npos) {
+                throw std::invalid_argument("深度保留比例必须是整数百分比");
+            }
+            const auto value = std::stoul(text);
+            if (value == 0 || value > 100) {
+                throw std::invalid_argument("深度保留比例必须为1到100");
+            }
+            retained_percent = static_cast<unsigned>(value);
+        }
         probability_policy.depth_limit = strategy.quote_depth;
         const auto capital_policy = argc >= 14 && std::string(argv[13]) != "-" ? CapitalPolicy::read(argv[13]) : CapitalPolicy{};
         run(argv[1], static_cast<std::uint32_t>(std::stoul(argv[2])), static_cast<std::uint32_t>(std::stoul(argv[3])), argv[4],
-            parse_latency(argv[5]), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled", strategy);
+            parse_latency(argv[5]), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled", strategy, retained_percent);
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "回测失败: " << error.what() << '\n';

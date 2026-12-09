@@ -34,6 +34,7 @@ def records(path):
 
 
 def verify_capital(output, metadata):
+    from depth_stress import stressed_row
     latency_ns = latency_nanoseconds(metadata['latency_ms'])
     policy = metadata['capital_policy']
     summary = json.loads((output / 'capital-summary.json').read_text(encoding='utf8'))
@@ -50,9 +51,11 @@ def verify_capital(output, metadata):
             continue
         with Path(item['path']).open(encoding='utf-8-sig', newline='') as handle:
             for row in csv.DictReader(handle):
+                row = stressed_row(row, metadata.get('depth_retained_percent', 100))
                 time = dt.datetime.fromisoformat(row['exch_time'])
                 mono = ((days.index(item['day']) + 1) * 86400 + time.hour * 3600 + time.minute * 60 + time.second) * 10**9 + time.microsecond * 1000
-                quotes[item['instrument']].append((mono, float(row['bid_price_1']), float(row['ask_price_1'])))
+                executable = int(row['bid_volume_1']) > 0 and int(row['ask_volume_1']) > 0
+                quotes[item['instrument']].append((mono, float(row['bid_price_1']), float(row['ask_price_1']), executable))
     times = {instrument: [row[0] for row in rows] for instrument, rows in quotes.items()}
     def quote(instrument, mono):
         index = bisect.bisect_right(times[instrument], mono) - 1
@@ -112,6 +115,7 @@ def verify_capital(output, metadata):
         interest = policy['borrowed_cents'] * (policy['annual_rate'] + policy['funding_spread_bps'] / 10000) * (float(frame['calendar_seconds']) - summary['start_calendar_seconds']) / (policy['day_basis'] * 86400)
         cash = policy['initial_cents'] + option_cash + future_realized - fees - interest
         option_value = required = 0
+        expected_stale = False
         source = quote('1', mono)
         underlying = (source[1] + source[2]) / 2
         expected_instruments = {key for key, (quantity, _) in position.items() if quantity}
@@ -121,6 +125,8 @@ def verify_capital(output, metadata):
             instrument = row['instrument']
             quantity, cost = position[instrument]
             source = quote(instrument, mono)
+            expected_stale |= (mono - source[0] > 1_000_000_000 or
+                               mono // (86400 * 10**9) != source[0] // (86400 * 10**9) or not source[3])
             price = source[2 if quantity < 0 else 1]
             check(row['quantity'], quantity, '有符号手数')
             check(row['cost_cents'], cost, '持仓成本')
@@ -136,6 +142,8 @@ def verify_capital(output, metadata):
             component = margin(instrument, quantity, price, underlying)
             check(row['margin_cents'], component, '分腿保证金')
             required += component
+        if bool(int(frame['stale'])) != expected_stale:
+            raise ValueError('资金估值陈旧/空盘口标记与源行情不一致')
         frozen = 0
         pending = {}
         for order in orders[:int(frame['order_event_count'])]:
@@ -221,7 +229,7 @@ def report_rows(output, metadata):
             f"| 最大已用保证金 / 最低可用资金 | ¥{money(summary['maximum_margin_cents'])} / ¥{money(summary['minimum_available_cents'])} |",
             f"| 最高实际资金占用率 / 最高压力占用率 | {summary['maximum_utilization']:.2%} / {summary['maximum_stress_utilization']:.2%} |",
             f"| 风险退出触发 / 实际资金缺口观测次数 | {summary['risk_exit_triggers']} / {summary['margin_call_frames']} |",
-            f"| 期末估值超过1秒或跨日 | {'是，末值仅供参考' if summary['ending_stale'] else '否'} |", '',
+            f"| 期末估值陈旧或盘口无可执行报价 | {'是，末值仅供参考' if summary['ending_stale'] else '否'} |", '',
             '融资按借款本金×（年利率＋加点）×自然经过秒数÷年计息基准÷86400计算，包含午休、隔夜、周末；起止为本次回放观察范围，借款未自动偿还或追加。全部借入时不计算自有本金收益率。', '',
             '融资利率采用本次归档资金配置的年化基础利率与加点，见上表；属于回测假设，不代表已取得的贷款报价。当前默认情景为用户指定的年化3%，历史报告以各自归档配置为准。', '',
             '[保证金公式参考](https://app.guosenqh.com.cn/main/custservice/helpcenter/marginjsq/index.html)：期货按名义金额×比例；卖方期权按权利金市值加风险保证金；买方支付权利金。默认15%为公司保证金情景，用户账户标准待确认。未假定组合保证金优惠。', '',

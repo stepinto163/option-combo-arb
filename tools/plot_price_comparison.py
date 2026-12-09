@@ -10,9 +10,10 @@ from plot_backtest import curves, digest, instant, local_path, rows
 
 
 def generate(output):
-    from plotly.offline import get_plotlyjs
-
     metadata = json.loads((output / 'run-metadata.json').read_text(encoding='utf8'))
+    if metadata.get('depth_retained_percent', 100) != 100:
+        raise ValueError('旧价格绘图未接入容量压力盘口，请查看压力报告的决策与成交明细')
+    from plotly.offline import get_plotlyjs
     cycles = rows(output / 'cycles.csv')
     orders = rows(output / 'orders.csv')
     payload = []

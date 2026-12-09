@@ -11,13 +11,15 @@ ORANGE = '#b45309'
 
 
 def generate(output):
+    metadata = json.loads((output / 'run-metadata.json').read_text(encoding='utf8'))
+    if metadata.get('depth_retained_percent', 100) != 100:
+        raise ValueError('旧价差绘图未接入容量压力盘口，请查看压力报告的决策与成交明细')
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     import matplotlib.dates as mdates
     from plotly.offline import get_plotlyjs
 
-    metadata = json.loads((output / 'run-metadata.json').read_text(encoding='utf8'))
     cycles, orders, fills, decisions = [rows(output / name) for name in ['cycles.csv', 'orders.csv', 'fills.csv', 'decisions.csv']]
     submitted = {(row['session'], row['reference']): row for row in orders if row['action'] == 'submit'}
     symbols = {item['instrument']: item['symbol'] for item in metadata['inputs']}

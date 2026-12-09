@@ -20,7 +20,8 @@ def main():
     # 配置被改动后不能把旧成交套在新参数名下；参数实验须完整重跑。
     for filename, field in [('strategy-config.cfg', 'strategy_config_sha256'),
                             ('capital-config.cfg', 'capital_config_sha256'),
-                            ('backtest-config.cfg', 'backtest_config_sha256')]:
+                            ('backtest-config.cfg', 'backtest_config_sha256'),
+                            ('depth-stress-config.cfg', 'depth_stress_config_sha256')]:
         expected = metadata.get(field)
         if expected and digest(args.output / filename) != expected:
             parser.error(f'{filename}与运行记录不一致，请恢复原配置或新建目录重跑')

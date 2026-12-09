@@ -37,9 +37,41 @@ PriceUnits price(std::string_view text) {
 }
 }
 
+void scale_replay_depth(Book& book, unsigned retained_percent) {
+    if (retained_percent == 0 || retained_percent > 100) {
+        throw std::invalid_argument("深度保留比例必须为1到100的整数百分比");
+    }
+    if (retained_percent == 100) {
+        return;
+    }
+    for (const bool bid : {true, false}) {
+        auto& levels = bid ? book.bids : book.asks;
+        auto& count = bid ? book.bid_count : book.ask_count;
+        const auto original = levels;
+        const auto original_count = count;
+        levels = {};
+        count = 0;
+        for (std::size_t index = 0; index < original_count; ++index) {
+            const auto quantity = original[index].quantity * retained_percent / 100;
+            if (quantity > 0) {
+                levels[count++] = {original[index].price, quantity};
+            }
+        }
+        // 无可执行档时仅留下原始价格作为指示估值；count=0禁止策略/撮合使用。
+        // 资金模型同时标记估值不可执行，不能把空盘口当成零价格资产。
+        if (count == 0) {
+            levels[0].price = original[0].price;
+        }
+    }
+}
+
 CsvTickReader::CsvTickReader(const std::filesystem::path& path, InstrumentId instrument,
-                           std::uint32_t day, std::size_t day_index)
-    : input_(path), symbol_(path.stem().string()), day_(day), base_((day_index + 1) * 86400ULL * second) {
+                           std::uint32_t day, std::size_t day_index, unsigned retained_percent)
+    : input_(path), symbol_(path.stem().string()), day_(day), base_((day_index + 1) * 86400ULL * second),
+      retained_percent_(retained_percent) {
+    if (retained_percent == 0 || retained_percent > 100) {
+        throw std::invalid_argument("深度保留比例必须为1到100的整数百分比");
+    }
     std::string first;
     if (!std::getline(input_, first)) { throw std::runtime_error("无法读取CSV: " + path.string()); }
     if (!first.empty() && first.back() == '\r') { first.pop_back(); }
@@ -114,6 +146,8 @@ bool CsvTickReader::next() {
         }
     }
     if (book.bid_count && book.ask_count && book.bids[0].price > book.asks[0].price) { throw std::runtime_error("CSV买卖盘口交叉"); }
+    // 在reader边界转换，保证已知盘口与供模拟柜台使用的后盘口遵循相同规则。
+    scale_replay_depth(book, retained_percent_);
     return true;
 }
 

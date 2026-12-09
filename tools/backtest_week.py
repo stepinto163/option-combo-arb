@@ -17,6 +17,7 @@ from strategy_config import load_strategy, save_strategy
 from performance_report import report_rows as performance_report_rows
 from backtest_config import load_backtest, save_backtest, latency_nanoseconds
 from account_report import report_rows as account_report_rows
+from depth_stress import load_depth_stress, stressed_row
 
 
 def digest(path):
@@ -101,6 +102,7 @@ def verify_results(output, inputs, latency, metadata=None):
             continue
         with Path(item['path']).open(encoding='utf-8-sig', newline='') as handle:
             for row in csv.DictReader(handle):
+                row = stressed_row(row, (metadata or {}).get('depth_retained_percent', 100))
                 for side in ('buy', 'sell'):
                     source_side = 'ask' if side == 'buy' else 'bid'
                     for level in range(1, (metadata or {}).get('quote_depth', 1) + 1):
@@ -125,6 +127,9 @@ def verify_results(output, inputs, latency, metadata=None):
 
 def report(output, metadata, risk_free_rate=None):
     summary = json.loads((output / 'engine-summary.json').read_text(encoding='utf8'))
+    retained_percent = metadata.get('depth_retained_percent', 100)
+    if summary.get('depth_retained_percent', 100) != retained_percent:
+        raise ValueError('引擎容量压力比例与归档配置不一致')
     daily = records(output / 'daily.csv')
     cycles = records(output / 'cycles.csv')
     positions = records(output / 'positions.csv')
@@ -154,10 +159,13 @@ def report(output, metadata, risk_free_rate=None):
     period = '区间' if metadata.get('range_mode') else '周'
     status = '执行提前停止，后续仅扫描行情' if summary['execution_stopped'] else f'完整{period}已回放，期末仍有持仓或在途' if summary['active'] else f'完整{period}已回放，期末已核对归零'
     title = f"IM2606/MO2606 {period}回测：{metadata['start']}—{metadata['end']}"
+    if retained_percent != 100:
+        title = f'容量压力情景（保留{retained_percent}%深度）—' + title
     # 先独立核验资金，再从同一份权益轨迹生成收益率，避免展示未经核对的净值。
     capital_rows = capital_report_rows(output, metadata)
     rows = [f'# {title}', '', f'**状态：{status}。**', '',
-            '真实录制盘口驱动现有 QuoteCalculator → PortfolioEngine/ComboEngine → OrderLedger；订单由独立的离线模拟柜台撮合。不是实盘成交，也不是单纯统计公式出现次数。', '',
+            ('真实历史价格与时间序列上，逐档数量向下取整缩减并移除零档；已知与后续盘口一致转换，不另加概率惩罚。属于假设压力行情，非真实历史盘口；空侧仅保留指示估值，不能视为可平仓价格。' if retained_percent != 100 else
+             '真实录制盘口驱动现有 QuoteCalculator → PortfolioEngine/ComboEngine → OrderLedger；订单由独立的离线模拟柜台撮合。不是实盘成交，也不是单纯统计公式出现次数。'), '',
             '| 指标 | 结果 |', '| --- | ---: |',
             f"| 实际输入 | {len(metadata['inputs'])} 文件 / {summary['rows']:,} 行 / {len(daily)} 日 |",
             f"| 撮合模型 | {'前后盘口逐档概率模型（未校准）' if probabilistic else '旧下一快照模型（不适用于低延迟结论）'} |",
@@ -339,6 +347,7 @@ def main():
     parser.add_argument('--end', type=dt.date.fromisoformat, help='连续回测结束日期（包含），最多32个交易日')
     parser.add_argument('--binary', type=Path, default=Path('build/linux/option_arb_backtest'))
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--depth-stress-config', type=Path, help='可选离线容量压力配置；默认不缩量')
     parser.add_argument('--backtest-config', type=Path, default=Path(__file__).resolve().parents[1] / 'configs/backtest.cfg', help='离线撮合延迟和惩罚权重配置，默认configs/backtest.cfg')
     parser.add_argument('--latency-ms', type=Decimal, help='覆盖延迟毫秒，0.001—5000，步长0.001毫秒（1微秒）')
     parser.add_argument('--model', choices=['probability-bridge', 'next-quote'], default='probability-bridge')
@@ -356,6 +365,7 @@ def main():
     try:
         strategy_policy = load_strategy(args.strategy_config, args.quote_depth)
         backtest_policy = load_backtest(args.backtest_config, args.latency_ms, args.loss_weight)
+        retained_percent = load_depth_stress(args.depth_stress_config)
     except (ValueError, ArithmeticError, OSError) as error:
         parser.error(str(error))
     args.latency_ms = backtest_policy['latency_ms']
@@ -410,6 +420,10 @@ def main():
     backtest_copy = args.output / 'backtest-config.cfg'
     save_backtest(backtest_copy, backtest_policy)
     command += [args.exit_mode, str(strategy_copy.resolve())]
+    if args.depth_stress_config:
+        stress_copy = args.output / 'depth-stress-config.cfg'
+        stress_copy.write_text(f'retained_percent={retained_percent}\n', encoding='utf8')
+        command.append(str(retained_percent))
     metadata = dict(quote_depth=strategy_policy['quote_depth'], strategy_policy=strategy_policy, strategy_config_sha256=digest(strategy_copy), exit_mode=args.exit_mode, range_mode=bool(args.start), capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(start), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
                     backtest_policy=backtest_policy, backtest_config_sha256=digest(backtest_copy),
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
@@ -418,6 +432,10 @@ def main():
                                      Path('src/probability_matcher.cpp'), Path('tools/backtest_config.py'), Path('src/backtest_capital.cpp'), Path('include/option_arb/backtest_capital.hpp'), Path('tools/capital_report.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
                                      Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('include/option_arb/portfolio.hpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
                     state='running')
+    if args.depth_stress_config:
+        metadata.update(depth_retained_percent=retained_percent, depth_stress_config_sha256=digest(stress_copy),
+                        scenario='persistent_depth_capacity', rounding='floor_per_level_then_compact')
+        metadata['source_sha256']['tools/depth_stress.py'] = digest(Path('tools/depth_stress.py'))
     metadata_path = args.output / 'run-metadata.json'
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf8')
     print(f'BACKTEST {start}..{end} files={len(paths)} latency_ms={args.latency_ms} model={args.model} seed={args.seed}', flush=True)

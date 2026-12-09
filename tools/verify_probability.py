@@ -4,6 +4,7 @@ import math
 from decimal import Decimal
 from pathlib import Path
 from backtest_config import latency_nanoseconds
+from depth_stress import stressed_row
 
 MASK = (1 << 64) - 1
 
@@ -45,7 +46,7 @@ def verify_probability(output, metadata, fills, submitted, canceled):
                 seconds = int(stamp[11:13]) * 3600 + int(stamp[14:16]) * 60 + int(stamp[17:19])
                 timestamp = base + seconds * 1_000_000_000 + int(stamp[20:26]) * 1000
                 if timestamp in wanted[key]:
-                    source[(*key, timestamp)] = row
+                    source[(*key, timestamp)] = stressed_row(row, metadata.get('depth_retained_percent', 100))
     claimed = {}
     matched = {}
     seen = set()
@@ -79,11 +80,13 @@ def verify_probability(output, metadata, fills, submitted, canceled):
             return 1 if 34200 <= seconds < 41400 else 2 if 46800 <= seconds < 53820 else 0
         status = 'sampled'
         limit = Decimal(order['limit_points'])
-        if not session(previous_ns) or not previous['bid_price_1'] or not previous['ask_price_1'] or previous_ns > now:
+        following = source.get((day, instrument, next_ns))
+        if not session(previous_ns) or not int(previous['bid_volume_1']) or not int(previous['ask_volume_1']) or previous_ns > now:
             status = 'invalid_previous'
         elif (side == 'buy' and price > limit) or (side == 'sell' and price < limit):
             status = 'limit_not_marketable'
-        elif not next_ns or next_ns <= previous_ns or now >= next_ns or session(next_ns) != session(previous_ns):
+        elif (not next_ns or next_ns <= previous_ns or now >= next_ns or session(next_ns) != session(previous_ns)
+              or not following or not int(following['bid_volume_1']) or not int(following['ask_volume_1'])):
             status = 'missing_bracket'
         elif next_ns - previous_ns > metadata['max_bridge_gap_ms'] * 1_000_000:
             status = 'gap_too_long'

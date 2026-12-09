@@ -33,6 +33,32 @@ Book book(InstrumentId instrument, MonoNs time, PriceUnits bid, PriceUnits ask, 
     return result;
 }
 
+// 缩量后的空洞必须压缩，空侧不得补一手或被撮合；100%必须保持原盘口。
+void depth_stress_contract() {
+    auto original = book(1, 100, 100, 102, 1);
+    original.ask_count = 3;
+    original.asks[1] = {104, 2};
+    original.asks[2] = {106, 5};
+    auto stressed = original;
+    scale_replay_depth(stressed, 50);
+    CHECK(stressed.bid_count == 0 && stressed.bids[0].quantity == 0 && stressed.bids[0].price == 100);
+    CHECK(stressed.ask_count == 2 && stressed.asks[0].price == 104 && stressed.asks[0].quantity == 1);
+    CHECK(stressed.asks[1].price == 106 && stressed.asks[1].quantity == 2);
+    CHECK(stressed.asks[2].quantity == 0 && stressed.received_ns == original.received_ns);
+    auto unchanged = original;
+    scale_replay_depth(unchanged, 100);
+    CHECK(unchanged.ask_count == 3 && unchanged.asks[0].quantity == 1 && unchanged.asks[2].quantity == 5);
+    const OutboundOrder buy{{{1, 1, 1}, 1, 106, 2}, 1, Side::Buy, OpenClose::Open};
+    std::vector<RestingReplayOrder> orders{{buy, 100, 0, 0, true}};
+    CHECK(match_next_quote(stressed, 100, orders, 5).empty());
+    for (const auto invalid : {0U, 101U}) {
+        bool rejected = false;
+        try { scale_replay_depth(stressed, invalid); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        CHECK(rejected);
+    }
+}
+
 void matching() {
     const OutboundOrder buy{{{1, 1, 1}, 1, 102, 2}, 1, Side::Buy, OpenClose::Open};
     auto second_buy = buy;
@@ -53,6 +79,25 @@ void matching() {
     auction.continuous = false;
     CHECK(match_next_quote(auction, 500, orders).empty());
     CHECK(match_next_quote(book(1, 500, 100, 102), 600, orders).empty());
+}
+
+// 10→8与5→4留存比例相同，缩量只减少容量，不额外乘一次成交概率。
+void depth_stress_probability_separation() {
+    constexpr MonoNs start = 34200ULL * 1'000'000'000;
+    auto previous = book(1, start, 100, 102, 10);
+    auto next = book(1, start + 500'000'000, 100, 102, 8);
+    ProbabilityPolicy policy;
+    const OutboundOrder buy{{{1, 1, 1}, 1, 102, 1}, 1, Side::Buy, OpenClose::Open};
+    RestingReplayOrder original_order{buy, start + 500'000, 0, 0, true};
+    ProbabilityMatcher original_matcher(policy);
+    const auto original = original_matcher.attempt(previous, &next, original_order, original_order.eligible_at).front();
+    scale_replay_depth(previous, 50);
+    scale_replay_depth(next, 50);
+    RestingReplayOrder stressed_order{buy, start + 500'000, 0, 0, true};
+    ProbabilityMatcher stressed_matcher(policy);
+    const auto stressed = stressed_matcher.attempt(previous, &next, stressed_order, stressed_order.eligible_at).front();
+    CHECK(original.available == 10 && stressed.available == 5);
+    CHECK(original.retention == stressed.retention && original.unit_probability == stressed.unit_probability);
 }
 
 void batch_selection() {
@@ -173,6 +218,8 @@ void probability_depth_budget() {
 int main() {
     try {
         matching();
+        depth_stress_contract();
+        depth_stress_probability_separation();
         batch_selection();
         probability_bridge();
         probability_depth_budget();

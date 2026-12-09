@@ -13,11 +13,14 @@ struct CsvTick {
     PriceUnits last{};
 };
 
+// 离线容量压力：逐档向下取整，移除零数量档；不修改成交概率参数。
+void scale_replay_depth(Book& book, unsigned retained_percent);
+
 // 原始CSV直接转换为离线Book；接收时钟/序号仅为回放身份，不认证上游服务。
 class CsvTickReader final {
 public:
     CsvTickReader(const std::filesystem::path& path, InstrumentId instrument,
-                  std::uint32_t day, std::size_t day_index);
+                  std::uint32_t day, std::size_t day_index, unsigned retained_percent = 100);
     bool next();
     const CsvTick& tick() const { return tick_; }
     std::size_t rows() const { return rows_; }
@@ -30,6 +33,7 @@ private:
     std::size_t rows_{};
     MonoNs previous_{};
     std::int64_t volume_{};
+    unsigned retained_percent_{100};
 };
 
 // 保留同一盘口的可消耗数量，多个模拟订单不得重复使用同一档数量。
