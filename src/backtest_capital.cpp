@@ -17,7 +17,6 @@ long double calendar_seconds(SessionTime time) {
     return sys_days{date}.time_since_epoch().count() * 86400.L +
         static_cast<long double>(time.mono_ns % 86'400'000'000'000ULL) / 1e9L;
 }
-long double strike(InstrumentId instrument) { return 7600 + ((instrument - 2) / 2) * 100; }
 bool call(InstrumentId instrument) { return instrument % 2 == 0; }
 long double ratio(long double used, long double collateral) {
     return collateral > 0 ? used / collateral : 1e6L;
@@ -76,8 +75,8 @@ CapitalPolicy CapitalPolicy::read(const std::filesystem::path& path) {
     return policy;
 }
 
-BacktestCapital::BacktestCapital(CapitalPolicy config, const std::filesystem::path& output)
-    : policy(config), output_(output) {
+BacktestCapital::BacktestCapital(CapitalPolicy config, const std::filesystem::path& output, int first_strike)
+    : policy(config), first_strike_(first_strike), output_(output) {
     if (!policy.enabled) { return; }
     snapshots_.open(output / "capital.csv");
     marks_.open(output / "capital-positions.csv");
@@ -90,7 +89,22 @@ BacktestCapital::BacktestCapital(CapitalPolicy config, const std::filesystem::pa
 
 void BacktestCapital::observe(const std::map<InstrumentId, Book>& books, SessionTime time) {
     if (start_seconds_ < 0) { start_seconds_ = calendar_seconds(time); }
-    for (const auto& [instrument, book] : books) { books_[instrument] = book; }
+    for (const auto& [instrument, book] : books) {
+        auto indicative = book;
+        auto& bid = indicative.bids[0].price;
+        auto& ask = indicative.asks[0].price;
+        // 单侧消失常见于涨跌停；用现存另一侧作指示价，绝不能把空值当零价。
+        // 仅修改资金模型私有副本，数量/时间不变，策略和模拟撮合仍收到真实空侧。
+        if (bid <= 0 && ask > 0) { bid = ask; }
+        else if (ask <= 0 && bid > 0) { ask = bid; }
+        else if (bid <= 0 && ask <= 0) {
+            const auto previous = books_.find(instrument);
+            if (previous == books_.end()) { continue; }
+            bid = previous->second.bids[0].price;
+            ask = previous->second.asks[0].price;
+        }
+        books_[instrument] = indicative;
+    }
 }
 long double BacktestCapital::quote(InstrumentId instrument, bool ask) const {
     const auto found = books_.find(instrument);
@@ -124,6 +138,10 @@ void BacktestCapital::on_fill(const TradeFill& fill, std::int64_t cost) {
     }
     fees_ += cost;
 }
+long double BacktestCapital::strike(InstrumentId instrument) const {
+    return first_strike_ + ((instrument - 2) / 2) * 100;
+}
+
 long double BacktestCapital::margin(InstrumentId instrument, Quantity quantity, long double price,
                                     long double underlying, long double adjustment) const {
     if (instrument == 1) { return std::abs(quantity) * price * 200 * 100 * policy.future_margin_rate * adjustment; }

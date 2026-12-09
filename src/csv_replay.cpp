@@ -66,9 +66,9 @@ void scale_replay_depth(Book& book, unsigned retained_percent) {
 }
 
 CsvTickReader::CsvTickReader(const std::filesystem::path& path, InstrumentId instrument,
-                           std::uint32_t day, std::size_t day_index, unsigned retained_percent)
+                           std::uint32_t day, std::size_t day_index, unsigned retained_percent, bool allow_empty)
     : input_(path), symbol_(path.stem().string()), day_(day), base_((day_index + 1) * 86400ULL * second),
-      retained_percent_(retained_percent) {
+      retained_percent_(retained_percent), allow_empty_(allow_empty) {
     if (retained_percent == 0 || retained_percent > 100) {
         throw std::invalid_argument("深度保留比例必须为1到100的整数百分比");
     }
@@ -83,7 +83,7 @@ CsvTickReader::CsvTickReader(const std::filesystem::path& path, InstrumentId ins
 bool CsvTickReader::next() {
     std::string line;
     if (!std::getline(input_, line)) {
-        if (input_.bad() || rows_ == 0) { throw std::runtime_error("CSV为空或读取失败: " + symbol_); }
+        if (input_.bad() || (rows_ == 0 && !allow_empty_)) { throw std::runtime_error("CSV为空或读取失败: " + symbol_); }
         return false;
     }
     if (!line.empty() && line.back() == '\r') { line.pop_back(); }

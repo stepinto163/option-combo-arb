@@ -20,7 +20,7 @@ void scale_replay_depth(Book& book, unsigned retained_percent);
 class CsvTickReader final {
 public:
     CsvTickReader(const std::filesystem::path& path, InstrumentId instrument,
-                  std::uint32_t day, std::size_t day_index, unsigned retained_percent = 100);
+                  std::uint32_t day, std::size_t day_index, unsigned retained_percent = 100, bool allow_empty = false);
     bool next();
     const CsvTick& tick() const { return tick_; }
     std::size_t rows() const { return rows_; }
@@ -34,6 +34,7 @@ private:
     MonoNs previous_{};
     std::int64_t volume_{};
     unsigned retained_percent_{100};
+    bool allow_empty_{};
 };
 
 // 保留同一盘口的可消耗数量，多个模拟订单不得重复使用同一档数量。

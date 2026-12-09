@@ -116,8 +116,8 @@ struct ReplayPort final : TradingPort {
     std::array<MonoNs, 5> last_budget_minute{};
 
     ReplayPort(const fs::path& output, MonoNs delay, std::int64_t future_cost, std::int64_t option_cost,
-               bool probability_mode, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy)
-        : latency(delay), future_fee(future_cost), option_fee(option_cost), probabilistic(probability_mode), matcher(probability_policy), capital(capital_policy, output),
+               bool probability_mode, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, int first_strike)
+        : latency(delay), future_fee(future_cost), option_fee(option_cost), probabilistic(probability_mode), matcher(probability_policy), capital(capital_policy, output, first_strike),
           probabilities_log(output / "probabilities.csv"), fills_log(output / "fills.csv"),
           orders_log(output / "orders.csv"), decisions_log(output / "decisions.csv"), alerts_log(output / "alerts.csv") {
         if (!fills_log || !orders_log || !decisions_log || !alerts_log || !probabilities_log) { throw std::runtime_error("无法创建回测日志"); }
@@ -389,19 +389,19 @@ PortfolioPolicy policy_for(const std::vector<std::uint32_t>& days, std::size_t i
     return policy;
 }
 
-std::vector<CandidateConfig> candidates(std::uint32_t day, PriceUnits atm, const BacktestStrategyPolicy& strategy) {
+std::vector<CandidateConfig> candidates(std::uint32_t day, PriceUnits atm, const BacktestStrategyPolicy& strategy, const BacktestUniverse& universe) {
     std::vector<CandidateConfig> result;
     for (int offset = -2; offset <= 2; ++offset) {
         const auto strike = atm + offset * 1000;
-        if (strike < 76000 || strike > 95000) { throw std::runtime_error("ATM窗口超出录制的行权价范围"); }
+        if (strike < universe.first_strike * 10 || strike > universe.last_strike * 10) { throw std::runtime_error("ATM窗口超出录制的行权价范围"); }
         CandidateConfig config;
         config.spec.target = {1, 2, 2};
         config.spec.trading_day = day;
         config.spec.clock_epoch = 1;
-        const auto call = static_cast<InstrumentId>(2 + (strike / 10 - 7600) / 100 * 2);
-        config.spec.contracts[0] = {{1, 10, 2, 200, 1}, ContractKind::Future, 1, 20260622, 0, 2, max_price};
-        config.spec.contracts[1] = {{call, 10, 2, 100, 1}, ContractKind::Call, 1, 20260622, strike, 2, max_price};
-        config.spec.contracts[2] = {{call + 1, 10, 2, 100, 1}, ContractKind::Put, 1, 20260622, strike, 2, max_price};
+        const auto call = static_cast<InstrumentId>(2 + (strike / 10 - universe.first_strike) / 100 * 2);
+        config.spec.contracts[0] = {{1, 10, 2, 200, 1}, ContractKind::Future, 1, universe.expiry, 0, 2, max_price};
+        config.spec.contracts[1] = {{call, 10, 2, 100, 1}, ContractKind::Call, 1, universe.expiry, strike, 2, max_price};
+        config.spec.contracts[2] = {{call + 1, 10, 2, 100, 1}, ContractKind::Put, 1, universe.expiry, strike, 2, max_price};
         config.quotes = {second, 100'000'000, 100'000'000, 1000};
         config.quotes.market_data_mode = MarketDataMode::OfflineSimulation;
         config.quotes.depth_limit = strategy.quote_depth;
@@ -581,7 +581,7 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
 void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
          MonoNs latency_ns, std::int64_t future_fee, std::int64_t option_fee,
          bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, bool scheduled_exit_enabled,
-         const BacktestStrategyPolicy& strategy, unsigned retained_percent) {
+         const BacktestStrategyPolicy& strategy, unsigned retained_percent, const BacktestUniverse& universe) {
     std::map<std::uint32_t, fs::path> folders;
     for (const auto& week : fs::directory_iterator(root)) {
         if (!week.is_directory()) { continue; }
@@ -592,13 +592,13 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
             if (date >= from && date <= through && !folders.emplace(date, day.path()).second) { throw std::runtime_error("重复交易日期目录"); }
         }
     }
-    if (folders.empty() || folders.size() > PortfolioPolicy{}.trading_days.size() || from > through || through >= 20260622 || latency_ns < 1000 || latency_ns > 5 * second || future_fee < 0 || option_fee < 0) {
+    if (folders.empty() || folders.size() > PortfolioPolicy{}.trading_days.size() || from > through || through >= universe.expiry || latency_ns < 1000 || latency_ns > 5 * second || future_fee < 0 || option_fee < 0) {
         throw std::runtime_error("回测范围、到期日或延迟/费用参数无效");
     }
     fs::create_directories(output);
     std::vector<std::uint32_t> days;
     for (const auto& [day, folder] : folders) { (void)folder; days.push_back(day); }
-    ReplayPort port(output, latency_ns, future_fee, option_fee, probabilistic, probability_policy, capital_policy);
+    ReplayPort port(output, latency_ns, future_fee, option_fee, probabilistic, probability_policy, capital_policy, universe.first_strike);
     std::ofstream daily(output / "daily.csv");
     std::ofstream inputs(output / "inputs.csv");
     daily << "day,rows,batches,proxy_atm,cycles_started,cycles_flat,orders,cancels,fill_events,realized_gross_cents,fee_cents,active,gate,execution_stopped\n";
@@ -616,14 +616,10 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
         const auto day = days[day_index];
         known.clear();
         std::vector<std::unique_ptr<CsvTickReader>> readers;
-        std::vector<std::string> symbols{"IM2606"};
-        for (int strike = 7600; strike <= 9500; strike += 100) {
-            symbols.push_back("MO2606-C-" + std::to_string(strike));
-            symbols.push_back("MO2606-P-" + std::to_string(strike));
-        }
+        const auto symbols = universe.symbols();
         std::vector<bool> available;
         for (std::size_t index = 0; index < symbols.size(); ++index) {
-            readers.push_back(std::make_unique<CsvTickReader>(folders.at(day) / (symbols[index] + ".csv"), static_cast<InstrumentId>(index + 1), day, day_index, retained_percent));
+            readers.push_back(std::make_unique<CsvTickReader>(folders.at(day) / (symbols[index] + ".csv"), static_cast<InstrumentId>(index + 1), day, day_index, retained_percent, universe.allow_empty_options && index != 0));
             available.push_back(readers.back()->next());
         }
         const auto first_future = readers[0]->tick();
@@ -713,7 +709,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
                 port.orders.clear();
                 port.positions = {};
                 port.restart = false;
-                port.configs = candidates(day, atm, strategy);
+                port.configs = candidates(day, atm, strategy, universe);
                 auto policy = policy_for(days, day_index, ++port.session, scheduled_exit_enabled, strategy);
                 if (capital_policy.enabled) { policy.utilization_limit_bps = static_cast<unsigned>(std::llround(capital_policy.liquidation_utilization * 10000)); }
                 engine = std::make_unique<PortfolioEngine>(policy, port.configs, port);
@@ -762,7 +758,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 8 && argc != 13 && argc != 14 && argc != 15 && argc != 16 && argc != 17) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG或- [scheduled|spread-only [STRATEGY_CONFIG [DEPTH_RETAINED_PERCENT]]]]]"); }
+        if (argc != 8 && argc != 13 && argc != 14 && argc != 15 && argc != 16 && argc != 17 && argc != 18) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG或- [scheduled|spread-only [STRATEGY_CONFIG [DEPTH_RETAINED_PERCENT [UNIVERSE_CONFIG]]]]]]"); }
         ProbabilityPolicy probability_policy;
         bool probabilistic = false;
         if (argc >= 13) {
@@ -778,7 +774,7 @@ int main(int argc, char** argv) {
         if (exit_mode != "scheduled" && exit_mode != "spread-only") { throw std::runtime_error("未知退出模式"); }
         const auto strategy = argc >= 16 ? BacktestStrategyPolicy::read(argv[15]) : BacktestStrategyPolicy{};
         unsigned retained_percent = 100;
-        if (argc == 17) {
+        if (argc >= 17) {
             const std::string text(argv[16]);
             if (text.empty() || text.find_first_not_of("0123456789") != std::string::npos) {
                 throw std::invalid_argument("深度保留比例必须是整数百分比");
@@ -791,8 +787,9 @@ int main(int argc, char** argv) {
         }
         probability_policy.depth_limit = strategy.quote_depth;
         const auto capital_policy = argc >= 14 && std::string(argv[13]) != "-" ? CapitalPolicy::read(argv[13]) : CapitalPolicy{};
+        const auto universe = argc == 18 ? BacktestUniverse::read(argv[17]) : BacktestUniverse{};
         run(argv[1], static_cast<std::uint32_t>(std::stoul(argv[2])), static_cast<std::uint32_t>(std::stoul(argv[3])), argv[4],
-            parse_latency(argv[5]), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled", strategy, retained_percent);
+            parse_latency(argv[5]), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled", strategy, retained_percent, universe);
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "回测失败: " << error.what() << '\n';

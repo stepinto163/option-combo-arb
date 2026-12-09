@@ -48,7 +48,7 @@ struct CapitalSnapshot {
 
 class BacktestCapital final {
 public:
-    BacktestCapital(CapitalPolicy policy, const std::filesystem::path& output);
+    BacktestCapital(CapitalPolicy policy, const std::filesystem::path& output, int first_strike = 7600);
     const CapitalPolicy policy;
     void observe(const std::map<InstrumentId, Book>& books, SessionTime time);
     std::int64_t fee(const TradeFill& fill) const;
@@ -60,6 +60,8 @@ public:
     bool breach(const CapitalSnapshot& value) const;
     void finish();
 private:
+    long double strike(InstrumentId instrument) const;
+    int first_strike_{7600};
     long double margin(InstrumentId instrument, Quantity quantity, long double price,
                        long double underlying, long double multiplier = 1) const;
     long double quote(InstrumentId instrument, bool ask) const;

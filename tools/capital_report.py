@@ -37,6 +37,7 @@ def verify_capital(output, metadata):
     from depth_stress import stressed_row
     latency_ns = latency_nanoseconds(metadata['latency_ms'])
     policy = metadata['capital_policy']
+    first_strike = metadata.get('market_universe', {}).get('first_strike', 7600)
     summary = json.loads((output / 'capital-summary.json').read_text(encoding='utf8'))
     fills = records(output / 'fills.csv')
     frames = records(output / 'capital.csv')
@@ -55,7 +56,18 @@ def verify_capital(output, metadata):
                 time = dt.datetime.fromisoformat(row['exch_time'])
                 mono = ((days.index(item['day']) + 1) * 86400 + time.hour * 3600 + time.minute * 60 + time.second) * 10**9 + time.microsecond * 1000
                 executable = int(row['bid_volume_1']) > 0 and int(row['ask_volume_1']) > 0
-                quotes[item['instrument']].append((mono, float(row['bid_price_1']), float(row['ask_price_1']), executable))
+                bid = float(row['bid_price_1'] or 0)
+                ask = float(row['ask_price_1'] or 0)
+                # 独立重建资金指示估值；空侧仍不可成交，不能把缺失字段解释为零资产。
+                if bid <= 0 < ask:
+                    bid = ask
+                elif ask <= 0 < bid:
+                    ask = bid
+                elif bid <= 0 and ask <= 0:
+                    if not quotes[item['instrument']]:
+                        continue
+                    bid, ask = quotes[item['instrument']][-1][1:3]
+                quotes[item['instrument']].append((mono, bid, ask, executable))
     times = {instrument: [row[0] for row in rows] for instrument, rows in quotes.items()}
     def quote(instrument, mono):
         index = bisect.bisect_right(times[instrument], mono) - 1
@@ -70,7 +82,7 @@ def verify_capital(output, metadata):
             return abs(quantity) * price * 20000 * policy['future_margin_rate'] * adjustment
         if quantity >= 0:
             return 0
-        strike = 7600 + ((int(instrument) - 2) // 2) * 100
+        strike = first_strike + ((int(instrument) - 2) // 2) * 100
         call = int(instrument) % 2 == 0
         otm = max(0, strike - underlying if call else underlying - strike)
         rate = policy['option_margin_rate'] * adjustment
@@ -181,7 +193,7 @@ def verify_capital(output, metadata):
                     changed_price = price + stressed - underlying
                     stress_cash += (changed_price - price) * quantity * 20000
                 else:
-                    strike = 7600 + ((int(instrument) - 2) // 2) * 100
+                    strike = first_strike + ((int(instrument) - 2) // 2) * 100
                     call = int(instrument) % 2 == 0
                     intrinsic = max(0, underlying - strike if call else strike - underlying)
                     changed_intrinsic = max(0, stressed - strike if call else strike - stressed)
@@ -235,7 +247,7 @@ def report_rows(output, metadata):
             '[保证金公式参考](https://app.guosenqh.com.cn/main/custservice/helpcenter/marginjsq/index.html)：期货按名义金额×比例；卖方期权按权利金市值加风险保证金；买方支付权利金。默认15%为公司保证金情景，用户账户标准待确认。未假定组合保证金优惠。', '',
             '录制缺少标的指数及正式每日结算字段，使用同期货买卖一中点作指数代理、持仓平仓侧盘口作市值及保证金动态代理；期货浮动盈亏进入现金权益，期权浮盈不自动充抵现金。此处不是完整结算单复刻。', '',
             f"压力情景：指数代理上下{policy['stress_move']:.0%}，期权内在价值重算、剩余时间价值乘{policy['stress_time_value_multiplier']}，保证金率乘{policy['stress_margin_multiplier']}。压力占用达到{policy['stress_utilization']:.0%}或实际占用达到{policy['liquidation_utilization']:.0%}时撤开仓、请求整批退出并停开。无自动补款。", '',
-            '强制减仓仍须经过撤单、10ms延迟、概率撮合及持仓归零核对；涨跌停/缺报价/流动性不足可能无法退出。缺口次数不是强平概率，预设压力情景也不是概率预测。', '',
+            '强制减仓仍须经过撤单、配置的撮合延迟、概率撮合及持仓归零核对；涨跌停/缺报价/流动性不足可能无法退出。缺口次数不是强平概率，预设压力情景也不是概率预测。', '',
             f"资金独立核验：{checked['frames']}个快照、{checked['position_marks']}条持仓估值，逐笔费用、现金流、利息、源盘口与保证金已复算。", '',
             '[资金参数](capital-config.cfg) · [资金轨迹](capital.csv) · [持仓估值证据](capital-positions.csv) · [资金汇总](capital-summary.json) · [独立核验](capital-verification.json)', '']
     if budgets:

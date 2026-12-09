@@ -203,4 +203,6 @@ python3 tools/backtest_week.py \
 
 ## 容量压力测试入口
 
+其他IM/MO月份可使用`--contract-expiry`与数据集的`contracts.csv`，示例和边界见[2025年波动行情运行说明](testing/2025-volatile-periods.md)。该参数使合约、行权价及保证金计算按真实清单映射；未指定时保留旧IM2606入口。
+
 原始、50%、20%深度的串行对照及单场景配置见[容量压力操作说明](testing/depth-capacity-stress.md)。这是离线交易风险情景，原始行情不变，不额外叠加概率惩罚；普通回测未指定压力配置时行为不变。

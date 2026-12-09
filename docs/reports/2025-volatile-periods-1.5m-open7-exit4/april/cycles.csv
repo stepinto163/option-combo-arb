@@ -1,0 +1,3 @@
+session,open_day,open_time,close_day,close_time,strike,direction,entry_line,exit_reason,reached_holding,flat_verified,orders,cancels,fill_events,repair_rounds,realized_gross_cents,fee_cents,units
+1,20250401,10:00:03.700,20250403,09:43:48.300500,6300,sell_synthetic,7.6,spread,1,1,7,1,6,2,64000,17612,1
+2,20250403,09:53:28.800,0,,6300,sell_synthetic,7,,1,0,3,0,4,0,0,8803,1

@@ -18,6 +18,7 @@ from performance_report import report_rows as performance_report_rows
 from backtest_config import load_backtest, save_backtest, latency_nanoseconds
 from account_report import report_rows as account_report_rows
 from depth_stress import load_depth_stress, stressed_row
+from market_universe import load_universe, symbols_for, save_universe
 
 
 def digest(path):
@@ -158,7 +159,8 @@ def report(output, metadata, risk_free_rate=None):
         exit_threshold_points=-.5, exit_1030_points=-1, exit_1330_points=-1.5, exit_1430_points=-2))
     period = '区间' if metadata.get('range_mode') else '周'
     status = '执行提前停止，后续仅扫描行情' if summary['execution_stopped'] else f'完整{period}已回放，期末仍有持仓或在途' if summary['active'] else f'完整{period}已回放，期末已核对归零'
-    title = f"IM2606/MO2606 {period}回测：{metadata['start']}—{metadata['end']}"
+    universe = metadata.get('market_universe', dict(future_symbol='IM2606', option_month='MO2606'))
+    title = f"{universe['future_symbol']}/{universe['option_month']} {period}回测：{metadata['start']}—{metadata['end']}"
     if retained_percent != 100:
         title = f'容量压力情景（保留{retained_percent}%深度）—' + title
     # 先独立核验资金，再从同一份权益轨迹生成收益率，避免展示未经核对的净值。
@@ -186,6 +188,8 @@ def report(output, metadata, risk_free_rate=None):
             '上表已实现收益不含未平浮盈亏，且扣费用行尚未扣借款利息；含资金成本的双口径收益率、年化与夏普见下表。', '']
     if metadata.get('backtest_policy'):
         rows += ['[本次生效的延迟与惩罚权重配置](backtest-config.cfg)（包含命令行覆盖值）', '']
+    if metadata.get('market_universe'):
+        rows += ['', '缺失报价估值：单侧价格为空时用当前另一侧作指示价；双侧都为空时沿用最后已观察参考价，并标记不可执行/陈旧。仅用于资金估算，不会补造策略行情或成交；跌停无买盘不代表资产价值为零，也不代表能够退出。', '']
     rows += account_report_rows(output, metadata)
     rows += performance_report_rows(output, metadata, risk_free_rate)
     held_pnl = sum(int(row['realized_gross_cents']) for row in held)
@@ -341,6 +345,7 @@ def report(output, metadata, risk_free_rate=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-root', type=Path, required=True)
+    parser.add_argument('--contract-expiry', type=dt.date.fromisoformat, help='按contracts.csv读取IM/MO月份和行权价；显式提供核实的到期日')
     dates = parser.add_mutually_exclusive_group(required=True)
     dates.add_argument('--week', type=dt.date.fromisoformat, help='周一日期，例如2026-05-11')
     dates.add_argument('--start', type=dt.date.fromisoformat, help='连续回测开始日期，须同时提供--end')
@@ -366,6 +371,7 @@ def main():
         strategy_policy = load_strategy(args.strategy_config, args.quote_depth)
         backtest_policy = load_backtest(args.backtest_config, args.latency_ms, args.loss_weight)
         retained_percent = load_depth_stress(args.depth_stress_config)
+        universe = load_universe(args.data_root, args.contract_expiry)
     except (ValueError, ArithmeticError, OSError) as error:
         parser.error(str(error))
     args.latency_ms = backtest_policy['latency_ms']
@@ -394,13 +400,15 @@ def main():
     paths = sorted(path for path in root.glob('*/*/*.csv') if start_key <= path.parent.name <= end_key)
     days = sorted({path.parent.name for path in paths})
     expected_days = sorted(day for day in manifest['rows_per_day'] if start_key <= day <= end_key)
-    symbols = ['IM2606'] + [f'MO2606-{side}-{strike}' for strike in range(7600, 9501, 100) for side in 'CP']
+    symbols = symbols_for(universe)
+    if universe and int(end_key) >= universe['expiry']:
+        parser.error('当前回放不含到期结算；结束日期必须早于到期日')
     if not days or len(days) > 32 or days != expected_days or (args.week and len(days) != 5):
         parser.error('回测须包含清单内全部交易日，周模式须5日，连续区间最多32日；缺失不能默认为零')
     if args.start and (days[0] != start_key or days[-1] != end_key):
         parser.error('连续区间起止日期必须在数据集中，不能静默缩短范围')
     if any(sorted(path.stem for path in paths if path.parent.name == day) != sorted(symbols) for day in days):
-        parser.error('每个交易日必须恰有41个指定合约，不允许缺失或重复')
+        parser.error(f'每个交易日必须恰有{len(symbols)}个指定合约，不允许缺失或重复；无行情的期权可保留表头')
     if args.output.exists() and any(args.output.iterdir()):
         parser.error('输出目录须为空，避免覆盖既有回测；请为新参数指定新目录')
     args.output.mkdir(parents=True, exist_ok=True)
@@ -424,6 +432,12 @@ def main():
         stress_copy = args.output / 'depth-stress-config.cfg'
         stress_copy.write_text(f'retained_percent={retained_percent}\n', encoding='utf8')
         command.append(str(retained_percent))
+    if universe:
+        universe_copy = args.output / 'universe-config.cfg'
+        save_universe(universe_copy, universe)
+        if not args.depth_stress_config:
+            command.append('100')
+        command.append(str(universe_copy.resolve()))
     metadata = dict(quote_depth=strategy_policy['quote_depth'], strategy_policy=strategy_policy, strategy_config_sha256=digest(strategy_copy), exit_mode=args.exit_mode, range_mode=bool(args.start), capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(start), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
                     backtest_policy=backtest_policy, backtest_config_sha256=digest(backtest_copy),
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
@@ -436,6 +450,10 @@ def main():
         metadata.update(depth_retained_percent=retained_percent, depth_stress_config_sha256=digest(stress_copy),
                         scenario='persistent_depth_capacity', rounding='floor_per_level_then_compact')
         metadata['source_sha256']['tools/depth_stress.py'] = digest(Path('tools/depth_stress.py'))
+    if universe:
+        metadata.update(market_universe=universe, universe_config_sha256=digest(universe_copy),
+                        contracts_sha256=digest(root / 'contracts.csv'), empty_option_policy='no_quotes_no_fabrication')
+        metadata['source_sha256']['tools/market_universe.py'] = digest(Path('tools/market_universe.py'))
     metadata_path = args.output / 'run-metadata.json'
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf8')
     print(f'BACKTEST {start}..{end} files={len(paths)} latency_ms={args.latency_ms} model={args.model} seed={args.seed}', flush=True)

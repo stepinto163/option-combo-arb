@@ -1,0 +1,12 @@
+BACKTEST 2025-04-01..2025-04-11 files=424 latency_ms=0.5 model=probability-bridge seed=20261201
+DAY 20250401 rows=514241 cycles=1 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250402 rows=444940 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250403 rows=616765 cycles=1 gross_realized=640 active=1 gate=trading stopped=0
+DAY 20250407 rows=442495 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250408 rows=849923 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250409 rows=909310 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250410 rows=780443 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250411 rows=771512 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+REPORT /mnt/d/workspace/personal/option-combo-arb/docs/reports/2025-volatile-periods-1.5m-open7-exit4/april/report.html
+STATUS 完整区间已回放，期末仍有持仓或在途
+GROSS_REALIZED_CNY 640.00
