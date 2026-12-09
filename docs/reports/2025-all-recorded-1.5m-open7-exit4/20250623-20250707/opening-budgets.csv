@@ -1,0 +1,2 @@
+day,time,mono_ns,session,candidate,strike,units,liquidity_units,required_cents,collateral_cents,allowed
+20250623,09:30:30.700,120630700000000,1,5,6000,2,5,143049594.444444444,149999995.64783105,1

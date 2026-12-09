@@ -1,6 +1,8 @@
 """核对真实选段报告的参数、金额、合约身份及Edge实际页面。"""
 import json
 import csv
+import gzip
+import hashlib
 import sys
 from pathlib import Path
 
@@ -10,20 +12,44 @@ from playwright.sync_api import sync_playwright
 def main():
     output = Path(sys.argv[1]).resolve()
     read = lambda path: json.loads(path.read_text(encoding='utf8'))
-    assert read(output/'selection.json')['state'] == 'completed_and_independently_checked'
+    plan = read(output/'selection.json')
+    assert plan['state'] == 'completed_and_independently_checked'
     results = read(output/'comparison.json')
+    # 选段及全目录共用实际输出验收，合约身份取冻结的源目录审计。
+    cases = [(period[0], next(item['future'] for item in plan['universe_audit']
+                              if item['segment'] == period[1])) for period in plan['periods']]
+    assert len(results) == len(cases)
     common = None
-    for name, future in [('april','IM2506'),('september','IM2509')]:
+    observed_days = set()
+    for name, future in cases:
         metadata = read(output/name/'run-metadata.json')
         summary = read(output/name/'summary.json')
         assert metadata['state'] == 'completed_and_independently_checked'
         assert metadata['market_universe']['future_symbol'] == future
         assert summary['verification']['source_quote_check'] == 'passed'
+        if 'trading_days' in plan:
+            period = next(item for item in plan['periods'] if item[0] == name)
+            inventory = next(item for item in plan['universe_audit'] if item['segment'] == period[1])
+            days = {item['day'] for item in inventory['days']}
+            assert {item['day'] for item in metadata['inputs']} == days
+            assert len(metadata['inputs']) == len(days) * inventory['contract_count']
+            observed_days.update(days)
+            expected_rows = sum(int(metadata['manifest']['rows_per_day'][day]) for day in days)
+            assert read(output/name/'engine-summary.json')['rows'] == expected_rows
         with (output/name/'capital-positions.csv').open(encoding='utf8', newline='') as stream:
             assert all(float(row['mark_points']) > 0 for row in csv.DictReader(stream))
         signature = [metadata[key] for key in ('strategy_policy','capital_policy','backtest_policy','seed','binary_sha256')]
         assert common is None or common == signature
         common = signature
+    if 'trading_days' in plan:
+        assert len(observed_days) == plan['trading_days']
+    # 校验归档可无损恢复，而非仅确认压缩文件存在。
+    for archive in read(output/'capital-evidence-archive.json'):
+        digest = hashlib.sha256()
+        with gzip.open(output/archive['archive'],'rb') as stream:
+            while chunk := stream.read(1024*1024):
+                digest.update(chunk)
+        assert digest.hexdigest() == archive['sha256']
     for result in results:
         assert abs(result['net_realized_yuan'] + result['unrealized_yuan'] - result['net_equity_yuan']) < .001
     with sync_playwright() as playwright:
@@ -32,10 +58,10 @@ def main():
         errors = []
         page.on('pageerror',lambda error: errors.append(str(error)))
         page.goto((output/'report.html').as_uri())
-        assert page.locator('table').count() == 2
-        screenshot = Path(__file__).resolve().parents[1]/'build/volatile-report-desktop.png'
+        assert page.locator('table').count() == (1 if 'trading_days' in plan else 2)
+        screenshot = Path(__file__).resolve().parents[1]/'build'/f'{output.name}-desktop.png'
         page.screenshot(path=str(screenshot),full_page=True)
-        for name, symbol in [('april','IM2506'),('september','IM2509')]:
+        for name, symbol in cases:
             page.goto((output/name/'report.html').as_uri())
             assert symbol in page.locator('h1').inner_text()
             assert '不可执行' in page.locator('body').inner_text()
@@ -44,7 +70,7 @@ def main():
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors
         browser.close()
-    print('PASS two real reports: frozen parameters, contract identities, P&L identity and Edge desktop/mobile')
+    print(f'PASS {len(cases)} real reports: frozen parameters, contract identities, P&L identity and Edge desktop/mobile')
 
 
 if __name__ == '__main__':

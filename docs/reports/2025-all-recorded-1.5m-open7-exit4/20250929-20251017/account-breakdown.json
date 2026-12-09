@@ -1,0 +1,275 @@
+{
+  "snapshots": {
+    "首个完整组合": {
+      "frame": {
+        "frame": "2",
+        "day": "20250929",
+        "mono_ns": "120626800500000",
+        "calendar_seconds": "1759138226.8005",
+        "fill_count": "4",
+        "order_event_count": "3",
+        "collateral_cents": "145956687.218535959",
+        "equity_cents": "149328687.218535959",
+        "margin_cents": "44770700",
+        "frozen_cents": "0",
+        "available_cents": "101185987.218535959",
+        "interest_cents": "3.78146404109097333",
+        "fee_cents": "9309",
+        "stress_available_cents": "79739695.2185359589",
+        "stress_utilization": "0.50268521318726695",
+        "stale": "0",
+        "trigger": "0",
+        "latched": "0"
+      },
+      "legs": [
+        {
+          "symbol": "IM2512",
+          "quantity": 1,
+          "multiplier": 200,
+          "cost_price": 7192.8,
+          "cost_cents": 143856000.0,
+          "mark_points": 7191.0,
+          "margin_cents": 21573000.0,
+          "future": true
+        },
+        {
+          "symbol": "MO2512-C-7400",
+          "quantity": -2,
+          "multiplier": 100,
+          "cost_price": 279.1,
+          "cost_cents": 5582000.0,
+          "mark_points": 289.2,
+          "margin_cents": 23197700.0,
+          "future": false
+        },
+        {
+          "symbol": "MO2512-P-7400",
+          "quantity": 2,
+          "multiplier": 100,
+          "cost_price": 479.0,
+          "cost_cents": 9580000.0,
+          "mark_points": 457.8,
+          "margin_cents": 0.0,
+          "future": false
+        }
+      ],
+      "premium_received_cents": 5582000.0,
+      "premium_paid_cents": 9580000.0,
+      "future_realized_cents": 0.0,
+      "future_floating_cents": -36000.0,
+      "option_market_value_cents": 3372000.0,
+      "future_margin_cents": 21573000.0,
+      "option_margin_cents": 23197700.0
+    },
+    "保证金最高": {
+      "frame": {
+        "frame": "4370",
+        "day": "20251013",
+        "mono_ns": "466255700000000",
+        "calendar_seconds": "1760347855.7",
+        "fill_count": "4",
+        "order_event_count": "3",
+        "collateral_cents": "145752080.355022831",
+        "equity_cents": "133652080.355022831",
+        "margin_cents": "59758200",
+        "frozen_cents": "0",
+        "available_cents": "85993880.3550228311",
+        "interest_cents": "172610.644977168936",
+        "fee_cents": "9309",
+        "stress_available_cents": "57034220.3550228311",
+        "stress_utilization": "0.643830141789362883",
+        "stale": "1",
+        "trigger": "0",
+        "latched": "0"
+      },
+      "legs": [
+        {
+          "symbol": "IM2512",
+          "quantity": 1,
+          "multiplier": 200,
+          "cost_price": 7192.8,
+          "cost_cents": 143856000.0,
+          "mark_points": 7189.4,
+          "margin_cents": 21568200.0,
+          "future": true
+        },
+        {
+          "symbol": "MO2512-C-7400",
+          "quantity": -2,
+          "multiplier": 100,
+          "cost_price": 279.1,
+          "cost_cents": 5582000.0,
+          "mark_points": 1041.0,
+          "margin_cents": 38190000.0,
+          "future": false
+        },
+        {
+          "symbol": "MO2512-P-7400",
+          "quantity": 2,
+          "multiplier": 100,
+          "cost_price": 479.0,
+          "cost_cents": 9580000.0,
+          "mark_points": 436.0,
+          "margin_cents": 0.0,
+          "future": false
+        }
+      ],
+      "premium_received_cents": 5582000.0,
+      "premium_paid_cents": 9580000.0,
+      "future_realized_cents": 0.0,
+      "future_floating_cents": -68000.0,
+      "option_market_value_cents": -12100000.0,
+      "future_margin_cents": 21568200.0,
+      "option_margin_cents": 38190000.0
+    },
+    "可用资金最低": {
+      "frame": {
+        "frame": "4374",
+        "day": "20251013",
+        "mono_ns": "466256100000000",
+        "calendar_seconds": "1760347856.1",
+        "fill_count": "4",
+        "order_event_count": "3",
+        "collateral_cents": "145752080.297945205",
+        "equity_cents": "133652080.297945205",
+        "margin_cents": "59758200",
+        "frozen_cents": "0",
+        "available_cents": "85993880.2979452055",
+        "interest_cents": "172610.702054794511",
+        "fee_cents": "9309",
+        "stress_available_cents": "57034220.2979452055",
+        "stress_utilization": "0.643830142018850289",
+        "stale": "1",
+        "trigger": "0",
+        "latched": "0"
+      },
+      "legs": [
+        {
+          "symbol": "IM2512",
+          "quantity": 1,
+          "multiplier": 200,
+          "cost_price": 7192.8,
+          "cost_cents": 143856000.0,
+          "mark_points": 7189.4,
+          "margin_cents": 21568200.0,
+          "future": true
+        },
+        {
+          "symbol": "MO2512-C-7400",
+          "quantity": -2,
+          "multiplier": 100,
+          "cost_price": 279.1,
+          "cost_cents": 5582000.0,
+          "mark_points": 1041.0,
+          "margin_cents": 38190000.0,
+          "future": false
+        },
+        {
+          "symbol": "MO2512-P-7400",
+          "quantity": 2,
+          "multiplier": 100,
+          "cost_price": 479.0,
+          "cost_cents": 9580000.0,
+          "mark_points": 436.0,
+          "margin_cents": 0.0,
+          "future": false
+        }
+      ],
+      "premium_received_cents": 5582000.0,
+      "premium_paid_cents": 9580000.0,
+      "future_realized_cents": 0.0,
+      "future_floating_cents": -68000.0,
+      "option_market_value_cents": -12100000.0,
+      "future_margin_cents": 21568200.0,
+      "option_margin_cents": 38190000.0
+    },
+    "期末": {
+      "frame": {
+        "frame": "6027",
+        "day": "20251017",
+        "mono_ns": "831600000000000",
+        "calendar_seconds": "1760713200",
+        "fill_count": "4",
+        "order_event_count": "3",
+        "collateral_cents": "142319947.892123288",
+        "equity_cents": "149475947.892123288",
+        "margin_cents": "38027000",
+        "frozen_cents": "0",
+        "available_cents": "104292947.892123288",
+        "interest_cents": "224743.107876712322",
+        "fee_cents": "9309",
+        "stress_available_cents": "84433979.8921232877",
+        "stress_utilization": "0.460006651074370503",
+        "stale": "0",
+        "trigger": "0",
+        "latched": "0"
+      },
+      "legs": [
+        {
+          "symbol": "IM2512",
+          "quantity": 1,
+          "multiplier": 200,
+          "cost_price": 7192.8,
+          "cost_cents": 143856000.0,
+          "mark_points": 7020.4,
+          "margin_cents": 21061200.0,
+          "future": true
+        },
+        {
+          "symbol": "MO2512-C-7400",
+          "quantity": -2,
+          "multiplier": 100,
+          "cost_price": 279.1,
+          "cost_cents": 5582000.0,
+          "mark_points": 174.6,
+          "margin_cents": 16965800.0,
+          "future": false
+        },
+        {
+          "symbol": "MO2512-P-7400",
+          "quantity": 2,
+          "multiplier": 100,
+          "cost_price": 479.0,
+          "cost_cents": 9580000.0,
+          "mark_points": 532.4,
+          "margin_cents": 0.0,
+          "future": false
+        }
+      ],
+      "premium_received_cents": 5582000.0,
+      "premium_paid_cents": 9580000.0,
+      "future_realized_cents": 0.0,
+      "future_floating_cents": -3448000.0,
+      "option_market_value_cents": 7156000.0,
+      "future_margin_cents": 21061200.0,
+      "option_margin_cents": 16965800.0
+    }
+  },
+  "policy": {
+    "initial_cents": 150000000.0,
+    "borrowed_cents": 150000000.0,
+    "annual_rate": 0.03,
+    "funding_spread_bps": 0.0,
+    "day_basis": 365.0,
+    "future_margin_rate": 0.15,
+    "option_margin_rate": 0.15,
+    "option_floor": 0.5,
+    "open_utilization": 0.7,
+    "warning_utilization": 0.8,
+    "liquidation_utilization": 0.9,
+    "stress_utilization": 0.95,
+    "stress_move": 0.1,
+    "stress_time_value_multiplier": 1.5,
+    "stress_margin_multiplier": 1.3,
+    "future_fee_rate": 2.3e-05,
+    "future_close_today_rate": 0.00023,
+    "option_fee_cents": 1500.0,
+    "max_batch_units": 5.0,
+    "entry_mode": "batch"
+  },
+  "input_sha256": {
+    "capital.csv": "2f566e89c838bee3b79b770d1500573eb6195fdb184a3695ab7445cf5a564a03",
+    "capital-positions.csv": "5b717768ed602555a4223213c42c88b901b3e1f3fcb1098c890779912c39c7d8",
+    "fills.csv": "62598ea6732330f14fda60c25d0423d6c85041b09bcdad4e2e99d6548befed21"
+  }
+}

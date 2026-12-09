@@ -1,0 +1,3 @@
+day,time,session,candidate,kind,direction,issue,line_points,threshold_points,future_cost_units,call_cost_units,put_cost_units,reason,future_target,option_target
+20250929,09:30:26.800,1,5,6,sell_synthetic,missing,,0,0,0,0,,1,2
+20250929,09:30:26.800,1,5,0,sell_synthetic,valid,7.3,7,71928,5582,9580,,1,2

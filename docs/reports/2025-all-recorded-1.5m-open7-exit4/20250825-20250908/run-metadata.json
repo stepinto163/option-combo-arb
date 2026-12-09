@@ -1,0 +1,3763 @@
+{
+  "quote_depth": 5,
+  "strategy_policy": {
+    "quote_depth": 5,
+    "open_threshold_points": 7.0,
+    "repair_threshold_points": 3.0,
+    "exit_threshold_points": -4.0,
+    "exit_1030_points": -4.0,
+    "exit_1330_points": -4.0,
+    "exit_1430_points": -4.0
+  },
+  "strategy_config_sha256": "9ad111b44512396669cbbd41bb683d54774c708440337925a076d21f08df28a9",
+  "exit_mode": "spread-only",
+  "range_mode": true,
+  "capital_policy": {
+    "initial_cents": 150000000.0,
+    "borrowed_cents": 150000000.0,
+    "annual_rate": 0.03,
+    "funding_spread_bps": 0.0,
+    "day_basis": 365.0,
+    "future_margin_rate": 0.15,
+    "option_margin_rate": 0.15,
+    "option_floor": 0.5,
+    "open_utilization": 0.7,
+    "warning_utilization": 0.8,
+    "liquidation_utilization": 0.9,
+    "stress_utilization": 0.95,
+    "stress_move": 0.1,
+    "stress_time_value_multiplier": 1.5,
+    "stress_margin_multiplier": 1.3,
+    "future_fee_rate": 2.3e-05,
+    "future_close_today_rate": 0.00023,
+    "option_fee_cents": 1500.0,
+    "max_batch_units": 5.0,
+    "entry_mode": "batch"
+  },
+  "capital_config_sha256": "b297b9ac6b3ef5b6b936d1984c6ad001ce0cb2dfec15d03a7d6c75f4587b5fe7",
+  "start": "2025-08-25",
+  "end": "2025-09-08",
+  "latency_ms": 0.5,
+  "future_fee_cents": null,
+  "option_fee_cents": null,
+  "backtest_policy": {
+    "latency_ms": 0.5,
+    "loss_weight": 1.0
+  },
+  "backtest_config_sha256": "1bdbefeff92b16c428f264142a9c541e0400e73987143ea8923b48f57221cc43",
+  "mode": "offline_simulation",
+  "model": "probability-bridge",
+  "loss_weight": 1.0,
+  "shared_fraction": 0.5,
+  "seed": 20261201,
+  "max_bridge_gap_ms": 1000,
+  "command": [
+    "/mnt/d/workspace/personal/option-combo-arb/build/linux/option_arb_backtest",
+    "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8",
+    "20250825",
+    "20250908",
+    "/mnt/d/workspace/personal/option-combo-arb/docs/reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908",
+    "0.5",
+    "0",
+    "0",
+    "probability-bridge",
+    "1.0",
+    "20261201",
+    "0.5",
+    "1000",
+    "/mnt/d/workspace/personal/option-combo-arb/docs/reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908/capital-config.cfg",
+    "spread-only",
+    "/mnt/d/workspace/personal/option-combo-arb/docs/reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908/strategy-config.cfg",
+    "100",
+    "/mnt/d/workspace/personal/option-combo-arb/docs/reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908/universe-config.cfg"
+  ],
+  "binary_sha256": "5f4911d5e03398a6d2dbe1bdf67fe8ef82a1086c75e10a728712fe0cf7fd694e",
+  "manifest": {
+    "status": "complete",
+    "source": "cmds.CFFEX_AL_SSL2_EXG",
+    "segment": "IM2509-Sep",
+    "future": "IM2509",
+    "option_month": "MO2509",
+    "root": "D:\\IM2509 25.8.25-25.9.8",
+    "date_start": "2025-08-25",
+    "date_end": "2025-09-08",
+    "weeks": 3,
+    "trading_days": 11,
+    "strikes": [
+      6200,
+      8100
+    ],
+    "contracts": 41,
+    "files": 451,
+    "files_expected": 451,
+    "files_with_data": 451,
+    "files_empty": 0,
+    "files_failed": 0,
+    "rows": 10549482,
+    "bytes": 1594324058,
+    "rows_per_day_avg": 959044.0,
+    "rows_per_day": {
+      "20250825": 981334,
+      "20250826": 907033,
+      "20250827": 962354,
+      "20250828": 1001045,
+      "20250829": 981318,
+      "20250901": 935329,
+      "20250902": 987573,
+      "20250903": 995916,
+      "20250904": 997160,
+      "20250905": 917998,
+      "20250908": 882422
+    },
+    "notes": [
+      "volume/turnover 为累计 AccVolume/AccAmount",
+      "position 是 CK 原始 Position，不是 Wind 官方持仓量",
+      "session 09:30-11:30 / 13:00-15:00，15:00:00 含",
+      "部分深虚/深实行权价可能只有表头",
+      "三季度主合约；9/16 才换月，区间内无换月"
+    ],
+    "generated_at": "2026-12-09T14:16:09"
+  },
+  "inputs": [
+    {
+      "day": "20250825",
+      "instrument": "1",
+      "symbol": "IM2509",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/IM2509.csv",
+      "bytes": 4665277,
+      "sha256": "c8419a8a3de6b4797cf087aaf0869a9cfdca686f9ed1e407be59b28381ac3262"
+    },
+    {
+      "day": "20250825",
+      "instrument": "2",
+      "symbol": "MO2509-C-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-6200.csv",
+      "bytes": 3450429,
+      "sha256": "7497d38d1e3ce9115a1499149204fd241c4d72ef3a5207e1e17b8232227c4c17"
+    },
+    {
+      "day": "20250825",
+      "instrument": "4",
+      "symbol": "MO2509-C-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-6300.csv",
+      "bytes": 3509296,
+      "sha256": "0b3b53e089afdca36fe1afcb2286eaad95ed84c7429c3966a8c917ced1d3b8ab"
+    },
+    {
+      "day": "20250825",
+      "instrument": "6",
+      "symbol": "MO2509-C-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-6400.csv",
+      "bytes": 3408403,
+      "sha256": "6e474a253b7a54f33f15341254e48c27dff62d47742aabaf9091e03ea0839385"
+    },
+    {
+      "day": "20250825",
+      "instrument": "8",
+      "symbol": "MO2509-C-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-6500.csv",
+      "bytes": 3408033,
+      "sha256": "db6037bb780f9cf12d29ca0c1b227e26146cf30d030c1a4bbb9c7bf2147396ca"
+    },
+    {
+      "day": "20250825",
+      "instrument": "10",
+      "symbol": "MO2509-C-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-6600.csv",
+      "bytes": 3293300,
+      "sha256": "960cc3711ba9c65e67e06c07b15d75c5b45566d8b4a0f19ead825336f5468e3f"
+    },
+    {
+      "day": "20250825",
+      "instrument": "12",
+      "symbol": "MO2509-C-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-6700.csv",
+      "bytes": 3610389,
+      "sha256": "6781f0faf7f984c2fcd8dddb86f794e98c69cb9e434bc0fbc3ea8c7717718ee0"
+    },
+    {
+      "day": "20250825",
+      "instrument": "14",
+      "symbol": "MO2509-C-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-6800.csv",
+      "bytes": 3875365,
+      "sha256": "a06ad99ee28b47beafc57c4600266dbbad00db031dc482d1e4d0fe54dbec6857"
+    },
+    {
+      "day": "20250825",
+      "instrument": "16",
+      "symbol": "MO2509-C-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-6900.csv",
+      "bytes": 3897440,
+      "sha256": "ce3ffb740a3f1276bf464db6fdccc51ea73ba1f7babb1700ba500875c51526f7"
+    },
+    {
+      "day": "20250825",
+      "instrument": "18",
+      "symbol": "MO2509-C-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-7000.csv",
+      "bytes": 3929171,
+      "sha256": "70ab94379aabbc7daa390cf28fba3dcd0f5474f7b90b03512fbd9e59f2c71925"
+    },
+    {
+      "day": "20250825",
+      "instrument": "20",
+      "symbol": "MO2509-C-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-7100.csv",
+      "bytes": 3921193,
+      "sha256": "0e260a83c7e53fa32f8d6f29a7df8ae53329b9ac4cd9a2937316ba6845852b5c"
+    },
+    {
+      "day": "20250825",
+      "instrument": "22",
+      "symbol": "MO2509-C-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-7200.csv",
+      "bytes": 4156611,
+      "sha256": "70691bd5c5df027031d483390a2728395e3bfd59a61b12bd4d9c271f4b757288"
+    },
+    {
+      "day": "20250825",
+      "instrument": "24",
+      "symbol": "MO2509-C-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-7300.csv",
+      "bytes": 4266877,
+      "sha256": "876a922a360263385996d8c80db897b53780dc7e276dc02aa294a207e385d4b2"
+    },
+    {
+      "day": "20250825",
+      "instrument": "26",
+      "symbol": "MO2509-C-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-7400.csv",
+      "bytes": 4311646,
+      "sha256": "de3554f5b7ac5c95f7f5da119d196576e299fa7f1b8b347592ef5a5dd93517c6"
+    },
+    {
+      "day": "20250825",
+      "instrument": "28",
+      "symbol": "MO2509-C-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-7500.csv",
+      "bytes": 4318719,
+      "sha256": "7b3fe5a61aa4976a97840092377df510a234ee7e110b6667f26427381e40b77e"
+    },
+    {
+      "day": "20250825",
+      "instrument": "30",
+      "symbol": "MO2509-C-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-7600.csv",
+      "bytes": 4355438,
+      "sha256": "80348a16378ff3d6ac0947577f5c5eed4042ea46870e0653467c795e87d2da66"
+    },
+    {
+      "day": "20250825",
+      "instrument": "32",
+      "symbol": "MO2509-C-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-7700.csv",
+      "bytes": 4296965,
+      "sha256": "43837be94b75a28c9c9f41fe49f41e3228129f5ead84c86d6639c53751f2b061"
+    },
+    {
+      "day": "20250825",
+      "instrument": "34",
+      "symbol": "MO2509-C-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-7800.csv",
+      "bytes": 4153395,
+      "sha256": "637f55033c2cba7b65f79ee9fbe46cdb76d3316c1192ab8a939deee9cde29393"
+    },
+    {
+      "day": "20250825",
+      "instrument": "36",
+      "symbol": "MO2509-C-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-7900.csv",
+      "bytes": 3981121,
+      "sha256": "57d5742b36fc49696dd8e6f5a41df246f7ed394f605e169bc8fd92c3c0cc8a24"
+    },
+    {
+      "day": "20250825",
+      "instrument": "38",
+      "symbol": "MO2509-C-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-8000.csv",
+      "bytes": 3942874,
+      "sha256": "386fb76292fe03760f35790f0d9000e8e635f48a2e90b631d6d3caa025489cd1"
+    },
+    {
+      "day": "20250825",
+      "instrument": "40",
+      "symbol": "MO2509-C-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-C-8100.csv",
+      "bytes": 3906242,
+      "sha256": "0a7ce7eef3aaac7ba35a8a2dd7130db7182f69161efd13603f027e3621f3dff9"
+    },
+    {
+      "day": "20250825",
+      "instrument": "3",
+      "symbol": "MO2509-P-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-6200.csv",
+      "bytes": 1261774,
+      "sha256": "a3cc5fd1c1bb69a97923ca9dfd48f5195adcb2dfeb3dfc4e4fbf739666f549c8"
+    },
+    {
+      "day": "20250825",
+      "instrument": "5",
+      "symbol": "MO2509-P-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-6300.csv",
+      "bytes": 1545540,
+      "sha256": "f8f9f03ac70f710e19e8cc210333d1e0b4ace86edae285c03097ea73c396df17"
+    },
+    {
+      "day": "20250825",
+      "instrument": "7",
+      "symbol": "MO2509-P-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-6400.csv",
+      "bytes": 2148108,
+      "sha256": "e1f122de5cfabfaf1258d37273b06b876af10de2520be97c9e95f4ff09149559"
+    },
+    {
+      "day": "20250825",
+      "instrument": "9",
+      "symbol": "MO2509-P-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-6500.csv",
+      "bytes": 2543144,
+      "sha256": "0b77c0edb541472c5f6d78bd5cb494b10cc47e76497440dc2ad48b2a55329d22"
+    },
+    {
+      "day": "20250825",
+      "instrument": "11",
+      "symbol": "MO2509-P-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-6600.csv",
+      "bytes": 3357158,
+      "sha256": "f551ed05518d0e5e19e80d8181493cf367fc3d0594b84ab78c2078c71ae4bff5"
+    },
+    {
+      "day": "20250825",
+      "instrument": "13",
+      "symbol": "MO2509-P-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-6700.csv",
+      "bytes": 3394517,
+      "sha256": "41e93fee787b1f5afcb6e6a5381e31be6cf39b33518e4b3ae83bd628b321d050"
+    },
+    {
+      "day": "20250825",
+      "instrument": "15",
+      "symbol": "MO2509-P-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-6800.csv",
+      "bytes": 3679712,
+      "sha256": "fec5c3823adbd09da6385833e63945ea02b75c40f9ef2aaf6ebb5de071bb7e59"
+    },
+    {
+      "day": "20250825",
+      "instrument": "17",
+      "symbol": "MO2509-P-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-6900.csv",
+      "bytes": 3786556,
+      "sha256": "2f81bb7f336f93e19467fadc1d59e92d3730d6461af65e7a57d97ab9b1dcd177"
+    },
+    {
+      "day": "20250825",
+      "instrument": "19",
+      "symbol": "MO2509-P-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-7000.csv",
+      "bytes": 3860560,
+      "sha256": "fbf43f5c76832564f79fc56c7afc4c5c7aab9ab7c36c67c7ecbafcd7fe612b09"
+    },
+    {
+      "day": "20250825",
+      "instrument": "21",
+      "symbol": "MO2509-P-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-7100.csv",
+      "bytes": 3963545,
+      "sha256": "176f9c177aa571401863b5df633f9d84ff37553a25162117b2b5edf7a63e6467"
+    },
+    {
+      "day": "20250825",
+      "instrument": "23",
+      "symbol": "MO2509-P-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-7200.csv",
+      "bytes": 4312419,
+      "sha256": "383c8b5ab580825aa88d61ce9299d479146a226254361c7f6e60a3b2c905b085"
+    },
+    {
+      "day": "20250825",
+      "instrument": "25",
+      "symbol": "MO2509-P-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-7300.csv",
+      "bytes": 4253594,
+      "sha256": "3179ba88628cec467eeca7382189236f60d39a57a431b89e0580f076fba65730"
+    },
+    {
+      "day": "20250825",
+      "instrument": "27",
+      "symbol": "MO2509-P-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-7400.csv",
+      "bytes": 4287214,
+      "sha256": "ed3dbf32e5dee2527dff669994a775b7b4c2774c65199309e2d2874fd73501be"
+    },
+    {
+      "day": "20250825",
+      "instrument": "29",
+      "symbol": "MO2509-P-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-7500.csv",
+      "bytes": 4265178,
+      "sha256": "173dfc4665fbfb77423d67d35fb7b3c5b7318bbce2233bb45b82eb5d2ce0324f"
+    },
+    {
+      "day": "20250825",
+      "instrument": "31",
+      "symbol": "MO2509-P-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-7600.csv",
+      "bytes": 3949206,
+      "sha256": "bec962a2740962b03c3a88e786e925cf9cb911dac36f42bac9f05b6140c7d34a"
+    },
+    {
+      "day": "20250825",
+      "instrument": "33",
+      "symbol": "MO2509-P-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-7700.csv",
+      "bytes": 3724775,
+      "sha256": "e9d2d1706e5a0b48da286de2ee910f5df512d5041bdf93270fd81a85549da657"
+    },
+    {
+      "day": "20250825",
+      "instrument": "35",
+      "symbol": "MO2509-P-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-7800.csv",
+      "bytes": 3470638,
+      "sha256": "d0a0982a7d9666735012eebcd29b84be4dc06c9596fe0f4dbf2543ec264f84de"
+    },
+    {
+      "day": "20250825",
+      "instrument": "37",
+      "symbol": "MO2509-P-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-7900.csv",
+      "bytes": 3157806,
+      "sha256": "1ab730a3941c257f61b2e82ed1bee01c80c678f3519081c6519249c82fbe8be7"
+    },
+    {
+      "day": "20250825",
+      "instrument": "39",
+      "symbol": "MO2509-P-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-8000.csv",
+      "bytes": 3090497,
+      "sha256": "3fd19d1a558f1b7bde00b892cd7c8775269bc10914d08a21be6f22a62b83f944"
+    },
+    {
+      "day": "20250825",
+      "instrument": "41",
+      "symbol": "MO2509-P-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250825/MO2509-P-8100.csv",
+      "bytes": 2764145,
+      "sha256": "b65f36b7ad96051d6003f11d0a45626de72994632479fc6fead4100d494be53d"
+    },
+    {
+      "day": "20250826",
+      "instrument": "1",
+      "symbol": "IM2509",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/IM2509.csv",
+      "bytes": 4651502,
+      "sha256": "60b6cdb0a360a8610316c0ce100f0623ae91bb2e2c38e5095043e2005c6ca5a1"
+    },
+    {
+      "day": "20250826",
+      "instrument": "2",
+      "symbol": "MO2509-C-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-6200.csv",
+      "bytes": 2684350,
+      "sha256": "80d022d3ca914b23b827d1cfccaa28e8e0bc905978f45ac93d4afafc1d4a94f9"
+    },
+    {
+      "day": "20250826",
+      "instrument": "4",
+      "symbol": "MO2509-C-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-6300.csv",
+      "bytes": 3083224,
+      "sha256": "fcf0bba99fce6cf4d605cbb81998c02ed613648881d93285bd9f0a5186eb4266"
+    },
+    {
+      "day": "20250826",
+      "instrument": "6",
+      "symbol": "MO2509-C-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-6400.csv",
+      "bytes": 3280255,
+      "sha256": "48156d5b62df4d8d123876d6de85b518d51c056238b5d0aa1981ad7cd3c5d107"
+    },
+    {
+      "day": "20250826",
+      "instrument": "8",
+      "symbol": "MO2509-C-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-6500.csv",
+      "bytes": 3180474,
+      "sha256": "7421d9bae2b75028df3201f534611a45e045e402d451a08fd9510a20a8be341f"
+    },
+    {
+      "day": "20250826",
+      "instrument": "10",
+      "symbol": "MO2509-C-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-6600.csv",
+      "bytes": 2825651,
+      "sha256": "ed5c734af503108b9e7cb347bcf305c5da490140c0c27c4a43c156e307d59629"
+    },
+    {
+      "day": "20250826",
+      "instrument": "12",
+      "symbol": "MO2509-C-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-6700.csv",
+      "bytes": 2931725,
+      "sha256": "0f6c55fd54736d436cc0525a70ac2fc31175dcd535fd3677e7527a948268ebb3"
+    },
+    {
+      "day": "20250826",
+      "instrument": "14",
+      "symbol": "MO2509-C-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-6800.csv",
+      "bytes": 3257510,
+      "sha256": "c9be65e7c59e904a2bcd4fa5d7ceafb2f8c63b9686a76722c48bb720b09de2bd"
+    },
+    {
+      "day": "20250826",
+      "instrument": "16",
+      "symbol": "MO2509-C-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-6900.csv",
+      "bytes": 3475782,
+      "sha256": "8edefb58e86e88eb5033d3c7081fc7f76743a5063c23ee6c4a3a245cffb7f8b1"
+    },
+    {
+      "day": "20250826",
+      "instrument": "18",
+      "symbol": "MO2509-C-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-7000.csv",
+      "bytes": 3730865,
+      "sha256": "59640af1f5186cc5b170ee7ad4937bd2bd5c0806e762d6719e80f4f408b626a0"
+    },
+    {
+      "day": "20250826",
+      "instrument": "20",
+      "symbol": "MO2509-C-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-7100.csv",
+      "bytes": 3713773,
+      "sha256": "e224e806da201f4a46be8923255f6ebdd077adbe0d0197149a7e72f87e7a76a3"
+    },
+    {
+      "day": "20250826",
+      "instrument": "22",
+      "symbol": "MO2509-C-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-7200.csv",
+      "bytes": 4078982,
+      "sha256": "81a5a443bbdae7c4e2191654bf3d55a863746125515e94027b0c169a13c8a368"
+    },
+    {
+      "day": "20250826",
+      "instrument": "24",
+      "symbol": "MO2509-C-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-7300.csv",
+      "bytes": 4211796,
+      "sha256": "9c7d5de2daacca0d6bc6f9d9ca2180ec54e3a3de35f4e3f095e6789f42e77fa3"
+    },
+    {
+      "day": "20250826",
+      "instrument": "26",
+      "symbol": "MO2509-C-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-7400.csv",
+      "bytes": 4259540,
+      "sha256": "b2896c4a88b3d92894c1b554dc02ddf345932cb9192a9accf7c3f88c3005d89c"
+    },
+    {
+      "day": "20250826",
+      "instrument": "28",
+      "symbol": "MO2509-C-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-7500.csv",
+      "bytes": 4255475,
+      "sha256": "c02a65a8e86641c3d56f356ed21501aae9ebc61945c32a50c429524e45ce1e4a"
+    },
+    {
+      "day": "20250826",
+      "instrument": "30",
+      "symbol": "MO2509-C-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-7600.csv",
+      "bytes": 4232999,
+      "sha256": "f9a49cbceb26025b1cdc00318f3a554d47fcefbe71be63e565f87f67554b4db7"
+    },
+    {
+      "day": "20250826",
+      "instrument": "32",
+      "symbol": "MO2509-C-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-7700.csv",
+      "bytes": 4269161,
+      "sha256": "dc9d921d9ab8ae5a83806c6a2aa940cfb956d985598fc67539fb5750d1b0309e"
+    },
+    {
+      "day": "20250826",
+      "instrument": "34",
+      "symbol": "MO2509-C-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-7800.csv",
+      "bytes": 4029492,
+      "sha256": "9d2cd243abe5b89941bf89edf0f21acf869e09fbe43b7648e69747e000315ce1"
+    },
+    {
+      "day": "20250826",
+      "instrument": "36",
+      "symbol": "MO2509-C-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-7900.csv",
+      "bytes": 3848676,
+      "sha256": "7f3a90b54f6d8c50023c8ec68188dbc495af8fb8e8cd5597f4cddc8b4aa43395"
+    },
+    {
+      "day": "20250826",
+      "instrument": "38",
+      "symbol": "MO2509-C-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-8000.csv",
+      "bytes": 3775019,
+      "sha256": "31cce14afa6bda35a6ba4f2631f67f0eba9f711670728d9cb06db0d50e44f28c"
+    },
+    {
+      "day": "20250826",
+      "instrument": "40",
+      "symbol": "MO2509-C-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-C-8100.csv",
+      "bytes": 3703564,
+      "sha256": "b8b0ac77e883ea0d3b864c12539632563c57e823458adc75e0ee61ff88161f96"
+    },
+    {
+      "day": "20250826",
+      "instrument": "3",
+      "symbol": "MO2509-P-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-6200.csv",
+      "bytes": 800053,
+      "sha256": "69f0242218aa1c3960e65a0d3767a82c9fddaeba420f1f1d2330c85f01ed39dd"
+    },
+    {
+      "day": "20250826",
+      "instrument": "5",
+      "symbol": "MO2509-P-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-6300.csv",
+      "bytes": 922262,
+      "sha256": "0d892c184a7b326604af2468fac88a83aaf86877cfa5fd198b009c49696a8ab5"
+    },
+    {
+      "day": "20250826",
+      "instrument": "7",
+      "symbol": "MO2509-P-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-6400.csv",
+      "bytes": 1457146,
+      "sha256": "621dcd13e2208b5011ec03a44aae9940850638842fc293625eee7921fe3845c5"
+    },
+    {
+      "day": "20250826",
+      "instrument": "9",
+      "symbol": "MO2509-P-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-6500.csv",
+      "bytes": 1987785,
+      "sha256": "9b8f2ababdc43de1e6b80bf4033d3fde6857fef79cd6c82373c9c6f2fbf1188d"
+    },
+    {
+      "day": "20250826",
+      "instrument": "11",
+      "symbol": "MO2509-P-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-6600.csv",
+      "bytes": 2807360,
+      "sha256": "f9d4e30542270c042b795fd12668ed983ab768671d1741e2762d344b209ccf42"
+    },
+    {
+      "day": "20250826",
+      "instrument": "13",
+      "symbol": "MO2509-P-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-6700.csv",
+      "bytes": 3104729,
+      "sha256": "1e26a15028a3c0489d96c4f7c70c722236b48f023e98a0e4ceb9b88567a44707"
+    },
+    {
+      "day": "20250826",
+      "instrument": "15",
+      "symbol": "MO2509-P-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-6800.csv",
+      "bytes": 3254399,
+      "sha256": "3cd941e7df54ad4a53203c127e81b5da3861afca0d7334308f271c4df2555130"
+    },
+    {
+      "day": "20250826",
+      "instrument": "17",
+      "symbol": "MO2509-P-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-6900.csv",
+      "bytes": 3585130,
+      "sha256": "6f128c652bd499f4be4964d2e062318c0ac206a7312b1ef103d5d1d9f5929e28"
+    },
+    {
+      "day": "20250826",
+      "instrument": "19",
+      "symbol": "MO2509-P-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-7000.csv",
+      "bytes": 3723714,
+      "sha256": "bcb1f0b89b0a24d7b262361e8ba00f2aa2be7f5d711af7720b5fa38aded4638a"
+    },
+    {
+      "day": "20250826",
+      "instrument": "21",
+      "symbol": "MO2509-P-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-7100.csv",
+      "bytes": 3831911,
+      "sha256": "2658195f33124f0179dc057034e3299578712d6de8bf23ea98d407f72f71024f"
+    },
+    {
+      "day": "20250826",
+      "instrument": "23",
+      "symbol": "MO2509-P-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-7200.csv",
+      "bytes": 4158647,
+      "sha256": "da6e2731aa9d55d257eebb1e6f09808e0f8824827ecf44d93125cc383ed073f0"
+    },
+    {
+      "day": "20250826",
+      "instrument": "25",
+      "symbol": "MO2509-P-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-7300.csv",
+      "bytes": 4134924,
+      "sha256": "d4cfda4f2d4473e88b48550c89389f2080035476b13aef6df8e3b75290ab6cb1"
+    },
+    {
+      "day": "20250826",
+      "instrument": "27",
+      "symbol": "MO2509-P-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-7400.csv",
+      "bytes": 4168673,
+      "sha256": "c94466fd4b8d981177bb684a09783c9c256a47e86fcf169343c9a4c70ba02f47"
+    },
+    {
+      "day": "20250826",
+      "instrument": "29",
+      "symbol": "MO2509-P-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-7500.csv",
+      "bytes": 4114996,
+      "sha256": "ad3add8af2a026bfd1b3641b7de88d0002ad93f35c987bc2306ba32849f29115"
+    },
+    {
+      "day": "20250826",
+      "instrument": "31",
+      "symbol": "MO2509-P-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-7600.csv",
+      "bytes": 3837436,
+      "sha256": "89266b8bfd779f0b2116cd263bd3cd28094cb465475d2bf538db98df660ccde5"
+    },
+    {
+      "day": "20250826",
+      "instrument": "33",
+      "symbol": "MO2509-P-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-7700.csv",
+      "bytes": 3461653,
+      "sha256": "e31ac00c6c571efc9dd1d27a8225d648c5366a4c6e6c8d021c70d3d2b08ab546"
+    },
+    {
+      "day": "20250826",
+      "instrument": "35",
+      "symbol": "MO2509-P-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-7800.csv",
+      "bytes": 3313083,
+      "sha256": "4053da0fca5563ac52f556af039f6ef64007bfe05c56c42c29804b1eb3d0d65a"
+    },
+    {
+      "day": "20250826",
+      "instrument": "37",
+      "symbol": "MO2509-P-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-7900.csv",
+      "bytes": 2791099,
+      "sha256": "c2b505acb2994e0615a3bd9dea6e67d538f8fb2605d9e59809903511a7e2f92c"
+    },
+    {
+      "day": "20250826",
+      "instrument": "39",
+      "symbol": "MO2509-P-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-8000.csv",
+      "bytes": 2656906,
+      "sha256": "a6d9c207c1325a16799fa209b321e5b9b580a67a827f335f8c075c2ad8be2e70"
+    },
+    {
+      "day": "20250826",
+      "instrument": "41",
+      "symbol": "MO2509-P-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250826/MO2509-P-8100.csv",
+      "bytes": 2528249,
+      "sha256": "12089f74635c69263ea0488b412091eabd3aabc00b62f4209b667fe843cfefbc"
+    },
+    {
+      "day": "20250827",
+      "instrument": "1",
+      "symbol": "IM2509",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/IM2509.csv",
+      "bytes": 4663286,
+      "sha256": "8302cefde92cef7ba257a53ef2994a9834b8079248225929f5ef51074c4b5378"
+    },
+    {
+      "day": "20250827",
+      "instrument": "2",
+      "symbol": "MO2509-C-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-6200.csv",
+      "bytes": 3256007,
+      "sha256": "f7f1cc3da9fcf03dd87c6219d324725a897e2d8d931211acafc9b045ce191508"
+    },
+    {
+      "day": "20250827",
+      "instrument": "4",
+      "symbol": "MO2509-C-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-6300.csv",
+      "bytes": 3183540,
+      "sha256": "a60e6170587a7525deef4a74afe25937e7efed1688cabceeeb3e9f83f426cc00"
+    },
+    {
+      "day": "20250827",
+      "instrument": "6",
+      "symbol": "MO2509-C-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-6400.csv",
+      "bytes": 3030300,
+      "sha256": "ac43e50682066d7a7c6a9ff6e212cc67d034405b1a33a46bc77fda4845cb796e"
+    },
+    {
+      "day": "20250827",
+      "instrument": "8",
+      "symbol": "MO2509-C-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-6500.csv",
+      "bytes": 3438394,
+      "sha256": "1a170ec7ffeb1cd14a949a5eadfebc459280fd6c6c7bdc9a5d85a628c3092b9c"
+    },
+    {
+      "day": "20250827",
+      "instrument": "10",
+      "symbol": "MO2509-C-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-6600.csv",
+      "bytes": 3275912,
+      "sha256": "366c16f9e6a14081487d7c4c37d0da58896241c116ece9b9985588b8128a6f29"
+    },
+    {
+      "day": "20250827",
+      "instrument": "12",
+      "symbol": "MO2509-C-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-6700.csv",
+      "bytes": 3306983,
+      "sha256": "03b0f09d2ee56859c5a6f863d0ffbe76211bb4a275ffc17ae0e2c3a47baac9e9"
+    },
+    {
+      "day": "20250827",
+      "instrument": "14",
+      "symbol": "MO2509-C-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-6800.csv",
+      "bytes": 3434475,
+      "sha256": "fed6e9fadb61ab54dc486a5e01ad5ac324709001e7f574a482fcb6f5a54273d3"
+    },
+    {
+      "day": "20250827",
+      "instrument": "16",
+      "symbol": "MO2509-C-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-6900.csv",
+      "bytes": 3774403,
+      "sha256": "de0e0e150e699e67ddeaf93c4bed3bb33d89c082a3e536b8c216a24778b7989e"
+    },
+    {
+      "day": "20250827",
+      "instrument": "18",
+      "symbol": "MO2509-C-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-7000.csv",
+      "bytes": 3961913,
+      "sha256": "ae1ec37902f911ac30c83932a4538fae59e9b28a08e0fbe031aad0443bf9f6d4"
+    },
+    {
+      "day": "20250827",
+      "instrument": "20",
+      "symbol": "MO2509-C-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-7100.csv",
+      "bytes": 3890556,
+      "sha256": "593da1c2f3499fbffbecce9eeb0627aafd2323264fe9595400ca81f092ae7547"
+    },
+    {
+      "day": "20250827",
+      "instrument": "22",
+      "symbol": "MO2509-C-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-7200.csv",
+      "bytes": 4110009,
+      "sha256": "9be43cea096f765a961793e7ad45b069b6fd5bf69989856021087dbb3f8a954a"
+    },
+    {
+      "day": "20250827",
+      "instrument": "24",
+      "symbol": "MO2509-C-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-7300.csv",
+      "bytes": 4164721,
+      "sha256": "1e37564334dbdb97b7831cfd293608fb3cdc7c0fbc8ed9f1511785e33b1453db"
+    },
+    {
+      "day": "20250827",
+      "instrument": "26",
+      "symbol": "MO2509-C-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-7400.csv",
+      "bytes": 4297523,
+      "sha256": "6c93340f0065c1ce9fcb1bdc5c85955108d5df655cf9c8d13794d79343726429"
+    },
+    {
+      "day": "20250827",
+      "instrument": "28",
+      "symbol": "MO2509-C-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-7500.csv",
+      "bytes": 4317566,
+      "sha256": "392f21a813df22ed55afead1b3a79247971da95b4cd7a7a8f0db66f8e51a6236"
+    },
+    {
+      "day": "20250827",
+      "instrument": "30",
+      "symbol": "MO2509-C-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-7600.csv",
+      "bytes": 4228340,
+      "sha256": "91b87c95063ba09a4b4de598e3140dab9e4080deb1b99014b306f0113ad01973"
+    },
+    {
+      "day": "20250827",
+      "instrument": "32",
+      "symbol": "MO2509-C-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-7700.csv",
+      "bytes": 4249976,
+      "sha256": "9fd3dd273f7513f67f5532f91203a1b1d9eb305fd466250b9b90d2ece85dee75"
+    },
+    {
+      "day": "20250827",
+      "instrument": "34",
+      "symbol": "MO2509-C-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-7800.csv",
+      "bytes": 4010322,
+      "sha256": "42429041e925d30a002fdaf57185b0a11de36619261878dc21962f9c19093c56"
+    },
+    {
+      "day": "20250827",
+      "instrument": "36",
+      "symbol": "MO2509-C-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-7900.csv",
+      "bytes": 3923930,
+      "sha256": "9403dbb58c69e20dbe46c402c6defcc17c98bfc79e691fbf507676ad4a411f15"
+    },
+    {
+      "day": "20250827",
+      "instrument": "38",
+      "symbol": "MO2509-C-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-8000.csv",
+      "bytes": 3866308,
+      "sha256": "ec3602d7e68ad7bcf4ffe2b9ea886c351fb9b49b04fd11fa92df90dbf1ad3749"
+    },
+    {
+      "day": "20250827",
+      "instrument": "40",
+      "symbol": "MO2509-C-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-C-8100.csv",
+      "bytes": 3801346,
+      "sha256": "69fd0c3a25ca2cab1f2096995f00b3a3bbf67e5e2c1eb661e83eb8a8715aac7e"
+    },
+    {
+      "day": "20250827",
+      "instrument": "3",
+      "symbol": "MO2509-P-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-6200.csv",
+      "bytes": 994086,
+      "sha256": "85b2ccff7702923f8c7509f2971a289c40d394c7f099c38b7887f61ade7ac9e4"
+    },
+    {
+      "day": "20250827",
+      "instrument": "5",
+      "symbol": "MO2509-P-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-6300.csv",
+      "bytes": 1388659,
+      "sha256": "52a1a33bb4736b9edded65cfe19e44f14070dea37cb7d720d43503235a86112b"
+    },
+    {
+      "day": "20250827",
+      "instrument": "7",
+      "symbol": "MO2509-P-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-6400.csv",
+      "bytes": 1834972,
+      "sha256": "18f29fe4105f4b864202bf6f7b38a96b6765cdb7c19d9bebc52c24010f2963e3"
+    },
+    {
+      "day": "20250827",
+      "instrument": "9",
+      "symbol": "MO2509-P-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-6500.csv",
+      "bytes": 2021124,
+      "sha256": "eaf8330a3e7896791cdecf1c1b25afe451ae27149b7eea6ecb5613dbf5a2c942"
+    },
+    {
+      "day": "20250827",
+      "instrument": "11",
+      "symbol": "MO2509-P-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-6600.csv",
+      "bytes": 2881331,
+      "sha256": "7d273c3f72ac3cd33f82d5bc5f64571f928a3ec9c109b6e0fa5ef54c2553614d"
+    },
+    {
+      "day": "20250827",
+      "instrument": "13",
+      "symbol": "MO2509-P-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-6700.csv",
+      "bytes": 3346329,
+      "sha256": "0d78ac473876e2da1e0a94f83fd300aa4204f8605e198568e80bd7792bfbe00b"
+    },
+    {
+      "day": "20250827",
+      "instrument": "15",
+      "symbol": "MO2509-P-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-6800.csv",
+      "bytes": 3483980,
+      "sha256": "48e5cd63e3465c1c790108f277957b5b09271f9b5add148550e5222c2c803c4c"
+    },
+    {
+      "day": "20250827",
+      "instrument": "17",
+      "symbol": "MO2509-P-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-6900.csv",
+      "bytes": 3764079,
+      "sha256": "6879561af1c96a85c7d90b89ccb74007ffc63acfe712c7496e4e3593f548211a"
+    },
+    {
+      "day": "20250827",
+      "instrument": "19",
+      "symbol": "MO2509-P-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-7000.csv",
+      "bytes": 3891229,
+      "sha256": "781740dfaccc11cebe06e57c5db2a9066a873fabf5207cc9dbbd242a6a445d4b"
+    },
+    {
+      "day": "20250827",
+      "instrument": "21",
+      "symbol": "MO2509-P-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-7100.csv",
+      "bytes": 3965345,
+      "sha256": "fc91f4e4c6fbb86c9694a59ed38a2ca7adde2aa79b4b884deec669f45c996673"
+    },
+    {
+      "day": "20250827",
+      "instrument": "23",
+      "symbol": "MO2509-P-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-7200.csv",
+      "bytes": 4118612,
+      "sha256": "49c88a8acc10b3d8481276844c7db3a1f0616ae6cccd9ca1a4d9a5bc67f69cf3"
+    },
+    {
+      "day": "20250827",
+      "instrument": "25",
+      "symbol": "MO2509-P-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-7300.csv",
+      "bytes": 4314752,
+      "sha256": "5a8e90b5ec20da26b85dd84ce54ebe1c4976008b34e9eddeff273fc4704ec299"
+    },
+    {
+      "day": "20250827",
+      "instrument": "27",
+      "symbol": "MO2509-P-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-7400.csv",
+      "bytes": 4235072,
+      "sha256": "e8bb5031e2bb74216b53356746c51d7441291d823caa48abc605972f019a1857"
+    },
+    {
+      "day": "20250827",
+      "instrument": "29",
+      "symbol": "MO2509-P-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-7500.csv",
+      "bytes": 4244754,
+      "sha256": "f624782c6a39d20d588153a04cff6ac265f9f902d43d2e383a5521ac884cb8cb"
+    },
+    {
+      "day": "20250827",
+      "instrument": "31",
+      "symbol": "MO2509-P-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-7600.csv",
+      "bytes": 4213815,
+      "sha256": "2cbd1bb1168ebcb6843fd5d4fc43469f230511becdaf8b208691fe05ab06cf22"
+    },
+    {
+      "day": "20250827",
+      "instrument": "33",
+      "symbol": "MO2509-P-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-7700.csv",
+      "bytes": 3889287,
+      "sha256": "c3cd2e2241db2a83c1d248518cf4043f24cf474a09b7e6eb4c0ce13117a9a673"
+    },
+    {
+      "day": "20250827",
+      "instrument": "35",
+      "symbol": "MO2509-P-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-7800.csv",
+      "bytes": 3863948,
+      "sha256": "9bcf5af0266a4d5cc0ddafa2baa5e1f7472c9400454026d8d21e6c74831ac4b3"
+    },
+    {
+      "day": "20250827",
+      "instrument": "37",
+      "symbol": "MO2509-P-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-7900.csv",
+      "bytes": 3414748,
+      "sha256": "46f116feea2eb4b3ff55ca0e502d01ed1f94f4a15e759966266d7cfe46866451"
+    },
+    {
+      "day": "20250827",
+      "instrument": "39",
+      "symbol": "MO2509-P-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-8000.csv",
+      "bytes": 3243519,
+      "sha256": "b888286695ee0b09ce51148c7fd8d8d05db6f5a28f0f0aa8cc72082c5dfb26d2"
+    },
+    {
+      "day": "20250827",
+      "instrument": "41",
+      "symbol": "MO2509-P-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250827/MO2509-P-8100.csv",
+      "bytes": 3146299,
+      "sha256": "987c84363c9c55fdbda152758cafeb7643d434b054c5f92c3657989d59ffdf80"
+    },
+    {
+      "day": "20250828",
+      "instrument": "1",
+      "symbol": "IM2509",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/IM2509.csv",
+      "bytes": 4683218,
+      "sha256": "bb2c6cb6cf28f1cbe56dfbdab8e2a6c814183f13e8a2c8102c46c5f2a8db735e"
+    },
+    {
+      "day": "20250828",
+      "instrument": "2",
+      "symbol": "MO2509-C-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-6200.csv",
+      "bytes": 3153264,
+      "sha256": "b67de27ae2f99dca0e1cda269fb99d6d52e6bc53caa055bf6241c09713772aac"
+    },
+    {
+      "day": "20250828",
+      "instrument": "4",
+      "symbol": "MO2509-C-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-6300.csv",
+      "bytes": 3029492,
+      "sha256": "eb0224a1f5f2574ef2c5f142fa2c36a6b2f27aff102a198febbd22d880b95389"
+    },
+    {
+      "day": "20250828",
+      "instrument": "6",
+      "symbol": "MO2509-C-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-6400.csv",
+      "bytes": 3311122,
+      "sha256": "394676e41cf6bb1ffcac04d1c15086c461a24461700e948037aca0e43af6aa63"
+    },
+    {
+      "day": "20250828",
+      "instrument": "8",
+      "symbol": "MO2509-C-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-6500.csv",
+      "bytes": 3613043,
+      "sha256": "3da8a32bc37b9ff0533ee0c94e646e4d93e45301b038490575579141dcf0575b"
+    },
+    {
+      "day": "20250828",
+      "instrument": "10",
+      "symbol": "MO2509-C-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-6600.csv",
+      "bytes": 3362135,
+      "sha256": "9458018a52fce6e2eb9d396a0fb3273fa322e043b2730f895c02239f13671289"
+    },
+    {
+      "day": "20250828",
+      "instrument": "12",
+      "symbol": "MO2509-C-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-6700.csv",
+      "bytes": 3426888,
+      "sha256": "e2912579b5b47bc6d8bdc6eb600b81b26b7ba5d139710bee33ae2f3dc0acad0b"
+    },
+    {
+      "day": "20250828",
+      "instrument": "14",
+      "symbol": "MO2509-C-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-6800.csv",
+      "bytes": 3799281,
+      "sha256": "e001bf62e343c5742f1816ee4fa680d531a592c98671365cf6291805db153a7b"
+    },
+    {
+      "day": "20250828",
+      "instrument": "16",
+      "symbol": "MO2509-C-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-6900.csv",
+      "bytes": 3840118,
+      "sha256": "f8e50fff80efd74f637c393ac8f9092031c3c516ed01ff24b289523b22edab56"
+    },
+    {
+      "day": "20250828",
+      "instrument": "18",
+      "symbol": "MO2509-C-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-7000.csv",
+      "bytes": 3896587,
+      "sha256": "07db6edee9fae3fd4d8430d6e942f95fe2d5e0f31a33191c46f5fbf7a56322e5"
+    },
+    {
+      "day": "20250828",
+      "instrument": "20",
+      "symbol": "MO2509-C-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-7100.csv",
+      "bytes": 4015032,
+      "sha256": "79f5fce77355a21a35a6f95b5a63fbd98108c64fac26703b3a5034bec93a47ca"
+    },
+    {
+      "day": "20250828",
+      "instrument": "22",
+      "symbol": "MO2509-C-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-7200.csv",
+      "bytes": 4241025,
+      "sha256": "e543c7f62c43985643b1a463d3016ba9a55e028178ba3455a184da8331706435"
+    },
+    {
+      "day": "20250828",
+      "instrument": "24",
+      "symbol": "MO2509-C-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-7300.csv",
+      "bytes": 4289764,
+      "sha256": "38994b40923f738ff8bbe5fbb5a742b37b18c4d36c04b8e51d8a497c6df8d841"
+    },
+    {
+      "day": "20250828",
+      "instrument": "26",
+      "symbol": "MO2509-C-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-7400.csv",
+      "bytes": 4310288,
+      "sha256": "69f6102966b3168bf0fe940ffe8e5e3dde3b6c2ae543ee151751807f336f4c14"
+    },
+    {
+      "day": "20250828",
+      "instrument": "28",
+      "symbol": "MO2509-C-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-7500.csv",
+      "bytes": 4383956,
+      "sha256": "f0693f69e27b26e9c6a95a1abaddaedfda3cf48cfbc4ace8d83b77f3c10c5d97"
+    },
+    {
+      "day": "20250828",
+      "instrument": "30",
+      "symbol": "MO2509-C-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-7600.csv",
+      "bytes": 4132072,
+      "sha256": "81deeeba6048dcc57f0201241145a62ec1810c11a25508db028523984428a6c8"
+    },
+    {
+      "day": "20250828",
+      "instrument": "32",
+      "symbol": "MO2509-C-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-7700.csv",
+      "bytes": 3945635,
+      "sha256": "c99128d4636206b34decf0c18c8f07b8f9b4153a08d75a385a1bd39af2a77679"
+    },
+    {
+      "day": "20250828",
+      "instrument": "34",
+      "symbol": "MO2509-C-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-7800.csv",
+      "bytes": 3960367,
+      "sha256": "ab5ead6ffd67be6aded81e2503b69f7336763957f6155863b704f7ed6a4eb367"
+    },
+    {
+      "day": "20250828",
+      "instrument": "36",
+      "symbol": "MO2509-C-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-7900.csv",
+      "bytes": 3896649,
+      "sha256": "a95709a03bf691215d9c384a75683e6084647384b40681c18c7d8dc3c3a17b62"
+    },
+    {
+      "day": "20250828",
+      "instrument": "38",
+      "symbol": "MO2509-C-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-8000.csv",
+      "bytes": 3839652,
+      "sha256": "c703893df140838f99ceb3de0686fc1c2f50b3cfbfb53af50ab4dea79f4dda5c"
+    },
+    {
+      "day": "20250828",
+      "instrument": "40",
+      "symbol": "MO2509-C-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-C-8100.csv",
+      "bytes": 3617399,
+      "sha256": "205406534e5f13fb219cb56df265435bffd37b9399a8ac4e29b4cf5be2f0908d"
+    },
+    {
+      "day": "20250828",
+      "instrument": "3",
+      "symbol": "MO2509-P-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-6200.csv",
+      "bytes": 1444778,
+      "sha256": "ce27e27f8da1c63cf4c5b36ddaff4e19508e52c57633d34feb6faa4a129feac8"
+    },
+    {
+      "day": "20250828",
+      "instrument": "5",
+      "symbol": "MO2509-P-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-6300.csv",
+      "bytes": 1848467,
+      "sha256": "f98465732a8b6ad5746ee0e79b0b2f25c9cf67120ddf5b00f4b08a5d618fbcaf"
+    },
+    {
+      "day": "20250828",
+      "instrument": "7",
+      "symbol": "MO2509-P-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-6400.csv",
+      "bytes": 2470918,
+      "sha256": "12671cde5c02d20239aa816bf6849fd2d9b0dab5867fae216aa221f4f6b2c096"
+    },
+    {
+      "day": "20250828",
+      "instrument": "9",
+      "symbol": "MO2509-P-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-6500.csv",
+      "bytes": 3133907,
+      "sha256": "dedf402b238180bd87e27240c4c92bc379eabdd62edcc56c52dbae66cdf5cb3a"
+    },
+    {
+      "day": "20250828",
+      "instrument": "11",
+      "symbol": "MO2509-P-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-6600.csv",
+      "bytes": 3618766,
+      "sha256": "2f7f36d41a2010da06891071a03ccba6afbdd54164613df4e53927a42cc6d9ac"
+    },
+    {
+      "day": "20250828",
+      "instrument": "13",
+      "symbol": "MO2509-P-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-6700.csv",
+      "bytes": 3723005,
+      "sha256": "9227ddafb46ec9635528e1effde4b5a3c771684ef1d357717eb9e15d5cd62884"
+    },
+    {
+      "day": "20250828",
+      "instrument": "15",
+      "symbol": "MO2509-P-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-6800.csv",
+      "bytes": 3961937,
+      "sha256": "326269867e26d58cd56b2a9c4514a284f4cef8e30f8caae51c3e831e3a448427"
+    },
+    {
+      "day": "20250828",
+      "instrument": "17",
+      "symbol": "MO2509-P-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-6900.csv",
+      "bytes": 4006582,
+      "sha256": "11c736e2967238d3b9e2535b3c61e20d0243e1a5ffc3c163983cec1c9749bd2f"
+    },
+    {
+      "day": "20250828",
+      "instrument": "19",
+      "symbol": "MO2509-P-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-7000.csv",
+      "bytes": 4119813,
+      "sha256": "dfb27c06b0140b3e3964b77c97aeb58f9998ea39f779411e0c9fa4b005e0c3ac"
+    },
+    {
+      "day": "20250828",
+      "instrument": "21",
+      "symbol": "MO2509-P-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-7100.csv",
+      "bytes": 4285271,
+      "sha256": "e84b80d5a42b8ad13c7a93c2f94e7a2547d8208fb6e6853380ce946271f3793b"
+    },
+    {
+      "day": "20250828",
+      "instrument": "23",
+      "symbol": "MO2509-P-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-7200.csv",
+      "bytes": 4227799,
+      "sha256": "1240d80bb2856d3008e34a511d74719dd040f0ff99c80b7342fdbc651d29536f"
+    },
+    {
+      "day": "20250828",
+      "instrument": "25",
+      "symbol": "MO2509-P-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-7300.csv",
+      "bytes": 4291415,
+      "sha256": "a8524cd98499f4e7e2505116a5f52ebf2f1613190e55d6bcd929ad16583815a0"
+    },
+    {
+      "day": "20250828",
+      "instrument": "27",
+      "symbol": "MO2509-P-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-7400.csv",
+      "bytes": 4227581,
+      "sha256": "d546824e054b31b3e0965caaa49fbf66267ccf49392e472e30d3b7fb20f99f43"
+    },
+    {
+      "day": "20250828",
+      "instrument": "29",
+      "symbol": "MO2509-P-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-7500.csv",
+      "bytes": 3970287,
+      "sha256": "a7f813323d5dca9cc462b555a59e442a9b1b0c441efefcb3d3ee9a9d4fb8d752"
+    },
+    {
+      "day": "20250828",
+      "instrument": "31",
+      "symbol": "MO2509-P-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-7600.csv",
+      "bytes": 3980569,
+      "sha256": "ff66b97bac4505a60af5f114336a2213107744714ae83b77ce72819269a7022f"
+    },
+    {
+      "day": "20250828",
+      "instrument": "33",
+      "symbol": "MO2509-P-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-7700.csv",
+      "bytes": 3818533,
+      "sha256": "55ebab346cca08a924c4368ef660802fa5a363535a7ff6a55a875e279b25af06"
+    },
+    {
+      "day": "20250828",
+      "instrument": "35",
+      "symbol": "MO2509-P-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-7800.csv",
+      "bytes": 3732875,
+      "sha256": "8a6a45c38cd6e1fcb3df66db14c9db6281fdb6540186871971d0eff2c8050e44"
+    },
+    {
+      "day": "20250828",
+      "instrument": "37",
+      "symbol": "MO2509-P-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-7900.csv",
+      "bytes": 3656259,
+      "sha256": "103e7c751615d6c418f92f332a4ca147e25f45e8a1a0ab1155566e58077ebf0e"
+    },
+    {
+      "day": "20250828",
+      "instrument": "39",
+      "symbol": "MO2509-P-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-8000.csv",
+      "bytes": 3228313,
+      "sha256": "239d4b4cdc52130a278ba0c906566ab04da2964e33a024966b2203e603749570"
+    },
+    {
+      "day": "20250828",
+      "instrument": "41",
+      "symbol": "MO2509-P-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250828/MO2509-P-8100.csv",
+      "bytes": 3118209,
+      "sha256": "6b68fcbec0f0f52e0ce003ad506055b9879657997cdda22f68cc4a90c35f2838"
+    },
+    {
+      "day": "20250829",
+      "instrument": "1",
+      "symbol": "IM2509",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/IM2509.csv",
+      "bytes": 4667871,
+      "sha256": "f58730d25543c638fe95b2b23a40fa2453a3563aaf67fe0cf846bd780ac697df"
+    },
+    {
+      "day": "20250829",
+      "instrument": "2",
+      "symbol": "MO2509-C-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-6200.csv",
+      "bytes": 3176287,
+      "sha256": "9ad9d0ad17cde09d2c5a7e924612b2bfb50200e4b9d9c954ed122c7c6b84a451"
+    },
+    {
+      "day": "20250829",
+      "instrument": "4",
+      "symbol": "MO2509-C-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-6300.csv",
+      "bytes": 3078179,
+      "sha256": "bc0b5bc7d50e942ef926993e2f389f9b4cee99f22fcef1b54743ec86dbd8f22f"
+    },
+    {
+      "day": "20250829",
+      "instrument": "6",
+      "symbol": "MO2509-C-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-6400.csv",
+      "bytes": 3251593,
+      "sha256": "d813c7594840a30f6785dec2fb485639a59278a172977ea2f862072c7302dc76"
+    },
+    {
+      "day": "20250829",
+      "instrument": "8",
+      "symbol": "MO2509-C-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-6500.csv",
+      "bytes": 3390319,
+      "sha256": "086618722bf24b35238bd5296476abbe3a13521b6f06a1df300e0857a8b46c99"
+    },
+    {
+      "day": "20250829",
+      "instrument": "10",
+      "symbol": "MO2509-C-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-6600.csv",
+      "bytes": 3388896,
+      "sha256": "9c014e291414e7e7ddc88047138b5fcd62ed768335003fd89046aff8b3d92df4"
+    },
+    {
+      "day": "20250829",
+      "instrument": "12",
+      "symbol": "MO2509-C-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-6700.csv",
+      "bytes": 3675972,
+      "sha256": "b47cbacfa1874b642595dd2d0d5ef2778a673cb7f4b94748c2c2bf3e71f28f31"
+    },
+    {
+      "day": "20250829",
+      "instrument": "14",
+      "symbol": "MO2509-C-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-6800.csv",
+      "bytes": 3804413,
+      "sha256": "09f7e0af431720a060f7fc6bfade1432b1f852a536bb83864e46ad3055fa91f1"
+    },
+    {
+      "day": "20250829",
+      "instrument": "16",
+      "symbol": "MO2509-C-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-6900.csv",
+      "bytes": 3830446,
+      "sha256": "ffb44b7b77f0bd6985ccc395552fe359d520441c5668876977bceedfd07ffc57"
+    },
+    {
+      "day": "20250829",
+      "instrument": "18",
+      "symbol": "MO2509-C-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-7000.csv",
+      "bytes": 3880564,
+      "sha256": "4a3086f383b1bfa40bae7c604d656f2a05812181cc66500fc418e9c9193bf24d"
+    },
+    {
+      "day": "20250829",
+      "instrument": "20",
+      "symbol": "MO2509-C-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-7100.csv",
+      "bytes": 3867593,
+      "sha256": "081c0b87d4e33679c0afebefc7669da274248dd85afce0f72a59ff0c86fab20a"
+    },
+    {
+      "day": "20250829",
+      "instrument": "22",
+      "symbol": "MO2509-C-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-7200.csv",
+      "bytes": 4189449,
+      "sha256": "018c01d08a8864eda893a81946758bd8b4405ad1160c4bc5bd67be39ad43c6be"
+    },
+    {
+      "day": "20250829",
+      "instrument": "24",
+      "symbol": "MO2509-C-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-7300.csv",
+      "bytes": 4301637,
+      "sha256": "2fd84a8f80620c81f3d6e43e0f2618caa8098830d6a2f100ba84da928fa6115f"
+    },
+    {
+      "day": "20250829",
+      "instrument": "26",
+      "symbol": "MO2509-C-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-7400.csv",
+      "bytes": 4248506,
+      "sha256": "ffce58867e72e1d1ba189ec043ac6140ab82f0a18c8e01a4376f08ca93dfd161"
+    },
+    {
+      "day": "20250829",
+      "instrument": "28",
+      "symbol": "MO2509-C-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-7500.csv",
+      "bytes": 4208018,
+      "sha256": "9958ce4e50269bc6b4c612a113f3e00dfdd4cc1e71dc09b48936d956aafb3a56"
+    },
+    {
+      "day": "20250829",
+      "instrument": "30",
+      "symbol": "MO2509-C-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-7600.csv",
+      "bytes": 4311192,
+      "sha256": "e0e4345da4006a76d0c4d7fe96b07f96d21139c52a729e64756d14ca3ec44ab1"
+    },
+    {
+      "day": "20250829",
+      "instrument": "32",
+      "symbol": "MO2509-C-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-7700.csv",
+      "bytes": 3981780,
+      "sha256": "f10c99ea73800719bc1690551af1fe047e00510d3e81057dcde19928b6143057"
+    },
+    {
+      "day": "20250829",
+      "instrument": "34",
+      "symbol": "MO2509-C-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-7800.csv",
+      "bytes": 3924669,
+      "sha256": "e2164282653e049bcfa3e70c653850a6dee944f562860cab58adf166238b62f5"
+    },
+    {
+      "day": "20250829",
+      "instrument": "36",
+      "symbol": "MO2509-C-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-7900.csv",
+      "bytes": 3889271,
+      "sha256": "4e1781f019cda152d8751bd9c936b44faf537ff892bd26824193aae839b5fafb"
+    },
+    {
+      "day": "20250829",
+      "instrument": "38",
+      "symbol": "MO2509-C-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-8000.csv",
+      "bytes": 3871758,
+      "sha256": "5dcb325a323f3d09791f795f8862216a1c63c3630212ad91548788e68fb9b413"
+    },
+    {
+      "day": "20250829",
+      "instrument": "40",
+      "symbol": "MO2509-C-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-C-8100.csv",
+      "bytes": 3818380,
+      "sha256": "36ca277f4b8624494594751b36131eb35798906136600c905ca6b1849d01dafa"
+    },
+    {
+      "day": "20250829",
+      "instrument": "3",
+      "symbol": "MO2509-P-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-6200.csv",
+      "bytes": 1172198,
+      "sha256": "0be4520612f43f1053bb7240639ddbc27621182a69d90ac56e63eadc49b37803"
+    },
+    {
+      "day": "20250829",
+      "instrument": "5",
+      "symbol": "MO2509-P-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-6300.csv",
+      "bytes": 1455064,
+      "sha256": "c3a564ae0a6d28bc4c19e18ad0bb9dd9dbddde982a6e53c66a078ca2b7296ca8"
+    },
+    {
+      "day": "20250829",
+      "instrument": "7",
+      "symbol": "MO2509-P-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-6400.csv",
+      "bytes": 1919574,
+      "sha256": "4e26dd2bc659a652fcc26a08aaf277807195460205cbd628e63f10c16674b48e"
+    },
+    {
+      "day": "20250829",
+      "instrument": "9",
+      "symbol": "MO2509-P-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-6500.csv",
+      "bytes": 2541296,
+      "sha256": "bd387acff03b8c53ce3f9d58b2ace7cd3657ba34c00491e9d98c79dbf523f41b"
+    },
+    {
+      "day": "20250829",
+      "instrument": "11",
+      "symbol": "MO2509-P-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-6600.csv",
+      "bytes": 3463665,
+      "sha256": "60871e87524dbc9c7e39de7f1dfd4009e624c3e362a05c534ef23d764deea6e4"
+    },
+    {
+      "day": "20250829",
+      "instrument": "13",
+      "symbol": "MO2509-P-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-6700.csv",
+      "bytes": 3670096,
+      "sha256": "3a7873b8e0bb7b7b7be89f661ef8597a458565b35c1b054d0204ff9b64925c0a"
+    },
+    {
+      "day": "20250829",
+      "instrument": "15",
+      "symbol": "MO2509-P-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-6800.csv",
+      "bytes": 3851579,
+      "sha256": "a8b2f367e45fd103152450592ea04f10d53a7557b799005d67d967a7805ab04a"
+    },
+    {
+      "day": "20250829",
+      "instrument": "17",
+      "symbol": "MO2509-P-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-6900.csv",
+      "bytes": 3944894,
+      "sha256": "98a4237825c88de3b7f6a771cda8ab44efdc40f4859445c525b34d206b4e85a2"
+    },
+    {
+      "day": "20250829",
+      "instrument": "19",
+      "symbol": "MO2509-P-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-7000.csv",
+      "bytes": 3968313,
+      "sha256": "8e3bebd6590eaffde84d350002fe16fa6dddffd640295dfd44079a152af1ef08"
+    },
+    {
+      "day": "20250829",
+      "instrument": "21",
+      "symbol": "MO2509-P-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-7100.csv",
+      "bytes": 4074811,
+      "sha256": "cbe084a0f36aba778ad75122f97e9e663d2f0106bae766d7bf525d3913f43b4a"
+    },
+    {
+      "day": "20250829",
+      "instrument": "23",
+      "symbol": "MO2509-P-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-7200.csv",
+      "bytes": 4223657,
+      "sha256": "8740096f3cf987f576dec7113e3926f6be65d17740eed53c948f1c6a453dc9b9"
+    },
+    {
+      "day": "20250829",
+      "instrument": "25",
+      "symbol": "MO2509-P-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-7300.csv",
+      "bytes": 4257908,
+      "sha256": "7f0738fc72a2c6fd6126ad6ba134e7940dbdf15c02078f6844656844e071bd35"
+    },
+    {
+      "day": "20250829",
+      "instrument": "27",
+      "symbol": "MO2509-P-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-7400.csv",
+      "bytes": 4264711,
+      "sha256": "0f3c5f5be35cbfcb03e8a536f24b16f5e19a1a55153884d6879d487c58a494e3"
+    },
+    {
+      "day": "20250829",
+      "instrument": "29",
+      "symbol": "MO2509-P-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-7500.csv",
+      "bytes": 4061021,
+      "sha256": "038b437176ed1f1902402a05b85a12581f3722c5eaba85e29385f8f2900ca2ff"
+    },
+    {
+      "day": "20250829",
+      "instrument": "31",
+      "symbol": "MO2509-P-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-7600.csv",
+      "bytes": 3973643,
+      "sha256": "125809ba2c314f5c5518adfdda34208486cd82b1f37e1c4caee619275fd05c2a"
+    },
+    {
+      "day": "20250829",
+      "instrument": "33",
+      "symbol": "MO2509-P-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-7700.csv",
+      "bytes": 3841344,
+      "sha256": "992e8fa4c54c0efe8c3fd4d7b8595d636c3b1e1eb09353785c2389111f011cfd"
+    },
+    {
+      "day": "20250829",
+      "instrument": "35",
+      "symbol": "MO2509-P-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-7800.csv",
+      "bytes": 3427237,
+      "sha256": "d128700d771aa1c9de3844fda34e950d90f48889f6bb9da36a25dade7124031c"
+    },
+    {
+      "day": "20250829",
+      "instrument": "37",
+      "symbol": "MO2509-P-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-7900.csv",
+      "bytes": 3620952,
+      "sha256": "c6e535f03e64259c71385b1893c93941cdda604a17395e744c9f795094d82bec"
+    },
+    {
+      "day": "20250829",
+      "instrument": "39",
+      "symbol": "MO2509-P-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-8000.csv",
+      "bytes": 3148576,
+      "sha256": "3eccd9013e475b8c19bb68d94f743fafa9014b676801cf06384e9f2de782397d"
+    },
+    {
+      "day": "20250829",
+      "instrument": "41",
+      "symbol": "MO2509-P-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250825-20250829/20250829/MO2509-P-8100.csv",
+      "bytes": 3072871,
+      "sha256": "c61c3c6c22afa7ee23b53a63111ccb66fcb89aa2731715fd7cc65f6034c91bbd"
+    },
+    {
+      "day": "20250901",
+      "instrument": "1",
+      "symbol": "IM2509",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/IM2509.csv",
+      "bytes": 4637172,
+      "sha256": "364a81dcb53e25b286bfc5aa6459432c6c4567382f083bfada5b5e32488e7535"
+    },
+    {
+      "day": "20250901",
+      "instrument": "2",
+      "symbol": "MO2509-C-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-6200.csv",
+      "bytes": 3207694,
+      "sha256": "1ade00b4c85c55eb1c61e0ff3caaa0fceb09feb594338105e1ac2c42eefda7ad"
+    },
+    {
+      "day": "20250901",
+      "instrument": "4",
+      "symbol": "MO2509-C-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-6300.csv",
+      "bytes": 3154139,
+      "sha256": "de9b31ea8fb143607c8b771c6e9bb26ecd269d496ba41ca091ce8ed3dc5bdf88"
+    },
+    {
+      "day": "20250901",
+      "instrument": "6",
+      "symbol": "MO2509-C-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-6400.csv",
+      "bytes": 3132460,
+      "sha256": "4787b562bf5c9b328ba09eaf2a81d2bd287030950e6d7290b4a5133801f0d800"
+    },
+    {
+      "day": "20250901",
+      "instrument": "8",
+      "symbol": "MO2509-C-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-6500.csv",
+      "bytes": 3090891,
+      "sha256": "65813854ba3c3c9d20538bf1a6f2e2d9cc2e0aeccef7be1950a93d29909267e8"
+    },
+    {
+      "day": "20250901",
+      "instrument": "10",
+      "symbol": "MO2509-C-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-6600.csv",
+      "bytes": 3204677,
+      "sha256": "6c10027ead0f93a5cf5ff2c5f06b17bfa058dd8b4ef363b466dfcd5bca02aacf"
+    },
+    {
+      "day": "20250901",
+      "instrument": "12",
+      "symbol": "MO2509-C-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-6700.csv",
+      "bytes": 3386482,
+      "sha256": "16db94bb0d133849e2e3653ff10a8a137f00cff6a7a1d7d6d22b6ec67b5bdd80"
+    },
+    {
+      "day": "20250901",
+      "instrument": "14",
+      "symbol": "MO2509-C-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-6800.csv",
+      "bytes": 3701318,
+      "sha256": "f590adfe29b5402bfa0e4e6d120fa47fa9bcfbe854cfe2be3a635c3cc3ea8b50"
+    },
+    {
+      "day": "20250901",
+      "instrument": "16",
+      "symbol": "MO2509-C-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-6900.csv",
+      "bytes": 3699287,
+      "sha256": "7ea78d075628f696227730a8c841f9672dc25b2f37e29c7a616428685aae9269"
+    },
+    {
+      "day": "20250901",
+      "instrument": "18",
+      "symbol": "MO2509-C-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-7000.csv",
+      "bytes": 3814736,
+      "sha256": "0dfcebddd4c6cd5b3caebd3d9d29d028ba24f83050a84104c9e44e6b0d7db02e"
+    },
+    {
+      "day": "20250901",
+      "instrument": "20",
+      "symbol": "MO2509-C-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-7100.csv",
+      "bytes": 3759204,
+      "sha256": "36bdf95e1f1b46f6b85d536f4aa2e732a4d6266433d2c863b9261eb25fd75f7a"
+    },
+    {
+      "day": "20250901",
+      "instrument": "22",
+      "symbol": "MO2509-C-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-7200.csv",
+      "bytes": 4155900,
+      "sha256": "0f097778f53f75b65dfc62e5c5ab084f4173726de1126a6d8e3044c2ff9e2a46"
+    },
+    {
+      "day": "20250901",
+      "instrument": "24",
+      "symbol": "MO2509-C-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-7300.csv",
+      "bytes": 4270660,
+      "sha256": "3b5e3d4507fbc8808957395d55679d7aaee8c466a23521392566232f8dab23d6"
+    },
+    {
+      "day": "20250901",
+      "instrument": "26",
+      "symbol": "MO2509-C-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-7400.csv",
+      "bytes": 4258548,
+      "sha256": "a5abedd9b6b64dd453b09923dcca513bb68b8cf85a523c6dd66f385bf2c522eb"
+    },
+    {
+      "day": "20250901",
+      "instrument": "28",
+      "symbol": "MO2509-C-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-7500.csv",
+      "bytes": 4230274,
+      "sha256": "1a65a018b777061d68638a7071c0f2dfdb08f4d0b32a0113c26be15fa70f1ae7"
+    },
+    {
+      "day": "20250901",
+      "instrument": "30",
+      "symbol": "MO2509-C-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-7600.csv",
+      "bytes": 4121042,
+      "sha256": "8abedd0dda890ef19e115530a29ab588dd3a483192dae3fac87333d551f35f4c"
+    },
+    {
+      "day": "20250901",
+      "instrument": "32",
+      "symbol": "MO2509-C-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-7700.csv",
+      "bytes": 3894509,
+      "sha256": "ec4682759f8d44ce54e5a77c91c5e687b5de695756d5f50a8ee19f52d6a0421d"
+    },
+    {
+      "day": "20250901",
+      "instrument": "34",
+      "symbol": "MO2509-C-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-7800.csv",
+      "bytes": 3856421,
+      "sha256": "e26e16ea9666688610dd304958d1c0b323e61f11563937d0d4c3ab312d111bb7"
+    },
+    {
+      "day": "20250901",
+      "instrument": "36",
+      "symbol": "MO2509-C-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-7900.csv",
+      "bytes": 3776145,
+      "sha256": "a86c2a83e91696824080203b1b2267ea96cdda1cc738a5cae5e9af4bb89404e8"
+    },
+    {
+      "day": "20250901",
+      "instrument": "38",
+      "symbol": "MO2509-C-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-8000.csv",
+      "bytes": 3719841,
+      "sha256": "23eee1d56597dc3e537bb04200abc0dfa1cff087fb5f878d035b82a4f7f316f3"
+    },
+    {
+      "day": "20250901",
+      "instrument": "40",
+      "symbol": "MO2509-C-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-C-8100.csv",
+      "bytes": 3514248,
+      "sha256": "615fa96a41bfa00c8a6b3ff386ce7f70b810bfed9c98fa33eaf67e19e9f6f3b1"
+    },
+    {
+      "day": "20250901",
+      "instrument": "3",
+      "symbol": "MO2509-P-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-6200.csv",
+      "bytes": 823767,
+      "sha256": "627cf42d80c84fa93626d1e8982b48aae9cd2fbc3a46c2014fae90f96593ccc5"
+    },
+    {
+      "day": "20250901",
+      "instrument": "5",
+      "symbol": "MO2509-P-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-6300.csv",
+      "bytes": 894764,
+      "sha256": "0fb68277442b1adab40df9f10db8a4c7685c6609fbf6fec9542492cbe9825e1e"
+    },
+    {
+      "day": "20250901",
+      "instrument": "7",
+      "symbol": "MO2509-P-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-6400.csv",
+      "bytes": 1024431,
+      "sha256": "720ecb25a97932973dd2cc5df3ee71ac71ffad09deaa204ee12aced6aef5d76e"
+    },
+    {
+      "day": "20250901",
+      "instrument": "9",
+      "symbol": "MO2509-P-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-6500.csv",
+      "bytes": 1878891,
+      "sha256": "5a6925eec7c0952ad781606dea6276aed4e956f1f5c55c9aa1863f0f5bf21313"
+    },
+    {
+      "day": "20250901",
+      "instrument": "11",
+      "symbol": "MO2509-P-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-6600.csv",
+      "bytes": 2941693,
+      "sha256": "2c2bdd70d4d28494f00873458ce3b4369cf6bdeea3767a051a0c940a47b18f2e"
+    },
+    {
+      "day": "20250901",
+      "instrument": "13",
+      "symbol": "MO2509-P-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-6700.csv",
+      "bytes": 3454615,
+      "sha256": "494966128f408c7cf0b8700cd4fc9837995001d228f71ae07871be54abb7cd2a"
+    },
+    {
+      "day": "20250901",
+      "instrument": "15",
+      "symbol": "MO2509-P-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-6800.csv",
+      "bytes": 3588213,
+      "sha256": "cbea3696475b0e77a8bade1f31e7fe4951bef2b7fa2cdb2b351126711a7bde4d"
+    },
+    {
+      "day": "20250901",
+      "instrument": "17",
+      "symbol": "MO2509-P-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-6900.csv",
+      "bytes": 3840997,
+      "sha256": "9133b14fdf6ea6dbdfdc433fe6dc627d1f5fde2ea7e7f81579d76faa4303f1fe"
+    },
+    {
+      "day": "20250901",
+      "instrument": "19",
+      "symbol": "MO2509-P-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-7000.csv",
+      "bytes": 3965022,
+      "sha256": "06f57accc899aeecd80de45fcc7480c9c32ed49814a8caf12981f68525c65240"
+    },
+    {
+      "day": "20250901",
+      "instrument": "21",
+      "symbol": "MO2509-P-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-7100.csv",
+      "bytes": 3972314,
+      "sha256": "1ed7de91beee4151ecef88fc5e7eae37259c13bd60ab19f32dcac4c255f981a6"
+    },
+    {
+      "day": "20250901",
+      "instrument": "23",
+      "symbol": "MO2509-P-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-7200.csv",
+      "bytes": 4170174,
+      "sha256": "a1bee7af35a2acaff204bfa74dfc07d4ac00eb37e4d6f800a8c77f6f4fb3d0c2"
+    },
+    {
+      "day": "20250901",
+      "instrument": "25",
+      "symbol": "MO2509-P-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-7300.csv",
+      "bytes": 4151714,
+      "sha256": "e058b3871775dd23fb4a51205687e127d70ba4f90ae73bce57f1dd1e0fa7be9d"
+    },
+    {
+      "day": "20250901",
+      "instrument": "27",
+      "symbol": "MO2509-P-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-7400.csv",
+      "bytes": 4269873,
+      "sha256": "b31d2686f06c7305076fda8b427e716b7aac99de9e54e22a4f3462c6fd4d2918"
+    },
+    {
+      "day": "20250901",
+      "instrument": "29",
+      "symbol": "MO2509-P-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-7500.csv",
+      "bytes": 4177352,
+      "sha256": "6d79156b3484185783d3a5e007fe6bde279a2bf44486a30187d80ab085ccac37"
+    },
+    {
+      "day": "20250901",
+      "instrument": "31",
+      "symbol": "MO2509-P-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-7600.csv",
+      "bytes": 3908767,
+      "sha256": "f180c9f9874eef28e6cbca703e63cf760f83fd87c62e463d2ae96b63ce72387a"
+    },
+    {
+      "day": "20250901",
+      "instrument": "33",
+      "symbol": "MO2509-P-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-7700.csv",
+      "bytes": 3606636,
+      "sha256": "2c7fb7bdf52b53a9e98a855ca142091efa0fa15bb02d807cf27d41c0ada2380d"
+    },
+    {
+      "day": "20250901",
+      "instrument": "35",
+      "symbol": "MO2509-P-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-7800.csv",
+      "bytes": 3261771,
+      "sha256": "3d502e5fba10ab8a5e03550b4a5f8b3775b0ef46a3f9790adce2d6816b2ef531"
+    },
+    {
+      "day": "20250901",
+      "instrument": "37",
+      "symbol": "MO2509-P-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-7900.csv",
+      "bytes": 3551949,
+      "sha256": "206b5a3119be1b1950dbd33f4d74c2827a239cac46330d469f903bd4d41ef5f6"
+    },
+    {
+      "day": "20250901",
+      "instrument": "39",
+      "symbol": "MO2509-P-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-8000.csv",
+      "bytes": 2972749,
+      "sha256": "a0155b1c886de0054ed374ee330d261c6c0f57750db640ab86f9648ab3c91355"
+    },
+    {
+      "day": "20250901",
+      "instrument": "41",
+      "symbol": "MO2509-P-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250901/MO2509-P-8100.csv",
+      "bytes": 2814275,
+      "sha256": "13aefef42e726cc0034fee6168d81428bcb2debb78e917e0d4ace730eee2fb7a"
+    },
+    {
+      "day": "20250902",
+      "instrument": "1",
+      "symbol": "IM2509",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/IM2509.csv",
+      "bytes": 4664039,
+      "sha256": "481907a1f9f7cd566183417cf7a04536492de1f9af1f81547690a05c2d1789d2"
+    },
+    {
+      "day": "20250902",
+      "instrument": "2",
+      "symbol": "MO2509-C-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-6200.csv",
+      "bytes": 3399050,
+      "sha256": "4f5a407c98c6e1d507d3963faea1361d5147ff6919fa2d6e4f909db93a8a9cb3"
+    },
+    {
+      "day": "20250902",
+      "instrument": "4",
+      "symbol": "MO2509-C-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-6300.csv",
+      "bytes": 3211171,
+      "sha256": "01d9ff4ab74e3074c84115bd39e29c90b8fd0fd611bd89a98b630b78af64c123"
+    },
+    {
+      "day": "20250902",
+      "instrument": "6",
+      "symbol": "MO2509-C-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-6400.csv",
+      "bytes": 3532801,
+      "sha256": "32cb1ac27c3f55542c414d9c3b4b89a73f7329c077811259121be95d03c42f0b"
+    },
+    {
+      "day": "20250902",
+      "instrument": "8",
+      "symbol": "MO2509-C-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-6500.csv",
+      "bytes": 3456617,
+      "sha256": "ef900ade37eac316446608b77bb17c04fe314cfa4fdd5902cc4ec5cfba3c8198"
+    },
+    {
+      "day": "20250902",
+      "instrument": "10",
+      "symbol": "MO2509-C-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-6600.csv",
+      "bytes": 3474153,
+      "sha256": "520c28668369697a3a23df8de5784fa10cff133814baf50cfa79458549653f71"
+    },
+    {
+      "day": "20250902",
+      "instrument": "12",
+      "symbol": "MO2509-C-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-6700.csv",
+      "bytes": 3549721,
+      "sha256": "a6066a2338250a1b303b6d341898b086a56f48895d1779e4de766e8f7cae3f19"
+    },
+    {
+      "day": "20250902",
+      "instrument": "14",
+      "symbol": "MO2509-C-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-6800.csv",
+      "bytes": 3812837,
+      "sha256": "4211acf29c76c18b78235e1f53d41669f1084b941533efc23f00627129c6dc86"
+    },
+    {
+      "day": "20250902",
+      "instrument": "16",
+      "symbol": "MO2509-C-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-6900.csv",
+      "bytes": 3937422,
+      "sha256": "a9eebd2fd84281cbda4ffec51cb77789b5e695f7d540c9cf53bb3c67ed1ecce1"
+    },
+    {
+      "day": "20250902",
+      "instrument": "18",
+      "symbol": "MO2509-C-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-7000.csv",
+      "bytes": 3840885,
+      "sha256": "50f58ba3493c19943e9ec611ccb8d79897ccbefb4f4ebc2321beec32953e537f"
+    },
+    {
+      "day": "20250902",
+      "instrument": "20",
+      "symbol": "MO2509-C-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-7100.csv",
+      "bytes": 4005365,
+      "sha256": "1c13ee49ae6905eb416774739c09cd79564cacbaa3da916745f733e8a1b72668"
+    },
+    {
+      "day": "20250902",
+      "instrument": "22",
+      "symbol": "MO2509-C-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-7200.csv",
+      "bytes": 4222393,
+      "sha256": "2e638ee8a196ca7d40ddde359849d019980ddd5bdc54252f940c262d318d8942"
+    },
+    {
+      "day": "20250902",
+      "instrument": "24",
+      "symbol": "MO2509-C-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-7300.csv",
+      "bytes": 4224041,
+      "sha256": "e9bf831d1d4c63e60b928e0229228f3c3f232e6a7f03ac4973dd35ad774ced01"
+    },
+    {
+      "day": "20250902",
+      "instrument": "26",
+      "symbol": "MO2509-C-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-7400.csv",
+      "bytes": 4313025,
+      "sha256": "4312c53c20b43b85d33a2f9281b8ec14ccf5727a687a1ad8a6ed3e5ea17e3b76"
+    },
+    {
+      "day": "20250902",
+      "instrument": "28",
+      "symbol": "MO2509-C-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-7500.csv",
+      "bytes": 4076993,
+      "sha256": "4141dbd32fc3c2dedf854ac473a2f4d482bdd237195d84148001176b9467a3d5"
+    },
+    {
+      "day": "20250902",
+      "instrument": "30",
+      "symbol": "MO2509-C-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-7600.csv",
+      "bytes": 3944713,
+      "sha256": "20b1847f266b9c99f96e698c4db18c8ccb6bbcafe9ca2ec1f5970c306f201c91"
+    },
+    {
+      "day": "20250902",
+      "instrument": "32",
+      "symbol": "MO2509-C-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-7700.csv",
+      "bytes": 3969555,
+      "sha256": "3655c4c05a2ce55c97165e2a69fd7f324a001d83137d60da0e29d9077a823560"
+    },
+    {
+      "day": "20250902",
+      "instrument": "34",
+      "symbol": "MO2509-C-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-7800.csv",
+      "bytes": 3874093,
+      "sha256": "3f82602e66268f570ac53fe646c5a998e6d9e018efed6eca1da7a6f8b3a7ab5b"
+    },
+    {
+      "day": "20250902",
+      "instrument": "36",
+      "symbol": "MO2509-C-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-7900.csv",
+      "bytes": 3653682,
+      "sha256": "626d45995572d892a8618bdac8d689d08bb1053d0935ebbf7ab86c95639ecda6"
+    },
+    {
+      "day": "20250902",
+      "instrument": "38",
+      "symbol": "MO2509-C-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-8000.csv",
+      "bytes": 3648739,
+      "sha256": "d7dc8c794f57ef0c65e20316075558a7f40aa27162ad4f49748136b6a1d3a99d"
+    },
+    {
+      "day": "20250902",
+      "instrument": "40",
+      "symbol": "MO2509-C-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-C-8100.csv",
+      "bytes": 3465203,
+      "sha256": "2214c706caa1fa7359ccbe7989067c376ac3eda52f1e5385c61e85d8bd41700b"
+    },
+    {
+      "day": "20250902",
+      "instrument": "3",
+      "symbol": "MO2509-P-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-6200.csv",
+      "bytes": 1361670,
+      "sha256": "1163b29d56b1dfeebb9fae277157914e4e10c59025ec9c6508e279f4e408c162"
+    },
+    {
+      "day": "20250902",
+      "instrument": "5",
+      "symbol": "MO2509-P-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-6300.csv",
+      "bytes": 1483762,
+      "sha256": "b492dabd4ae0753290da6ae505d23c3d6bb4d10c7024c4c28e9b2d7048aaefbe"
+    },
+    {
+      "day": "20250902",
+      "instrument": "7",
+      "symbol": "MO2509-P-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-6400.csv",
+      "bytes": 1949840,
+      "sha256": "4277647e5d96235d5ab8e5b6ee3be1831726a0977a63015fca7445236fc5691b"
+    },
+    {
+      "day": "20250902",
+      "instrument": "9",
+      "symbol": "MO2509-P-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-6500.csv",
+      "bytes": 3102256,
+      "sha256": "55a73832258f3974198aef8709bc8c9ac59ccb795fc995a330642f72f9a464da"
+    },
+    {
+      "day": "20250902",
+      "instrument": "11",
+      "symbol": "MO2509-P-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-6600.csv",
+      "bytes": 3626097,
+      "sha256": "22def9f22129e045ca4350ed7f87e43d4fcf77279188b2611cad3af1d95e95de"
+    },
+    {
+      "day": "20250902",
+      "instrument": "13",
+      "symbol": "MO2509-P-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-6700.csv",
+      "bytes": 3800492,
+      "sha256": "bbb99b358261ae8e5f32e0869c357dd7ae771a897f03c89c20869d9898281566"
+    },
+    {
+      "day": "20250902",
+      "instrument": "15",
+      "symbol": "MO2509-P-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-6800.csv",
+      "bytes": 3973683,
+      "sha256": "d246bff01c77c1b8484247f130f015bf27466e93128a7108ab85e46656a4e755"
+    },
+    {
+      "day": "20250902",
+      "instrument": "17",
+      "symbol": "MO2509-P-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-6900.csv",
+      "bytes": 4037626,
+      "sha256": "7ccddbc2a516c7f226b98cb43258ff8c9fa2f9d3df25717f4eaf5979348feb8b"
+    },
+    {
+      "day": "20250902",
+      "instrument": "19",
+      "symbol": "MO2509-P-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-7000.csv",
+      "bytes": 4104148,
+      "sha256": "3cba9114f7c6a32f766dd3143c2396b50ddb63ca9e6f808d135f8b6901abdc01"
+    },
+    {
+      "day": "20250902",
+      "instrument": "21",
+      "symbol": "MO2509-P-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-7100.csv",
+      "bytes": 4258939,
+      "sha256": "488a4cc59692aa3fcf8c436843303eb262e59131cf12c71ea5a0bfb06effd9ba"
+    },
+    {
+      "day": "20250902",
+      "instrument": "23",
+      "symbol": "MO2509-P-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-7200.csv",
+      "bytes": 4294885,
+      "sha256": "f2bd017eee07f986e6de81ae7014e3a180b967ef53855f4bb1ed819b480e3da0"
+    },
+    {
+      "day": "20250902",
+      "instrument": "25",
+      "symbol": "MO2509-P-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-7300.csv",
+      "bytes": 4269077,
+      "sha256": "aeabe9110acac02f9314a5b06a9d22ed01c8541ff645c276ef4a3e89e8bf2643"
+    },
+    {
+      "day": "20250902",
+      "instrument": "27",
+      "symbol": "MO2509-P-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-7400.csv",
+      "bytes": 4138246,
+      "sha256": "3918db90b6d463739f641ccf8f5a89eed70702d875ca3b447168ecca1ce45309"
+    },
+    {
+      "day": "20250902",
+      "instrument": "29",
+      "symbol": "MO2509-P-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-7500.csv",
+      "bytes": 4083631,
+      "sha256": "0812127def8bad63efe60d07d2ecc4712888466d975c8374ed721221854b2be8"
+    },
+    {
+      "day": "20250902",
+      "instrument": "31",
+      "symbol": "MO2509-P-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-7600.csv",
+      "bytes": 3894784,
+      "sha256": "8805c71a00f5f5376a902d6cef1f8b5d6b0e023436cdcf5af5913d4f07cd040f"
+    },
+    {
+      "day": "20250902",
+      "instrument": "33",
+      "symbol": "MO2509-P-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-7700.csv",
+      "bytes": 3619221,
+      "sha256": "0910cc60c9b4a7b0300576e3e373cd637b4647ce57527aa93e5184fb7b2d09e1"
+    },
+    {
+      "day": "20250902",
+      "instrument": "35",
+      "symbol": "MO2509-P-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-7800.csv",
+      "bytes": 3342414,
+      "sha256": "2fc510e34d06651eb5ad653fa5cb6e7dbb621384001feae96c224c3e744a3f97"
+    },
+    {
+      "day": "20250902",
+      "instrument": "37",
+      "symbol": "MO2509-P-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-7900.csv",
+      "bytes": 3664178,
+      "sha256": "3f1828784ac6f1a13299ab2b1b12cc3193a4e3291102c7a700eaaa0ec808b443"
+    },
+    {
+      "day": "20250902",
+      "instrument": "39",
+      "symbol": "MO2509-P-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-8000.csv",
+      "bytes": 3019117,
+      "sha256": "56386aafd78a2ec1d6489ea34b967233a492583ea3b5b0aa5bee5befea4f329c"
+    },
+    {
+      "day": "20250902",
+      "instrument": "41",
+      "symbol": "MO2509-P-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250902/MO2509-P-8100.csv",
+      "bytes": 2966847,
+      "sha256": "1e5220497f90d89ea9b4883ac8930e2614fb8ed101b2a5320e940a44a633c163"
+    },
+    {
+      "day": "20250903",
+      "instrument": "1",
+      "symbol": "IM2509",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/IM2509.csv",
+      "bytes": 4668650,
+      "sha256": "4e6eace69af5ed8096f8107c58b4787924241a980e7c3e83db0da98e8b2c5142"
+    },
+    {
+      "day": "20250903",
+      "instrument": "2",
+      "symbol": "MO2509-C-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-6200.csv",
+      "bytes": 3673433,
+      "sha256": "160a212810a40c9ce06eceb420f562e2895c6daee81771fae08ab96fd2e800bf"
+    },
+    {
+      "day": "20250903",
+      "instrument": "4",
+      "symbol": "MO2509-C-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-6300.csv",
+      "bytes": 3466131,
+      "sha256": "ada137732e4d0ebc0ee069244496b79941f3cc9674945644848630644fe6ce3c"
+    },
+    {
+      "day": "20250903",
+      "instrument": "6",
+      "symbol": "MO2509-C-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-6400.csv",
+      "bytes": 3284578,
+      "sha256": "63b559a3bd0cef8bffa1c8733dc7a3a74ff3216a2208ec15558f344a700d9e81"
+    },
+    {
+      "day": "20250903",
+      "instrument": "8",
+      "symbol": "MO2509-C-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-6500.csv",
+      "bytes": 3085393,
+      "sha256": "853c4eb19401fa24df1b13ace61fedbe72a49f0627abf82f7a95c56481983623"
+    },
+    {
+      "day": "20250903",
+      "instrument": "10",
+      "symbol": "MO2509-C-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-6600.csv",
+      "bytes": 3531048,
+      "sha256": "ddabb83ec26543a8cab3970f2358baf3aab09f93029464d66a773f13ce9e92b4"
+    },
+    {
+      "day": "20250903",
+      "instrument": "12",
+      "symbol": "MO2509-C-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-6700.csv",
+      "bytes": 3564748,
+      "sha256": "1845dcfa281da0ba1ac366479bea8673251486a7d0113b4e5ded10c9cd7f590b"
+    },
+    {
+      "day": "20250903",
+      "instrument": "14",
+      "symbol": "MO2509-C-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-6800.csv",
+      "bytes": 3707237,
+      "sha256": "e794ea5850307998bd907052105521c6573ce0c3173ef0f5e7c944ecc93f5881"
+    },
+    {
+      "day": "20250903",
+      "instrument": "16",
+      "symbol": "MO2509-C-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-6900.csv",
+      "bytes": 3858411,
+      "sha256": "8ced4e87eb388195f87cc6f704c5153366057345dc201bc69c5f9698979627e2"
+    },
+    {
+      "day": "20250903",
+      "instrument": "18",
+      "symbol": "MO2509-C-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-7000.csv",
+      "bytes": 3960549,
+      "sha256": "97bc9bd72f8fc6e1ce8762984720f22cf1ff34eb8ad65cb2a64ced9259a20370"
+    },
+    {
+      "day": "20250903",
+      "instrument": "20",
+      "symbol": "MO2509-C-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-7100.csv",
+      "bytes": 4212857,
+      "sha256": "9db765b848e3364cef7582161cf9c0bd72ed359b8a61b3d2a3f912b038b670ef"
+    },
+    {
+      "day": "20250903",
+      "instrument": "22",
+      "symbol": "MO2509-C-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-7200.csv",
+      "bytes": 4291880,
+      "sha256": "9d2f5723cde93889c3bddfe6fe66e35a47c09dc18250948900a903b73ed34bcf"
+    },
+    {
+      "day": "20250903",
+      "instrument": "24",
+      "symbol": "MO2509-C-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-7300.csv",
+      "bytes": 4272721,
+      "sha256": "1f59dfb011db0e22bb10aa6ce47da71e09c0e4491d6bfd1339a039ae34415943"
+    },
+    {
+      "day": "20250903",
+      "instrument": "26",
+      "symbol": "MO2509-C-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-7400.csv",
+      "bytes": 4154890,
+      "sha256": "443f8c288a1e209fabc98eb37b88cc69168357a4609c6cc42c1f0cf8d525fa6b"
+    },
+    {
+      "day": "20250903",
+      "instrument": "28",
+      "symbol": "MO2509-C-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-7500.csv",
+      "bytes": 4104708,
+      "sha256": "8b3486caecd40cb86faa327de91a1c441870961f0adf9ce0f10b8c6f011f427a"
+    },
+    {
+      "day": "20250903",
+      "instrument": "30",
+      "symbol": "MO2509-C-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-7600.csv",
+      "bytes": 3942477,
+      "sha256": "c3de1fea539059d3f31f46dd3abb88ded9fc4a3152a6d9b08892c4298d4ed5fa"
+    },
+    {
+      "day": "20250903",
+      "instrument": "32",
+      "symbol": "MO2509-C-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-7700.csv",
+      "bytes": 3879213,
+      "sha256": "91d13219fd3652c9a2a470545c5b2907acc99e3292ec77eb5ee87f46535b068f"
+    },
+    {
+      "day": "20250903",
+      "instrument": "34",
+      "symbol": "MO2509-C-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-7800.csv",
+      "bytes": 3753469,
+      "sha256": "a383372b9331b9ef0e689d8887f73cbeb9a99eee5170b778915622b1a791d1e1"
+    },
+    {
+      "day": "20250903",
+      "instrument": "36",
+      "symbol": "MO2509-C-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-7900.csv",
+      "bytes": 3509503,
+      "sha256": "8e8df9600ac4bfe7a1dc3620372e86dfeac4a6f643d02f977f1e03fd173a9508"
+    },
+    {
+      "day": "20250903",
+      "instrument": "38",
+      "symbol": "MO2509-C-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-8000.csv",
+      "bytes": 3081374,
+      "sha256": "68dd18e832457fbb6610f7a674e3d8af832509a42a9c4158df7acb04d56b0dcb"
+    },
+    {
+      "day": "20250903",
+      "instrument": "40",
+      "symbol": "MO2509-C-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-C-8100.csv",
+      "bytes": 2498477,
+      "sha256": "888155d3e8ce502c7ae094cd3bfc54ba8f3f46823fcaf906eaf153dc44393ad8"
+    },
+    {
+      "day": "20250903",
+      "instrument": "3",
+      "symbol": "MO2509-P-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-6200.csv",
+      "bytes": 1608784,
+      "sha256": "68880cf24a5f87f57f12d379222d721e89fd4094f28d50a4ef10f305b13b112a"
+    },
+    {
+      "day": "20250903",
+      "instrument": "5",
+      "symbol": "MO2509-P-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-6300.csv",
+      "bytes": 1889846,
+      "sha256": "fe4cfaa6abdb2c52c066b59fc79776fac58065668f168ccbbc3aad4cc463c67e"
+    },
+    {
+      "day": "20250903",
+      "instrument": "7",
+      "symbol": "MO2509-P-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-6400.csv",
+      "bytes": 2843782,
+      "sha256": "f3eeb24ea755fbb3b2e52234c2bad8dc42931fb3a35c70227c4e97b998cef52b"
+    },
+    {
+      "day": "20250903",
+      "instrument": "9",
+      "symbol": "MO2509-P-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-6500.csv",
+      "bytes": 3434969,
+      "sha256": "6a78fd49977430002cf5fcfb9ad44f5adbc7f36f36e7f605c051e5839e1b9ac8"
+    },
+    {
+      "day": "20250903",
+      "instrument": "11",
+      "symbol": "MO2509-P-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-6600.csv",
+      "bytes": 3708142,
+      "sha256": "ccebe5f6a01c746c2d6a6d56490dbfdbccf8cbbb046c3f188e9844ead03bae1d"
+    },
+    {
+      "day": "20250903",
+      "instrument": "13",
+      "symbol": "MO2509-P-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-6700.csv",
+      "bytes": 3882320,
+      "sha256": "23c7a507cd469d899c9bdb50b93e04831eeafe8980941bc438016323e1d53dfb"
+    },
+    {
+      "day": "20250903",
+      "instrument": "15",
+      "symbol": "MO2509-P-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-6800.csv",
+      "bytes": 4045458,
+      "sha256": "4dabe2c8f22e9962f97943ba52b8a9cbe04d728a6a0b9e52a313dd502f327c12"
+    },
+    {
+      "day": "20250903",
+      "instrument": "17",
+      "symbol": "MO2509-P-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-6900.csv",
+      "bytes": 4070003,
+      "sha256": "29ac1e4e87ae6dda284f9e80cbd517a0f03293ad2dce4318ab46939e72969011"
+    },
+    {
+      "day": "20250903",
+      "instrument": "19",
+      "symbol": "MO2509-P-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-7000.csv",
+      "bytes": 4155737,
+      "sha256": "8fecfc58b201be307c2bb4664e94d3933e9bcb57b21b44bade583733e8ba2327"
+    },
+    {
+      "day": "20250903",
+      "instrument": "21",
+      "symbol": "MO2509-P-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-7100.csv",
+      "bytes": 4283242,
+      "sha256": "9a41b3d0df3785c2d0802744e5eed99399689993046a0e1db55128696c5bda76"
+    },
+    {
+      "day": "20250903",
+      "instrument": "23",
+      "symbol": "MO2509-P-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-7200.csv",
+      "bytes": 4326972,
+      "sha256": "f0645386f524b5319343f7e4a4d858cf0908ec68d623ef5916f7d13f3c08f228"
+    },
+    {
+      "day": "20250903",
+      "instrument": "25",
+      "symbol": "MO2509-P-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-7300.csv",
+      "bytes": 4295185,
+      "sha256": "99161f3511266a6779618bd06ae0298a2af580fa9bb067752cbaa46da774a24c"
+    },
+    {
+      "day": "20250903",
+      "instrument": "27",
+      "symbol": "MO2509-P-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-7400.csv",
+      "bytes": 4152365,
+      "sha256": "9d2d9272a0f6b19c523d1ba39697c98ccfee0a9c32c0358a7a2b93da8b18df01"
+    },
+    {
+      "day": "20250903",
+      "instrument": "29",
+      "symbol": "MO2509-P-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-7500.csv",
+      "bytes": 4065077,
+      "sha256": "d8c1af7b72b20949e1abcc6a0be1beb64fc46e7812e92725d5ed6aaeb1d873ff"
+    },
+    {
+      "day": "20250903",
+      "instrument": "31",
+      "symbol": "MO2509-P-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-7600.csv",
+      "bytes": 3932100,
+      "sha256": "c51e7d263c1409f9b9bad828a6136956eae96972440d743ae5515b2aaa5117dc"
+    },
+    {
+      "day": "20250903",
+      "instrument": "33",
+      "symbol": "MO2509-P-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-7700.csv",
+      "bytes": 3687777,
+      "sha256": "25e00ba86b83dca758383725d791fd207c850f33e0a2292e64b72f0a25b38737"
+    },
+    {
+      "day": "20250903",
+      "instrument": "35",
+      "symbol": "MO2509-P-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-7800.csv",
+      "bytes": 3392295,
+      "sha256": "ee41192157c67544fd77166397146cbdbd029f81b2082bbc92545a7f5e8dd6cb"
+    },
+    {
+      "day": "20250903",
+      "instrument": "37",
+      "symbol": "MO2509-P-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-7900.csv",
+      "bytes": 3410302,
+      "sha256": "efab4f37d65ac39cf398ef2884920177ff92c4e90e7f8801ee622b76449f21bc"
+    },
+    {
+      "day": "20250903",
+      "instrument": "39",
+      "symbol": "MO2509-P-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-8000.csv",
+      "bytes": 3045601,
+      "sha256": "e1e51ad769ee5c218c2a3b4bbb0f0c401896327f93dc64603e177ec8d9b86b86"
+    },
+    {
+      "day": "20250903",
+      "instrument": "41",
+      "symbol": "MO2509-P-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250903/MO2509-P-8100.csv",
+      "bytes": 3057590,
+      "sha256": "ac1d134bf0df506462a2af4caaab997556486a89cde870ef6cddbfe84db9003d"
+    },
+    {
+      "day": "20250904",
+      "instrument": "1",
+      "symbol": "IM2509",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/IM2509.csv",
+      "bytes": 4676626,
+      "sha256": "4778afa058fd157aec1b7c1b8ab701fae9c949d378b9764e9fec04b1c9b60ed3"
+    },
+    {
+      "day": "20250904",
+      "instrument": "2",
+      "symbol": "MO2509-C-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-6200.csv",
+      "bytes": 3518168,
+      "sha256": "4b03afaa01d0b3dba5508bceb56179e9700d90b67880511bd78da6a2ada6e46c"
+    },
+    {
+      "day": "20250904",
+      "instrument": "4",
+      "symbol": "MO2509-C-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-6300.csv",
+      "bytes": 3497030,
+      "sha256": "6f10093c6c2bbb860bcef6be37e7a48dd266ab480264cb954c969c4720e211d0"
+    },
+    {
+      "day": "20250904",
+      "instrument": "6",
+      "symbol": "MO2509-C-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-6400.csv",
+      "bytes": 3266709,
+      "sha256": "83f037a037bc2da8497c5bd7226881aca9e4b13bc320bd321b504c215f47347d"
+    },
+    {
+      "day": "20250904",
+      "instrument": "8",
+      "symbol": "MO2509-C-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-6500.csv",
+      "bytes": 3038524,
+      "sha256": "af745b76e0f0299e8056818fb05ff40152c0f4ea195c068df97a4441087d104b"
+    },
+    {
+      "day": "20250904",
+      "instrument": "10",
+      "symbol": "MO2509-C-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-6600.csv",
+      "bytes": 3475002,
+      "sha256": "47b1ffad6c0eacb282fa00d88c31683cc59def3d9dcd6732d33a26fcdf761119"
+    },
+    {
+      "day": "20250904",
+      "instrument": "12",
+      "symbol": "MO2509-C-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-6700.csv",
+      "bytes": 3677830,
+      "sha256": "5da3aca8d3a4b225e39d774f7ac1104a09d799fcf9149492126779c691920a26"
+    },
+    {
+      "day": "20250904",
+      "instrument": "14",
+      "symbol": "MO2509-C-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-6800.csv",
+      "bytes": 3738678,
+      "sha256": "420d8875b3106f6693284856137708f9c1640a0ace960ba74e1dc704dc6efac4"
+    },
+    {
+      "day": "20250904",
+      "instrument": "16",
+      "symbol": "MO2509-C-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-6900.csv",
+      "bytes": 4043406,
+      "sha256": "fe998458b6eba1edf9123afd2bba266bcb70e32765696802040af16ff270069a"
+    },
+    {
+      "day": "20250904",
+      "instrument": "18",
+      "symbol": "MO2509-C-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-7000.csv",
+      "bytes": 4213339,
+      "sha256": "306d46305bc12eb11e0cee83fa47e97da20c2a91791ae083164e3a52ad4b9135"
+    },
+    {
+      "day": "20250904",
+      "instrument": "20",
+      "symbol": "MO2509-C-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-7100.csv",
+      "bytes": 4311651,
+      "sha256": "ee6e612cb38ceedd8596b42c60cd989894723025a1c1caa091aa84ff42caf248"
+    },
+    {
+      "day": "20250904",
+      "instrument": "22",
+      "symbol": "MO2509-C-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-7200.csv",
+      "bytes": 4201659,
+      "sha256": "465197ee78d266cc1c9aa3b882604d06ab8f5fa18190f3a69cac31169945d27c"
+    },
+    {
+      "day": "20250904",
+      "instrument": "24",
+      "symbol": "MO2509-C-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-7300.csv",
+      "bytes": 4030349,
+      "sha256": "b411ad0f1bfc277eb77a6077c2ee36b1d01e2ec221c9373e1568a3f8a8a41fb6"
+    },
+    {
+      "day": "20250904",
+      "instrument": "26",
+      "symbol": "MO2509-C-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-7400.csv",
+      "bytes": 4074302,
+      "sha256": "e3648fe0a5062b39b3e959cb18b3cda1f2b63cec6a3ac4f92a3531fef4399d95"
+    },
+    {
+      "day": "20250904",
+      "instrument": "28",
+      "symbol": "MO2509-C-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-7500.csv",
+      "bytes": 3997971,
+      "sha256": "720b4ddac9857f2a2c6ce1945be7543fa5418d09c96f2af62299e33955a8819b"
+    },
+    {
+      "day": "20250904",
+      "instrument": "30",
+      "symbol": "MO2509-C-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-7600.csv",
+      "bytes": 3861922,
+      "sha256": "21c89dd3a2fe34a6e45ad07ea2f8e9f2dab790436eef5072323adaa86ceff2ae"
+    },
+    {
+      "day": "20250904",
+      "instrument": "32",
+      "symbol": "MO2509-C-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-7700.csv",
+      "bytes": 3796949,
+      "sha256": "6ee3e0a6192edb5d36ba7e0a008ffd2b115909a87b312527ed8f1e97f13fc27f"
+    },
+    {
+      "day": "20250904",
+      "instrument": "34",
+      "symbol": "MO2509-C-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-7800.csv",
+      "bytes": 3541398,
+      "sha256": "859123611a5197a273a9b510127f6a256c6882f1df72f768d206fea64b9f83a0"
+    },
+    {
+      "day": "20250904",
+      "instrument": "36",
+      "symbol": "MO2509-C-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-7900.csv",
+      "bytes": 2984854,
+      "sha256": "465ef8553144b477f4355d30ef2b02d027c5b697cd2674943bc8baffeda8571b"
+    },
+    {
+      "day": "20250904",
+      "instrument": "38",
+      "symbol": "MO2509-C-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-8000.csv",
+      "bytes": 2629931,
+      "sha256": "924e1d51ab3309ef10fd8c315f3f656e2218cf78b30c0f2d35783b48ebc18793"
+    },
+    {
+      "day": "20250904",
+      "instrument": "40",
+      "symbol": "MO2509-C-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-C-8100.csv",
+      "bytes": 2111453,
+      "sha256": "a1d7b74dfc2631bb6d50bb332d6bc359fa62e51652efd9651122f676fa3ccfee"
+    },
+    {
+      "day": "20250904",
+      "instrument": "3",
+      "symbol": "MO2509-P-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-6200.csv",
+      "bytes": 1803801,
+      "sha256": "a81b16b4f3062e228aeaaa7d06fa969e70341b38a4f59de8f6325f86556ab1e6"
+    },
+    {
+      "day": "20250904",
+      "instrument": "5",
+      "symbol": "MO2509-P-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-6300.csv",
+      "bytes": 2456444,
+      "sha256": "cbbe4826ac74efd9a25300d31164c1b3f92dd939163abbe60eca73c0d729910b"
+    },
+    {
+      "day": "20250904",
+      "instrument": "7",
+      "symbol": "MO2509-P-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-6400.csv",
+      "bytes": 3328929,
+      "sha256": "d904ecb590dd4b3c841dc1fd5e9ea6573434e0cc0ad04c888f9b7f1fb5c126e8"
+    },
+    {
+      "day": "20250904",
+      "instrument": "9",
+      "symbol": "MO2509-P-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-6500.csv",
+      "bytes": 3770857,
+      "sha256": "b6b0f6972f9b04b3a30303e244e94b166cd5d825e8d10eab9606fbb5c0e7ef90"
+    },
+    {
+      "day": "20250904",
+      "instrument": "11",
+      "symbol": "MO2509-P-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-6600.csv",
+      "bytes": 3907478,
+      "sha256": "5ae10d66e661dc73646500b7acbdbc2337c6329a0ad8a91e461377b41dd3051d"
+    },
+    {
+      "day": "20250904",
+      "instrument": "13",
+      "symbol": "MO2509-P-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-6700.csv",
+      "bytes": 4045580,
+      "sha256": "475047ef9c6f1159cfbe37267fde59464db417332770af37a5a26cf5cc2c1db3"
+    },
+    {
+      "day": "20250904",
+      "instrument": "15",
+      "symbol": "MO2509-P-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-6800.csv",
+      "bytes": 4141674,
+      "sha256": "4ce7ace38de2289fa3d689c28c84edf58c8f40d1188e710d6d5f869f59432e5e"
+    },
+    {
+      "day": "20250904",
+      "instrument": "17",
+      "symbol": "MO2509-P-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-6900.csv",
+      "bytes": 4193525,
+      "sha256": "bbacffe13ff6bf7bae3941fcb676931aa06defb53d9eeca482ed66fd40fb0fca"
+    },
+    {
+      "day": "20250904",
+      "instrument": "19",
+      "symbol": "MO2509-P-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-7000.csv",
+      "bytes": 4335356,
+      "sha256": "f6bbe133c2ade5badc750c669d37934aca6af2faed7434f53de1d85c8177244e"
+    },
+    {
+      "day": "20250904",
+      "instrument": "21",
+      "symbol": "MO2509-P-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-7100.csv",
+      "bytes": 4339182,
+      "sha256": "dc2988490ea8889dad47c4d6153f9afa9f6eeb9d715a37b5256f730a1c2bb3a3"
+    },
+    {
+      "day": "20250904",
+      "instrument": "23",
+      "symbol": "MO2509-P-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-7200.csv",
+      "bytes": 4279183,
+      "sha256": "47a12df31e318acd3c407c1e92428171df752d14aeabad9bb0f0a95e804e73f7"
+    },
+    {
+      "day": "20250904",
+      "instrument": "25",
+      "symbol": "MO2509-P-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-7300.csv",
+      "bytes": 4149800,
+      "sha256": "3730fff1462add68f13f48e3ac6ec17cf5c3a00166bfcb0f70f096c19286a4f8"
+    },
+    {
+      "day": "20250904",
+      "instrument": "27",
+      "symbol": "MO2509-P-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-7400.csv",
+      "bytes": 4060849,
+      "sha256": "76c4be7f273bbd91373887c4748e79dd1fe30123a100ee2de22b4bf98a130661"
+    },
+    {
+      "day": "20250904",
+      "instrument": "29",
+      "symbol": "MO2509-P-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-7500.csv",
+      "bytes": 4019732,
+      "sha256": "5411520c26abbc229ab99971be1ba6264d259c07075bfec0971547102740622b"
+    },
+    {
+      "day": "20250904",
+      "instrument": "31",
+      "symbol": "MO2509-P-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-7600.csv",
+      "bytes": 3797642,
+      "sha256": "1a60dc0597e70e4af49ffa080da14b7ccbe3b1ea30b6fef4444966c22da45de3"
+    },
+    {
+      "day": "20250904",
+      "instrument": "33",
+      "symbol": "MO2509-P-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-7700.csv",
+      "bytes": 3623242,
+      "sha256": "59fe3c08b726c0579bf486257c512624023bd35304e35c6180330efb431a96e0"
+    },
+    {
+      "day": "20250904",
+      "instrument": "35",
+      "symbol": "MO2509-P-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-7800.csv",
+      "bytes": 3394664,
+      "sha256": "6cd9832d01952e28e3b9aaeb3993b55949f42e633cffa9a9b6f24072803331da"
+    },
+    {
+      "day": "20250904",
+      "instrument": "37",
+      "symbol": "MO2509-P-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-7900.csv",
+      "bytes": 3411726,
+      "sha256": "e0241dbc757409ee91d7298f02cc5047c48023e7822fb52706849a2df8fe1ce1"
+    },
+    {
+      "day": "20250904",
+      "instrument": "39",
+      "symbol": "MO2509-P-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-8000.csv",
+      "bytes": 2824592,
+      "sha256": "cbfec41a06fc826006672ede90e482e3047bf42848e08c543956386192a14a1e"
+    },
+    {
+      "day": "20250904",
+      "instrument": "41",
+      "symbol": "MO2509-P-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250904/MO2509-P-8100.csv",
+      "bytes": 2949215,
+      "sha256": "99546fdfe8b02ad6194bedc9396a4f1672c79f942782757e969cffd736c9e9aa"
+    },
+    {
+      "day": "20250905",
+      "instrument": "1",
+      "symbol": "IM2509",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/IM2509.csv",
+      "bytes": 4649729,
+      "sha256": "03d85f4ae502dd96a98c4b6ebf63f18fdb1204445180a274f41c755a3bd978e1"
+    },
+    {
+      "day": "20250905",
+      "instrument": "2",
+      "symbol": "MO2509-C-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-6200.csv",
+      "bytes": 3217021,
+      "sha256": "2cdf6a4b313348afba0cacb35155ad6e0c27b1ec90d0d411fc30a9f8953e38ff"
+    },
+    {
+      "day": "20250905",
+      "instrument": "4",
+      "symbol": "MO2509-C-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-6300.csv",
+      "bytes": 3237606,
+      "sha256": "7fc5c58123df4532a89b6840c953ede3bb9ecce67834bcf8e1bbf51348e53498"
+    },
+    {
+      "day": "20250905",
+      "instrument": "6",
+      "symbol": "MO2509-C-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-6400.csv",
+      "bytes": 3114979,
+      "sha256": "be3e9ef044b54845277b50a390be9154e9561d0713d6417cee0986137c23cfaf"
+    },
+    {
+      "day": "20250905",
+      "instrument": "8",
+      "symbol": "MO2509-C-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-6500.csv",
+      "bytes": 3094142,
+      "sha256": "5c325449dbd0becb3178c19da3ea8e33f793c31784b88368cffa3724e36dc139"
+    },
+    {
+      "day": "20250905",
+      "instrument": "10",
+      "symbol": "MO2509-C-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-6600.csv",
+      "bytes": 3262086,
+      "sha256": "1c59f4e436c8a345a6b92e7c92a7473a45ca826f7a2ead826cbde338e42ed577"
+    },
+    {
+      "day": "20250905",
+      "instrument": "12",
+      "symbol": "MO2509-C-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-6700.csv",
+      "bytes": 3591844,
+      "sha256": "fa7d2892ed7c49e7949643392d9419b91b1ef2d8c55aed8d7beffbd69c4f17a0"
+    },
+    {
+      "day": "20250905",
+      "instrument": "14",
+      "symbol": "MO2509-C-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-6800.csv",
+      "bytes": 3818025,
+      "sha256": "6b491de1c2991fd539ccaeea0fcf734eed63df1501e08bba27d73a4b3d32abdd"
+    },
+    {
+      "day": "20250905",
+      "instrument": "16",
+      "symbol": "MO2509-C-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-6900.csv",
+      "bytes": 4044710,
+      "sha256": "3bfe2bf21f46c51f5ba12430a63dea9c1e34d8a4724d7c5fe46ef82cd9ce7aee"
+    },
+    {
+      "day": "20250905",
+      "instrument": "18",
+      "symbol": "MO2509-C-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-7000.csv",
+      "bytes": 4261567,
+      "sha256": "f629273c11c8f1848e5e2e9ab287837468de4489e5bb533ee0c7be43ca15b407"
+    },
+    {
+      "day": "20250905",
+      "instrument": "20",
+      "symbol": "MO2509-C-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-7100.csv",
+      "bytes": 4360586,
+      "sha256": "c4502250488f59ab169cc9017c3351123212e3a7fae0ad4191f3badb95ee32bc"
+    },
+    {
+      "day": "20250905",
+      "instrument": "22",
+      "symbol": "MO2509-C-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-7200.csv",
+      "bytes": 4210544,
+      "sha256": "93589f565b0429ab452328fb362278e5bd77721d57a0f1aad8cdce63c4439598"
+    },
+    {
+      "day": "20250905",
+      "instrument": "24",
+      "symbol": "MO2509-C-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-7300.csv",
+      "bytes": 4109574,
+      "sha256": "4724a0fb3e41b26abe47c58c3ccbc29a67e4e23ffb3dd95994e7fd1cfd6fe560"
+    },
+    {
+      "day": "20250905",
+      "instrument": "26",
+      "symbol": "MO2509-C-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-7400.csv",
+      "bytes": 4046696,
+      "sha256": "b63b45d98b277c78c30bc031cf31afbcd599ae8c3a090b81947d7884e858673d"
+    },
+    {
+      "day": "20250905",
+      "instrument": "28",
+      "symbol": "MO2509-C-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-7500.csv",
+      "bytes": 3901432,
+      "sha256": "0e4cef6ac8e9391674c258d34bc12af2a9b20f5145ba4eb436baca67ef93ff08"
+    },
+    {
+      "day": "20250905",
+      "instrument": "30",
+      "symbol": "MO2509-C-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-7600.csv",
+      "bytes": 3795550,
+      "sha256": "af26550038ff8995c11b040ec160ed3a959e1c15973c5e2ba8a772392236ae3a"
+    },
+    {
+      "day": "20250905",
+      "instrument": "32",
+      "symbol": "MO2509-C-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-7700.csv",
+      "bytes": 3368882,
+      "sha256": "77ca99f6f3dec6327fce698ee156309192a427013750bf7b09f0a620e9e39e4b"
+    },
+    {
+      "day": "20250905",
+      "instrument": "34",
+      "symbol": "MO2509-C-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-7800.csv",
+      "bytes": 2931529,
+      "sha256": "7e034d5b9d42a8a5d444e0b9149fa26bde877b519d3f200d0bf3d97ff2e3177c"
+    },
+    {
+      "day": "20250905",
+      "instrument": "36",
+      "symbol": "MO2509-C-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-7900.csv",
+      "bytes": 2308437,
+      "sha256": "8a8451e58d5ba1c87eded577307b7b9171286efa2b5a3fa13d2469c945e30a82"
+    },
+    {
+      "day": "20250905",
+      "instrument": "38",
+      "symbol": "MO2509-C-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-8000.csv",
+      "bytes": 1769121,
+      "sha256": "4e4d671ad894c6fd374fa2f87dfca704c2ad168d223a8d994b84adc3438e9ea9"
+    },
+    {
+      "day": "20250905",
+      "instrument": "40",
+      "symbol": "MO2509-C-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-C-8100.csv",
+      "bytes": 1196328,
+      "sha256": "1a12cd27d33ad95307939626ffe38acdb8847a8142c91b897cf638cdc6f1f152"
+    },
+    {
+      "day": "20250905",
+      "instrument": "3",
+      "symbol": "MO2509-P-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-6200.csv",
+      "bytes": 915024,
+      "sha256": "9c33d88d1eb40abc760530f9e2d3ab0d6dadb026ce4ee7d8856afc18d0765887"
+    },
+    {
+      "day": "20250905",
+      "instrument": "5",
+      "symbol": "MO2509-P-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-6300.csv",
+      "bytes": 1428305,
+      "sha256": "2baa2c88610650aa3b8fe389677d31ea46d553249f97ffa7bb52a7d716e01768"
+    },
+    {
+      "day": "20250905",
+      "instrument": "7",
+      "symbol": "MO2509-P-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-6400.csv",
+      "bytes": 2052459,
+      "sha256": "64edcea44dbdec297b4b846cd332685200c975b2c36298c8ed681070cbfda2e7"
+    },
+    {
+      "day": "20250905",
+      "instrument": "9",
+      "symbol": "MO2509-P-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-6500.csv",
+      "bytes": 2775015,
+      "sha256": "0d3ff235e6681ff48e9dd9e2d5b8551ac950420388b453a10aacf1889bc922b4"
+    },
+    {
+      "day": "20250905",
+      "instrument": "11",
+      "symbol": "MO2509-P-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-6600.csv",
+      "bytes": 3431579,
+      "sha256": "4303b568f18298641181abe33ac337cfa4de8a85e8e351e647e60ea77e882991"
+    },
+    {
+      "day": "20250905",
+      "instrument": "13",
+      "symbol": "MO2509-P-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-6700.csv",
+      "bytes": 3779091,
+      "sha256": "5f0c9c912d03f0e564c6b1e26c70d1bd67aeff1bcc78bee2ebc2a4440fcf5805"
+    },
+    {
+      "day": "20250905",
+      "instrument": "15",
+      "symbol": "MO2509-P-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-6800.csv",
+      "bytes": 3979573,
+      "sha256": "39fee346df39a459389f1045089b98f0b0d8b842214a246ba559bee3e65bc4c3"
+    },
+    {
+      "day": "20250905",
+      "instrument": "17",
+      "symbol": "MO2509-P-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-6900.csv",
+      "bytes": 4035504,
+      "sha256": "c4677e2f9f8fb6d9450bce418668892ab6cdcb558717e68b1596571f35ae8783"
+    },
+    {
+      "day": "20250905",
+      "instrument": "19",
+      "symbol": "MO2509-P-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-7000.csv",
+      "bytes": 4050560,
+      "sha256": "4f5ca2838ca621b3eb03a5ef2a69f8d6055aa105572f90921464b33420d0b155"
+    },
+    {
+      "day": "20250905",
+      "instrument": "21",
+      "symbol": "MO2509-P-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-7100.csv",
+      "bytes": 4222015,
+      "sha256": "260aa6df849e300987c57f722af594795c364c06bd5937c74fa04c4b8ed9390f"
+    },
+    {
+      "day": "20250905",
+      "instrument": "23",
+      "symbol": "MO2509-P-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-7200.csv",
+      "bytes": 4267577,
+      "sha256": "9008b2e8b4120ce3f91d097fae2a2e1ba5f7833b2b41fb9db57dc2e2005f988a"
+    },
+    {
+      "day": "20250905",
+      "instrument": "25",
+      "symbol": "MO2509-P-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-7300.csv",
+      "bytes": 4043902,
+      "sha256": "12cbf68847cfacdcd7987a45363c0b22e7c14300fb9af250f54bf13e3e5cfb57"
+    },
+    {
+      "day": "20250905",
+      "instrument": "27",
+      "symbol": "MO2509-P-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-7400.csv",
+      "bytes": 3970366,
+      "sha256": "1e685798845756a5e86d667a9c06ccdc0540e12c21dc7599d770180eaa30de20"
+    },
+    {
+      "day": "20250905",
+      "instrument": "29",
+      "symbol": "MO2509-P-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-7500.csv",
+      "bytes": 3862571,
+      "sha256": "52a6e1209b29087460fa99c086527d63b4149bfc224b2de89dfb53d850cb83b8"
+    },
+    {
+      "day": "20250905",
+      "instrument": "31",
+      "symbol": "MO2509-P-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-7600.csv",
+      "bytes": 3426909,
+      "sha256": "0b9096115cd47204b7d9892a5b2fca1bc4a6f0b94b4b7f205549098ef1629ec0"
+    },
+    {
+      "day": "20250905",
+      "instrument": "33",
+      "symbol": "MO2509-P-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-7700.csv",
+      "bytes": 3300002,
+      "sha256": "298e40e122b1f44a47d2bb04d890a1aed26af13fc509686d2bd42de3f0319f9f"
+    },
+    {
+      "day": "20250905",
+      "instrument": "35",
+      "symbol": "MO2509-P-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-7800.csv",
+      "bytes": 3152296,
+      "sha256": "4c44b3c1642089f272bc82653216cb040bcee362f88feaa2b55938fd6206400e"
+    },
+    {
+      "day": "20250905",
+      "instrument": "37",
+      "symbol": "MO2509-P-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-7900.csv",
+      "bytes": 3143434,
+      "sha256": "dbc3f4832bf60a7b38947820caee0de204c8c56f24176d974a036d321fc99c10"
+    },
+    {
+      "day": "20250905",
+      "instrument": "39",
+      "symbol": "MO2509-P-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-8000.csv",
+      "bytes": 2667733,
+      "sha256": "595897057b2e72fa8c626a9ba95ab5e21c881fee4b80d8d200c5badcbaf9e6e5"
+    },
+    {
+      "day": "20250905",
+      "instrument": "41",
+      "symbol": "MO2509-P-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250901-20250905/20250905/MO2509-P-8100.csv",
+      "bytes": 2640337,
+      "sha256": "7c6a5a4ff454b5a6a459c1d1f0e5eb8936f0c072f14209364b88f8bfe9319250"
+    },
+    {
+      "day": "20250908",
+      "instrument": "1",
+      "symbol": "IM2509",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/IM2509.csv",
+      "bytes": 4642163,
+      "sha256": "8313803ef3ad1081d1ed7d09a9e1286622b295e03c5f92d44071405b630e9bcd"
+    },
+    {
+      "day": "20250908",
+      "instrument": "2",
+      "symbol": "MO2509-C-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-6200.csv",
+      "bytes": 3387634,
+      "sha256": "3a03c98f9d24e51a10ac7c5c122bd6a8df86f174ea9518af2c8e995841d092af"
+    },
+    {
+      "day": "20250908",
+      "instrument": "4",
+      "symbol": "MO2509-C-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-6300.csv",
+      "bytes": 3053847,
+      "sha256": "98f95d539ec66412b18010c37fd550bd13670e9d8218bef7e377646918f72daf"
+    },
+    {
+      "day": "20250908",
+      "instrument": "6",
+      "symbol": "MO2509-C-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-6400.csv",
+      "bytes": 2989983,
+      "sha256": "d52446fdb2a1c221cd9801dda4a2510c87ab7c3ed479cf03f016d3a693eabf0a"
+    },
+    {
+      "day": "20250908",
+      "instrument": "8",
+      "symbol": "MO2509-C-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-6500.csv",
+      "bytes": 3051189,
+      "sha256": "71c3f4b235cf03877f60ea23a604a94a5df0c50f17d951e89d19cde1b102fcf4"
+    },
+    {
+      "day": "20250908",
+      "instrument": "10",
+      "symbol": "MO2509-C-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-6600.csv",
+      "bytes": 3693213,
+      "sha256": "7ccb28660414acc3795c06a1a0e0307862139968b7f65a8ef73da60e8ca63486"
+    },
+    {
+      "day": "20250908",
+      "instrument": "12",
+      "symbol": "MO2509-C-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-6700.csv",
+      "bytes": 3355856,
+      "sha256": "c9f008504e692f76adbf7d8687a783be92bdd9b2db2fc4497d1a4432c0c87af7"
+    },
+    {
+      "day": "20250908",
+      "instrument": "14",
+      "symbol": "MO2509-C-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-6800.csv",
+      "bytes": 3875282,
+      "sha256": "fbe7ce12d1e02ea42c075ad3ecf75c9c8677f4c902871a0c4d73825c03715437"
+    },
+    {
+      "day": "20250908",
+      "instrument": "16",
+      "symbol": "MO2509-C-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-6900.csv",
+      "bytes": 3887438,
+      "sha256": "e5000e8e711e9ab793caacdddecd8f764ec562380ee7387d30d2eea2e5e2632b"
+    },
+    {
+      "day": "20250908",
+      "instrument": "18",
+      "symbol": "MO2509-C-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-7000.csv",
+      "bytes": 4143684,
+      "sha256": "50d3341b06e6fbfefd1d302ae9cc982c89f377841e393721b770f35adc141498"
+    },
+    {
+      "day": "20250908",
+      "instrument": "20",
+      "symbol": "MO2509-C-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-7100.csv",
+      "bytes": 4271260,
+      "sha256": "fbe3573ef938e69fa71fb4d1885daec827e007b27a5152ac666bb27ef22b7771"
+    },
+    {
+      "day": "20250908",
+      "instrument": "22",
+      "symbol": "MO2509-C-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-7200.csv",
+      "bytes": 4313434,
+      "sha256": "ca555f8851e647e0e84aded02ad98da5478c2e3827dc5619ca7a6a1fdcd0b6ec"
+    },
+    {
+      "day": "20250908",
+      "instrument": "24",
+      "symbol": "MO2509-C-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-7300.csv",
+      "bytes": 4066158,
+      "sha256": "643f5aba1699b52d225141c78283f70e082012f015bfe5a64e9661f6a15793b1"
+    },
+    {
+      "day": "20250908",
+      "instrument": "26",
+      "symbol": "MO2509-C-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-7400.csv",
+      "bytes": 4051693,
+      "sha256": "088d7d7e3a56ec01ead40def56c50b2feca71a454965e539ca553684c27f45de"
+    },
+    {
+      "day": "20250908",
+      "instrument": "28",
+      "symbol": "MO2509-C-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-7500.csv",
+      "bytes": 3969834,
+      "sha256": "f053e31c4bf38f09fed2dad5759e8935dcb9f7a32ea1c68bdf0697591bf16d47"
+    },
+    {
+      "day": "20250908",
+      "instrument": "30",
+      "symbol": "MO2509-C-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-7600.csv",
+      "bytes": 3734526,
+      "sha256": "73a17b7c0565cbf14f20f899a83f3ef6645b1cc0957689224c0091b73f6a491b"
+    },
+    {
+      "day": "20250908",
+      "instrument": "32",
+      "symbol": "MO2509-C-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-7700.csv",
+      "bytes": 3587071,
+      "sha256": "50e496712ae481477293e656ea5cedc3699c91acf885e8272b4c31bbcb763334"
+    },
+    {
+      "day": "20250908",
+      "instrument": "34",
+      "symbol": "MO2509-C-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-7800.csv",
+      "bytes": 2777809,
+      "sha256": "10d966a708bb3077721b1a4378832df47e651805a6370a46f67b912abbfa6a7f"
+    },
+    {
+      "day": "20250908",
+      "instrument": "36",
+      "symbol": "MO2509-C-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-7900.csv",
+      "bytes": 2157816,
+      "sha256": "f9b9199a5e525009724dfb1a581d8685c416f38b97272d9e1ed2e7c0c2e9b618"
+    },
+    {
+      "day": "20250908",
+      "instrument": "38",
+      "symbol": "MO2509-C-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-8000.csv",
+      "bytes": 1579336,
+      "sha256": "bc740ee4a88c578a7e8c1bf7ba98a0b78ec6b1e312320c2600de1aa889cc037d"
+    },
+    {
+      "day": "20250908",
+      "instrument": "40",
+      "symbol": "MO2509-C-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-C-8100.csv",
+      "bytes": 1063613,
+      "sha256": "0b3a3d772c0e138319765542be2cfafedb25937e30d8c272f948935df3b3aaa1"
+    },
+    {
+      "day": "20250908",
+      "instrument": "3",
+      "symbol": "MO2509-P-6200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-6200.csv",
+      "bytes": 472495,
+      "sha256": "7405f21f1663cfd4d6e2068822797521f8671711843e07b2c86ca6d9276642dc"
+    },
+    {
+      "day": "20250908",
+      "instrument": "5",
+      "symbol": "MO2509-P-6300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-6300.csv",
+      "bytes": 696198,
+      "sha256": "a037797b67ac455319fad07eaed803a244cdff17f74c80b515336557e55e3d85"
+    },
+    {
+      "day": "20250908",
+      "instrument": "7",
+      "symbol": "MO2509-P-6400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-6400.csv",
+      "bytes": 1070448,
+      "sha256": "e8fcad4293b18fc6afd063fd217f84721832682674f52ea380224a2d1bd227e3"
+    },
+    {
+      "day": "20250908",
+      "instrument": "9",
+      "symbol": "MO2509-P-6500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-6500.csv",
+      "bytes": 1603773,
+      "sha256": "d7132b4b073c0fa30295f75a016b263f0b90bc4903dbe302a20d60853dfd86fe"
+    },
+    {
+      "day": "20250908",
+      "instrument": "11",
+      "symbol": "MO2509-P-6600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-6600.csv",
+      "bytes": 2440153,
+      "sha256": "5c1ec8efcd29eb11d13d035c17f6e07e7ee57752e96569eea29b13603d48dd3c"
+    },
+    {
+      "day": "20250908",
+      "instrument": "13",
+      "symbol": "MO2509-P-6700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-6700.csv",
+      "bytes": 3140383,
+      "sha256": "fa10cb98b18a47c1aff7c097ecfecbe7eccfe30e7ff6b304911431d9b28bbec3"
+    },
+    {
+      "day": "20250908",
+      "instrument": "15",
+      "symbol": "MO2509-P-6800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-6800.csv",
+      "bytes": 3674483,
+      "sha256": "9be46e569520dc99d85b0c2919d933991e699518c9a53e1bcb7f778e257f84dd"
+    },
+    {
+      "day": "20250908",
+      "instrument": "17",
+      "symbol": "MO2509-P-6900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-6900.csv",
+      "bytes": 3866905,
+      "sha256": "2128a11e124ef87fbc092e84ced45192c641a92e5fd7bbe0baf28867019aed51"
+    },
+    {
+      "day": "20250908",
+      "instrument": "19",
+      "symbol": "MO2509-P-7000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-7000.csv",
+      "bytes": 4043737,
+      "sha256": "7138bff5305088bfc57e140fe13745ead8973588797d6bb46b93157c0636afa7"
+    },
+    {
+      "day": "20250908",
+      "instrument": "21",
+      "symbol": "MO2509-P-7100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-7100.csv",
+      "bytes": 4037289,
+      "sha256": "2624ca3f605cb3e87d6bef45469093518f417b713a021acab2f8f8371b70d014"
+    },
+    {
+      "day": "20250908",
+      "instrument": "23",
+      "symbol": "MO2509-P-7200",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-7200.csv",
+      "bytes": 4297539,
+      "sha256": "bee0b46b97062e80bba5d3956fafc4ce2e944fd659fd564d7f8d7940bbbaab98"
+    },
+    {
+      "day": "20250908",
+      "instrument": "25",
+      "symbol": "MO2509-P-7300",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-7300.csv",
+      "bytes": 4238491,
+      "sha256": "f9071b761dbeb378e77a77795c7e537c69a3ecdf2f986b7444685d68194aed30"
+    },
+    {
+      "day": "20250908",
+      "instrument": "27",
+      "symbol": "MO2509-P-7400",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-7400.csv",
+      "bytes": 4173112,
+      "sha256": "1ab72c99605fa3e2fdcb6d6295c0e68418efa9b8963a4ebf6e017fd5e5748507"
+    },
+    {
+      "day": "20250908",
+      "instrument": "29",
+      "symbol": "MO2509-P-7500",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-7500.csv",
+      "bytes": 3904711,
+      "sha256": "dd33170a0509a7c2e864272b8af4224e8a8b478e03c90bf7c1c0e9a1d7a1b497"
+    },
+    {
+      "day": "20250908",
+      "instrument": "31",
+      "symbol": "MO2509-P-7600",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-7600.csv",
+      "bytes": 3755471,
+      "sha256": "08a8ea359bcdc72c469dca3ee3e7a473ec9d55224acc7c1b9885e056221d593e"
+    },
+    {
+      "day": "20250908",
+      "instrument": "33",
+      "symbol": "MO2509-P-7700",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-7700.csv",
+      "bytes": 3738450,
+      "sha256": "e43680f6fa94a5501738af9d1f50fade13abbbb5b258760a0a0f8baae904fe51"
+    },
+    {
+      "day": "20250908",
+      "instrument": "35",
+      "symbol": "MO2509-P-7800",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-7800.csv",
+      "bytes": 3017194,
+      "sha256": "13680e109a2dfee94c1ea1acf28ce3f32d30d49579f652707affc641fbdf4679"
+    },
+    {
+      "day": "20250908",
+      "instrument": "37",
+      "symbol": "MO2509-P-7900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-7900.csv",
+      "bytes": 3053033,
+      "sha256": "2c6a7e5c0e3aaa10a68985440e58b09c88e5fa71b805565481e2d63ded23779e"
+    },
+    {
+      "day": "20250908",
+      "instrument": "39",
+      "symbol": "MO2509-P-8000",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-8000.csv",
+      "bytes": 2672610,
+      "sha256": "fd06a55dc37eb900a67d5724cd488d7b34a0d4be1f915143df874d4e9cf3a863"
+    },
+    {
+      "day": "20250908",
+      "instrument": "41",
+      "symbol": "MO2509-P-8100",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/25年波动行情数据/IM2509 25.8.25-25.9.8/20250908-20250912/20250908/MO2509-P-8100.csv",
+      "bytes": 2548098,
+      "sha256": "11b4a863408fed20889354902dcc940e140fdadc99303c26589cde73143641b7"
+    }
+  ],
+  "source_sha256": {
+    "src/backtest_main.cpp": "ede6f2701c6c8d723a36b159bdefa3ea681e172e9833fee65527bee4e53a732d",
+    "src/backtest_strategy.cpp": "f623c9651843cff45b9512a09c754e8f8646352970728f53de14a1acd4613b6c",
+    "include/option_arb/backtest_strategy.hpp": "41fa5b1fd4467e0fd88786788ea70ba6181cc9cf391e2e87e845a26692e9227b",
+    "tools/strategy_config.py": "44ca6634f69e9c2698b31e975b546acfc61f90f65ddd96997705dd11bcbf9d55",
+    "src/csv_replay.cpp": "e6d19a5176d8e01e2807248439d30fd1efb11c1af8c71b5d892227d2c4495a0c",
+    "src/probability_matcher.cpp": "d151435d7b296126e75c3c03416ac29cd7bd24ec04e460da6de1d83dbb70cfd7",
+    "tools/backtest_config.py": "d671172a76f0c7a28202468796540c773dcbebfbe3ba94077a6e76fd1b555767",
+    "src/backtest_capital.cpp": "0484a4b8fa27a456d0481d9d8471a52e1f4ff04d74ab7c1e240960d3d6cd4042",
+    "include/option_arb/backtest_capital.hpp": "268eed12e4adbe47665a4ff009a68f8c093818c73e2dc848b54432fd4c7648e4",
+    "tools/capital_report.py": "4a4f77df2c4fa8ff2cfa951415243aa240582ab0d82953584f8c8378adc835a4",
+    "tools/verify_probability.py": "e7ff453ada97f0e6a375b1ca293c4cf4194ab42aab879236a311fcb70544b912",
+    "tools/report_events.py": "0545c1812e17337f497bea0b65d68adfb907260edd8a1fa912e375fd3a7ff522",
+    "src/combo_engine.cpp": "bad73166bb51cd197c7eabc712ab8cd755c8107ad6a9b8a4029d95a458c8f785",
+    "src/portfolio.cpp": "5f96e7357c9d55a7907bca3b32b8799d0ff221e8b9d1e75989b5677a50e5f9f8",
+    "include/option_arb/portfolio.hpp": "02c8035b87cc25c6c00aaaaddf491d4878184f4a484d142cd63ac5b062745e12",
+    "src/pricing.cpp": "e00199d3fba3f71268f892eca7706fc934149a03c4c1e50e83927f6ae9ac895f",
+    "src/order_ledger.cpp": "bf4b76de91a6bc8cd02f301a408d23cd3516d8f95c31e360978153784d02bb1b",
+    "/mnt/d/workspace/personal/option-combo-arb/tools/backtest_week.py": "4242b1c9901a8687c348397450013264d89d8d7a3593dd74d94c9d40204e2bbc",
+    "tools/market_universe.py": "08328ed66aae71d827cf78aa932c9462867b5eb42a671966578ad311d3665fd3"
+  },
+  "state": "completed_and_independently_checked",
+  "market_universe": {
+    "future_symbol": "IM2509",
+    "option_month": "MO2509",
+    "first_strike": 6200,
+    "last_strike": 8100,
+    "expiry": 20250919
+  },
+  "universe_config_sha256": "79f2072249dd2b500933f396d61f3c30eebba43e1fbb151ef2b1cf4420c37a81",
+  "contracts_sha256": "608a848f78f0864ddb52326f7869a84d521200fca84e978c06c6548716332a48",
+  "empty_option_policy": "no_quotes_no_fabrication"
+}

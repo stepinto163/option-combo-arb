@@ -1,0 +1,15 @@
+BACKTEST 2025-06-23..2025-07-07 files=451 latency_ms=0.5 model=probability-bridge seed=20261201
+DAY 20250623 rows=454360 cycles=1 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250624 rows=483946 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250625 rows=576751 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250626 rows=535196 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250627 rows=625066 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250630 rows=539402 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250701 rows=556272 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250702 rows=561213 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250703 rows=532399 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250704 rows=660982 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20250707 rows=468312 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+REPORT /mnt/d/workspace/personal/option-combo-arb/docs/reports/2025-all-recorded-1.5m-open7-exit4/20250623-20250707/report.html
+STATUS 完整区间已回放，期末仍有持仓或在途
+GROSS_REALIZED_CNY 0.00
