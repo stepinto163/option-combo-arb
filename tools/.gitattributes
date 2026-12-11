@@ -1,0 +1,5 @@
+# 分析报告记录生成源码字节哈希；跨平台签出保持相同换行。
+analyze_spread_range.py text eol=lf
+spread_observations.py text eol=lf
+spread_statistics.py text eol=lf
+spread_range_viewer.html text eol=lf

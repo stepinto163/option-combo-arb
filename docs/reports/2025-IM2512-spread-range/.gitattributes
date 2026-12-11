@@ -1,0 +1,4 @@
+# 保留分析证据及自包含图形的原始字节，避免签出换行导致哈希变化。
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# 自包含Plotly原版着色器字符串含行末空白；保留第三方源码原字节。
+report.html whitespace=-blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
