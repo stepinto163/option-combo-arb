@@ -1,0 +1,88 @@
+{
+  "drawdown_cents": 1073901.7625570893,
+  "peak": null,
+  "trough": {
+    "frame": "1047",
+    "day": "20251218",
+    "mono_ns": "293401900000000",
+    "calendar_seconds": "1766050201.9",
+    "fill_count": "3",
+    "order_event_count": "3",
+    "collateral_cents": "150794098.237442922",
+    "equity_cents": "148926098.237442922",
+    "margin_cents": "49111500",
+    "frozen_cents": "0",
+    "available_cents": "101682598.237442922",
+    "interest_cents": "24657.7625570776222",
+    "fee_cents": "9244",
+    "stress_available_cents": "80445678.2374429224",
+    "stress_utilization": "0.512057414138602665",
+    "stale": "0",
+    "trigger": "0",
+    "latched": "0"
+  },
+  "position_marks": [
+    {
+      "frame": "1047",
+      "instrument": "1",
+      "quantity": "1",
+      "cost_cents": "141032000",
+      "mark_points": "7034",
+      "underlying_points": "7036.5",
+      "book_day": "20251218",
+      "book_ns": "293401500000000",
+      "margin_cents": "21102000"
+    },
+    {
+      "frame": "1047",
+      "instrument": "18",
+      "quantity": "-2",
+      "cost_cents": "6408000",
+      "mark_points": "345",
+      "underlying_points": "7036.5",
+      "book_day": "20251218",
+      "book_ns": "293401000000000",
+      "margin_cents": "28009500"
+    },
+    {
+      "frame": "1047",
+      "instrument": "19",
+      "quantity": "2",
+      "cost_cents": "5228000",
+      "mark_points": "251.6",
+      "underlying_points": "7036.5",
+      "book_day": "20251218",
+      "book_ns": "293401500000000",
+      "margin_cents": "0"
+    }
+  ],
+  "source_quotes": [
+    {
+      "position": 1,
+      "symbol": "IM2603",
+      "exch_time": "2025-12-18 09:30:01.500000",
+      "bid_price_1": "7034",
+      "ask_price_1": "7039",
+      "bid_volume_1": "16",
+      "ask_volume_1": "1"
+    },
+    {
+      "position": -2,
+      "symbol": "MO2603-C-7000",
+      "exch_time": "2025-12-18 09:30:01.000000",
+      "bid_price_1": "306.8",
+      "ask_price_1": "345",
+      "bid_volume_1": "1",
+      "ask_volume_1": "1"
+    },
+    {
+      "position": 2,
+      "symbol": "MO2603-P-7000",
+      "exch_time": "2025-12-18 09:30:01.500000",
+      "bid_price_1": "251.6",
+      "ask_price_1": "274",
+      "bid_volume_1": "1",
+      "ask_volume_1": "1"
+    }
+  ]
+}

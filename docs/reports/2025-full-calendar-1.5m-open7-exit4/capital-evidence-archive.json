@@ -1,0 +1,72 @@
+[
+  {
+    "path": "IM2503/capital-positions.csv",
+    "bytes": 1951286,
+    "sha256": "33d39271adb14c9df6826f2e7c20700a1747faa83ffa96837ed57db9a584831f",
+    "archive": "IM2503/capital-positions.csv.gz",
+    "archive_sha256": "d4273ef0e2708a29c12d0c9cf2b30b7d53cc785a5a9f6a85f1fcecfb2b33ecde"
+  },
+  {
+    "path": "IM2503/capital.csv",
+    "bytes": 3233927,
+    "sha256": "49ee34e2334f9703821363aa19724055e23ec45660f9c49ae861a1bb0e2ec7e4",
+    "archive": "IM2503/capital.csv.gz",
+    "archive_sha256": "5d9076295b3e9ee1ece68adf0361944ce418043ba1ba664f21f475cb8d2d58a9"
+  },
+  {
+    "path": "IM2506/capital-positions.csv",
+    "bytes": 12498490,
+    "sha256": "f569bd200073ed8818d87b253086a2c60d149a24804fbf662785bea95eb35d32",
+    "archive": "IM2506/capital-positions.csv.gz",
+    "archive_sha256": "5b9d38549770fc4f851ff83aa756cea5806cd6929df69c70e890a1407050a569"
+  },
+  {
+    "path": "IM2506/capital.csv",
+    "bytes": 13878150,
+    "sha256": "6dd6eb1852d6c02e78b10cef7dbfe954bb065e2d4bb756bd04eb6087d015ee72",
+    "archive": "IM2506/capital.csv.gz",
+    "archive_sha256": "4d4070f0a0a24a5ba7cec7b12b371ddf76a8f0090e0f15dfd1aa2db0f1872e18"
+  },
+  {
+    "path": "IM2509/capital-positions.csv",
+    "bytes": 13710439,
+    "sha256": "d702bbbea0c27df6aaecfa55faede24994fefe66f12ae675b2d52ab43a7b61d3",
+    "archive": "IM2509/capital-positions.csv.gz",
+    "archive_sha256": "0da630df4adf104d0e4505531193e23856b81d5db4921c1bba70ca4683f5a4a7"
+  },
+  {
+    "path": "IM2509/capital.csv",
+    "bytes": 14757390,
+    "sha256": "4e123ceb2a43a541150cdcc7bc6db566e8d05992ffed4fe23dd81df8f0caeed6",
+    "archive": "IM2509/capital.csv.gz",
+    "archive_sha256": "f5ba3588ee3887883ab1e1116a1c36af277e3e8a9fb145ac837400c2eedda87f"
+  },
+  {
+    "path": "IM2512/capital-positions.csv",
+    "bytes": 3388954,
+    "sha256": "abd58c8487a5fb6cf15c46997f59787b1a3eb138f2856d91ea9467dd60776dd7",
+    "archive": "IM2512/capital-positions.csv.gz",
+    "archive_sha256": "4fc59d96b7b7a6ace76aba4c6144bc37d814dc05d9e131d8d2d4cbc7cfc5fbf7"
+  },
+  {
+    "path": "IM2512/capital.csv",
+    "bytes": 4145935,
+    "sha256": "0c964ea1a42dd58d0692904eacc69e84dbba449a42033093a2f8ed442e3895cc",
+    "archive": "IM2512/capital.csv.gz",
+    "archive_sha256": "abb719fef06971dabc16ccba206bd8f7107adbf8a4d131839f78d8e6db09880a"
+  },
+  {
+    "path": "IM2603/capital-positions.csv",
+    "bytes": 12479221,
+    "sha256": "4a73a2bf9eac7925511c684c7002ea7175e574d644ccce81440bae90cbd6fb8a",
+    "archive": "IM2603/capital-positions.csv.gz",
+    "archive_sha256": "00609c770f07eba57e94e701ad5d72e97ca2cb8a8ddd65e7b19a3e9cade555af"
+  },
+  {
+    "path": "IM2603/capital.csv",
+    "bytes": 12257780,
+    "sha256": "4a5021db631624aa0c3b4319b8e4c364dc0410e721059c966a5c798a44bf452c",
+    "archive": "IM2603/capital.csv.gz",
+    "archive_sha256": "09e84c48cda81ef14a5ee4720c3b5901da9b0d9c256c8932c83e7df39806011c"
+  }
+]

@@ -57,11 +57,15 @@ def run_case(args, name, segment, start, end, expiry):
                '--capital-config', 'configs/capital-borrowed-1.5m.cfg',
                '--backtest-config', 'configs/backtest-0.5ms.cfg', '--exit-mode', 'spread-only',
                '--output', str(folder)]
+    if getattr(args, 'binary', None):
+        command += ['--binary', str(args.binary)]
+    if getattr(args, 'timeout_seconds', None):
+        command += ['--timeout-seconds', str(args.timeout_seconds)]
     print(f'START {name} {start}..{end}', flush=True)
     with (args.output/f'{name}-run.log').open('w',encoding='utf8') as log:
         process = subprocess.Popen(command,cwd=REPO,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
         try:
-            code = process.wait(timeout=1500)
+            code = process.wait(timeout=getattr(args, 'timeout_seconds', 1200)+300)
         except BaseException:
             os.killpg(process.pid,signal.SIGKILL)
             process.wait()
@@ -167,12 +171,12 @@ def render(output, results):
     write_json(output/'comparison.json',results)
 
 
-def archive_capital_evidence(output):
-    """大于5MB的资金审计CSV压缩入库，原CSV本机保留；不打包原始行情。"""
+def archive_capital_evidence(output, threshold_bytes=5_000_000):
+    """超过阈值的资金审计CSV压缩入库，原CSV本机保留；不打包原始行情。"""
     archives = []
     ignored = []
     for path in sorted(output.glob('*/capital*.csv')):
-        if path.stat().st_size <= 5_000_000:
+        if path.stat().st_size <= threshold_bytes:
             continue
         compressed = path.with_suffix('.csv.gz')
         with path.open('rb') as source, compressed.open('wb') as target:

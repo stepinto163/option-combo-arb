@@ -18,7 +18,7 @@ from performance_report import report_rows as performance_report_rows
 from backtest_config import load_backtest, save_backtest, latency_nanoseconds
 from account_report import report_rows as account_report_rows
 from depth_stress import load_depth_stress, stressed_row
-from market_universe import load_universe, symbols_for, save_universe
+from market_universe import load_universe, symbols_for, save_universe, instrument_for_symbol
 
 
 def digest(path):
@@ -349,8 +349,9 @@ def main():
     dates = parser.add_mutually_exclusive_group(required=True)
     dates.add_argument('--week', type=dt.date.fromisoformat, help='周一日期，例如2026-05-11')
     dates.add_argument('--start', type=dt.date.fromisoformat, help='连续回测开始日期，须同时提供--end')
-    parser.add_argument('--end', type=dt.date.fromisoformat, help='连续回测结束日期（包含），最多32个交易日')
+    parser.add_argument('--end', type=dt.date.fromisoformat, help='连续回测结束日期（包含），最多366个交易日')
     parser.add_argument('--binary', type=Path, default=Path('build/linux/option_arb_backtest'))
+    parser.add_argument('--timeout-seconds', type=int, default=None, help='离线引擎超时秒数；缺省周300、连续区间1200')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--depth-stress-config', type=Path, help='可选离线容量压力配置；默认不缩量')
     parser.add_argument('--backtest-config', type=Path, default=Path(__file__).resolve().parents[1] / 'configs/backtest.cfg', help='离线撮合延迟和惩罚权重配置，默认configs/backtest.cfg')
@@ -367,6 +368,8 @@ def main():
     parser.add_argument('--future-fee', type=Decimal, help='每手期货开平费用情景，人民币元；须与期权费用一同提供')
     parser.add_argument('--option-fee', type=Decimal, help='每手期权开平费用情景，人民币元')
     args = parser.parse_args()
+    if args.timeout_seconds is not None and not 1 <= args.timeout_seconds <= 86400:
+        parser.error('离线超时须为1到86400秒')
     try:
         strategy_policy = load_strategy(args.strategy_config, args.quote_depth)
         backtest_policy = load_backtest(args.backtest_config, args.latency_ms, args.loss_weight)
@@ -403,8 +406,8 @@ def main():
     symbols = symbols_for(universe)
     if universe and int(end_key) >= universe['expiry']:
         parser.error('当前回放不含到期结算；结束日期必须早于到期日')
-    if not days or len(days) > 32 or days != expected_days or (args.week and len(days) != 5):
-        parser.error('回测须包含清单内全部交易日，周模式须5日，连续区间最多32日；缺失不能默认为零')
+    if not days or len(days) > 366 or days != expected_days or (args.week and len(days) != 5):
+        parser.error('回测须包含清单内全部交易日，周模式须5日，连续区间最多366日；缺失不能默认为零')
     if args.start and (days[0] != start_key or days[-1] != end_key):
         parser.error('连续区间起止日期必须在数据集中，不能静默缩短范围')
     if any(sorted(path.stem for path in paths if path.parent.name == day) != sorted(symbols) for day in days):
@@ -412,7 +415,7 @@ def main():
     if args.output.exists() and any(args.output.iterdir()):
         parser.error('输出目录须为空，避免覆盖既有回测；请为新参数指定新目录')
     args.output.mkdir(parents=True, exist_ok=True)
-    inputs = [dict(day=path.parent.name, instrument=str(symbols.index(path.stem) + 1), symbol=path.stem,
+    inputs = [dict(day=path.parent.name, instrument=str(instrument_for_symbol(path.stem,universe)), symbol=path.stem,
                    path=str(path), bytes=path.stat().st_size, sha256=digest(path)) for path in paths]
     command = [str(binary), str(root), start_key, end_key, str(args.output.resolve()), str(args.latency_ms), str(fees[0] or 0), str(fees[1] or 0),
                args.model, str(args.loss_weight), str(args.seed), str(args.shared_fraction), str(args.max_bridge_gap_ms)]
@@ -443,7 +446,7 @@ def main():
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
                     seed=args.seed, max_bridge_gap_ms=args.max_bridge_gap_ms, command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
                     source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/backtest_strategy.cpp'), Path('include/option_arb/backtest_strategy.hpp'), Path('tools/strategy_config.py'), Path('src/csv_replay.cpp'),
-                                     Path('src/probability_matcher.cpp'), Path('tools/backtest_config.py'), Path('src/backtest_capital.cpp'), Path('include/option_arb/backtest_capital.hpp'), Path('tools/capital_report.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
+                                     Path('src/probability_matcher.cpp'), Path('tools/backtest_config.py'), Path('src/backtest_capital.cpp'), Path('include/option_arb/backtest_capital.hpp'), Path('tools/capital_report.py'), Path('tools/capital_source_quotes.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
                                      Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('include/option_arb/portfolio.hpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
                     state='running')
     if args.depth_stress_config:
@@ -458,7 +461,7 @@ def main():
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf8')
     print(f'BACKTEST {start}..{end} files={len(paths)} latency_ms={args.latency_ms} model={args.model} seed={args.seed}', flush=True)
     try:
-        subprocess.run(command, check=True, timeout=300 if args.week else 1200)
+        subprocess.run(command, check=True, timeout=args.timeout_seconds or (300 if args.week else 1200))
         report(args.output, metadata)
         metadata['state'] = 'completed_and_independently_checked'
     except Exception:

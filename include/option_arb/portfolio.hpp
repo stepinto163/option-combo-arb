@@ -17,7 +17,8 @@ struct SessionTime {
 
 struct PortfolioPolicy {
     SimulationChoice acknowledgement{};
-    std::array<std::uint32_t, 32> trading_days{};
+    // 支持完整年度的离线日历；切日仍逐日核对，不在区间中途重置持仓。
+    std::array<std::uint32_t, 366> trading_days{};
     std::size_t day_count{};
     std::uint32_t account{};
     std::uint64_t session{};

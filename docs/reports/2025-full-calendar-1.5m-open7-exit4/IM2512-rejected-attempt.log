@@ -1,0 +1,17 @@
+usage: backtest_week.py [-h] --data-root DATA_ROOT
+                        [--contract-expiry CONTRACT_EXPIRY] (--week WEEK |
+                        --start START) [--end END] [--binary BINARY]
+                        [--timeout-seconds TIMEOUT_SECONDS] --output OUTPUT
+                        [--depth-stress-config DEPTH_STRESS_CONFIG]
+                        [--backtest-config BACKTEST_CONFIG]
+                        [--latency-ms LATENCY_MS]
+                        [--model {probability-bridge,next-quote}]
+                        [--loss-weight LOSS_WEIGHT] [--seed SEED]
+                        [--shared-fraction SHARED_FRACTION]
+                        [--max-bridge-gap-ms MAX_BRIDGE_GAP_MS]
+                        [--capital-config CAPITAL_CONFIG]
+                        [--strategy-config STRATEGY_CONFIG]
+                        [--quote-depth {1,2,3,4,5}]
+                        [--exit-mode {scheduled,spread-only}]
+                        [--future-fee FUTURE_FEE] [--option-fee OPTION_FEE]
+backtest_week.py: error: 行权价须覆盖至少五档连续100点范围

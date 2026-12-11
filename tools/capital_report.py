@@ -1,5 +1,4 @@
 ﻿"""资金回测参数、独立现金/保证金核验与中文报告；仅使用已观察报价。"""
-import bisect
 import csv
 import datetime as dt
 import json
@@ -7,6 +6,7 @@ import math
 from pathlib import Path
 from decimal import Decimal, ROUND_HALF_UP
 from backtest_config import latency_nanoseconds
+from capital_source_quotes import SourceQuotes
 
 
 def load_policy(path):
@@ -34,7 +34,6 @@ def records(path):
 
 
 def verify_capital(output, metadata):
-    from depth_stress import stressed_row
     latency_ns = latency_nanoseconds(metadata['latency_ms'])
     policy = metadata['capital_policy']
     first_strike = metadata.get('market_universe', {}).get('first_strike', 7600)
@@ -43,37 +42,9 @@ def verify_capital(output, metadata):
     frames = records(output / 'capital.csv')
     marks = records(output / 'capital-positions.csv')
     orders = records(output / 'orders.csv')
-    # 仅加载实际持仓或委托合约；所有估值从源CSV按时间向后查找，不使用未来盘口。
-    instruments = {'1'} | {row['instrument'] for row in fills} | {row['instrument'] for row in orders if row['action'] == 'submit'}
-    days = sorted({item['day'] for item in metadata['inputs']})
-    quotes = {instrument: [] for instrument in instruments}
-    for item in metadata['inputs']:
-        if item['instrument'] not in instruments:
-            continue
-        with Path(item['path']).open(encoding='utf-8-sig', newline='') as handle:
-            for row in csv.DictReader(handle):
-                row = stressed_row(row, metadata.get('depth_retained_percent', 100))
-                time = dt.datetime.fromisoformat(row['exch_time'])
-                mono = ((days.index(item['day']) + 1) * 86400 + time.hour * 3600 + time.minute * 60 + time.second) * 10**9 + time.microsecond * 1000
-                executable = int(row['bid_volume_1']) > 0 and int(row['ask_volume_1']) > 0
-                bid = float(row['bid_price_1'] or 0)
-                ask = float(row['ask_price_1'] or 0)
-                # 独立重建资金指示估值；空侧仍不可成交，不能把缺失字段解释为零资产。
-                if bid <= 0 < ask:
-                    bid = ask
-                elif ask <= 0 < bid:
-                    ask = bid
-                elif bid <= 0 and ask <= 0:
-                    if not quotes[item['instrument']]:
-                        continue
-                    bid, ask = quotes[item['instrument']][-1][1:3]
-                quotes[item['instrument']].append((mono, bid, ask, executable))
-    times = {instrument: [row[0] for row in rows] for instrument, rows in quotes.items()}
-    def quote(instrument, mono):
-        index = bisect.bisect_right(times[instrument], mono) - 1
-        if index < 0:
-            raise ValueError('资金估值使用了尚未出现的报价')
-        return quotes[instrument][index]
+    # 核验逐帧向前推进，每合约只保留相邻盘口，避免季度数据全量驻留内存。
+    source_quotes = SourceQuotes(metadata)
+    quote = source_quotes.at
     def check(actual, expected, label):
         if not math.isclose(float(actual), float(expected), abs_tol=.02, rel_tol=1e-11):
             raise ValueError(f'资金核验失败 {label}: {actual} != {expected}')
@@ -215,6 +186,7 @@ def verify_capital(output, metadata):
     check(summary['net_pnl_cents'], float(frames[-1]['equity_cents']) - policy['initial_cents'], '期末净损益')
     result = dict(frames=len(frames), position_marks=len(marks), source_quote_and_cash_check='passed', fee_interest_margin_check='passed', warning_observations=warnings)
     (output / 'capital-verification.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
+    source_quotes.close()
     return summary, result
 
 

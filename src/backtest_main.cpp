@@ -394,6 +394,9 @@ std::vector<CandidateConfig> candidates(std::uint32_t day, PriceUnits atm, const
     for (int offset = -2; offset <= 2; ++offset) {
         const auto strike = atm + offset * 1000;
         if (strike < universe.first_strike * 10 || strike > universe.last_strike * 10) { throw std::runtime_error("ATM窗口超出录制的行权价范围"); }
+        if (!universe.strikes.empty() && !std::binary_search(universe.strikes.begin(), universe.strikes.end(), strike / 10)) {
+            throw std::runtime_error("ATM五档窗口缺少真实录制合约，拒绝补造行情");
+        }
         CandidateConfig config;
         config.spec.target = {1, 2, 2};
         config.spec.trading_day = day;
@@ -619,7 +622,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
         const auto symbols = universe.symbols();
         std::vector<bool> available;
         for (std::size_t index = 0; index < symbols.size(); ++index) {
-            readers.push_back(std::make_unique<CsvTickReader>(folders.at(day) / (symbols[index] + ".csv"), static_cast<InstrumentId>(index + 1), day, day_index, retained_percent, universe.allow_empty_options && index != 0));
+            readers.push_back(std::make_unique<CsvTickReader>(folders.at(day) / (symbols[index] + ".csv"), universe.instrument_id(index), day, day_index, retained_percent, universe.allow_empty_options && index != 0));
             available.push_back(readers.back()->next());
         }
         const auto first_future = readers[0]->tick();
@@ -656,7 +659,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
             for (std::size_t index = 0; index < readers.size(); ++index) {
                 if (available[index]) {
                     next_market = std::min(next_market, readers[index]->tick().book.received_ns);
-                    future.emplace(static_cast<InstrumentId>(index + 1), readers[index]->tick().book);
+                    future.emplace(universe.instrument_id(index), readers[index]->tick().book);
                 }
             }
             if (next_market == std::numeric_limits<MonoNs>::max()) { break; }
@@ -682,10 +685,11 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
             for (std::size_t index = 0; index < readers.size(); ++index) {
                 if (available[index] && readers[index]->tick().book.received_ns == next_market) {
                     batch.push_back(readers[index]->tick().book);
-                    known[index + 1] = readers[index]->tick().book;
+                    const auto instrument = universe.instrument_id(index);
+                    known[instrument] = readers[index]->tick().book;
                     available[index] = readers[index]->next();
-                    if (available[index]) { future[static_cast<InstrumentId>(index + 1)] = readers[index]->tick().book; }
-                    else { future.erase(static_cast<InstrumentId>(index + 1)); }
+                    if (available[index]) { future[instrument] = readers[index]->tick().book; }
+                    else { future.erase(instrument); }
                 }
             }
             ++batches;
@@ -738,7 +742,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
         std::uint64_t rows = 0;
         for (std::size_t index = 0; index < readers.size(); ++index) {
             rows += readers[index]->rows();
-            inputs << day << ',' << index + 1 << ',' << symbols[index] << ',' << readers[index]->rows() << ','
+            inputs << day << ',' << universe.instrument_id(index) << ',' << symbols[index] << ',' << readers[index]->rows() << ','
                 << fs::file_size(folders.at(day) / (symbols[index] + ".csv")) << '\n';
         }
         total_rows += rows;

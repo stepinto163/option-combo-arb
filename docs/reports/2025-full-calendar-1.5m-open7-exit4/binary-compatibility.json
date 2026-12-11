@@ -1,0 +1,22 @@
+{
+  "state": "passed_byte_identical",
+  "old_binary_sha256": "f5a62c34a69dbaade0411d369ae947f07220fcf102cc19078b0c50de9a29c615",
+  "new_binary_sha256": "f362a5bd021a4eaef62208dd7a21fbd67c61d15a88aaf337f4620e22f051b18c",
+  "baseline": "build/legacy-universe-regression",
+  "output_sha256": {
+    "alerts.csv": "7b6e324ed136b50ec509c4458c02dfbc92ebafceedb0bea0d0c61078f1ebba13",
+    "capital-positions.csv": "818da2b2bfee8b6904f86dd9471321bbf1f49f62c0433530ea0430a9e7753c27",
+    "capital-summary.json": "5bd74aef1785ec205a5a6d1a0b2df0d9579b963ded4ad932d6b31314ca49f3ac",
+    "capital.csv": "c3bc89092f14264f513b214d4d294a3f7f393d38f9673287b4c0954cce3b35e1",
+    "cycles.csv": "e762f77f24956d851b4a6031a8520311412fa546e9810a3e9145c03eecd2d58b",
+    "daily.csv": "a3df8c8ccba452deffe8c818bba78f6e2aef43abbf8f18f22d15ae559f4f2749",
+    "decisions.csv": "750fbc5c117edc50aff86979afffda84862904a82e018e94339c680098cac241",
+    "engine-summary.json": "46947310d0deb89e3cc5a2a0c6e3a51a88dfdf3d57855c32ea4d19a73519b7bc",
+    "fills.csv": "2074f6f90be234bac4436547b9817aa9babd1adeeda01737f1a3759f841515e8",
+    "inputs.csv": "7cadb9a060c3e25180ff617d0892342a81a8a0aa07e576450c7773da23b881f5",
+    "opening-budgets.csv": "a316edac59b5168f9d50075e1c1a0bafdc38793e4718d6def58537c4ea83e9fc",
+    "orders.csv": "30fe2e2da289824863859025ea50fe9e2f5bdcc94a524f3664501995f0dfbc2e",
+    "positions.csv": "0d9147fa3a7956bef4f60a65fdce319d64a5faf0ead6df439304b4157e6e5082",
+    "probabilities.csv": "7894ba4e02b31a110f1d03e454a69c2694af95fb8c00ad1801c0c4357073dbd1"
+  }
+}

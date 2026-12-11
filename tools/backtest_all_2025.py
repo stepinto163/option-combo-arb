@@ -32,8 +32,10 @@ def make_plan(data_root):
 
 def render(output, results, plan):
     """各段净损益、未平和风控并列展示；不合成缺失月份的年化收益。"""
+    coverage = ('日历覆盖2025全年，但换月后没有旧合约行情，未实现跨月份连续账户。'
+                if plan.get('full_calendar') else '数据并非2025全年；区间之间缺少行情。')
     rows = ['# 2025年全部已录制行情回测', '',
-            f"覆盖{len(results)}段、{plan['trading_days']}个交易日，已读取{sum(row['rows'] for row in results):,}行行情。数据并非2025全年；区间之间缺少行情，各段独立以150万元空账户启动，段内连续持仓。",
+            f"覆盖{len(results)}段、{plan['trading_days']}个交易日，已读取{sum(row['rows'] for row in results):,}行行情。{coverage}各段独立以150万元空账户启动，段内连续持仓。",
             '固定参数：150万元全部借入，年息3%，开仓7／补齐3／平仓−4，前五档可见且可交易，延迟0.5ms，权重1，种子20261201。取消定时退出，保留资金和异常退出；未重新调参，未人工缩量。',
             '费用及15%保证金是沿用的对照情景，非2025年逐日真实柜台标准；概率成交模型未实盘校准。借款利息仅覆盖各自回放观察期，数据空档不虚构持仓、收益或融资。', '',
             '| 指标 | ' + ' | '.join(row['start']+'—'+row['end'] for row in results) + ' |',
@@ -53,7 +55,7 @@ def render(output, results, plan):
     for label, key in [('期末估值陈旧或不可执行','ending_stale'),('执行提前停止','stopped')]:
         rows.append('| '+label+' | '+' | '.join('是' if row[key] else '否' for row in results)+' |')
     rows += ['', '未平仓按期末参考盘口估值，不能视为可立即成交的清算现金。各段最大账面回撤包含宽价差、缺侧或不足量的指示估值；具体源盘口证据保存在各段valuation-context.json。', '',
-             '各段独立报告包含开平仓事件、账户资金、年化和夏普。样本很短，分段年化不是全年收益；不将四段相加或拼接为连续账户绩效。']
+             '各段独立报告包含开平仓事件、账户资金、年化和夏普。分段年化不是全年收益；不将各段相加或拼接为连续账户绩效。']
     for result in results:
         if result['max_recorded_drawdown_yuan'] < 100000:
             continue

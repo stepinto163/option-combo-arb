@@ -10,7 +10,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'tools'))
 from backtest_week import records, verify_results
 from capital_report import load_policy, verify_capital
-from market_universe import load_universe, save_universe, symbols_for
+from market_universe import load_universe, save_universe, symbols_for, instrument_for_symbol
 from backtest_fixtures import fixture
 
 with tempfile.TemporaryDirectory() as temporary:
@@ -90,6 +90,43 @@ with tempfile.TemporaryDirectory() as temporary:
         pass
     else:
         raise AssertionError('错误到期月份未被拒绝')
+    # 深虚值录制价位存在200点间隔时，真实ID保留空洞；ATM6100及资金K不得错位。
+    with future_path.open('w',encoding='utf8',newline='') as stream:
+        writer=csv.DictWriter(stream,fieldnames=original_future[0])
+        writer.writeheader()
+        writer.writerows(original_future)
+    removed = {'MO2506-C-5100','MO2506-P-5100'}
+    for symbol in removed:
+        (folder/f'{symbol}.csv').unlink()
+    with (root/'contracts.csv').open('w',encoding='utf8',newline='') as stream:
+        writer=csv.DictWriter(stream,fieldnames=['symbol','type','strike','cp'])
+        writer.writeheader()
+        writer.writerows(row for row in contracts if row['symbol'] not in removed)
+    sparse = load_universe(root,'2025-06-20')
+    save_universe(config,sparse)
+    sparse_output=root/'sparse'
+    command[4]=str(sparse_output)
+    run=subprocess.run(command,capture_output=True,text=True,timeout=30)
+    assert run.returncode==0,run.stderr
+    sparse_inputs=[dict(day='20250401',instrument=str(instrument_for_symbol(p.stem,sparse)),symbol=p.stem,path=str(p))
+                   for p in sorted(folder.glob('*.csv'))]
+    sparse_metadata=dict(metadata,inputs=sparse_inputs,market_universe=sparse)
+    assert verify_results(sparse_output,sparse_inputs,.5,sparse_metadata)['fill_events']>=6
+    verify_capital(sparse_output,sparse_metadata)
+    assert all(row['strike']=='6100' for row in records(sparse_output/'cycles.csv'))
+    assert len(records(sparse_output/'inputs.csv'))==39
+    # 如果缺口进入实际ATM窗口，必须失败，不能跳过该日或伪造一个候选。
+    removed.update({'MO2506-C-6100','MO2506-P-6100'})
+    for symbol in ('MO2506-C-6100','MO2506-P-6100'):
+        (folder/f'{symbol}.csv').unlink()
+    with (root/'contracts.csv').open('w',encoding='utf8',newline='') as stream:
+        writer=csv.DictWriter(stream,fieldnames=['symbol','type','strike','cp'])
+        writer.writeheader()
+        writer.writerows(row for row in contracts if row['symbol'] not in removed)
+    save_universe(config,load_universe(root,'2025-06-20'))
+    command[4]=str(root/'missing-atm')
+    run=subprocess.run(command,capture_output=True,text=True,timeout=30)
+    assert run.returncode!=0 and 'ATM五档窗口缺少真实录制合约' in run.stderr
     command[-1]=str(root/'missing.cfg')
     assert subprocess.run(command,capture_output=True,timeout=30).returncode != 0
-    print('PASS IM2506 identity, strike 6100, empty option, source fills/capital audit and expiry rejection')
+    print('PASS IM2506 identity, strike 6100, empty/sparse options, source fills/capital audit and expiry rejection')

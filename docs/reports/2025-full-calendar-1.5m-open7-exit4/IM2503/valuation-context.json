@@ -1,0 +1,107 @@
+{
+  "drawdown_cents": 1751155.8361872137,
+  "peak": {
+    "frame": "6309",
+    "day": "20250114",
+    "mono_ns": "831540600000000",
+    "calendar_seconds": "1736866740.6",
+    "fill_count": "45",
+    "order_event_count": "39",
+    "collateral_cents": "148447716.985159817",
+    "equity_cents": "150439716.985159817",
+    "margin_cents": "77779800",
+    "frozen_cents": "0",
+    "available_cents": "70667916.9851598173",
+    "interest_cents": "150762.014840182642",
+    "fee_cents": "229521",
+    "stress_available_cents": "35580804.9851598173",
+    "stress_utilization": "0.792462187263386267",
+    "stale": "1",
+    "trigger": "0",
+    "latched": "0"
+  },
+  "trough": {
+    "frame": "8183",
+    "day": "20250120",
+    "mono_ns": "1157400700000000",
+    "calendar_seconds": "1737365400.7",
+    "fill_count": "45",
+    "order_event_count": "39",
+    "collateral_cents": "151408561.148972603",
+    "equity_cents": "148688561.148972603",
+    "margin_cents": "82831600",
+    "frozen_cents": "0",
+    "available_cents": "68576961.1489726028",
+    "interest_cents": "221917.85102739725",
+    "fee_cents": "229521",
+    "stress_available_cents": "32577009.1489726028",
+    "stress_utilization": "0.813540252819043365",
+    "stale": "0",
+    "trigger": "0",
+    "latched": "0"
+  },
+  "position_marks": [
+    {
+      "frame": "8183",
+      "instrument": "1",
+      "quantity": "2",
+      "cost_cents": "220856000",
+      "mark_points": "5824.4",
+      "underlying_points": "5826.2",
+      "book_day": "20250120",
+      "book_ns": "1157400300000000",
+      "margin_cents": "34946400"
+    },
+    {
+      "frame": "8183",
+      "instrument": "28",
+      "quantity": "-4",
+      "cost_cents": "6770000",
+      "mark_points": "323.2",
+      "underlying_points": "5826.2",
+      "book_day": "20250120",
+      "book_ns": "1157400300000000",
+      "margin_cents": "47885200"
+    },
+    {
+      "frame": "8183",
+      "instrument": "29",
+      "quantity": "4",
+      "cost_cents": "17584000",
+      "mark_points": "255.2",
+      "underlying_points": "5826.2",
+      "book_day": "20250120",
+      "book_ns": "1157400300000000",
+      "margin_cents": "0"
+    }
+  ],
+  "source_quotes": [
+    {
+      "position": 2,
+      "symbol": "IM2503",
+      "exch_time": "2025-01-20 09:30:00.300000",
+      "bid_price_1": "5824.4",
+      "ask_price_1": "5828",
+      "bid_volume_1": "1",
+      "ask_volume_1": "28"
+    },
+    {
+      "position": -4,
+      "symbol": "MO2503-C-5800",
+      "exch_time": "2025-01-20 09:30:00.300000",
+      "bid_price_1": "278.2",
+      "ask_price_1": "323.2",
+      "bid_volume_1": "1",
+      "ask_volume_1": "1"
+    },
+    {
+      "position": 4,
+      "symbol": "MO2503-P-5800",
+      "exch_time": "2025-01-20 09:30:00.300000",
+      "bid_price_1": "255.2",
+      "ask_price_1": "283.6",
+      "bid_volume_1": "1",
+      "ask_volume_1": "1"
+    }
+  ]
+}

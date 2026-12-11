@@ -1,0 +1,113 @@
+[
+  {
+    "name": "IM2503",
+    "closed_trade_net_cents": 1252084,
+    "closed_gross_cents": 2032000,
+    "closed_fees_cents": 779916,
+    "unfinished_realized_gross_cents": 0,
+    "unfinished_fee_cents": 0,
+    "incurred_interest_cents": 939811.5724885844,
+    "realized_net_cents": 312272.42751141556,
+    "unrealized_cents": 0.0,
+    "account_net_cents": 312272.42751141556,
+    "expiry_projection": null,
+    "evidence_sha256": {
+      "run-metadata.json": "5b0cf9e42bd066b6da9dc87df1cfaa3a9bcb075f6a60040414871a80564ca403",
+      "engine-summary.json": "cd64e6ebcf1b605b18c03fde641bcab6e1fa70f00d72230e7d874c9f35162e67",
+      "capital-summary.json": "09f9c1fa8b2f79e196edf4cbb1396d7c8483d098d31dcd269a231ec6bb277c01",
+      "cycles.csv": "025f514b1d5e96eb54cddb100c6a25f7fe6fe6fd4e0122a5fd37905913c93a92",
+      "positions.csv": "0d9147fa3a7956bef4f60a65fdce319d64a5faf0ead6df439304b4157e6e5082"
+    },
+    "projection_reason": "已归零，无需到期假设"
+  },
+  {
+    "name": "IM2506",
+    "closed_trade_net_cents": 1220423,
+    "closed_gross_cents": 2000000,
+    "closed_fees_cents": 779577,
+    "unfinished_realized_gross_cents": 0,
+    "unfinished_fee_cents": 0,
+    "incurred_interest_cents": 1112414.2551369863,
+    "realized_net_cents": 108008.74486301374,
+    "unrealized_cents": -2.9103830456733704e-11,
+    "account_net_cents": 108008.74486301371,
+    "expiry_projection": null,
+    "evidence_sha256": {
+      "run-metadata.json": "979e82831a441a46b1679b987b92e6e40aebeebe3e33a29add144a6a73f81141",
+      "engine-summary.json": "8124abe1d02909701398b6f0451ad96c70d468127176b4861a84feb1df2abb08",
+      "capital-summary.json": "fac07a43e7c2faf0ac32d98049642b6c2bc66129f2c71abb3a159e76c909a90b",
+      "cycles.csv": "a861ff57958b6ae51da62115f54d9c64e3d023177ca74419221422f41ba312f5",
+      "positions.csv": "0d9147fa3a7956bef4f60a65fdce319d64a5faf0ead6df439304b4157e6e5082"
+    },
+    "projection_reason": "已归零，无需到期假设"
+  },
+  {
+    "name": "IM2509",
+    "closed_trade_net_cents": 2638363,
+    "closed_gross_cents": 5178000,
+    "closed_fees_cents": 2539637,
+    "unfinished_realized_gross_cents": 0,
+    "unfinished_fee_cents": 0,
+    "incurred_interest_cents": 1087756.7779680365,
+    "realized_net_cents": 1550606.2220319635,
+    "unrealized_cents": 0.0,
+    "account_net_cents": 1550606.2220319635,
+    "expiry_projection": null,
+    "evidence_sha256": {
+      "run-metadata.json": "e92e0c201883613318ec9d0e73b198409cae71af8c2af64c080f06b40e49c769",
+      "engine-summary.json": "924d2e637ea6097a87299a7de5e9f6508a1312774883bdc8d80c7e4e9e85faa3",
+      "capital-summary.json": "152f9ec1c154ff23d413c0ad476f520b9a166ab8783ac780e4ceea6bba7d9070",
+      "cycles.csv": "f7ca0e6532e6f46c23a239d2eae31b04d8e299c8b0de20b5379bc4121de0bed9",
+      "positions.csv": "0d9147fa3a7956bef4f60a65fdce319d64a5faf0ead6df439304b4157e6e5082"
+    },
+    "projection_reason": "已归零，无需到期假设"
+  },
+  {
+    "name": "IM2512",
+    "closed_trade_net_cents": 1033237,
+    "closed_gross_cents": 1572000,
+    "closed_fees_cents": 538763,
+    "unfinished_realized_gross_cents": 0,
+    "unfinished_fee_cents": 0,
+    "incurred_interest_cents": 1112414.3122146118,
+    "realized_net_cents": -79177.3122146118,
+    "unrealized_cents": -7.275957614183426e-11,
+    "account_net_cents": -79177.31221461187,
+    "expiry_projection": null,
+    "evidence_sha256": {
+      "run-metadata.json": "9eb71c23558bbeb27a656e1a33aa38d6b94029961ea5704dc01e642cb1c23da2",
+      "engine-summary.json": "30697798a89c0a087c943cbe5dca9d0f1211a9f785b6246b8cfc71ba6e369876",
+      "capital-summary.json": "adde2d1785bce30461dc8e45ffa9fe4f031544b1ac7bf5fd3402a03fcd6345f1",
+      "cycles.csv": "d301e47111c5ce0bfb5121fcc7a22f4b98f17a8ff95790b02bcb28d135178f23",
+      "positions.csv": "0d9147fa3a7956bef4f60a65fdce319d64a5faf0ead6df439304b4157e6e5082"
+    },
+    "projection_reason": "已归零，无需到期假设"
+  },
+  {
+    "name": "IM2603",
+    "closed_trade_net_cents": 0,
+    "closed_gross_cents": 0,
+    "closed_fees_cents": 0,
+    "unfinished_realized_gross_cents": 0,
+    "unfinished_fee_cents": 9244,
+    "incurred_interest_cents": 187756.76369863012,
+    "realized_net_cents": -197000.76369863012,
+    "unrealized_cents": -147999.99999999997,
+    "account_net_cents": -345000.7636986301,
+    "expiry_projection": {
+      "expiry": "20260320",
+      "remaining_gross_cents": 148000.0,
+      "additional_interest_cents": 973972.6455479384,
+      "remaining_calendar_days": 79.00000347222166,
+      "account_net_upper_bound_cents": -1022973.4092465686
+    },
+    "evidence_sha256": {
+      "run-metadata.json": "9c390d57c02e0eefc95779036a843cc89b93633dd66365497cd12f62c17fd48c",
+      "engine-summary.json": "194e2c47d5ea7684127377355afdca21246adb8e6bebdb3f664b55cca7beee4d",
+      "capital-summary.json": "0f709b9b61e4620c2e0bcd5746d6047b7f708596b94fccff42ce01ff939a20a4",
+      "cycles.csv": "588e80bcb2d933114214191b21ee7502ab142335e0b5fd9f4dd7d5c206bfdab3",
+      "positions.csv": "e427957330465862eedb4ea6544693086d9439dfbe00ddd9b573593a58b097a2"
+    },
+    "projection_reason": "假设从末日停止交易，原组合可完整持有到期；未计新增结算费和追加资金成本"
+  }
+]

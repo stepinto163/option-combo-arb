@@ -1,5 +1,7 @@
 #include "option_arb/backtest_strategy.hpp"
 #include <cmath>
+#include <algorithm>
+#include <sstream>
 #include <fstream>
 #include <set>
 #include <stdexcept>
@@ -42,6 +44,17 @@ BacktestUniverse BacktestUniverse::read(const std::filesystem::path& path) {
         const auto value = trim(line.substr(separator + 1));
         if (key == "future_symbol") { result.future_symbol = value; }
         else if (key == "option_month") { result.option_month = value; }
+        else if (key == "strikes") {
+            std::istringstream values(value);
+            std::string strike;
+            while (std::getline(values, strike, ',')) {
+                if (strike.empty() || strike.find_first_not_of("0123456789") != std::string::npos || strike.size() > 6) {
+                    throw std::invalid_argument("显式行权价清单必须为逗号分隔正整数");
+                }
+                result.strikes.push_back(std::stoi(strike));
+            }
+            if (value.empty() || value.back() == ',') { throw std::invalid_argument("显式行权价清单不完整"); }
+        }
         else {
             if (value.empty() || value.find_first_not_of("0123456789") != std::string::npos) {
                 throw std::invalid_argument("合约行权价和到期日必须为正整数");
@@ -54,13 +67,19 @@ BacktestUniverse BacktestUniverse::read(const std::filesystem::path& path) {
             else { throw std::invalid_argument("未知合约配置项"); }
         }
     }
-    if (input.bad() || seen.size() != 5 || result.future_symbol.size() != 6 ||
+    if (input.bad() || seen.size() != (seen.contains("strikes") ? 6U : 5U) || result.future_symbol.size() != 6 ||
         !result.future_symbol.starts_with("IM") || result.future_symbol.substr(2).find_first_not_of("0123456789") != std::string::npos ||
         result.option_month != "MO" + result.future_symbol.substr(2) || result.first_strike <= 0 ||
         result.first_strike % 100 || result.last_strike % 100 || result.last_strike < result.first_strike + 400 ||
         result.last_strike > 100000 || result.expiry < 20000101 ||
         result.expiry / 100 != 200000U + static_cast<unsigned>(std::stoul(result.future_symbol.substr(2)))) {
-        throw std::invalid_argument("合约配置必须为同月份IM/MO、连续100点行权价及有效到期月份");
+        throw std::invalid_argument("合约配置必须为同月份IM/MO、有效行权价及到期月份");
+    }
+    if (seen.contains("strikes") && (result.strikes.size() < 5 || result.strikes.front() != result.first_strike ||
+        result.strikes.back() != result.last_strike || !std::is_sorted(result.strikes.begin(), result.strikes.end()) ||
+        std::adjacent_find(result.strikes.begin(), result.strikes.end()) != result.strikes.end() ||
+        std::any_of(result.strikes.begin(), result.strikes.end(), [](int strike) { return strike <= 0 || strike % 100 != 0; }))) {
+        throw std::invalid_argument("显式行权价须递增唯一、位于边界内且至少五档");
     }
     result.allow_empty_options = true;
     return result;
@@ -69,10 +88,17 @@ BacktestUniverse BacktestUniverse::read(const std::filesystem::path& path) {
 std::vector<std::string> BacktestUniverse::symbols() const {
     std::vector<std::string> result{future_symbol};
     for (int strike = first_strike; strike <= last_strike; strike += 100) {
+        if (!strikes.empty() && !std::binary_search(strikes.begin(), strikes.end(), strike)) { continue; }
         result.push_back(option_month + "-C-" + std::to_string(strike));
         result.push_back(option_month + "-P-" + std::to_string(strike));
     }
     return result;
+}
+
+InstrumentId BacktestUniverse::instrument_id(std::size_t index) const {
+    if (index == 0) { return 1; }
+    const auto strike = strikes.empty() ? first_strike + static_cast<int>((index - 1) / 2) * 100 : strikes.at((index - 1) / 2);
+    return static_cast<InstrumentId>(2 + (strike - first_strike) / 100 * 2 + (index - 1) % 2);
 }
 
 BacktestStrategyPolicy BacktestStrategyPolicy::read(const std::filesystem::path& path) {

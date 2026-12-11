@@ -14,8 +14,11 @@ struct BacktestUniverse {
     int last_strike{9500};
     std::uint32_t expiry{20260622};
     bool allow_empty_options{};
+    // 非连续录制清单只读取真实合约；ID保留100点网格的空洞，不补造行情。
+    std::vector<int> strikes;
     static BacktestUniverse read(const std::filesystem::path& path);
     std::vector<std::string> symbols() const;
+    InstrumentId instrument_id(std::size_t index) const;
 };
 
 // 离线策略参数。内部价格单位为0.1点；配置文件使用指数点，读取时精确校验。

@@ -1,0 +1,11 @@
+{
+  "state": "passed_byte_identical",
+  "original_metadata_sha256": "979e82831a441a46b1679b987b92e6e40aebeebe3e33a29add144a6a73f81141",
+  "verifier_sources": {
+    "tools/capital_report.py": "7c16d142559fb1354e499d87117d0bfbab45a9a3a39d7a3f327fe52685965270",
+    "tools/capital_source_quotes.py": "062994390dd5d4a8ff97a1ec64dfd61cd6947fa165c1269576948290fecfdf5b"
+  },
+  "verification_before_sha256": "541549007a1751b8da9c7592ac07817993f47e8878689e746448179b6545e13b",
+  "verification_after_sha256": "541549007a1751b8da9c7592ac07817993f47e8878689e746448179b6545e13b",
+  "note": "原运行时源码哈希采集晚于模块导入；本记录单独证明最终流式核验，原元数据保留"
+}
