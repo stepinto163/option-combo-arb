@@ -1,0 +1,8 @@
+{
+  "IM2506": {
+    "comparison": "../2025-IM2506-rolling-single-unit/comparison.json",
+    "report": "../2025-IM2506-rolling-single-unit/report.html",
+    "label": "单份重跑",
+    "units": 1
+  }
+}

@@ -85,15 +85,35 @@ def execution_notes(results):
     return lines
 
 
+def latest_overview_result(root, name, original):
+    """汇总入口显式登记后续重跑，必须有匹配核验证据，旧分段结果不覆盖。"""
+    manifest = root/'overview-latest-runs.json'
+    entries = read(manifest) if manifest.exists() else {}
+    if name not in entries:
+        return original, '', name+'/report.html'
+    entry = entries[name]
+    comparison = root/entry['comparison']
+    folder = comparison.parent
+    verification = read(folder/'comparison-verification.json')
+    assert verification['comparison_sha256'] == digest(comparison)
+    assert verification['report_sha256'] == digest(folder/'report.html')
+    assert read(folder/'execution-plan.json')['state'] == 'completed_and_independently_checked'
+    metadata = read(folder/'dynamic/run-metadata.json')
+    assert metadata['capital_policy']['max_batch_units'] == entry['units']
+    result = read(comparison)['results'][-1]
+    return result, f"（{entry['units']}份，{entry['label']}）", entry['report']
+
+
 def build_overview(root):
     """逐段完成即更新汇总；未完成不写零收益，也不把独立账户相加成年化。"""
     plan = read(root/'batch-plan.json')
     lines = ['# 滚动对边策略：跨区间验证', '',
-        '按同一组固定参数顺序测试：先2026年，再2025年其余合约段。各段独立150万元全借账户、3%年息；不定时强平，不拼接连续换月净值。IM2512作为已见研究样本单列。', '',
+        '首次按同一组参数顺序测试；下表展示各段最新已核验结果。2026-12-13更新：IM2506动态组改为最多1份，其余区间及固定组仍为原最多5份配置，尚未单份重跑；因此本表不是所有组参数完全相同的对照。各段独立150万元全借账户、3%年息；不定时强平，不拼接连续换月净值。IM2512作为已见研究样本单列。', '',
         '| 合约 / 日期 | 状态 | 固定账户净额（元） | 动态已实现净额（元） | 动态浮动（元） | 动态账户净额（元） |',
         '| --- | --- | ---: | ---: | ---: | ---: |']
     links = []
     turnover = []
+    updates = []
     for case in plan['cases']:
         output = root/case['name']
         label = case['name']+' '+case['start']+'—'+case['end']
@@ -101,15 +121,22 @@ def build_overview(root):
             lines.append('| '+label+' | '+case['state']+' | — | — | — | — |')
             continue
         old, new = read(output/'comparison.json')['results']
+        new, suffix, report_link = latest_overview_result(root, case['name'], new)
+        label += suffix
         status = '提前停止†' if new['stopped'] else '完整运行'
         fixed_net = f"{old['net_equity_yuan']:,.2f}"+('*' if old.get('ending_stale') else '')
         dynamic_net = f"{new['net_equity_yuan']:,.2f}"+('*' if new.get('ending_stale') else '')
         lines.append(f"| {label} | {status} | {fixed_net} | {new['net_realized_yuan']:,.2f} | {new['unrealized_yuan']:,.2f} | {dynamic_net} |")
-        turnover.append((case['name'],old,new))
-        links.append((case['name']+'对照及全部开平仓', case['name']+'/report.html'))
+        turnover.append((case['name']+suffix,old,new))
+        links.append((case['name']+suffix+'对照及全部开平仓', report_link))
+        if suffix:
+            links.append((case['name']+'原多份历史报告', case['name']+'/report.html'))
+            previous = read(output/'comparison.json')['results'][-1]
+            updates.append(f"{case['name']}原多份动态组已实现净{previous['net_realized_yuan']:,.2f}元、期末{previous['active']}组未平，历史结果保留在原报告。最新{suffix}完成{new['completed']}次归零、{new['same_day_completed']}次当日完成，期末{new['active']}组未平；最大账户权益回撤{new['max_drawdown_yuan']:,.2f}元。")
     lines += turnover_lines(turnover)
+    lines += ['', *updates]
     lines += ['', '† 策略提前停止的区间只保留扫描、估值和计息，不能当完整正常交易结果。* 该账户期末估值陈旧或不可执行，含浮动净额仅供参考，详细状态见分段报告。', '', '已完成的IM2512（2025-09-16—12-15）：固定账户净−791.77元，动态已实现净14,480.21元，浮动−880元，账户净13,600.21元；19→22次完整周转，期末1组未平。该段用于形成方案，不当作新检验结果。', '',
-        '表内“策略提前停止”表示只完成数据扫描和记录核验，停止之后没有继续正常交易，不可与完整执行区间直接排名。陈旧/不可执行期末盘口对应浮动仅为参考估值。所有净额均扣完整自然时间的固定贷款利息。平均等待只统计已平完整组合，未平年龄见分段报告。短区间也先观察5日，不能将不同长度区间直接按利润高低排序。本轮未调参，所有区间此前已被观察，仍非严格未见样本；概率撮合未校准。']
+        '表内“策略提前停止”表示只完成数据扫描和记录核验，停止之后没有继续正常交易，不可与完整执行区间直接排名。陈旧/不可执行期末盘口对应浮动仅为参考估值。所有净额均扣完整自然时间的固定贷款利息。平均等待只统计已平完整组合，未平年龄见分段报告。短区间也先观察5日，不能将不同长度区间直接按利润高低排序。除明确标注的IM2506份数上限外，原算法参数未变；所有区间此前已被观察，仍非严格未见样本；概率撮合未校准。']
     links += [('IM2512已有研究报告', '../2025-IM2512-rolling-opposite-study/report.html'), ('策略逻辑说明', '../../design/rolling-opposite-strategy.md')]
     save_report(root, lines, links, '滚动对边策略跨区间验证')
 

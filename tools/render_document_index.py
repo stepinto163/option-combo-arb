@@ -12,7 +12,7 @@ OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 NOTES = {
     'reports/2025-IM2506-rolling-single-unit/report.html': 'IM2506仅将最多5份改为1份：42次全部归零，扣费扣息净25,068.10元；原多份停机与单份资金风险、周转对照。',
     'design/rolling-opposite-strategy.md': '滚动对边策略v1：两方向公式、P75历史目标、成本倒推门槛、逐笔锁定和风险边界。',
-    'reports/rolling-opposite-cross-period/report.html': '同一组参数依次检验2026年IM2606、2025年其余合约段；逐段状态、费息净额、未平仓及资金周转，不拼接连续账户。',
+    'reports/rolling-opposite-cross-period/report.html': '各区间最新结果：IM2506已切换单份重跑净25,068.10元；其余仍为原配置。含资金周转、历史多份入口，不拼接连续账户。',
     'testing/rolling-opposite-study.md': '过去5日对边P75反推开仓门槛，每分钟滚动、逐笔锁定退出；配置、复现及边界。',
     'reports/2025-IM2512-rolling-opposite-study/report.html': '59日四组对照：动态已实现净14,480.21元，含期末浮亏净13,600.21元；22次完整周转，1组未平。含逐笔目标、资金周转及等待时间。',
     'testing/exit-schedule-study.md': 'IM2512三组退出规则、仅放宽每天重置、资金周转口径和运行核验命令。',

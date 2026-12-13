@@ -2,7 +2,7 @@
 
 - [2026年12月13日 IM2506限制单份重跑](2026-12-13.md#im2506限制单份重跑)：[单份对照](../reports/2025-IM2506-rolling-single-unit/report.html)，仅max_batch_units 5→1；42次全部归零、净25,068.10元，无风险退出，保留168,401.68元最大回撤。
 
-- [2026年12月13日 滚动对边策略文档与跨区间验证](2026-12-13.md#滚动对边策略文档与跨区间验证)：[策略说明](../design/rolling-opposite-strategy.md)，固定同一组参数，先2026再2025其他合约段；[五段报告](../reports/rolling-opposite-cross-period/report.html)，明确IM2506风险退出未完成导致中止，其余正常运行，含未平和费息。
+- [2026年12月13日 滚动对边策略文档与跨区间验证](2026-12-13.md#滚动对边策略文档与跨区间验证)：[策略说明](../design/rolling-opposite-strategy.md)，固定同一组参数，先2026再2025其他合约段；[五段报告](../reports/rolling-opposite-cross-period/report.html)，原IM2506多份风险退出失败历史保留；12月13日总报告已同步单份重跑，含配置差异、未平和费息。
 
 - [2026年12月13日 IM2512滚动对边目标与动态开仓门槛](2026-12-13.md#im2512滚动对边目标与动态开仓门槛)：[实验报告](../reports/2025-IM2512-rolling-opposite-study/report.html)，最近5交易日P75、完整费息预算、单笔目标锁定及有符号门槛；[配置与命令](../testing/rolling-opposite-study.md)。
 
