@@ -1,0 +1,7 @@
+{
+  "file": "tools/backtest_week.py",
+  "before_sha256": "4cb3646307008cb934be64f10e23c66d7af38dfcea549eca1a47c208908c47ed",
+  "after_sha256": "0d8420ed48c1bd4f988d4ae91af52416becae4c81da566c805e70c0f082f11ec",
+  "python_ast_identical": true,
+  "execution_sources_sha256": "0041bb681166369f1eb902e16bc11b396d487425277e0171d45036ba338f90cf"
+}

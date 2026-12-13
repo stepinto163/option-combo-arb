@@ -1,0 +1,44 @@
+[
+  {
+    "path": "baseline/capital-positions.csv",
+    "bytes": 3388954,
+    "sha256": "abd58c8487a5fb6cf15c46997f59787b1a3eb138f2856d91ea9467dd60776dd7",
+    "archive": "baseline/capital-positions.csv.gz",
+    "archive_sha256": "4fc59d96b7b7a6ace76aba4c6144bc37d814dc05d9e131d8d2d4cbc7cfc5fbf7"
+  },
+  {
+    "path": "baseline/capital.csv",
+    "bytes": 4145935,
+    "sha256": "0c964ea1a42dd58d0692904eacc69e84dbba449a42033093a2f8ed442e3895cc",
+    "archive": "baseline/capital.csv.gz",
+    "archive_sha256": "abb719fef06971dabc16ccba206bd8f7107adbf8a4d131839f78d8e6db09880a"
+  },
+  {
+    "path": "rolling/capital-positions.csv",
+    "bytes": 1183406,
+    "sha256": "34e5e123afa335f35fd4b4f9180697ff93471ef9c7d6744975ef1de7d808df92",
+    "archive": "rolling/capital-positions.csv.gz",
+    "archive_sha256": "be7b00114a988c842343703684898ad785bf167eb3e6563e476d4ddb480f3f2b"
+  },
+  {
+    "path": "rolling/capital.csv",
+    "bytes": 3133912,
+    "sha256": "56994961e1aa0324e4d65b7d05e1c6662eb6f75e2f72edb1f9410408e1e0cd58",
+    "archive": "rolling/capital.csv.gz",
+    "archive_sha256": "74fe2aef1e54fe57d48a5fe233358b3e337a2e38ab606f5ecdf390dc7f17dafc"
+  },
+  {
+    "path": "warmup/capital-positions.csv",
+    "bytes": 2841049,
+    "sha256": "304e81e34420b47b744aa6344eba3322ac7e33f9bb528dfb9a8f54c36f1ae660",
+    "archive": "warmup/capital-positions.csv.gz",
+    "archive_sha256": "603742034efed36f467fd88c8a0d480fe8460042042dfc71ed29f97ea621dd21"
+  },
+  {
+    "path": "warmup/capital.csv",
+    "bytes": 3777194,
+    "sha256": "215e4f57b7dd34f53b5af4cae8bb87bc087147790bd63b9c281656ee1f4c5640",
+    "archive": "warmup/capital.csv.gz",
+    "archive_sha256": "3662282dcd2504d382cc499e7f28469a44abc0ad715bad3bbca61d98e32b2740"
+  }
+]

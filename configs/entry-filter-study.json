@@ -1,0 +1,15 @@
+{
+  "warmup_days": 5,
+  "window_days": 5,
+  "minimum_valid_minutes_per_day": 30,
+  "entry_quantile": 0.8,
+  "exit_quantile": 0.9,
+  "wait_natural_days": 3,
+  "minimum_matured_origins": 3,
+  "minimum_hit_fraction": 0.5,
+  "recent_days": 2,
+  "minimum_center_band_points": 1.0,
+  "safety_yuan": 100.0,
+  "open_points": 7.0,
+  "exit_points": -4.0
+}

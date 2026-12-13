@@ -3,3 +3,9 @@ analyze_spread_range.py text eol=lf
 spread_observations.py text eol=lf
 spread_statistics.py text eol=lf
 spread_range_viewer.html text eol=lf
+
+# 入场筛选研究的源码哈希按LF保存。
+backtest_week.py text eol=lf
+prepare_entry_filter.py text eol=lf
+run_entry_filter_study.py text eol=lf
+audit_entry_opportunities.py text eol=lf

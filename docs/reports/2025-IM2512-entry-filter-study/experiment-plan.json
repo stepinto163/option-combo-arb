@@ -1,0 +1,32 @@
+{
+  "settings": {
+    "warmup_days": 5,
+    "window_days": 5,
+    "minimum_valid_minutes_per_day": 30,
+    "entry_quantile": 0.8,
+    "exit_quantile": 0.9,
+    "wait_natural_days": 3,
+    "minimum_matured_origins": 3,
+    "minimum_hit_fraction": 0.5,
+    "recent_days": 2,
+    "minimum_center_band_points": 1.0,
+    "safety_yuan": 100.0,
+    "open_points": 7.0,
+    "exit_points": -4.0
+  },
+  "baseline": "docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2512",
+  "baseline_sha256": "9eb71c23558bbeb27a656e1a33aa38d6b94029961ea5704dc01e642cb1c23da2",
+  "config_sha256": "e0da35a2b4f991c4fcd6eca74c1f1e8a4a4ca5ab292983cbb1900778c7d64fe5",
+  "source_sha256": {
+    "prepare_entry_filter.py": "f126a9d1658f525223c6a94a52fc67e469537c505fbfcd6f54275af549505e4f",
+    "spread_observations.py": "981392d8428d67d7b137cb167bc8ed83be31386d6249d6d8146d20e0de32de84"
+  },
+  "scope": "IM2512三组固定对照；既已看过该季度，属于回顾性研究，不宣称未见样本验证",
+  "state": "prepared",
+  "rules_sha256": {
+    "rolling-filter.csv": "78ff663f57703539a09c83cb4567f7c81aa63ce741e72d99d9edc942e0aa24d5",
+    "warmup-filter.csv": "f1f08f9a0f1a2bf03063615225f6cf5dfb79071c95add1af499b4a37840e6d21",
+    "filter-diagnostics.json": "2efa8eea8370deeb1d6e87f0dca62e82efcb6c6db7fde364a27a8fff6299be83",
+    "historical-statistics.json.gz": "c127b66de022b932a5fc28845e5af6e31b2c0c73168c940e5102484adb2b2228"
+  }
+}

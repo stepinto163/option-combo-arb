@@ -1,0 +1,16 @@
+{
+  "orders.csv": true,
+  "fills.csv": true,
+  "cycles.csv": true,
+  "positions.csv": true,
+  "daily.csv": true,
+  "capital.csv": true,
+  "capital-positions.csv": true,
+  "capital-summary.json": true,
+  "engine-summary.json": true,
+  "probabilities.csv": true,
+  "decisions.csv": true,
+  "alerts.csv": true,
+  "opening-budgets.csv": true,
+  "inputs.csv": true
+}

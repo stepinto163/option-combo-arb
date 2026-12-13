@@ -186,6 +186,8 @@ def report(output, metadata, risk_free_rate=None):
             f"| 原模拟手续费 | {'¥' + money(summary['fee_cents']) if fees_known else '未计入；下方另列用户费率情景' if (output / 'fee-scenario-config.json').exists() else '未提供，不计算净收益'} |",
             f"| 扣假设费用后的已实现收益 | {'¥' + money(summary['realized_gross_cents'] - summary['fee_cents']) if fees_known else '见下方事后扣费情景，未重跑资金门禁' if (output / 'fee-scenario-config.json').exists() else '未知'} |", '',
             '上表已实现收益不含未平浮盈亏，且扣费用行尚未扣借款利息；含资金成本的双口径收益率、年化与夏普见下表。', '']
+    if metadata.get('entry_filter_sha256'):
+        rows += ['本次启用盘前历史入场筛选，固定开仓阈值仅为底线；实际每日/行权价/方向门槛见[筛选表](entry-filter.csv)。未通过时不新开，已有持仓退出规则不变。', '']
     if metadata.get('backtest_policy'):
         rows += ['[本次生效的延迟与惩罚权重配置](backtest-config.cfg)（包含命令行覆盖值）', '']
     if metadata.get('market_universe'):
@@ -353,6 +355,7 @@ def main():
     parser.add_argument('--binary', type=Path, default=Path('build/linux/option_arb_backtest'))
     parser.add_argument('--timeout-seconds', type=int, default=None, help='离线引擎超时秒数；缺省周300、连续区间1200')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--entry-filter', type=Path, help='研究专用盘前入场筛选表，仅接受带明确合约配置的回测')
     parser.add_argument('--depth-stress-config', type=Path, help='可选离线容量压力配置；默认不缩量')
     parser.add_argument('--backtest-config', type=Path, default=Path(__file__).resolve().parents[1] / 'configs/backtest.cfg', help='离线撮合延迟和惩罚权重配置，默认configs/backtest.cfg')
     parser.add_argument('--latency-ms', type=Decimal, help='覆盖延迟毫秒，0.001—5000，步长0.001毫秒（1微秒）')
@@ -441,6 +444,12 @@ def main():
         if not args.depth_stress_config:
             command.append('100')
         command.append(str(universe_copy.resolve()))
+    if args.entry_filter:
+        if not universe:
+            parser.error('入场筛选必须指定真实合约及到期日')
+        filter_copy = args.output / 'entry-filter.csv'
+        filter_copy.write_text(args.entry_filter.read_text(encoding='utf-8-sig'), encoding='utf8')
+        command.append(str(filter_copy.resolve()))
     metadata = dict(quote_depth=strategy_policy['quote_depth'], strategy_policy=strategy_policy, strategy_config_sha256=digest(strategy_copy), exit_mode=args.exit_mode, range_mode=bool(args.start), capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(start), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
                     backtest_policy=backtest_policy, backtest_config_sha256=digest(backtest_copy),
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
@@ -457,6 +466,10 @@ def main():
         metadata.update(market_universe=universe, universe_config_sha256=digest(universe_copy),
                         contracts_sha256=digest(root / 'contracts.csv'), empty_option_policy='no_quotes_no_fabrication')
         metadata['source_sha256']['tools/market_universe.py'] = digest(Path('tools/market_universe.py'))
+    if args.entry_filter:
+        metadata['entry_filter_sha256'] = digest(filter_copy)
+        for name in ('src/backtest_entry_filter.cpp', 'include/option_arb/backtest_entry_filter.hpp'):
+            metadata['source_sha256'][name] = digest(Path(name))
     metadata_path = args.output / 'run-metadata.json'
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf8')
     print(f'BACKTEST {start}..{end} files={len(paths)} latency_ms={args.latency_ms} model={args.model} seed={args.seed}', flush=True)

@@ -1,6 +1,7 @@
 #include "option_arb/csv_replay.hpp"
 #include "option_arb/backtest_capital.hpp"
 #include "option_arb/backtest_strategy.hpp"
+#include "option_arb/backtest_entry_filter.hpp"
 #include "option_arb/probability_matcher.hpp"
 #include <algorithm>
 #include <array>
@@ -584,7 +585,7 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
 void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
          MonoNs latency_ns, std::int64_t future_fee, std::int64_t option_fee,
          bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, bool scheduled_exit_enabled,
-         const BacktestStrategyPolicy& strategy, unsigned retained_percent, const BacktestUniverse& universe) {
+         const BacktestStrategyPolicy& strategy, unsigned retained_percent, const BacktestUniverse& universe, const OpeningFilter* opening_filter) {
     std::map<std::uint32_t, fs::path> folders;
     for (const auto& week : fs::directory_iterator(root)) {
         if (!week.is_directory()) { continue; }
@@ -716,7 +717,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
                 port.configs = candidates(day, atm, strategy, universe);
                 auto policy = policy_for(days, day_index, ++port.session, scheduled_exit_enabled, strategy);
                 if (capital_policy.enabled) { policy.utilization_limit_bps = static_cast<unsigned>(std::llround(capital_policy.liquidation_utilization * 10000)); }
-                engine = std::make_unique<PortfolioEngine>(policy, port.configs, port);
+                engine = std::make_unique<PortfolioEngine>(policy, port.configs, port, opening_filter);
                 funds(*engine, port, ++funds_sequence, known);
                 atm_seeded = false;
                 batch.clear();
@@ -762,7 +763,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 8 && argc != 13 && argc != 14 && argc != 15 && argc != 16 && argc != 17 && argc != 18) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG或- [scheduled|spread-only [STRATEGY_CONFIG [DEPTH_RETAINED_PERCENT [UNIVERSE_CONFIG]]]]]]"); }
+        if (argc != 8 && argc != 13 && argc != 14 && argc != 15 && argc != 16 && argc != 17 && argc != 18 && argc != 19) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG或- [scheduled|spread-only [STRATEGY_CONFIG [DEPTH_RETAINED_PERCENT [UNIVERSE_CONFIG [ENTRY_FILTER_CSV]]]]]]]"); }
         ProbabilityPolicy probability_policy;
         bool probabilistic = false;
         if (argc >= 13) {
@@ -791,9 +792,11 @@ int main(int argc, char** argv) {
         }
         probability_policy.depth_limit = strategy.quote_depth;
         const auto capital_policy = argc >= 14 && std::string(argv[13]) != "-" ? CapitalPolicy::read(argv[13]) : CapitalPolicy{};
-        const auto universe = argc == 18 ? BacktestUniverse::read(argv[17]) : BacktestUniverse{};
+        const auto universe = argc >= 18 ? BacktestUniverse::read(argv[17]) : BacktestUniverse{};
+        std::unique_ptr<BacktestEntryFilter> opening_filter;
+        if (argc == 19) { opening_filter = std::make_unique<BacktestEntryFilter>(argv[18]); }
         run(argv[1], static_cast<std::uint32_t>(std::stoul(argv[2])), static_cast<std::uint32_t>(std::stoul(argv[3])), argv[4],
-            parse_latency(argv[5]), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled", strategy, retained_percent, universe);
+            parse_latency(argv[5]), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled", strategy, retained_percent, universe, opening_filter.get());
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "回测失败: " << error.what() << '\n';

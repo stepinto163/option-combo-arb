@@ -1,0 +1,8 @@
+# 本轮变更的源码固定LF，确保跨平台签出后仍能核对运行来源哈希。
+/CMakeLists.txt text eol=lf
+/include/option_arb/portfolio.hpp text eol=lf
+/include/option_arb/backtest_entry_filter.hpp text eol=lf
+/src/portfolio.cpp text eol=lf
+/src/backtest_main.cpp text eol=lf
+/src/backtest_entry_filter.cpp text eol=lf
+/configs/entry-filter-study.json text eol=lf

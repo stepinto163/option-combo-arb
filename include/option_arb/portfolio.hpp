@@ -64,9 +64,16 @@ struct AccountFunds {
     std::size_t reflected_count{};
 };
 
+// 可选入场筛选只读取完整内存快照；实现不得执行I/O或等待外部服务。
+class OpeningFilter {
+public:
+    virtual ~OpeningFilter() = default;
+    virtual bool allow(const CandidateConfig&, Direction, const Valuation&, SessionTime) const noexcept = 0;
+};
+
 class PortfolioEngine final : private TradingPort {
 public:
-    PortfolioEngine(PortfolioPolicy policy, std::span<const CandidateConfig> candidates, TradingPort& port);
+    PortfolioEngine(PortfolioPolicy policy, std::span<const CandidateConfig> candidates, TradingPort& port, const OpeningFilter* opening_filter = nullptr);
     Result on_book(const Book& book, SessionTime time);
     // 批次全部候选更新后才选优；原单事件入口保持不变。
     Result on_books(std::span<const Book> books, SessionTime time);
@@ -132,6 +139,7 @@ private:
     void decision(const Decision& decision, const ActionContext& context) noexcept override;
     PortfolioPolicy policy_;
     TradingPort& port_;
+    const OpeningFilter* opening_filter_{};
     OrderLedger ledger_;
     std::array<Entry, candidate_capacity> entries_{};
     std::size_t count_{};

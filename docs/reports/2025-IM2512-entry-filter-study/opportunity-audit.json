@@ -1,0 +1,440 @@
+{
+  "statistically_allowed_rules": 127,
+  "within_daily_atm_rules": 43,
+  "qualified_observations": 12542,
+  "detail": [
+    {
+      "day": "20250923",
+      "strike": 7000,
+      "direction": "0",
+      "threshold": 13.8,
+      "valid_observations": 16166,
+      "maximum_line": 19.300000000000182,
+      "qualified_observations": 3433,
+      "first_qualified_ms": 1758621601500
+    },
+    {
+      "day": "20250923",
+      "strike": 7200,
+      "direction": "0",
+      "threshold": 14.4,
+      "valid_observations": 16251,
+      "maximum_line": 20.50000000000091,
+      "qualified_observations": 5980,
+      "first_qualified_ms": 1758621594000
+    },
+    {
+      "day": "20250923",
+      "strike": 7400,
+      "direction": "0",
+      "threshold": 16.9,
+      "valid_observations": 14796,
+      "maximum_line": 22.200000000000728,
+      "qualified_observations": 2708,
+      "first_qualified_ms": 1758622097000
+    },
+    {
+      "day": "20250930",
+      "strike": 7200,
+      "direction": "0",
+      "threshold": 15.9,
+      "valid_observations": 12104,
+      "maximum_line": 9.099999999999454,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251009",
+      "strike": 7200,
+      "direction": "0",
+      "threshold": 14.8,
+      "valid_observations": 12625,
+      "maximum_line": 12.99999999999909,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251013",
+      "strike": 7000,
+      "direction": "0",
+      "threshold": 14.8,
+      "valid_observations": 15839,
+      "maximum_line": 18.400000000000546,
+      "qualified_observations": 78,
+      "first_qualified_ms": 1760348133700
+    },
+    {
+      "day": "20251028",
+      "strike": 7100,
+      "direction": "0",
+      "threshold": 10.9,
+      "valid_observations": 19870,
+      "maximum_line": 5.800000000000182,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251028",
+      "strike": 7200,
+      "direction": "0",
+      "threshold": 11.2,
+      "valid_observations": 20247,
+      "maximum_line": 6.199999999999818,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251028",
+      "strike": 7300,
+      "direction": "0",
+      "threshold": 11.5,
+      "valid_observations": 21976,
+      "maximum_line": 7.199999999999818,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251028",
+      "strike": 7400,
+      "direction": "0",
+      "threshold": 12.3,
+      "valid_observations": 21689,
+      "maximum_line": 7.399999999999636,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251028",
+      "strike": 7500,
+      "direction": "0",
+      "threshold": 13.1,
+      "valid_observations": 17976,
+      "maximum_line": 7.0,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251029",
+      "strike": 7200,
+      "direction": "0",
+      "threshold": 11.5,
+      "valid_observations": 20225,
+      "maximum_line": 6.600000000000364,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251029",
+      "strike": 7300,
+      "direction": "0",
+      "threshold": 11.9,
+      "valid_observations": 22759,
+      "maximum_line": 7.600000000000364,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251029",
+      "strike": 7400,
+      "direction": "0",
+      "threshold": 12.1,
+      "valid_observations": 23113,
+      "maximum_line": 7.800000000000182,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251029",
+      "strike": 7500,
+      "direction": "0",
+      "threshold": 12.9,
+      "valid_observations": 20171,
+      "maximum_line": 7.400000000000546,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251029",
+      "strike": 7600,
+      "direction": "0",
+      "threshold": 13.7,
+      "valid_observations": 18778,
+      "maximum_line": 8.100000000000364,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251104",
+      "strike": 7300,
+      "direction": "0",
+      "threshold": 11.3,
+      "valid_observations": 21906,
+      "maximum_line": 9.400000000000546,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251104",
+      "strike": 7400,
+      "direction": "0",
+      "threshold": 11.3,
+      "valid_observations": 22209,
+      "maximum_line": 9.599999999999454,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251104",
+      "strike": 7500,
+      "direction": "0",
+      "threshold": 11.6,
+      "valid_observations": 19726,
+      "maximum_line": 9.600000000000364,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251104",
+      "strike": 7600,
+      "direction": "0",
+      "threshold": 12.7,
+      "valid_observations": 17642,
+      "maximum_line": 10.399999999999636,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251105",
+      "strike": 7300,
+      "direction": "0",
+      "threshold": 11.3,
+      "valid_observations": 22079,
+      "maximum_line": 8.800000000000182,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251105",
+      "strike": 7400,
+      "direction": "0",
+      "threshold": 11.3,
+      "valid_observations": 20545,
+      "maximum_line": 9.400000000000546,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251111",
+      "strike": 7200,
+      "direction": "0",
+      "threshold": 10.9,
+      "valid_observations": 17378,
+      "maximum_line": 7.600000000000364,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251111",
+      "strike": 7300,
+      "direction": "0",
+      "threshold": 10.7,
+      "valid_observations": 18849,
+      "maximum_line": 7.900000000000546,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251111",
+      "strike": 7400,
+      "direction": "0",
+      "threshold": 10.3,
+      "valid_observations": 20884,
+      "maximum_line": 7.200000000000728,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251111",
+      "strike": 7500,
+      "direction": "0",
+      "threshold": 11.1,
+      "valid_observations": 19124,
+      "maximum_line": 7.400000000000546,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251111",
+      "strike": 7600,
+      "direction": "0",
+      "threshold": 12.3,
+      "valid_observations": 16897,
+      "maximum_line": 8.5,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251112",
+      "strike": 7200,
+      "direction": "0",
+      "threshold": 10.9,
+      "valid_observations": 20542,
+      "maximum_line": 22.0,
+      "qualified_observations": 1,
+      "first_qualified_ms": 1762952403200
+    },
+    {
+      "day": "20251112",
+      "strike": 7300,
+      "direction": "0",
+      "threshold": 10.7,
+      "valid_observations": 21522,
+      "maximum_line": 11.800000000000182,
+      "qualified_observations": 1,
+      "first_qualified_ms": 1762946999700
+    },
+    {
+      "day": "20251112",
+      "strike": 7400,
+      "direction": "0",
+      "threshold": 10.3,
+      "valid_observations": 22725,
+      "maximum_line": 10.800000000000182,
+      "qualified_observations": 1,
+      "first_qualified_ms": 1762953473700
+    },
+    {
+      "day": "20251112",
+      "strike": 7500,
+      "direction": "0",
+      "threshold": 11.1,
+      "valid_observations": 20834,
+      "maximum_line": 10.699999999999818,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251112",
+      "strike": 7600,
+      "direction": "0",
+      "threshold": 12.1,
+      "valid_observations": 17357,
+      "maximum_line": 10.899999999999636,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251118",
+      "strike": 7200,
+      "direction": "0",
+      "threshold": 10.3,
+      "valid_observations": 20084,
+      "maximum_line": 10.600000000000364,
+      "qualified_observations": 3,
+      "first_qualified_ms": 1763460701200
+    },
+    {
+      "day": "20251118",
+      "strike": 7300,
+      "direction": "0",
+      "threshold": 9.9,
+      "valid_observations": 22242,
+      "maximum_line": 10.800000000000182,
+      "qualified_observations": 4,
+      "first_qualified_ms": 1763460701200
+    },
+    {
+      "day": "20251118",
+      "strike": 7400,
+      "direction": "0",
+      "threshold": 9.8,
+      "valid_observations": 22063,
+      "maximum_line": 12.600000000000364,
+      "qualified_observations": 91,
+      "first_qualified_ms": 1763458260200
+    },
+    {
+      "day": "20251118",
+      "strike": 7500,
+      "direction": "0",
+      "threshold": 10.2,
+      "valid_observations": 20634,
+      "maximum_line": 12.300000000000182,
+      "qualified_observations": 58,
+      "first_qualified_ms": 1763459603700
+    },
+    {
+      "day": "20251118",
+      "strike": 7600,
+      "direction": "0",
+      "threshold": 11.1,
+      "valid_observations": 18917,
+      "maximum_line": 11.800000000000182,
+      "qualified_observations": 1,
+      "first_qualified_ms": 1763474417700
+    },
+    {
+      "day": "20251119",
+      "strike": 7600,
+      "direction": "0",
+      "threshold": 11.1,
+      "valid_observations": 19936,
+      "maximum_line": 12.800000000000182,
+      "qualified_observations": 183,
+      "first_qualified_ms": 1763545957300
+    },
+    {
+      "day": "20251125",
+      "strike": 6900,
+      "direction": "0",
+      "threshold": 12.1,
+      "valid_observations": 20781,
+      "maximum_line": 4.0,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251125",
+      "strike": 7000,
+      "direction": "0",
+      "threshold": 12.3,
+      "valid_observations": 22006,
+      "maximum_line": 4.899999999999636,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251125",
+      "strike": 7100,
+      "direction": "0",
+      "threshold": 12.6,
+      "valid_observations": 22391,
+      "maximum_line": 5.199999999999818,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251125",
+      "strike": 7200,
+      "direction": "0",
+      "threshold": 12.7,
+      "valid_observations": 23260,
+      "maximum_line": 5.100000000000364,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    },
+    {
+      "day": "20251125",
+      "strike": 7300,
+      "direction": "0",
+      "threshold": 12.5,
+      "valid_observations": 23367,
+      "maximum_line": 6.0,
+      "qualified_observations": 0,
+      "first_qualified_ms": null
+    }
+  ],
+  "scope": "同毫秒末张合并的真实观察；09:30—14:50连续交易范围，不冒充逐事件模拟成交。与核心共用原每日代理ATM。",
+  "source_sha256": "33a085761089504c46daba204f70e33c83f0dc159d5697e9dc6ec0008f0801f5",
+  "filter_sha256": "78ff663f57703539a09c83cb4567f7c81aa63ce741e72d99d9edc942e0aa24d5"
+}

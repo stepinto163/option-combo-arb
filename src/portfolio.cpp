@@ -23,8 +23,8 @@ bool time_fits(MonoNs now, const ExecutionPolicy& policy) {
 }
 }
 
-PortfolioEngine::PortfolioEngine(PortfolioPolicy policy, std::span<const CandidateConfig> candidates, TradingPort& port)
-    : policy_(policy), port_(port) {
+PortfolioEngine::PortfolioEngine(PortfolioPolicy policy, std::span<const CandidateConfig> candidates, TradingPort& port, const OpeningFilter* opening_filter)
+    : policy_(policy), port_(port), opening_filter_(opening_filter) {
     if (policy.acknowledgement != SimulationChoice::ExplicitSimulationOnly || policy.day_count == 0 ||
         policy.day_count > policy.trading_days.size() || candidates.empty() || candidates.size() > candidate_capacity ||
         policy.account == 0 || policy.session == 0 || policy.clock_epoch == 0 ||
@@ -322,6 +322,9 @@ std::size_t PortfolioEngine::select_opening_candidate(const IndexSelection& sele
             const auto valuation = entry.engine->quotes().value(direction, time_.mono_ns);
             if (valuation.issue != QuoteIssue::None ||
                 !valuation.line.at_least(entry.config.execution.open_threshold)) {
+                continue;
+            }
+            if (opening_filter_ && !opening_filter_->allow(entry.config, direction, valuation, time_)) {
                 continue;
             }
             const auto difference = valuation.line.numerator * best_line.denominator -
