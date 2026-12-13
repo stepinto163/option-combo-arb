@@ -1,0 +1,14 @@
+[
+  {
+    "path": "rolling-filter.csv",
+    "sha256": "c26b2e87a8400114d9eec426e85734b56ed63bf41401b835a5773e5940d9db2d",
+    "archive": "rolling-filter.csv.gz",
+    "archive_sha256": "4b9849b955933ec8244fae695255037b130b4ef184f3544c3d2d830ea5dd5d7e"
+  },
+  {
+    "path": "dynamic/entry-filter.csv",
+    "sha256": "c26b2e87a8400114d9eec426e85734b56ed63bf41401b835a5773e5940d9db2d",
+    "archive": "dynamic/entry-filter.csv.gz",
+    "archive_sha256": "4b9849b955933ec8244fae695255037b130b4ef184f3544c3d2d830ea5dd5d7e"
+  }
+]

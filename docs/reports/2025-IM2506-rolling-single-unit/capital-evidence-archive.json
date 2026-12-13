@@ -1,0 +1,9 @@
+[
+  {
+    "path": "dynamic/capital.csv",
+    "bytes": 2590074,
+    "sha256": "c8afe21cc1938e46858a4ead5763b6d5506596e3c0db4ecf33aa7684cfb42a0e",
+    "archive": "dynamic/capital.csv.gz",
+    "archive_sha256": "f2cfef026cd811a432178b40d694e0d89bc4413de04b2bc559b17c2b1d2224c2"
+  }
+]

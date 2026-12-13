@@ -10,6 +10,7 @@ DOCS = ROOT / 'docs'
 OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 # 重要入口人工说明用途与历史边界，其余报告从自己的参数表提取摘要。
 NOTES = {
+    'reports/2025-IM2506-rolling-single-unit/report.html': 'IM2506仅将最多5份改为1份：42次全部归零，扣费扣息净25,068.10元；原多份停机与单份资金风险、周转对照。',
     'design/rolling-opposite-strategy.md': '滚动对边策略v1：两方向公式、P75历史目标、成本倒推门槛、逐笔锁定和风险边界。',
     'reports/rolling-opposite-cross-period/report.html': '同一组参数依次检验2026年IM2606、2025年其余合约段；逐段状态、费息净额、未平仓及资金周转，不拼接连续账户。',
     'testing/rolling-opposite-study.md': '过去5日对边P75反推开仓门槛，每分钟滚动、逐笔锁定退出；配置、复现及边界。',
@@ -62,6 +63,7 @@ NOTES = {
     '../AGENTS.md': '个人项目协作、外部资料边界、记录及发布约定。',
 }
 QUICK = [
+    ('IM2506：单份开仓对照', 'reports/2025-IM2506-rolling-single-unit/report.html'),
     ('滚动对边策略：跨区间验证', 'reports/rolling-opposite-cross-period/report.html'),
     ('滚动对边策略逻辑说明', 'design/rolling-opposite-strategy.md'),
     ('IM2512滚动对边目标与动态开仓对照', 'reports/2025-IM2512-rolling-opposite-study/report.html'),

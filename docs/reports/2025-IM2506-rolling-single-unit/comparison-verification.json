@@ -1,0 +1,35 @@
+{
+  "accounts_checked": 2,
+  "browser": {
+    "browser": "Edge",
+    "events": 42,
+    "width": 390,
+    "errors": []
+  },
+  "single_unit_checks": {
+    "only_changed": "capital_policy.max_batch_units: 5 -> 1",
+    "input_files": 3660,
+    "rules_sha256": "c26b2e87a8400114d9eec426e85734b56ed63bf41401b835a5773e5940d9db2d",
+    "old_metadata_sha256": "185572654dd107a6e778dcefad82cd862bfc0c60d5f1951e0722f6445a3453ba",
+    "new_metadata_sha256": "70656bd00b24759087f17645adba7a4069dbc97c0ee2b74b86bd21c60697de48",
+    "cycles_checked": 42,
+    "statistics_sha256": {
+      "K5200-u1.csv.gz": "3c698dc4d68fb5239a15979178a1766d5dd122c494b11d42d6919a3244176088",
+      "K5400-u1.csv.gz": "3f37872da94738ea2a9e31852d2d9b207f051c6e074aa2f1fd5feafb220bbcfa",
+      "K5600-u1.csv.gz": "b9444ccb8398c8f26947e917e9e4c14e30b85c9bc4f357bf2dc8450b0a7bf8ac",
+      "K5700-u1.csv.gz": "c4311a870cc9c690b6aec824bfc39d3c45976662d2e7e85b3f40d2689b06a5db",
+      "K5800-u1.csv.gz": "0f6fd16f571a8af736db1cf1dafdc3b4de9a03fec366024c033dcc31f6a4e661",
+      "K5900-u1.csv.gz": "ce5fff7944e28bd11d38464a600ccfc9dec0a5ee5ed3ebad8b25e524ff16566e",
+      "K6000-u1.csv.gz": "07381f85609b884af217a885b06786d1e1db1e1059aa708d5556e63cafe293cd",
+      "K6100-u1.csv.gz": "4e67c404c70801776d09c93ca70f2e7165f22c84448f2487ba44aaad1a2bd68c",
+      "K6200-u1.csv.gz": "109b5b17f198c61f475a4a7e00c106d29e75b4f90470b67966341e683351428d",
+      "K6300-u1.csv.gz": "b9ee2ccf6a23d178f165dfc8ef939f973cde3c7ea6ae3d21033c3a3c9006994c"
+    }
+  },
+  "report_sha256": "a073f35183b08f31fb4004fac733d2194176a67f0c8166bc5c5d4e3a26ea8622",
+  "comparison_sha256": "cb20181c4c9e0447d4ef3296cd00e34b19a623f8d854120976bc3fb97d6c17c7",
+  "source_sha256": {
+    "tools/report_rolling_single_unit.py": "535a160a6c2e197b0e507ae9728ef7e451151f8401e476d66012358e42c2581d",
+    "tests/check_rolling_single_unit.py": "c967c8d62ed0fccbdfd5ed6353d6f918e61c1850ddaeb0ba2db98396faca6c32"
+  }
+}
