@@ -11,11 +11,12 @@ import pandas as pd
 from plotly.offline import get_plotlyjs
 
 from analyze_spread_range import timestamp
+from spread_midpoint import MIDPOINT_COLUMNS, add_midpoint_minutes
 from spread_observations import FLAG_NAMES, align_books, file_digest, minute_summary, read_leg
 from spread_statistics import daily_distributions, distribution, historical_position, regime_distributions, stationarity, waiting_statistics
 
 MINUTES = ['time', 'line1_median', 'line2_median', 'line1_low', 'line1_high',
-           'line2_low', 'line2_high', 'line1_reference', 'line2_reference', 'line1_count', 'line2_count']
+           'line2_low', 'line2_high', 'line1_reference', 'line2_reference', 'line1_count', 'line2_count'] + MIDPOINT_COLUMNS
 
 
 def read_json(path):
@@ -76,7 +77,10 @@ def cycle_markers(segment, key):
     result = []
     for cycle in cycles:
         decisions = [row for row in segment['decisions'] if row['session'] == cycle['session']]
-        opening = next((row for row in decisions if row['kind'] == '0' and row['issue'] == 'valid'), None)
+        # 同时检查两方向时，第一条valid可能尚未过阈值，不能据此标错开仓方向。
+        opening = next((row for row in decisions if row['kind'] == '0' and row['issue'] == 'valid'
+                        and row['direction'] == cycle['direction']
+                        and float(row['line_points']) >= float(row['threshold_points']) - 1e-8), None)
         closing = next((row for row in decisions if row['kind'] == '1' and row['issue'] == 'valid'), None)
         for label, decision in (('开仓决策', opening), ('平仓决策', closing)):
             if decision is not None:
@@ -121,7 +125,7 @@ def accumulate_day(state, frame, output, key, day, entry, exit_threshold):
     payload = dict(key=f'{key}/{day}', compressed=pack(json.loads(frame.to_json(orient='values', double_precision=4))))
     path.write_text('window.yearSpreadDay=' + json.dumps(payload, separators=(',', ':')) + ';\n', encoding='utf8')
     state['days'].append(dict(day=day, path=path.relative_to(output).as_posix(), sha256=file_digest(path), points=len(frame)))
-    state['minutes'].append(minute_summary(frame))
+    state['minutes'].append(add_midpoint_minutes(minute_summary(frame), frame))
     for number in (1, 2):
         origin, exits = observe_waiting(frame, entry, exit_threshold, number)
         if origin:
@@ -135,6 +139,9 @@ def accumulate_day(state, frame, output, key, day, entry, exit_threshold):
             number = marker['line']
             marker['observed_value'] = float(row[f'line{number}']) if pd.notna(row[f'line{number}']) else None
             marker['observed_flags'] = int(row[f'flags{number}'])
+            midpoint = (row['line1'] - row['line2']) / 2
+            marker['midpoint_value'] = float(midpoint) if pd.notna(midpoint) else None
+            marker['midpoint_flags'] = int(row['flags1']) | int(row['flags2'])
 
 
 def build_series(state, segment, key):
@@ -202,7 +209,7 @@ def generate(args):
     args.output.mkdir(parents=True)
     manifest = dict(state='running', source_reports={}, sources=[], series={},
                     generator_sha256={name: file_digest(Path(__file__).with_name(name)) for name in
-                    ('analyze_year_spreads.py', 'year_spread_viewer.html', 'spread_observations.py', 'spread_statistics.py')})
+                    ('analyze_year_spreads.py', 'year_spread_viewer.html', 'spread_observations.py', 'spread_statistics.py', 'spread_midpoint.py')})
     bank, summary, all_cycles = {}, [], []
     for segment in segments:
         payloads, evidence = process_segment(segment, args.output)

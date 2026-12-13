@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from check_year_spread_report import file_digest, read, unpack, verify_series_prices, wait_series
+from check_year_spread_report import file_digest, read, unpack, verify_series_prices, wait_series, verify_generation_sources
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from analyze_year_spreads import rows, timestamp
 from analyze_period_spreads import load_period
@@ -47,13 +47,7 @@ def verify_events(data, source, payloads):
 def verify_data(output):
     manifest = read(output / 'manifest.json')
     assert manifest['state'] == 'completed' and manifest['trading_days'] == 20
-    for name, expected in manifest['generator_sha256'].items():
-        snapshot = manifest.get('source_snapshots', {}).get(name)
-        if snapshot:
-            assert hashlib.sha256(gzip.decompress((output / snapshot).read_bytes())).hexdigest() == expected
-            assert file_digest(ROOT / 'tools' / name) == manifest['postrun_source_sha256'][name]
-        else:
-            assert file_digest(ROOT / 'tools' / name) == expected
+    verify_generation_sources(output, manifest)
     for name in ('report.html', 'payload.json.gz'):
         assert file_digest(output / name) == manifest['report_sha256' if name.endswith('html') else 'payload_sha256']
     info = manifest['source_reports']['IM2606']

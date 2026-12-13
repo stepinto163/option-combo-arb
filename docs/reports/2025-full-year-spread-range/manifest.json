@@ -38831,6 +38831,19 @@
     "spread_statistics.py": "ea521a448af10413ba11151dbed326a5e6c7fb40da1ecdfb39a80895ddc9da35"
   },
   "trading_days": 243,
-  "report_sha256": "03222a2c178448305d60e2fe944fa4d5ce22d7d55669b5c26fc1511f05798cdb",
-  "payload_sha256": "97b5e243d5ca4868d366af18d5abb0230c43e6e3f60b39cc0fa6e8a5ea6258c5"
+  "report_sha256": "20c200104cff04dfe042b1bfa473959677aed61cce5c02e439fcf7f47e402116",
+  "payload_sha256": "affb599cbeba04e7f60ce63c69b303da8b037003cbeff606b86803f29e666833",
+  "line3_upgrade": {
+    "original_manifest": "before-line3-manifest.json",
+    "original_sources": "before-line3-sources.json.gz",
+    "source_sha256": {
+      "upgrade_spread_midpoint.py": "bd5633afd3b60f1ccf968da9f156ecdec870f3f3010e15d96a848d86c9110621",
+      "spread_midpoint.py": "e4637e2088ae8e2a42ca716190c76709e92c022beb41099d4551386041cf5f6a",
+      "year_spread_viewer.html": "8a0a4098234822515b90ffbab2aa5af8c30550dd0d148260f0f0f86d273dbe0e",
+      "analyze_year_spreads.py": "022d566774d94fbc8e58ce1e94ac2d0970ede40827b3b6289453567793839aa8",
+      "analyze_period_spreads.py": "37faac5368bc0becd8bee1ab9eb09ef064d852e35d6886ed728f3b2e4fecb906"
+    },
+    "corrected_opening_markers": 9,
+    "method": "pointwise midpoint then minute quantiles"
+  }
 }

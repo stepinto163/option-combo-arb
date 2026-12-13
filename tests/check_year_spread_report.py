@@ -3,6 +3,7 @@ import base64
 import bisect
 import csv
 import gzip
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -75,14 +76,31 @@ def verify_series_prices(output, key, payload, metadata):
     return checked
 
 
+def verify_generation_sources(output, manifest):
+    """旧行情生成与本次图形增补分开追溯，不把新模板当作历史执行源码。"""
+    upgrade = manifest.get('line3_upgrade')
+    if upgrade:
+        archive = json.loads(gzip.decompress((output / upgrade['original_sources']).read_bytes()))
+        previous = read(output / upgrade['original_manifest'])
+        assert previous['generator_sha256'] == manifest['generator_sha256']
+        for name, expected in manifest['generator_sha256'].items():
+            assert hashlib.sha256(base64.b64decode(archive[name])).hexdigest() == expected
+        for name, expected in upgrade['source_sha256'].items():
+            assert file_digest(ROOT / 'tools' / name) == expected
+        return
+    for name, expected in manifest['generator_sha256'].items():
+        snapshot = manifest.get('source_snapshots', {}).get(name)
+        raw = gzip.decompress((output / snapshot).read_bytes()) if snapshot else (ROOT / 'tools' / name).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == expected
+
+
 def verify_data(output):
     """核对243日及全部117个周期归属，不把末仓丢弃或把不同份数合并。"""
     manifest = read(output / 'manifest.json')
     assert manifest['state'] == 'completed' and manifest['trading_days'] == 243
     assert file_digest(output / 'report.html') == manifest['report_sha256']
     assert file_digest(output / 'payload.json.gz') == manifest['payload_sha256']
-    for name, expected in manifest['generator_sha256'].items():
-        assert file_digest(ROOT / 'tools' / name) == expected
+    verify_generation_sources(output, manifest)
     data = json.loads(gzip.decompress((output / 'payload.json.gz').read_bytes()))
     assert len(data['segments']) == 5 and len(data['series']) == 40 and len(data['cycles']) == 117
     assert sum(row['flat_verified'] != '1' for row in data['cycles']) == 1

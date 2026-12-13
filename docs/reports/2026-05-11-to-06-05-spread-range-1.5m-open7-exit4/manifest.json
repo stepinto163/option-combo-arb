@@ -3801,13 +3801,26 @@
       "points": 575242
     }
   },
-  "report_sha256": "c1adf6ded3ef7e73aba62ddcc0ab94b2ee9bea653124b20bbb2c758016a7dc9a",
-  "payload_sha256": "0efca5c17579a52e1475394872650d84bfd5fa8c9b0c1375939315be802a8f4f",
+  "report_sha256": "fe36629a6a4507f70e635e11a5a2d9ff6b50e8802fbe8843e530a4268805ed9f",
+  "payload_sha256": "130fce72d39ef872f27e3f5b6053e14bc5bff3c6383c53fd7f594cd7ee8ae494",
   "source_snapshots": {
     "analyze_period_spreads.py": "generation-source.py.gz"
   },
   "postrun_source_sha256": {
     "analyze_period_spreads.py": "2fc1e21d251c49903ceaf30d6e8ab6568350d4551749d010fed1da5ecd94487a"
   },
-  "postrun_note": "生成后只修正源码换行与生成文件Git CRLF空白规则；行情、事件、载荷及HTML字节不变，生成时原始源码无损归档。"
+  "postrun_note": "生成后只修正源码换行与生成文件Git CRLF空白规则；行情、事件、载荷及HTML字节不变，生成时原始源码无损归档。",
+  "line3_upgrade": {
+    "original_manifest": "before-line3-manifest.json",
+    "original_sources": "before-line3-sources.json.gz",
+    "source_sha256": {
+      "upgrade_spread_midpoint.py": "bd5633afd3b60f1ccf968da9f156ecdec870f3f3010e15d96a848d86c9110621",
+      "spread_midpoint.py": "e4637e2088ae8e2a42ca716190c76709e92c022beb41099d4551386041cf5f6a",
+      "year_spread_viewer.html": "8a0a4098234822515b90ffbab2aa5af8c30550dd0d148260f0f0f86d273dbe0e",
+      "analyze_year_spreads.py": "022d566774d94fbc8e58ce1e94ac2d0970ede40827b3b6289453567793839aa8",
+      "analyze_period_spreads.py": "37faac5368bc0becd8bee1ab9eb09ef064d852e35d6886ed728f3b2e4fecb906"
+    },
+    "corrected_opening_markers": 0,
+    "method": "pointwise midpoint then minute quantiles"
+  }
 }

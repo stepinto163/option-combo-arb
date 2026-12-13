@@ -176,6 +176,7 @@
         ><label class="orange"
           ><input id="line2" type="checkbox" checked />② Line2 买合成＋卖期货 ·
           虚线</label
+        ><label style="color:#111;font-weight:700"><input id="line3" type="checkbox" checked />③ Line3 价差中轴 · 黑色粗点划线</label
         ><label><input id="band" type="checkbox" />分钟内P10～P90</label
         ><label
           ><input id="invalid" type="checkbox" />不满足条件的参考值 ×</label
@@ -187,6 +188,7 @@
           />开平决策及订单/成交</label
         >
       </div>
+      <p class="muted">Line3＝（Line1−Line2）÷2＝合成期货中间价−实际期货中间价；同量双侧均价，非可成交价。正值表示合成较贵，负值表示合成较便宜。均值会变化，本图不假定价差必然回到零。</p>
       <p id="status" class="muted" role="status"></p>
       <div id="chart"></div>
       <p class="muted">
@@ -299,7 +301,7 @@
   <script>
     const DATA = __PAYLOAD__;
     const el = (id) => document.getElementById(id);
-    const colors = ["#00549e", "#bb5700"];
+    const colors = ["#00549e", "#bb5700", "#111"];
     const config = { responsive: true, scrollZoom: true, displaylogo: false };
     const fmt = (value) =>
       value === null || value === undefined ? "—" : Number(value).toFixed(2);
@@ -415,8 +417,8 @@
         name: `Line${number} ${label(key)}`,
         line: {
           color: colors[number - 1],
-          width: 1.4,
-          dash: number === 1 ? "solid" : "dash",
+          width: number === 3 ? 2.6 : 1.4,
+          dash: ["solid", "dash", "dashdot"][number - 1],
         },
         connectgaps: false,
         hovertemplate: "%{x}<br>%{y:.2f} 点<extra>%{fullData.name}</extra>",
@@ -473,7 +475,54 @@
         );
         traces.push(...supplementalPriceTraces(x, prepared, number, series));
       }
+      traces.push(...midpointTraces(x, prepared, series));
       return traces;
+    }
+    // 日图逐点计算；分钟图读取先逐点计算再汇总的中轴，不能用两条中位数相减。
+    function midpointValues(row) {
+      if (!activeDay) return { value: row[11] ?? null, reference: row[14] ?? null };
+      const finite = Number.isFinite(row[1]) && Number.isFinite(row[2]);
+      const value = finite ? (row[1] - row[2]) / 2 : null;
+      return { value: row[3] === 0 && row[4] === 0 ? value : null, reference: value };
+    }
+    function midpointTraces(x, prepared, series) {
+      if (!el("line3").checked) return [];
+      const values = prepared.map(midpointValues);
+      const traces = [lineTrace(x, values.map(row => row.value), 3, series.key, {
+        name: `Line3 价差中轴 ${label(series.key)}`,
+        mode: activeDay ? "lines+markers" : "lines",
+        marker: { size: 2, color: "#111" },
+        hovertemplate: "%{x}<br>价差中轴 %{y:.2f} 点<extra>同量中间价，非成交价</extra>",
+      })];
+      if (!activeDay && el("band").checked) {
+        traces.push(lineTrace(x, prepared.map(row => row[12] ?? null), 3, series.key,
+          { type: "scatter", line: { width: 0 }, hoverinfo: "skip" }));
+        traces.push(lineTrace(x, prepared.map(row => row[13] ?? null), 3, series.key,
+          { type: "scatter", line: { width: 0 }, fill: "tonexty",
+            fillcolor: "rgba(0,0,0,.10)", hoverinfo: "skip" }));
+      }
+      if (el("invalid").checked) {
+        traces.push(lineTrace(x, values.map(row => row.value === null ? row.reference : null), 3, series.key, {
+          name: "Line3 条件未满足", mode: "markers",
+          marker: { symbol: "x", size: 5, color: "#111" },
+          text: prepared.map(row => activeDay ? flagsText(row[3] | row[4]) : "本分钟无双方向同时合格盘口"),
+          hovertemplate: "%{x}<br>中轴参考值 %{y:.2f} 点<br>%{text}<extra>不可据此下单</extra>",
+        }));
+      }
+      return traces;
+    }
+    // 将决策时刻投影到中轴，只展示当时观测值，不冒充真实成交价差。
+    function midpointEvents(series) {
+      if (!el("line3").checked || !el("events").checked) return [];
+      return ["开仓决策", "平仓决策"].map(kind => {
+        const rows = series.markers.filter(row => row.kind === kind && row.midpoint_value != null);
+        return { type: "scatter", mode: "markers", name: `Line3 ${kind}`,
+          x: rows.map(row => stamp(row.time)), y: rows.map(row => row.midpoint_value),
+          marker: { color: "#fff", line: { color: "#111", width: 2 },
+            symbol: kind === "开仓决策" ? "diamond" : "square", size: 10 },
+          text: rows.map(row => `组合${row.session} ${kind} · ${row.line === 1 ? "卖合成＋买期货" : "买合成＋卖期货"}<br>${flagsText(row.midpoint_flags)}`),
+          hovertemplate: "%{x}<br>中轴 %{y:.2f} 点<br>%{text}<extra>决策时刻投影，非成交价</extra>" };
+      });
     }
     // 区间带与不合格参考值独立构造，不能把缺报价填成零。
     function supplementalPriceTraces(x, prepared, number, series) {
@@ -625,6 +674,7 @@
       currentTraces = series.flatMap((row) => [
         ...priceTraces(row),
         ...eventTraces(row),
+        ...midpointEvents(row),
       ]);
       const annotations =
         shown.length > 1
@@ -916,7 +966,7 @@
       render();
     };
     el("fit").onclick = fitAxis;
-    for (const id of ["line1", "line2", "band", "invalid", "events"])
+    for (const id of ["line1", "line2", "line3", "band", "invalid", "events"])
       el(id).onchange = render;
     selectView()
       .then(() =>

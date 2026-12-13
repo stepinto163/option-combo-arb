@@ -19,3 +19,6 @@ analyze_period_spreads.py text eol=lf
 opening_economics.py text eol=lf
 build_opening_economics.py text eol=lf
 opening_economics_report.py text eol=lf
+
+spread_midpoint.py text eol=lf
+upgrade_spread_midpoint.py text eol=lf
