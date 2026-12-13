@@ -10,6 +10,9 @@ DOCS = ROOT / 'docs'
 OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 # 重要入口人工说明用途与历史边界，其余报告从自己的参数表提取摘要。
 NOTES = {
+    'testing/exit-schedule-study.md': 'IM2512三组退出规则、仅放宽每天重置、资金周转口径和运行核验命令。',
+    'reports/2025-IM2512-scheduled-exit-study/report.html': '59日三组对照：原固定−4净−791.77元、分时强退净−28,706.20元、仅分时放宽净−4,863.13元；均归零，含资金占用及逐笔事件。',
+    'reports/2025-IM2512-relaxed-exit-study/restored/report.html': '仅分时放宽、不定时强退；5周期归零，净−4,863.13元，最长约65日。每天从−0.5重新放宽。',
     'testing/opening-economics.md': '87笔开仓经济账单：持有到期的成本覆盖、资金与事前/事后口径、复现核验。',
     'reports/2025-2026-opening-economics/report.html': 'IM2512的19笔与IM2606的68笔；150万元/3%，逐笔权利金、保证金、到期费息与覆盖能力；不是短线交易剔除回测。',
     'testing/period-spread-analysis.md': '2026年20日150万元7/−4五档图：范围、事件归属、生成与真实数据核验命令。',
@@ -55,6 +58,7 @@ NOTES = {
     '../AGENTS.md': '个人项目协作、外部资料边界、记录及发布约定。',
 }
 QUICK = [
+    ('IM2512退出规则三组对照', 'reports/2025-IM2512-scheduled-exit-study/report.html'),
     ('2025／2026逐笔开仓经济账单', 'reports/2025-2026-opening-economics/report.html'),
     ('2026年20日150万元7/−4价差区间图', 'reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html'),
     ('2025全年价差图', 'reports/2025-full-year-spread-range/report.html'),
@@ -66,6 +70,8 @@ QUICK = [
     ('手动配置、编译与运行', 'manual-backtest.md'),
 ]
 SCENARIOS = {
+    '2025-IM2512-scheduled-exit-study': 'IM2512退出规则三组对照与强退组',
+    '2025-IM2512-relaxed-exit-study': 'IM2512仅分时放宽、无定时强退',
     '2026-05-11-probability-10ms': '早期10ms概率回放',
     '2026-05-11-week': '早期下一快照回放（已替代）',
     '2026-05-11-capital-1m': '单日100万元资金实验',

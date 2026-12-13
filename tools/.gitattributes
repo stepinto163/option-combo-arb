@@ -27,3 +27,7 @@ spread_candles.py text eol=lf
 upgrade_spread_candles.py text eol=lf
 
 performance_report.py text eol=lf
+
+run_exit_schedule_study.py text eol=lf
+exit_schedule_comparison.py text eol=lf
+verify_exit_schedule_study.py text eol=lf

@@ -1,0 +1,180 @@
+{
+  "results": [
+    {
+      "name": "baseline",
+      "report": "D:\\workspace\\personal\\option-combo-arb\\docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2512",
+      "trading_days": 59,
+      "attempts": 19,
+      "closed": 19,
+      "completed": 19,
+      "same_day_completed": 6,
+      "completed_units": 19,
+      "cycles_per_day": 0.3220338983050847,
+      "mean_hours": 80.00953961256303,
+      "median_hours": 47.991055694421135,
+      "max_hours": 792.8670556944609,
+      "occupied_fraction": 0.7020001616895498,
+      "gross_yuan": 15720.0,
+      "fees_yuan": 5387.63,
+      "interest_yuan": 11124.143122146117,
+      "net_realized_yuan": -791.773122146118,
+      "net_equity_yuan": -791.7731221461187,
+      "unrealized_yuan": -6.821210263296962e-13,
+      "active": 0,
+      "maximum_utilization": 0.4102948120356711,
+      "maximum_stress_utilization": 0.6442529906134781,
+      "minimum_available_yuan": 858887.7931107306,
+      "risk_exits": 0,
+      "margin_call_frames": 0,
+      "stopped": false,
+      "reasons": {
+        "spread": {
+          "cycles": 19,
+          "gross_yuan": 15720.0,
+          "fees_yuan": 5387.630000000001
+        }
+      },
+      "time_weighted_utilization": 0.20513460570892528,
+      "time_weighted_used_yuan": 299945.70625237375,
+      "observed_trading_hours": 235.30108333342605,
+      "max_drawdown_yuan": 173440.93764269428
+    },
+    {
+      "name": "restored",
+      "report": "D:\\workspace\\personal\\option-combo-arb\\docs\\reports\\2025-IM2512-scheduled-exit-study\\restored",
+      "trading_days": 59,
+      "attempts": 25,
+      "closed": 25,
+      "completed": 25,
+      "same_day_completed": 1,
+      "completed_units": 25,
+      "cycles_per_day": 0.423728813559322,
+      "mean_hours": 44.70604241109424,
+      "median_hours": 29.326250138878823,
+      "max_hours": 221.30944458332326,
+      "occupied_fraction": 0.5161168930779302,
+      "gross_yuan": -12600.0,
+      "fees_yuan": 4982.06,
+      "interest_yuan": 11124.143122146117,
+      "net_realized_yuan": -28706.203122146122,
+      "net_equity_yuan": -28706.203122146122,
+      "unrealized_yuan": 0.0,
+      "active": 0,
+      "maximum_utilization": 0.41327814911263583,
+      "maximum_stress_utilization": 0.6485137533107823,
+      "minimum_available_yuan": 848373.9531107306,
+      "risk_exits": 0,
+      "margin_call_frames": 0,
+      "stopped": false,
+      "reasons": {
+        "schedule": {
+          "cycles": 21,
+          "gross_yuan": -18760.0,
+          "fees_yuan": 3928.75
+        },
+        "spread": {
+          "cycles": 4,
+          "gross_yuan": 6160.0,
+          "fees_yuan": 1053.31
+        }
+      },
+      "time_weighted_utilization": 0.22754968966515396,
+      "time_weighted_used_yuan": 330768.76521551993,
+      "observed_trading_hours": 235.30158333347904,
+      "max_drawdown_yuan": 183602.80619292244
+    },
+    {
+      "name": "relaxed",
+      "report": "D:\\workspace\\personal\\option-combo-arb\\docs\\reports\\2025-IM2512-relaxed-exit-study\\restored",
+      "trading_days": 59,
+      "attempts": 5,
+      "closed": 5,
+      "completed": 5,
+      "same_day_completed": 1,
+      "completed_units": 5,
+      "cycles_per_day": 0.0847457627118644,
+      "mean_hours": 341.07266680554545,
+      "median_hours": 24.283194583323265,
+      "max_hours": 1559.9738890277677,
+      "occupied_fraction": 0.7875148664995577,
+      "gross_yuan": 7500.0,
+      "fees_yuan": 1238.99,
+      "interest_yuan": 11124.143122146117,
+      "net_realized_yuan": -4863.133122146118,
+      "net_equity_yuan": -4863.133122146119,
+      "unrealized_yuan": -9.094947017729282e-13,
+      "active": 0,
+      "maximum_utilization": 0.4104221089314706,
+      "maximum_stress_utilization": 0.6444349080792885,
+      "minimum_available_yuan": 858436.0531107306,
+      "risk_exits": 0,
+      "margin_call_frames": 0,
+      "stopped": false,
+      "reasons": {
+        "spread": {
+          "cycles": 5,
+          "gross_yuan": 7500.0,
+          "fees_yuan": 1238.99
+        }
+      },
+      "time_weighted_utilization": 0.23936275252283418,
+      "time_weighted_used_yuan": 353230.2435753157,
+      "observed_trading_hours": 235.30066666669316,
+      "max_drawdown_yuan": 173540.70619292243
+    }
+  ],
+  "schedule_audit": {
+    "valid_exit_checks": {
+      "-0.5": 4
+    },
+    "scheduled_cycles": 21,
+    "stage_changes": {
+      "10:30:00": 21,
+      "13:30:00": 21,
+      "14:30:00": 21
+    },
+    "relaxed": {
+      "valid_exit_checks": {
+        "-0.5": 4,
+        "-1": 1
+      },
+      "scheduled_cycles": 0,
+      "stage_changes": {
+        "10:30:00": 42,
+        "13:30:00": 41,
+        "14:30:00": 41,
+        "morning": 41
+      }
+    }
+  },
+  "comparator_sha256": "891728115de7c35cf803721a74607681352e1ac61ee887fefe8e960d868a7d22",
+  "evidence": {
+    "baseline": {
+      "run-metadata.json": "9eb71c23558bbeb27a656e1a33aa38d6b94029961ea5704dc01e642cb1c23da2",
+      "engine-summary.json": "30697798a89c0a087c943cbe5dca9d0f1211a9f785b6246b8cfc71ba6e369876",
+      "capital-summary.json": "adde2d1785bce30461dc8e45ffa9fe4f031544b1ac7bf5fd3402a03fcd6345f1",
+      "performance-metrics.json": "70493f5a1b0831dee118552bfffcc102be575bf79a8f87a01da456e7c922a36f",
+      "cycles.csv": "d301e47111c5ce0bfb5121fcc7a22f4b98f17a8ff95790b02bcb28d135178f23",
+      "decisions.csv": "49b7fbe18ca4a8a0a0e625ad72987547a723aa0db3c90a7ebf010e0a7dffcb19",
+      "capital-verification.json": "019f32b4e7fc5d4fa2bd15c599410fec09c7c115476e0526c9479406761fb2ed"
+    },
+    "restored": {
+      "run-metadata.json": "9d2076e0c257bd028e1ec1d9b5809070263a6aeb1af87240726184372de0e21d",
+      "engine-summary.json": "968a6ed3ed9061a2cbbcf0d39b8daeae43e71da312066cde306d4cfd3ac264fb",
+      "capital-summary.json": "f05eb779b03f10822d579abd0a021a3e6f0c5239557fe343b82541ac9df3efdb",
+      "performance-metrics.json": "fccf5ffa4d2791e3456359248a5553bcdf6b1e66cc7444c882afb17fa98a81f6",
+      "cycles.csv": "acf657d03d4d6a6057c97f4c3b70720be381049b3500495e2a9eb93c81b645b2",
+      "decisions.csv": "c10d7877bcc0a9ca48fdcbe339036497d1e0b93ad12983b412338faf58edd6cd",
+      "capital-verification.json": "60fad51d25c0293d1a26dcc180227ca000ef36b5b8a6ed1bd65b507bed80ad90"
+    },
+    "relaxed": {
+      "run-metadata.json": "16f28ea5647e88305c648e65097d615e754fbdcd5877733ba8a260ab43c4ef8a",
+      "engine-summary.json": "2b668414ad711d9b85ebc1135b1ebc24d839e91abc323ae7df6d79b438601771",
+      "capital-summary.json": "86516461166e42b63ed15c361f7217e638d49d24ce091f095aa12a6e2dc8c177",
+      "performance-metrics.json": "558db88b9e2c34d0c2b5ac8c1e4c10706803916ffdfca86d5fcec93aeef29021",
+      "cycles.csv": "f9586542118b2d070739a7ed9a730ba244195bfd8e2fcb559c88bcd075254120",
+      "decisions.csv": "a8155abe9f5a7515246f79d679b80d9de1b3009641c6224a3b88120fac4de3c5",
+      "capital-verification.json": "79e9827bf09bc1bfe0a880f8e37ca52be486312c343919250c93fc07b8d6373a"
+    }
+  }
+}

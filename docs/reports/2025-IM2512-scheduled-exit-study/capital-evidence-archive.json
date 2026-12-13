@@ -1,0 +1,16 @@
+[
+  {
+    "path": "restored/capital-positions.csv",
+    "bytes": 3675919,
+    "sha256": "d316083f47f66c938ecbfaafad4682ca0af9c226844132014ac1d7d99c53a0c6",
+    "archive": "restored/capital-positions.csv.gz",
+    "archive_sha256": "eddab87cd42bc5cc8d7da5ab2557c8bc531d942542a63c7d7fe091e5a4fc835f"
+  },
+  {
+    "path": "restored/capital.csv",
+    "bytes": 4323838,
+    "sha256": "53bc0fd15441a3bb548be0b50f1f1529bd8dcfbfa73885ddb7a40c0c0a4eb54c",
+    "archive": "restored/capital.csv.gz",
+    "archive_sha256": "50e4b3a93a1ad9acb1a8fca7efed631a1d08dc4a1d2919d7b454df0a6c762958"
+  }
+]

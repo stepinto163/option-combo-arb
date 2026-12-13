@@ -1,0 +1,86 @@
+{
+  "accounts": [
+    {
+      "cycles": 19,
+      "net_yuan": -791.773122146118,
+      "interest_yuan": 11124.143122146117
+    },
+    {
+      "cycles": 25,
+      "net_yuan": -28706.203122146122,
+      "interest_yuan": 11124.143122146117
+    },
+    {
+      "cycles": 5,
+      "net_yuan": -4863.133122146118,
+      "interest_yuan": 11124.143122146117
+    }
+  ],
+  "source_verification": {
+    "forced": {
+      "fill_events": 169,
+      "checked_source_quotes": 308,
+      "realized_gross_cents": -1260000,
+      "fee_cents": 498206,
+      "source_quote_check": "passed",
+      "order_limit_quantity_latency_check": "passed",
+      "independent_pnl_and_positions_check": "passed",
+      "attempts": 182,
+      "sampled_attempts": 172,
+      "statuses": {
+        "sampled": 172,
+        "gap_too_long": 6,
+        "limit_not_marketable": 4
+      },
+      "probability_formula_random_and_capacity_check": "passed"
+    },
+    "relaxed": {
+      "fill_events": 35,
+      "checked_source_quotes": 60,
+      "realized_gross_cents": 750000,
+      "fee_cents": 123899,
+      "source_quote_check": "passed",
+      "order_limit_quantity_latency_check": "passed",
+      "independent_pnl_and_positions_check": "passed",
+      "attempts": 35,
+      "sampled_attempts": 35,
+      "statuses": {
+        "sampled": 35
+      },
+      "probability_formula_random_and_capacity_check": "passed"
+    }
+  },
+  "schedule_audit": {
+    "valid_exit_checks": {
+      "-0.5": 4
+    },
+    "scheduled_cycles": 21,
+    "stage_changes": {
+      "10:30:00": 21,
+      "13:30:00": 21,
+      "14:30:00": 21
+    },
+    "relaxed": {
+      "valid_exit_checks": {
+        "-0.5": 4,
+        "-1": 1
+      },
+      "scheduled_cycles": 0,
+      "stage_changes": {
+        "10:30:00": 42,
+        "13:30:00": 41,
+        "14:30:00": 41,
+        "morning": 41
+      }
+    }
+  },
+  "archives": 4,
+  "browser": {
+    "browser": "Edge",
+    "account_values": true,
+    "events": 49,
+    "report_links": 3,
+    "narrow_width": 390,
+    "page_errors": []
+  }
+}
