@@ -1,0 +1,15 @@
+day,time,session,candidate,kind,direction,issue,line_points,threshold_points,future_cost_units,call_cost_units,put_cost_units,reason,future_target,option_target
+20250407,09:32:11.400,12,4,6,sell_synthetic,missing,,0,0,0,0,,1,2
+20250407,09:32:11.400,12,4,0,sell_synthetic,valid,13.2,10.7,57634,4888,5356,,1,2
+20250407,09:32:11.400,12,4,5,sell_synthetic,missing,,-6.4,0,0,0,,1,2
+20250407,09:39:59.400,12,4,1,buy_synthetic,valid,-5.6,-6.4,56078,4182,7914,,1,2
+20250407,09:39:59.400,12,4,4,sell_synthetic,missing,,0,0,0,0,spread,1,2
+20250407,09:41:18.400,13,4,6,sell_synthetic,missing,,0,0,0,0,,2,4
+20250407,09:41:18.400,13,4,0,sell_synthetic,valid,13.65,10.6,111436,7818,16400,,2,4
+20250407,09:41:18.400,13,4,5,sell_synthetic,missing,,-6.6,0,0,0,,2,4
+20250407,09:41:41.400,13,4,1,buy_synthetic,valid,-5.75,-6.6,111876,8248,16266,,2,4
+20250407,09:41:41.400,13,4,4,sell_synthetic,missing,,0,0,0,0,spread,2,4
+20250407,09:42:26.900,14,5,6,sell_synthetic,missing,,0,0,0,0,,2,4
+20250407,09:42:26.900,14,5,0,sell_synthetic,valid,12.55,11,112270,7072,18030,,2,4
+20250407,09:42:26.900,14,5,5,sell_synthetic,missing,,-7,0,0,0,,2,4
+20250407,14:27:02.400,14,5,4,sell_synthetic,missing,,0,0,0,0,account_risk,2,4

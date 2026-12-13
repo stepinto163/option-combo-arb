@@ -23,7 +23,7 @@ EVIDENCE = ['orders.csv', 'fills.csv', 'cycles.csv', 'positions.csv', 'daily.csv
 def snapshot(output):
     """保存实际源码；运行期间任何变动使执行状态无法标为已核验。"""
     names = subprocess.check_output(['git', 'ls-files', 'src', 'include', 'tools'], text=True).splitlines()
-    names += ['tools/prepare_rolling_opposite.py', 'tools/run_rolling_opposite_study.py']
+    names += [str(path).replace('\\','/') for path in Path('tools').glob('*rolling*.py')]
     sources = {}
     for name in sorted(set(names)):
         path = Path(name)
@@ -33,14 +33,16 @@ def snapshot(output):
     return {name: value['sha256'] for name, value in sources.items()}
 
 
-def command_for(output, name, binary, metadata):
+def command_for(output, name, binary, metadata, baseline=BASELINE, universe=None):
     """控制组沿用原固定配置；动态组只替换开平规则，资金、撮合和补腿完全相同。"""
     data = Path(metadata['inputs'][0]['path']).parent.parent.parent
-    strategy = BASELINE if name == 'baseline' else PREVIOUS
+    strategy = PREVIOUS if baseline == BASELINE and name == 'dynamic' else baseline
+    expiry = str((universe or metadata['market_universe'])['expiry'])
+    expiry = expiry[:4]+'-'+expiry[4:6]+'-'+expiry[6:]
     command = [sys.executable, 'tools/backtest_week.py', '--data-root', str(data),
-        '--contract-expiry', '2025-12-19', '--start', metadata['start'], '--end', metadata['end'],
+        '--contract-expiry', expiry, '--start', metadata['start'], '--end', metadata['end'],
         '--binary', str(binary), '--strategy-config', str(strategy/'strategy-config.cfg'),
-        '--capital-config', str(BASELINE/'capital-config.cfg'), '--backtest-config', str(BASELINE/'backtest-config.cfg'),
+        '--capital-config', str(baseline/'capital-config.cfg'), '--backtest-config', str(baseline/'backtest-config.cfg'),
         '--exit-mode', 'spread-only', '--seed', str(metadata['seed']), '--model', metadata['model'],
         '--shared-fraction', str(metadata['shared_fraction']), '--max-bridge-gap-ms', str(metadata['max_bridge_gap_ms']),
         '--timeout-seconds', '7200', '--output', str(output/name)]
@@ -80,15 +82,16 @@ def run(args):
     shutil.copytree(args.prepared/'statistics', args.output/'statistics')
     write_json(args.output/'research-config.json', prepared['settings'])
     (args.output/'.gitattributes').write_text('* -text whitespace=cr-at-eol\n')
-    metadata = read_json(BASELINE/'run-metadata.json')
-    commands = {name:command_for(args.output, name, args.binary, metadata) for name in ['baseline', 'dynamic']}
+    assert digest(args.baseline/'run-metadata.json') == prepared['baseline_sha256']
+    metadata = read_json(args.baseline/'run-metadata.json')
+    commands = {name:command_for(args.output, name, args.binary, metadata, args.baseline, prepared.get('market_universe')) for name in ['baseline', 'dynamic']}
     plan = dict(state='running', commands=commands, binary_sha256=digest(args.binary), source_sha256=snapshot(args.output))
     write_json(args.output/'execution-plan.json', plan)
     try:
         execute(args.output, 'baseline', commands['baseline'])
         matches = {}
         for name in EVIDENCE:
-            matches[name] = digest(BASELINE/name)
+            matches[name] = digest(args.baseline/name)
             assert digest(args.output/'baseline'/name) == matches[name], name
         write_json(args.output/'baseline-compatibility.json', matches)
         execute(args.output, 'dynamic', commands['dynamic'])
@@ -105,6 +108,7 @@ def run(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--baseline', type=Path, default=BASELINE)
     parser.add_argument('--prepared', type=Path, default=Path('build/backtests/IM2512-rolling-opposite-signed'))
     parser.add_argument('--output', type=Path, default=Path('docs/reports/2025-IM2512-rolling-opposite-study'))
     parser.add_argument('--binary', type=Path, default=Path('build/linux-release/option_arb_backtest'))

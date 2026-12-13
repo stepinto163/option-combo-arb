@@ -1,0 +1,9 @@
+{
+  "window_trading_days": 5,
+  "minimum_valid_minutes": 600,
+  "exit_quantile": 0.75,
+  "funding_budget_natural_days": 1,
+  "execution_buffer_points": 0.5,
+  "net_target_points": 1.0,
+  "maximum_units": 5
+}

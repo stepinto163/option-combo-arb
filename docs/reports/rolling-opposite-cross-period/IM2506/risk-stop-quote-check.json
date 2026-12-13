@@ -1,0 +1,91 @@
+{
+  "observations": [
+    {
+      "at": "2025-04-07 14:27:02.400",
+      "symbol": "IM2506",
+      "quote_time": "2025-04-07 14:27:00.900000",
+      "close_side": "bid",
+      "required": 2,
+      "depth_volume": 0.0,
+      "best_price": null,
+      "best_volume": 0.0
+    },
+    {
+      "at": "2025-04-07 14:27:02.400",
+      "symbol": "MO2506-C-5900",
+      "quote_time": "2025-04-07 14:27:02.400000",
+      "close_side": "ask",
+      "required": 4,
+      "depth_volume": 1.0,
+      "best_price": 936.8,
+      "best_volume": 1.0
+    },
+    {
+      "at": "2025-04-07 14:27:02.400",
+      "symbol": "MO2506-P-5900",
+      "quote_time": "2025-04-07 14:25:53.400000",
+      "close_side": "bid",
+      "required": 4,
+      "depth_volume": 20.0,
+      "best_price": 573.2,
+      "best_volume": 3.0
+    },
+    {
+      "at": "2025-04-07 14:28:02.400",
+      "symbol": "IM2506",
+      "quote_time": "2025-04-07 14:27:58.900000",
+      "close_side": "bid",
+      "required": 2,
+      "depth_volume": 0.0,
+      "best_price": null,
+      "best_volume": 0.0
+    },
+    {
+      "at": "2025-04-07 14:28:02.400",
+      "symbol": "MO2506-C-5900",
+      "quote_time": "2025-04-07 14:27:40.400000",
+      "close_side": "ask",
+      "required": 4,
+      "depth_volume": 4.0,
+      "best_price": 197.4,
+      "best_volume": 3.0
+    },
+    {
+      "at": "2025-04-07 14:28:02.400",
+      "symbol": "MO2506-P-5900",
+      "quote_time": "2025-04-07 14:25:53.400000",
+      "close_side": "bid",
+      "required": 4,
+      "depth_volume": 20.0,
+      "best_price": 573.2,
+      "best_volume": 3.0
+    }
+  ],
+  "source_inputs": [
+    {
+      "day": "20250407",
+      "instrument": "1",
+      "symbol": "IM2506",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/2025-full/IM2506 25.3.20-25.6.18/20250407-20250411/20250407/IM2506.csv",
+      "bytes": 3763729,
+      "sha256": "fbf1126f4e30be678bad6251969a4b8c8a435b444a57ea16bf7f83c40e04db32"
+    },
+    {
+      "day": "20250407",
+      "instrument": "34",
+      "symbol": "MO2506-C-5900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/2025-full/IM2506 25.3.20-25.6.18/20250407-20250411/20250407/MO2506-C-5900.csv",
+      "bytes": 1548743,
+      "sha256": "6f9c1a37e59fc00fd0c3f6a140a33e2be81e1779bd21c15df684de8e3b187504"
+    },
+    {
+      "day": "20250407",
+      "instrument": "35",
+      "symbol": "MO2506-P-5900",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/2025-full/IM2506 25.3.20-25.6.18/20250407-20250411/20250407/MO2506-P-5900.csv",
+      "bytes": 1476435,
+      "sha256": "2605ff2fc9b420ed997089e4ed8e2e747e3dfff9a2b53a4c864855bfb06f5aef"
+    }
+  ],
+  "missing_price": "null表示原CSV空价，不补零"
+}

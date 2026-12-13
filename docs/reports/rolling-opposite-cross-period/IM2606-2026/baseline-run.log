@@ -1,0 +1,24 @@
+BACKTEST 2026-05-11..2026-06-05 files=820 latency_ms=0.5 model=probability-bridge seed=20261201
+DAY 20260511 rows=887721 cycles=1 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20260512 rows=855491 cycles=1 gross_realized=3320 active=1 gate=trading stopped=0
+DAY 20260513 rows=906809 cycles=2 gross_realized=3000 active=1 gate=trading stopped=0
+DAY 20260514 rows=939234 cycles=1 gross_realized=260 active=1 gate=trading stopped=0
+DAY 20260515 rows=1020397 cycles=1 gross_realized=740 active=1 gate=trading stopped=0
+DAY 20260518 rows=1004911 cycles=6 gross_realized=4740 active=0 gate=trading stopped=0
+DAY 20260519 rows=1007552 cycles=5 gross_realized=4140 active=0 gate=trading stopped=0
+DAY 20260520 rows=1000234 cycles=4 gross_realized=3560 active=0 gate=trading stopped=0
+DAY 20260521 rows=1042814 cycles=5 gross_realized=4740 active=1 gate=trading stopped=0
+DAY 20260522 rows=1019573 cycles=3 gross_realized=3400 active=0 gate=trading stopped=0
+DAY 20260525 rows=997367 cycles=2 gross_realized=2660 active=0 gate=trading stopped=0
+DAY 20260526 rows=1028797 cycles=4 gross_realized=3680 active=0 gate=trading stopped=0
+DAY 20260527 rows=1050540 cycles=2 gross_realized=1040 active=0 gate=trading stopped=0
+DAY 20260528 rows=1022736 cycles=2 gross_realized=2820 active=0 gate=trading stopped=0
+DAY 20260529 rows=1030258 cycles=9 gross_realized=6300 active=1 gate=trading stopped=0
+DAY 20260601 rows=979411 cycles=4 gross_realized=2160 active=1 gate=trading stopped=0
+DAY 20260602 rows=963702 cycles=7 gross_realized=5820 active=0 gate=trading stopped=0
+DAY 20260603 rows=947300 cycles=1 gross_realized=800 active=0 gate=trading stopped=0
+DAY 20260604 rows=934684 cycles=1 gross_realized=1060 active=0 gate=trading stopped=0
+DAY 20260605 rows=985969 cycles=7 gross_realized=9880 active=0 gate=trading stopped=0
+REPORT docs/reports/rolling-opposite-cross-period/IM2606-2026/baseline/report.html
+STATUS 完整区间已回放，期末已核对归零
+GROSS_REALIZED_CNY 64,120.00

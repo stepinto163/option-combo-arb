@@ -1,0 +1,421 @@
+{
+  "state": "completed_and_checked",
+  "cases": [
+    {
+      "name": "IM2606-2026",
+      "baseline": "docs\\reports\\2026-05-11-to-06-05-depth5-1.5m-rate3-0.5ms-open7-exit4",
+      "expiry": "2026-06-19",
+      "start": "2026-05-11",
+      "end": "2026-06-05",
+      "state": "completed_and_checked",
+      "baseline_sha256": "c84a788b9005f802dcef994b269001482bf987efd0bf120d30346634907a45f4",
+      "commands": {
+        "prepare": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tools/prepare_rolling_opposite.py",
+          "--baseline",
+          "docs\\reports\\2026-05-11-to-06-05-depth5-1.5m-rate3-0.5ms-open7-exit4",
+          "--contract-expiry",
+          "2026-06-19",
+          "--config",
+          "configs\\rolling-opposite-study.json",
+          "--output",
+          "build\\backtests\\rolling-opposite-cross-period\\IM2606-2026"
+        ],
+        "replay": [
+          "wsl",
+          "-d",
+          "Ubuntu",
+          "--",
+          "bash",
+          "--noprofile",
+          "--norc",
+          "-c",
+          "cd /mnt/d/workspace/personal/option-combo-arb && /usr/bin/python3 tools/run_rolling_opposite_study.py --baseline docs/reports/2026-05-11-to-06-05-depth5-1.5m-rate3-0.5ms-open7-exit4 --prepared build/backtests/rolling-opposite-cross-period/IM2606-2026 --output docs/reports/rolling-opposite-cross-period/IM2606-2026 --binary build/linux-release/option_arb_backtest"
+        ],
+        "report": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tools/rolling_period_report.py",
+          "docs\\reports\\rolling-opposite-cross-period\\IM2606-2026"
+        ],
+        "audit": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tests/check_rolling_period.py",
+          "docs\\reports\\rolling-opposite-cross-period\\IM2606-2026"
+        ]
+      },
+      "tool_sha256": {
+        "tools\\prepare_rolling_opposite.py": "34b42a6e44da061025f8d180e38449f8d60c9863dc7627fe5743f99a9f96fb3d",
+        "tools\\rolling_opposite_report.py": "97034ee5603e61beac0e5c78da8c9eaf3cb019f4efbf9844eb5ea74e01a59b56",
+        "tools\\rolling_period_report.py": "cf5df267a133c30056a65235a9afc0c503d14d83789b4f58beac72318265fe37",
+        "tools\\run_rolling_opposite_study.py": "dd6cefdd49047aa046a84dc03dd4c091145f2c8638d06910d2701130e7b4f77a",
+        "tools\\run_rolling_periods.py": "cb9fa5e544e6bc31e8ce9e1351422675364f471b17d219b0cbb1187380db7ebc"
+      },
+      "auditor_sha256": "686048e853e0e0c078626865010fe5c7141fde719439c2678126ba51371b176d",
+      "verification_sha256": "fb12cba171f4689858b6bc8ed534418aaec29420b616dab5748ba5119ffbef3a",
+      "attempt_history": [
+        {
+          "state": "completed_and_checked",
+          "commands": {
+            "prepare": [
+              "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+              "tools/prepare_rolling_opposite.py",
+              "--baseline",
+              "docs\\reports\\2026-05-11-to-06-05-depth5-1.5m-rate3-0.5ms-open7-exit4",
+              "--contract-expiry",
+              "2026-06-19",
+              "--config",
+              "configs\\rolling-opposite-study.json",
+              "--output",
+              "build\\backtests\\rolling-opposite-cross-period\\IM2606-2026"
+            ],
+            "replay": [
+              "wsl",
+              "-d",
+              "Ubuntu",
+              "--",
+              "bash",
+              "--noprofile",
+              "--norc",
+              "-c",
+              "cd /mnt/d/workspace/personal/option-combo-arb && /usr/bin/python3 tools/run_rolling_opposite_study.py --baseline docs/reports/2026-05-11-to-06-05-depth5-1.5m-rate3-0.5ms-open7-exit4 --prepared build/backtests/rolling-opposite-cross-period/IM2606-2026 --output docs/reports/rolling-opposite-cross-period/IM2606-2026 --binary build/linux-release/option_arb_backtest"
+            ],
+            "report": [
+              "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+              "tools/rolling_period_report.py",
+              "docs\\reports\\rolling-opposite-cross-period\\IM2606-2026"
+            ],
+            "audit": [
+              "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+              "tests/check_rolling_period.py",
+              "docs\\reports\\rolling-opposite-cross-period\\IM2606-2026"
+            ]
+          },
+          "tool_sha256": {
+            "tools\\prepare_rolling_opposite.py": "34b42a6e44da061025f8d180e38449f8d60c9863dc7627fe5743f99a9f96fb3d",
+            "tools\\rolling_opposite_report.py": "97034ee5603e61beac0e5c78da8c9eaf3cb019f4efbf9844eb5ea74e01a59b56",
+            "tools\\rolling_period_report.py": "07b7d21490db88604d45df3a1858be4035c23333f45e311a463c97dddc598c11",
+            "tools\\run_rolling_opposite_study.py": "dd6cefdd49047aa046a84dc03dd4c091145f2c8638d06910d2701130e7b4f77a",
+            "tools\\run_rolling_periods.py": "5c67473ecb3ebd9bf1c74093338952462f38ecb0b768b75028ebf477b8365b00"
+          },
+          "auditor_sha256": "686048e853e0e0c078626865010fe5c7141fde719439c2678126ba51371b176d",
+          "verification_sha256": "2a38571b337dcc74f8e9ccab7670ee135d40113fbbdd4a53d5b81bc6fcbae57d"
+        }
+      ]
+    },
+    {
+      "name": "IM2503",
+      "baseline": "docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2503",
+      "expiry": "2025-03-21",
+      "start": "2025-01-02",
+      "end": "2025-03-19",
+      "state": "completed_and_checked",
+      "baseline_sha256": "5b0cf9e42bd066b6da9dc87df1cfaa3a9bcb075f6a60040414871a80564ca403",
+      "commands": {
+        "prepare": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tools/prepare_rolling_opposite.py",
+          "--baseline",
+          "docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2503",
+          "--contract-expiry",
+          "2025-03-21",
+          "--config",
+          "configs\\rolling-opposite-study.json",
+          "--output",
+          "build\\backtests\\rolling-opposite-cross-period\\IM2503"
+        ],
+        "replay": [
+          "wsl",
+          "-d",
+          "Ubuntu",
+          "--",
+          "bash",
+          "--noprofile",
+          "--norc",
+          "-c",
+          "cd /mnt/d/workspace/personal/option-combo-arb && /usr/bin/python3 tools/run_rolling_opposite_study.py --baseline docs/reports/2025-full-calendar-1.5m-open7-exit4/IM2503 --prepared build/backtests/rolling-opposite-cross-period/IM2503 --output docs/reports/rolling-opposite-cross-period/IM2503 --binary build/linux-release/option_arb_backtest"
+        ],
+        "report": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tools/rolling_period_report.py",
+          "docs\\reports\\rolling-opposite-cross-period\\IM2503"
+        ],
+        "audit": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tests/check_rolling_period.py",
+          "docs\\reports\\rolling-opposite-cross-period\\IM2503"
+        ]
+      },
+      "tool_sha256": {
+        "tools\\prepare_rolling_opposite.py": "34b42a6e44da061025f8d180e38449f8d60c9863dc7627fe5743f99a9f96fb3d",
+        "tools\\rolling_opposite_report.py": "97034ee5603e61beac0e5c78da8c9eaf3cb019f4efbf9844eb5ea74e01a59b56",
+        "tools\\rolling_period_report.py": "cf5df267a133c30056a65235a9afc0c503d14d83789b4f58beac72318265fe37",
+        "tools\\run_rolling_opposite_study.py": "dd6cefdd49047aa046a84dc03dd4c091145f2c8638d06910d2701130e7b4f77a",
+        "tools\\run_rolling_periods.py": "cb9fa5e544e6bc31e8ce9e1351422675364f471b17d219b0cbb1187380db7ebc"
+      },
+      "auditor_sha256": "686048e853e0e0c078626865010fe5c7141fde719439c2678126ba51371b176d",
+      "verification_sha256": "41e2ea0054a8eb59cb5fe5c8d996b369374db9b8dea4b0e232dd9e2c812601f6",
+      "attempt_history": [
+        {
+          "state": "completed_and_checked",
+          "commands": {
+            "prepare": [
+              "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+              "tools/prepare_rolling_opposite.py",
+              "--baseline",
+              "docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2503",
+              "--contract-expiry",
+              "2025-03-21",
+              "--config",
+              "configs\\rolling-opposite-study.json",
+              "--output",
+              "build\\backtests\\rolling-opposite-cross-period\\IM2503"
+            ],
+            "replay": [
+              "wsl",
+              "-d",
+              "Ubuntu",
+              "--",
+              "bash",
+              "--noprofile",
+              "--norc",
+              "-c",
+              "cd /mnt/d/workspace/personal/option-combo-arb && /usr/bin/python3 tools/run_rolling_opposite_study.py --baseline docs/reports/2025-full-calendar-1.5m-open7-exit4/IM2503 --prepared build/backtests/rolling-opposite-cross-period/IM2503 --output docs/reports/rolling-opposite-cross-period/IM2503 --binary build/linux-release/option_arb_backtest"
+            ],
+            "report": [
+              "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+              "tools/rolling_period_report.py",
+              "docs\\reports\\rolling-opposite-cross-period\\IM2503"
+            ],
+            "audit": [
+              "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+              "tests/check_rolling_period.py",
+              "docs\\reports\\rolling-opposite-cross-period\\IM2503"
+            ]
+          },
+          "tool_sha256": {
+            "tools\\prepare_rolling_opposite.py": "34b42a6e44da061025f8d180e38449f8d60c9863dc7627fe5743f99a9f96fb3d",
+            "tools\\rolling_opposite_report.py": "97034ee5603e61beac0e5c78da8c9eaf3cb019f4efbf9844eb5ea74e01a59b56",
+            "tools\\rolling_period_report.py": "07b7d21490db88604d45df3a1858be4035c23333f45e311a463c97dddc598c11",
+            "tools\\run_rolling_opposite_study.py": "dd6cefdd49047aa046a84dc03dd4c091145f2c8638d06910d2701130e7b4f77a",
+            "tools\\run_rolling_periods.py": "5c67473ecb3ebd9bf1c74093338952462f38ecb0b768b75028ebf477b8365b00"
+          },
+          "auditor_sha256": "686048e853e0e0c078626865010fe5c7141fde719439c2678126ba51371b176d",
+          "verification_sha256": "2ee4dfbdc9528b788a36693e5e8b2406db8841d30cfb5ff800f74465c53a25c0"
+        }
+      ]
+    },
+    {
+      "name": "IM2506",
+      "baseline": "docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2506",
+      "expiry": "2025-06-20",
+      "start": "2025-03-20",
+      "end": "2025-06-18",
+      "state": "completed_and_checked",
+      "baseline_sha256": "979e82831a441a46b1679b987b92e6e40aebeebe3e33a29add144a6a73f81141",
+      "commands": {
+        "prepare": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tools/prepare_rolling_opposite.py",
+          "--baseline",
+          "docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2506",
+          "--contract-expiry",
+          "2025-06-20",
+          "--config",
+          "configs\\rolling-opposite-study.json",
+          "--output",
+          "build\\backtests\\rolling-opposite-cross-period\\IM2506"
+        ],
+        "replay": [
+          "wsl",
+          "-d",
+          "Ubuntu",
+          "--",
+          "bash",
+          "--noprofile",
+          "--norc",
+          "-c",
+          "cd /mnt/d/workspace/personal/option-combo-arb && /usr/bin/python3 tools/run_rolling_opposite_study.py --baseline docs/reports/2025-full-calendar-1.5m-open7-exit4/IM2506 --prepared build/backtests/rolling-opposite-cross-period/IM2506 --output docs/reports/rolling-opposite-cross-period/IM2506 --binary build/linux-release/option_arb_backtest"
+        ],
+        "report": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tools/rolling_period_report.py",
+          "docs\\reports\\rolling-opposite-cross-period\\IM2506"
+        ],
+        "audit": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tests/check_rolling_period.py",
+          "docs\\reports\\rolling-opposite-cross-period\\IM2506"
+        ]
+      },
+      "tool_sha256": {
+        "tools\\prepare_rolling_opposite.py": "34b42a6e44da061025f8d180e38449f8d60c9863dc7627fe5743f99a9f96fb3d",
+        "tools\\rolling_opposite_report.py": "97034ee5603e61beac0e5c78da8c9eaf3cb019f4efbf9844eb5ea74e01a59b56",
+        "tools\\rolling_period_report.py": "cf5df267a133c30056a65235a9afc0c503d14d83789b4f58beac72318265fe37",
+        "tools\\run_rolling_opposite_study.py": "dd6cefdd49047aa046a84dc03dd4c091145f2c8638d06910d2701130e7b4f77a",
+        "tools\\run_rolling_periods.py": "cb9fa5e544e6bc31e8ce9e1351422675364f471b17d219b0cbb1187380db7ebc"
+      },
+      "auditor_sha256": "686048e853e0e0c078626865010fe5c7141fde719439c2678126ba51371b176d",
+      "attempt_history": [
+        {
+          "state": "audit",
+          "commands": {
+            "prepare": [
+              "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+              "tools/prepare_rolling_opposite.py",
+              "--baseline",
+              "docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2506",
+              "--contract-expiry",
+              "2025-06-20",
+              "--config",
+              "configs\\rolling-opposite-study.json",
+              "--output",
+              "build\\backtests\\rolling-opposite-cross-period\\IM2506"
+            ],
+            "replay": [
+              "wsl",
+              "-d",
+              "Ubuntu",
+              "--",
+              "bash",
+              "--noprofile",
+              "--norc",
+              "-c",
+              "cd /mnt/d/workspace/personal/option-combo-arb && /usr/bin/python3 tools/run_rolling_opposite_study.py --baseline docs/reports/2025-full-calendar-1.5m-open7-exit4/IM2506 --prepared build/backtests/rolling-opposite-cross-period/IM2506 --output docs/reports/rolling-opposite-cross-period/IM2506 --binary build/linux-release/option_arb_backtest"
+            ],
+            "report": [
+              "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+              "tools/rolling_period_report.py",
+              "docs\\reports\\rolling-opposite-cross-period\\IM2506"
+            ],
+            "audit": [
+              "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+              "tests/check_rolling_period.py",
+              "docs\\reports\\rolling-opposite-cross-period\\IM2506"
+            ]
+          },
+          "tool_sha256": {
+            "tools\\prepare_rolling_opposite.py": "34b42a6e44da061025f8d180e38449f8d60c9863dc7627fe5743f99a9f96fb3d",
+            "tools\\rolling_opposite_report.py": "97034ee5603e61beac0e5c78da8c9eaf3cb019f4efbf9844eb5ea74e01a59b56",
+            "tools\\rolling_period_report.py": "07b7d21490db88604d45df3a1858be4035c23333f45e311a463c97dddc598c11",
+            "tools\\run_rolling_opposite_study.py": "dd6cefdd49047aa046a84dc03dd4c091145f2c8638d06910d2701130e7b4f77a",
+            "tools\\run_rolling_periods.py": "5c67473ecb3ebd9bf1c74093338952462f38ecb0b768b75028ebf477b8365b00"
+          },
+          "auditor_sha256": "686048e853e0e0c078626865010fe5c7141fde719439c2678126ba51371b176d",
+          "verification_sha256": null
+        }
+      ],
+      "verification_sha256": "cabd00b467dffe49aefd3e7abe39c45332975fec73ad3dfaeb014dc079dbdd34"
+    },
+    {
+      "name": "IM2509",
+      "baseline": "docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2509",
+      "expiry": "2025-09-19",
+      "start": "2025-06-19",
+      "end": "2025-09-15",
+      "state": "completed_and_checked",
+      "baseline_sha256": "e92e0c201883613318ec9d0e73b198409cae71af8c2af64c080f06b40e49c769",
+      "commands": {
+        "prepare": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tools/prepare_rolling_opposite.py",
+          "--baseline",
+          "docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2509",
+          "--contract-expiry",
+          "2025-09-19",
+          "--config",
+          "configs\\rolling-opposite-study.json",
+          "--output",
+          "build\\backtests\\rolling-opposite-cross-period\\IM2509"
+        ],
+        "replay": [
+          "wsl",
+          "-d",
+          "Ubuntu",
+          "--",
+          "bash",
+          "--noprofile",
+          "--norc",
+          "-c",
+          "cd /mnt/d/workspace/personal/option-combo-arb && /usr/bin/python3 tools/run_rolling_opposite_study.py --baseline docs/reports/2025-full-calendar-1.5m-open7-exit4/IM2509 --prepared build/backtests/rolling-opposite-cross-period/IM2509 --output docs/reports/rolling-opposite-cross-period/IM2509 --binary build/linux-release/option_arb_backtest"
+        ],
+        "report": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tools/rolling_period_report.py",
+          "docs\\reports\\rolling-opposite-cross-period\\IM2509"
+        ],
+        "audit": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tests/check_rolling_period.py",
+          "docs\\reports\\rolling-opposite-cross-period\\IM2509"
+        ]
+      },
+      "tool_sha256": {
+        "tools\\prepare_rolling_opposite.py": "34b42a6e44da061025f8d180e38449f8d60c9863dc7627fe5743f99a9f96fb3d",
+        "tools\\rolling_opposite_report.py": "97034ee5603e61beac0e5c78da8c9eaf3cb019f4efbf9844eb5ea74e01a59b56",
+        "tools\\rolling_period_report.py": "cf5df267a133c30056a65235a9afc0c503d14d83789b4f58beac72318265fe37",
+        "tools\\run_rolling_opposite_study.py": "dd6cefdd49047aa046a84dc03dd4c091145f2c8638d06910d2701130e7b4f77a",
+        "tools\\run_rolling_periods.py": "cb9fa5e544e6bc31e8ce9e1351422675364f471b17d219b0cbb1187380db7ebc"
+      },
+      "auditor_sha256": "686048e853e0e0c078626865010fe5c7141fde719439c2678126ba51371b176d",
+      "verification_sha256": "4fce89de4710ce46cdf066c787c2172e5fb36005fef2dc0862d38f764e3dc4f7"
+    },
+    {
+      "name": "IM2603-2025",
+      "baseline": "docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2603",
+      "expiry": "2026-03-20",
+      "start": "2025-12-16",
+      "end": "2025-12-31",
+      "state": "completed_and_checked",
+      "baseline_sha256": "9c390d57c02e0eefc95779036a843cc89b93633dd66365497cd12f62c17fd48c",
+      "commands": {
+        "prepare": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tools/prepare_rolling_opposite.py",
+          "--baseline",
+          "docs\\reports\\2025-full-calendar-1.5m-open7-exit4\\IM2603",
+          "--contract-expiry",
+          "2026-03-20",
+          "--config",
+          "configs\\rolling-opposite-study.json",
+          "--output",
+          "build\\backtests\\rolling-opposite-cross-period\\IM2603-2025"
+        ],
+        "replay": [
+          "wsl",
+          "-d",
+          "Ubuntu",
+          "--",
+          "bash",
+          "--noprofile",
+          "--norc",
+          "-c",
+          "cd /mnt/d/workspace/personal/option-combo-arb && /usr/bin/python3 tools/run_rolling_opposite_study.py --baseline docs/reports/2025-full-calendar-1.5m-open7-exit4/IM2603 --prepared build/backtests/rolling-opposite-cross-period/IM2603-2025 --output docs/reports/rolling-opposite-cross-period/IM2603-2025 --binary build/linux-release/option_arb_backtest"
+        ],
+        "report": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tools/rolling_period_report.py",
+          "docs\\reports\\rolling-opposite-cross-period\\IM2603-2025"
+        ],
+        "audit": [
+          "D:\\workspace\\personal\\option-combo-arb\\build\\chart-venv\\Scripts\\python.exe",
+          "tests/check_rolling_period.py",
+          "docs\\reports\\rolling-opposite-cross-period\\IM2603-2025"
+        ]
+      },
+      "tool_sha256": {
+        "tools\\prepare_rolling_opposite.py": "34b42a6e44da061025f8d180e38449f8d60c9863dc7627fe5743f99a9f96fb3d",
+        "tools\\rolling_opposite_report.py": "97034ee5603e61beac0e5c78da8c9eaf3cb019f4efbf9844eb5ea74e01a59b56",
+        "tools\\rolling_period_report.py": "cf5df267a133c30056a65235a9afc0c503d14d83789b4f58beac72318265fe37",
+        "tools\\run_rolling_opposite_study.py": "dd6cefdd49047aa046a84dc03dd4c091145f2c8638d06910d2701130e7b4f77a",
+        "tools\\run_rolling_periods.py": "cb9fa5e544e6bc31e8ce9e1351422675364f471b17d219b0cbb1187380db7ebc"
+      },
+      "auditor_sha256": "686048e853e0e0c078626865010fe5c7141fde719439c2678126ba51371b176d",
+      "verification_sha256": "3083257c8a1d030c2dcf409581c948d5bb90801a31fd186bde9114882e4fcfc7"
+    }
+  ],
+  "settings_sha256": "e70a6303b636b0e04f42a033cc8d9d9ff6706f91d77013eeb7aad714f171dfba",
+  "binary_sha256": "356d1b20ad54b0217b50d990d5c9521ed5ec0dfab2c5317e99f2b4251dcecd4a",
+  "source_commit": "312de625d400175509e92eae2ae8bfa24224c01c",
+  "scope": "独立账户、同参数、前5日观察；非连续换月账户"
+}

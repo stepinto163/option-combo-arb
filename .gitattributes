@@ -14,3 +14,7 @@
 /tests/check_dynamic_targets.py text eol=lf
 /tests/test_rolling_opposite.py text eol=lf
 /tests/check_rolling_opposite_report.py text eol=lf
+
+tests/check_rolling_period.py text eol=lf
+
+tests/test_source_quote_audit.py text eol=lf

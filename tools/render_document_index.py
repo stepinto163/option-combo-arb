@@ -10,6 +10,8 @@ DOCS = ROOT / 'docs'
 OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 # 重要入口人工说明用途与历史边界，其余报告从自己的参数表提取摘要。
 NOTES = {
+    'design/rolling-opposite-strategy.md': '滚动对边策略v1：两方向公式、P75历史目标、成本倒推门槛、逐笔锁定和风险边界。',
+    'reports/rolling-opposite-cross-period/report.html': '同一组参数依次检验2026年IM2606、2025年其余合约段；逐段状态、费息净额、未平仓及资金周转，不拼接连续账户。',
     'testing/rolling-opposite-study.md': '过去5日对边P75反推开仓门槛，每分钟滚动、逐笔锁定退出；配置、复现及边界。',
     'reports/2025-IM2512-rolling-opposite-study/report.html': '59日四组对照：动态已实现净14,480.21元，含期末浮亏净13,600.21元；22次完整周转，1组未平。含逐笔目标、资金周转及等待时间。',
     'testing/exit-schedule-study.md': 'IM2512三组退出规则、仅放宽每天重置、资金周转口径和运行核验命令。',
@@ -60,6 +62,8 @@ NOTES = {
     '../AGENTS.md': '个人项目协作、外部资料边界、记录及发布约定。',
 }
 QUICK = [
+    ('滚动对边策略：跨区间验证', 'reports/rolling-opposite-cross-period/report.html'),
+    ('滚动对边策略逻辑说明', 'design/rolling-opposite-strategy.md'),
     ('IM2512滚动对边目标与动态开仓对照', 'reports/2025-IM2512-rolling-opposite-study/report.html'),
     ('IM2512退出规则三组对照', 'reports/2025-IM2512-scheduled-exit-study/report.html'),
     ('2025／2026逐笔开仓经济账单', 'reports/2025-2026-opening-economics/report.html'),
@@ -73,6 +77,7 @@ QUICK = [
     ('手动配置、编译与运行', 'manual-backtest.md'),
 ]
 SCENARIOS = {
+    'rolling-opposite-cross-period': '滚动对边跨区间固定参数验证',
     '2025-IM2512-rolling-opposite-study': 'IM2512滚动对边动态开平实验',
     'dynamic': '每分钟更新开仓、逐笔锁定退出',
     '2025-IM2512-scheduled-exit-study': 'IM2512退出规则三组对照与强退组',

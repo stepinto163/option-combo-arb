@@ -49,13 +49,14 @@ def valid_row(row):
         last_price = None
         missing = False
         for level in range(1, 6):
-            volume = float(row[f'{side}_volume_{level}'])
-            price = float(row[f'{side}_price_{level}'])
+            volume = float(row[f'{side}_volume_{level}'] or 'nan')
             if not math.isfinite(volume) or volume < 0 or volume != int(volume):
                 return False
             if volume == 0:
                 missing = True
                 continue
+            # 无量档可以没有价格；有量却空价必须判无效，不能补成零价。
+            price = float(row[f'{side}_price_{level}'] or 'nan')
             if missing or not math.isfinite(price) or price < .2 or abs(price*5-round(price*5))>1e-7:
                 return False
             if last_price is not None and ((side=='bid' and price>=last_price) or (side=='ask' and price<=last_price)):

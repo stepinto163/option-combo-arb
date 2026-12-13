@@ -1,0 +1,25 @@
+{
+  "source": "dynamic/capital.csv",
+  "source_sha256": "249ef2fe685e6f84efea6dc97c915d961194832cb5804751be85f43d85e77980",
+  "first_risk_trigger": {
+    "frame": "3098",
+    "day": "20250407",
+    "mono_ns": "1088822400000000",
+    "calendar_seconds": "1744036022.4",
+    "fill_count": "25",
+    "order_event_count": "19",
+    "collateral_cents": "131911339.112442922",
+    "equity_cents": "117367339.112442922",
+    "margin_cents": "86365400",
+    "frozen_cents": "0",
+    "available_cents": "45545939.1124429224",
+    "interest_cents": "224460.887557077629",
+    "fee_cents": "138200",
+    "stress_available_cents": "-3232338.88755707765",
+    "stress_utilization": "1.0293366431035624",
+    "stale": "1",
+    "trigger": "1",
+    "latched": "1"
+  },
+  "interpretation": "实际可用资金仍为正；当前压力模型在陈旧估值标记下触发。不是已发生资金缺口或实际强平成交。"
+}

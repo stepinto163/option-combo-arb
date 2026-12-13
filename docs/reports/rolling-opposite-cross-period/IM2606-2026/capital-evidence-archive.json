@@ -1,0 +1,16 @@
+[
+  {
+    "path": "baseline/capital.csv",
+    "bytes": 1296128,
+    "sha256": "231ec79e208606ab920f162e8c27a8ebd5c614aa02e0ac4b7dc4b37a472971b2",
+    "archive": "baseline/capital.csv.gz",
+    "archive_sha256": "9bcebcf8321a13cb949090f8d496c573229be5a5e1cb987a25532b0268a2343e"
+  },
+  {
+    "path": "dynamic/capital.csv",
+    "bytes": 1043162,
+    "sha256": "84b9aa6e248f9d7c77aaba73df2fda93cc7dc4a08865e27883d6755bdbc81798",
+    "archive": "dynamic/capital.csv.gz",
+    "archive_sha256": "bafb7dffc7fe6ddcdefd1d714fcd1148de75d765d73b79f26c90139d765a86cd"
+  }
+]

@@ -1,5 +1,7 @@
 # 个人期权策略工作记录
 
+- [2026年12月13日 滚动对边策略文档与跨区间验证](2026-12-13.md#滚动对边策略文档与跨区间验证)：[策略说明](../design/rolling-opposite-strategy.md)，固定同一组参数，先2026再2025其他合约段；[五段报告](../reports/rolling-opposite-cross-period/report.html)，明确IM2506风险退出未完成导致中止，其余正常运行，含未平和费息。
+
 - [2026年12月13日 IM2512滚动对边目标与动态开仓门槛](2026-12-13.md#im2512滚动对边目标与动态开仓门槛)：[实验报告](../reports/2025-IM2512-rolling-opposite-study/report.html)，最近5交易日P75、完整费息预算、单笔目标锁定及有符号门槛；[配置与命令](../testing/rolling-opposite-study.md)。
 
 - [2026年12月13日 IM2512退出规则与资金周转对照](2026-12-13.md#im2512退出规则与资金周转对照)：[三组对照](../reports/2025-IM2512-scheduled-exit-study/report.html)，原固定−4、恢复分时强退与仅分时放宽；[方法与命令](../testing/exit-schedule-study.md)。

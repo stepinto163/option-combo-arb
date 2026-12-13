@@ -1,0 +1,16 @@
+BACKTEST 2025-12-16..2025-12-31 files=732 latency_ms=0.5 model=probability-bridge seed=20261201
+DAY 20251216 rows=376526 cycles=1 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20251217 rows=379540 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20251218 rows=325287 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20251219 rows=318918 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20251222 rows=409539 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20251223 rows=486275 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20251224 rows=573630 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20251225 rows=616495 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20251226 rows=718143 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20251229 rows=646752 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20251230 rows=636342 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+DAY 20251231 rows=596978 cycles=0 gross_realized=0 active=1 gate=trading stopped=0
+REPORT docs/reports/rolling-opposite-cross-period/IM2603-2025/baseline/report.html
+STATUS 完整区间已回放，期末仍有持仓或在途
+GROSS_REALIZED_CNY 0.00

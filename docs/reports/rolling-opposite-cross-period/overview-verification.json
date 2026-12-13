@@ -1,0 +1,182 @@
+{
+  "cases": 5,
+  "settings_sha256": "e70a6303b636b0e04f42a033cc8d9d9ff6706f91d77013eeb7aad714f171dfba",
+  "binary_sha256": "356d1b20ad54b0217b50d990d5c9521ed5ec0dfab2c5317e99f2b4251dcecd4a",
+  "browser": "Edge",
+  "links": "passed",
+  "width": 390,
+  "errors": [],
+  "results": [
+    {
+      "name": "IM2606-2026",
+      "results": [
+        {
+          "name": "baseline",
+          "net_realized_yuan": 26467.764937214608,
+          "unrealized_yuan": 7.275957614183426e-12,
+          "net_equity_yuan": 26467.764937214615,
+          "attempts": 68,
+          "closed": 68,
+          "completed": 67,
+          "same_day_completed": 59,
+          "active": 0,
+          "mean_hours": 4.422317717676337,
+          "time_weighted_utilization": 0.17010969333603548,
+          "max_drawdown_yuan": 8580.036279252172
+        },
+        {
+          "name": "dynamic",
+          "net_realized_yuan": 26780.73493721461,
+          "unrealized_yuan": 3.637978807091713e-12,
+          "net_equity_yuan": 26780.734937214613,
+          "attempts": 30,
+          "closed": 30,
+          "completed": 29,
+          "same_day_completed": 25,
+          "active": 0,
+          "mean_hours": 6.508893817058012,
+          "time_weighted_utilization": 0.05574222221535911,
+          "max_drawdown_yuan": 4195.149315068722
+        }
+      ]
+    },
+    {
+      "name": "IM2503",
+      "results": [
+        {
+          "name": "baseline",
+          "net_realized_yuan": 3122.7242751141557,
+          "unrealized_yuan": 0.0,
+          "net_equity_yuan": 3122.7242751141557,
+          "attempts": 20,
+          "closed": 20,
+          "completed": 19,
+          "same_day_completed": 12,
+          "active": 0,
+          "mean_hours": 29.24440364766888,
+          "time_weighted_utilization": 0.12668970737314122,
+          "max_drawdown_yuan": 17511.558361872136
+        },
+        {
+          "name": "dynamic",
+          "net_realized_yuan": 8008.684275114156,
+          "unrealized_yuan": 0.0,
+          "net_equity_yuan": 8008.684275114156,
+          "attempts": 19,
+          "closed": 19,
+          "completed": 18,
+          "same_day_completed": 16,
+          "active": 0,
+          "mean_hours": 7.753510949074486,
+          "time_weighted_utilization": 0.00618355659021718,
+          "max_drawdown_yuan": 8964.31775684923
+        }
+      ]
+    },
+    {
+      "name": "IM2506",
+      "results": [
+        {
+          "name": "baseline",
+          "net_realized_yuan": 1080.0874486301373,
+          "unrealized_yuan": -2.2737367544323206e-13,
+          "net_equity_yuan": 1080.087448630137,
+          "attempts": 18,
+          "closed": 18,
+          "completed": 18,
+          "same_day_completed": 14,
+          "active": 0,
+          "mean_hours": 43.108301064820935,
+          "time_weighted_utilization": 0.10344593151452783,
+          "max_drawdown_yuan": 143540.31315068484
+        },
+        {
+          "name": "dynamic",
+          "net_realized_yuan": -7826.142551369862,
+          "unrealized_yuan": 5500.0,
+          "net_equity_yuan": -2326.1425513698628,
+          "attempts": 3,
+          "closed": 2,
+          "completed": 2,
+          "same_day_completed": 2,
+          "active": 1,
+          "mean_hours": 0.06847236110104456,
+          "time_weighted_utilization": 0.406209093976928,
+          "max_drawdown_yuan": 336801.6827910958
+        }
+      ]
+    },
+    {
+      "name": "IM2509",
+      "results": [
+        {
+          "name": "baseline",
+          "net_realized_yuan": 15506.062220319634,
+          "unrealized_yuan": 0.0,
+          "net_equity_yuan": 15506.062220319634,
+          "attempts": 59,
+          "closed": 59,
+          "completed": 59,
+          "same_day_completed": 48,
+          "active": 0,
+          "mean_hours": 18.1188405367255,
+          "time_weighted_utilization": 0.21808967772349686,
+          "max_drawdown_yuan": 18169.3232020548
+        },
+        {
+          "name": "dynamic",
+          "net_realized_yuan": 16857.682220319635,
+          "unrealized_yuan": 0.0,
+          "net_equity_yuan": 16857.682220319635,
+          "attempts": 31,
+          "closed": 31,
+          "completed": 31,
+          "same_day_completed": 29,
+          "active": 0,
+          "mean_hours": 1.8983092786761595,
+          "time_weighted_utilization": 0.01559119017387877,
+          "max_drawdown_yuan": 7313.9375057077405
+        }
+      ]
+    },
+    {
+      "name": "IM2603-2025",
+      "results": [
+        {
+          "name": "baseline",
+          "net_realized_yuan": -1970.0076369863011,
+          "unrealized_yuan": -1479.9999999999998,
+          "net_equity_yuan": -3450.007636986301,
+          "attempts": 1,
+          "closed": 0,
+          "completed": 0,
+          "same_day_completed": 0,
+          "active": 1,
+          "mean_hours": null,
+          "time_weighted_utilization": 0.3386453490748043,
+          "max_drawdown_yuan": 10739.017625570894
+        },
+        {
+          "name": "dynamic",
+          "net_realized_yuan": -1024.9376369863012,
+          "unrealized_yuan": 0.0,
+          "net_equity_yuan": -1024.9376369863012,
+          "attempts": 1,
+          "closed": 1,
+          "completed": 1,
+          "same_day_completed": 0,
+          "active": 0,
+          "mean_hours": 192.0252223610878,
+          "time_weighted_utilization": 0.13873386336655272,
+          "max_drawdown_yuan": 14819.199109589159
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "tools/rolling_period_report.py": "81f16964c87a58fbd3a1942286a255ad1ceb12669f2d8593caf65011c18c0531",
+    "tools/run_rolling_periods.py": "cb9fa5e544e6bc31e8ce9e1351422675364f471b17d219b0cbb1187380db7ebc",
+    "tests/check_rolling_period.py": "686048e853e0e0c078626865010fe5c7141fde719439c2678126ba51371b176d"
+  },
+  "report_sha256": "f65b1d5d27c162c4907ba785742f12ca48ce8e0cc776259419e0fd8054a98dea"
+}

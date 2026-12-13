@@ -1,0 +1,6 @@
+day,time,session,candidate,kind,direction,issue,line_points,threshold_points,future_cost_units,call_cost_units,put_cost_units,reason,future_target,option_target
+20251223,09:31:31.900,6,1,6,sell_synthetic,missing,,0,0,0,0,,1,2
+20251223,09:31:31.900,6,1,0,buy_synthetic,valid,-19.2,-19.2,72104,8084,3492,,1,2
+20251223,09:31:31.900,6,1,5,buy_synthetic,missing,,23.8,0,0,0,,1,2
+20251231,09:33:02.700,6,1,1,sell_synthetic,valid,24.4,23.8,74350,11744,2556,,1,2
+20251231,09:33:02.700,6,1,4,sell_synthetic,missing,,0,0,0,0,spread,1,2

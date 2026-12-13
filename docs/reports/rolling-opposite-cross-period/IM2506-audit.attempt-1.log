@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "D:\workspace\personal\option-combo-arb\tests\check_rolling_period.py", line 123, in <module>
+    main(parser.parse_args().output)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\workspace\personal\option-combo-arb\tests\check_rolling_period.py", line 111, in main
+    verification = dict(rules=verify_rules(output),source_minutes=source_minutes(output),accounts=len(comparison['results']),browser=browser_check(output,comparison))
+                                                                  ~~~~~~~~~~~~~~^^^^^^^^
+  File "D:\workspace\personal\option-combo-arb\tests\check_rolling_period.py", line 60, in source_minutes
+    expected = scalar_minute(books,times,midnight+int(selected['second'])*1000,strike,units)
+  File "D:\workspace\personal\option-combo-arb\tests\check_rolling_opposite_report.py", line 93, in scalar_minute
+    cache.setdefault((leg,index), valid_row(chosen[leg]))
+                                  ~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\workspace\personal\option-combo-arb\tests\check_rolling_opposite_report.py", line 53, in valid_row
+    price = float(row[f'{side}_price_{level}'])
+ValueError: could not convert string to float: ''

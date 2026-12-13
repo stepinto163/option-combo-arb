@@ -1,0 +1,4 @@
+session,open_day,open_time,close_day,close_time,strike,direction,entry_line,exit_reason,reached_holding,flat_verified,orders,cancels,fill_events,repair_rounds,realized_gross_cents,fee_cents,units
+12,20250407,09:32:11.400,20250407,09:39:59.400500,5800,sell_synthetic,13.2,spread,1,1,6,0,10,1,152000,40447,1
+13,20250407,09:41:18.400,20250407,09:41:43.400500,5800,sell_synthetic,13.65,spread,1,1,8,2,10,1,316000,80589,2
+14,20250407,09:42:26.900,0,,5900,sell_synthetic,12.55,account_risk,1,0,3,0,5,1,0,17164,2

@@ -1,0 +1,142 @@
+{
+  "results": [
+    {
+      "name": "baseline",
+      "report": "D:\\workspace\\personal\\option-combo-arb\\docs\\reports\\rolling-opposite-cross-period\\IM2603-2025\\baseline",
+      "trading_days": 12,
+      "attempts": 1,
+      "closed": 0,
+      "completed": 0,
+      "same_day_completed": 0,
+      "completed_units": 0,
+      "cycles_per_day": 0.0,
+      "mean_hours": null,
+      "median_hours": null,
+      "max_hours": null,
+      "occupied_fraction": 0.9999969600229336,
+      "gross_yuan": 0.0,
+      "fees_yuan": 92.44,
+      "interest_yuan": 1877.5676369863013,
+      "net_realized_yuan": -1970.0076369863011,
+      "net_equity_yuan": -3450.007636986301,
+      "unrealized_yuan": -1479.9999999999998,
+      "active": 1,
+      "maximum_utilization": 0.3609273950140097,
+      "maximum_stress_utilization": 0.534467278464013,
+      "minimum_available_yuan": 1016825.9823744292,
+      "risk_exits": 0,
+      "margin_call_frames": 0,
+      "stopped": false,
+      "reasons": {
+        "unclosed": {
+          "cycles": 1,
+          "gross_yuan": 0.0,
+          "fees_yuan": 92.44
+        }
+      },
+      "time_weighted_utilization": 0.3386453490748043,
+      "time_weighted_used_yuan": 526229.6890997385,
+      "observed_trading_hours": 47.83316666669316,
+      "max_drawdown_yuan": 10739.017625570894,
+      "ending_stale": true,
+      "execution_stop": {
+        "execution_stopped": false,
+        "stop_reason": "",
+        "stop_day": 0,
+        "stop_time": "00:00:00.000"
+      }
+    },
+    {
+      "name": "dynamic",
+      "report": "D:\\workspace\\personal\\option-combo-arb\\docs\\reports\\rolling-opposite-cross-period\\IM2603-2025\\dynamic",
+      "trading_days": 12,
+      "attempts": 1,
+      "closed": 1,
+      "completed": 1,
+      "same_day_completed": 0,
+      "completed_units": 1,
+      "cycles_per_day": 0.08333333333333333,
+      "mean_hours": 192.0252223610878,
+      "median_hours": 192.0252223610878,
+      "max_hours": 192.0252223610878,
+      "occupied_fraction": 0.5253770449354711,
+      "gross_yuan": 1040.0,
+      "fees_yuan": 187.37,
+      "interest_yuan": 1877.5676369863013,
+      "net_realized_yuan": -1024.9376369863012,
+      "net_equity_yuan": -1024.9376369863012,
+      "unrealized_yuan": 0.0,
+      "active": 0,
+      "maximum_utilization": 0.2966792363749264,
+      "maximum_stress_utilization": 0.4172711790526056,
+      "minimum_available_yuan": 1019396.5137899544,
+      "risk_exits": 0,
+      "margin_call_frames": 0,
+      "stopped": false,
+      "reasons": {
+        "spread": {
+          "cycles": 1,
+          "gross_yuan": 1040.0,
+          "fees_yuan": 187.37
+        }
+      },
+      "time_weighted_utilization": 0.13873386336655272,
+      "time_weighted_used_yuan": 196875.17421561285,
+      "observed_trading_hours": 47.833444444404705,
+      "max_drawdown_yuan": 14819.199109589159,
+      "ending_stale": false,
+      "execution_stop": {
+        "execution_stopped": false,
+        "stop_reason": "",
+        "stop_day": 0,
+        "stop_time": "00:00:00.000"
+      }
+    }
+  ],
+  "entry_bills": [
+    {
+      "target": 23.8,
+      "minimum_open": -19.2,
+      "fees_yuan": 487.04228000000006,
+      "funding_budget_yuan": 123.28767123287672,
+      "valid_minutes": 1177,
+      "history_start_day": 20251216,
+      "history_start_second": 34200,
+      "history_end_day": 20251222,
+      "history_end_second": 53760,
+      "session": "6",
+      "open_day": "20251223",
+      "open_time": "09:31:31.900",
+      "close_day": "20251231",
+      "close_time": "09:33:02.700500",
+      "strike": "7000",
+      "direction": "buy_synthetic",
+      "entry_line": "-19.2",
+      "exit_reason": "spread",
+      "reached_holding": "1",
+      "flat_verified": "1",
+      "orders": "6",
+      "cancels": "0",
+      "fill_events": "7",
+      "repair_rounds": "1",
+      "realized_gross_cents": "104000",
+      "fee_cents": "18737",
+      "units": "1",
+      "estimated_gross_yuan": 920.0000000000002,
+      "estimated_net_before_execution_buffer": 309.67004876712343
+    }
+  ],
+  "evidence": {
+    "baseline": {
+      "run-metadata.json": "0ef7f23791641c64ae010a38b2eb2d1691d2b6f579b3fee80b42899c8f1eb78b",
+      "cycles.csv": "588e80bcb2d933114214191b21ee7502ab142335e0b5fd9f4dd7d5c206bfdab3",
+      "capital-summary.json": "0f709b9b61e4620c2e0bcd5746d6047b7f708596b94fccff42ce01ff939a20a4"
+    },
+    "dynamic": {
+      "run-metadata.json": "b7230878511d052886bd9b4a92ab6c05f52295a0286601e1c5be0e41289a018c",
+      "cycles.csv": "5fce30ec490eac0f95c794f0c766e8bc30d867cb5e8250d85f84ac3535bf1a4b",
+      "capital-summary.json": "fbf0cdc516beaf2140c54745d3d3274df3ee0cf6d6b452711286a7ecb0e0c61e"
+    }
+  },
+  "source_sha256": "cf5df267a133c30056a65235a9afc0c503d14d83789b4f58beac72318265fe37"
+}

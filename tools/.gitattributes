@@ -35,3 +35,6 @@ verify_exit_schedule_study.py text eol=lf
 prepare_rolling_opposite.py text eol=lf
 run_rolling_opposite_study.py text eol=lf
 rolling_opposite_report.py text eol=lf
+
+rolling_period_report.py text eol=lf
+run_rolling_periods.py text eol=lf

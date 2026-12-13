@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from market_universe import load_universe
 from spread_observations import align_books, file_digest, leg_from_frame, source_path
 
 MINUTES = list(range(570, 690)) + list(range(780, 897))
@@ -93,9 +94,20 @@ def write_rules(output, statistics, settings, capital):
     return total, archive
 
 
+def baseline_metadata(args):
+    """旧2026报告未存合约对象；从真实清单读取，仅补本次内存元数据，不改旧报告。"""
+    metadata = json.loads((args.baseline/'run-metadata.json').read_text(encoding='utf-8'))
+    if not metadata.get('market_universe'):
+        if not args.contract_expiry:
+            raise ValueError('旧报告缺少合约身份，请显式给出--contract-expiry')
+        root = source_path(metadata['inputs'][0]['path']).parent.parent.parent
+        metadata['market_universe'] = load_universe(root, args.contract_expiry)
+    return metadata
+
+
 def prepare(args):
     """按日串行处理；每个行权价同时算1至5份，热路径只读已经核验的内存规则。"""
-    baseline = json.loads((args.baseline / 'run-metadata.json').read_text(encoding='utf-8'))
+    baseline = baseline_metadata(args)
     settings = json.loads(args.config.read_text(encoding='utf-8'))
     if not (0 < settings['exit_quantile'] < 1 and 1 <= settings['maximum_units'] <= 5 and
             0 < settings['minimum_valid_minutes'] <= settings['window_trading_days'] * len(MINUTES)):
@@ -117,7 +129,7 @@ def prepare(args):
                 statistics[strike, units].append(summarize(books, strike, day))
         print('PREPARED', day, flush=True)
     total, archives = write_rules(args.output, statistics, settings, baseline['capital_policy'])
-    plan = dict(state='prepared', settings=settings, baseline=str(args.baseline),
+    plan = dict(state='prepared', settings=settings, market_universe=baseline['market_universe'], baseline=str(args.baseline),
                 baseline_sha256=file_digest(args.baseline / 'run-metadata.json'),
                 config_sha256=file_digest(args.config), rule_sha256=file_digest(args.output / 'rolling-filter.csv'),
                 rules=total, statistics=archives, source_sha256={name:file_digest(Path('tools') / name)
@@ -129,7 +141,7 @@ def prepare(args):
 def rebuild_from_statistics(args):
     """规则公式调整时重用已核验分钟统计；逐件核对哈希，不再读取全部原始行情。"""
     original = json.loads((args.statistics_from/'preparation.json').read_text(encoding='utf-8'))
-    baseline = json.loads((args.baseline/'run-metadata.json').read_text(encoding='utf-8'))
+    baseline = baseline_metadata(args)
     settings = json.loads(args.config.read_text(encoding='utf-8'))
     assert file_digest(args.baseline/'run-metadata.json') == original['baseline_sha256']
     statistics = {}
@@ -146,7 +158,7 @@ def rebuild_from_statistics(args):
     for item in archives:
         shutil.copyfile(args.statistics_from/item['path'], args.output/item['path'])
         item['sha256'] = file_digest(args.output/item['path'])
-    plan = dict(state='prepared', settings=settings, baseline=str(args.baseline),
+    plan = dict(state='prepared', settings=settings, market_universe=baseline['market_universe'], baseline=str(args.baseline),
         baseline_sha256=original['baseline_sha256'], config_sha256=file_digest(args.config),
         rule_sha256=file_digest(args.output/'rolling-filter.csv'), rules=total, statistics=archives,
         statistics_origin=str(args.statistics_from), origin_manifest_sha256=file_digest(args.statistics_from/'preparation.json'),
@@ -161,6 +173,7 @@ if __name__ == '__main__':
     parser.add_argument('--config', type=Path, default=Path('configs/rolling-opposite-study.json'))
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--statistics-from', type=Path)
+    parser.add_argument('--contract-expiry', help='仅用于旧报告缺少合约身份时，从真实contracts.csv确认')
     args = parser.parse_args()
     if args.statistics_from:
         rebuild_from_statistics(args)

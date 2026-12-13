@@ -1,0 +1,14 @@
+{
+  "orders.csv": "34c4bd6c0f869cf5002429811e97a0c3c0017c0257ef75835817241d474935dd",
+  "fills.csv": "c5726c8f3f33e59fffc7178e228381e093da3e1f5329b43380667ddec3cac76e",
+  "cycles.csv": "f7ca0e6532e6f46c23a239d2eae31b04d8e299c8b0de20b5379bc4121de0bed9",
+  "positions.csv": "0d9147fa3a7956bef4f60a65fdce319d64a5faf0ead6df439304b4157e6e5082",
+  "daily.csv": "15096836a294ae37a0b2a9fbd8edd36b90c5f75eeaaf420dbad8b09ba15bb97d",
+  "capital.csv": "4e123ceb2a43a541150cdcc7bc6db566e8d05992ffed4fe23dd81df8f0caeed6",
+  "capital-positions.csv": "d702bbbea0c27df6aaecfa55faede24994fefe66f12ae675b2d52ab43a7b61d3",
+  "capital-summary.json": "152f9ec1c154ff23d413c0ad476f520b9a166ab8783ac780e4ceea6bba7d9070",
+  "probabilities.csv": "b808764d0979761d63d83dbc42fff3664d7926d5013662aa9b75caaa19f86d9e",
+  "decisions.csv": "5ac93ab6cdbd318c4450b4b61f15e000011f270502565ce62dce03d8dee3334f",
+  "alerts.csv": "7b6e324ed136b50ec509c4458c02dfbc92ebafceedb0bea0d0c61078f1ebba13",
+  "opening-budgets.csv": "32f62c2ebb91f692bbf420e4da31fba31c058504ba294e19fb9b117eaddcc2ca"
+}

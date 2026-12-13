@@ -1,0 +1,40 @@
+{
+  "rules": 17171,
+  "source_minutes": [
+    {
+      "day": "20251222",
+      "strike": 7300,
+      "checks": 10
+    },
+    {
+      "day": "20251223",
+      "strike": 8000,
+      "checks": 10
+    },
+    {
+      "day": "20251226",
+      "strike": 8600,
+      "checks": 10
+    },
+    {
+      "day": "20251231",
+      "strike": 8000,
+      "checks": 10
+    }
+  ],
+  "accounts": 2,
+  "browser": {
+    "browser": "Edge",
+    "events": 1,
+    "width": 390,
+    "errors": []
+  },
+  "source_sha256": {
+    "tests/check_rolling_period.py": "686048e853e0e0c078626865010fe5c7141fde719439c2678126ba51371b176d",
+    "tests/check_rolling_opposite_report.py": "b4a2d021604d7e19df1c2f4a33f0839c5457c30d6793f53797217e2c01de3b7e",
+    "tools/rolling_opposite_report.py": "97034ee5603e61beac0e5c78da8c9eaf3cb019f4efbf9844eb5ea74e01a59b56",
+    "tools/rolling_period_report.py": "cf5df267a133c30056a65235a9afc0c503d14d83789b4f58beac72318265fe37"
+  },
+  "comparison_sha256": "2daa04f72d0f5d92c487bad0abddd2f5581af6f3042dea51c1821482e405db3c",
+  "report_sha256": "e08ccba089b241663cff01a83f0197ffeaed06fe452f3cb3173567abc1b23637"
+}

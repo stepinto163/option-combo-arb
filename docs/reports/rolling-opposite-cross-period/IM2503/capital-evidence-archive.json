@@ -1,0 +1,23 @@
+[
+  {
+    "path": "baseline/capital-positions.csv",
+    "bytes": 1951286,
+    "sha256": "33d39271adb14c9df6826f2e7c20700a1747faa83ffa96837ed57db9a584831f",
+    "archive": "baseline/capital-positions.csv.gz",
+    "archive_sha256": "d4273ef0e2708a29c12d0c9cf2b30b7d53cc785a5a9f6a85f1fcecfb2b33ecde"
+  },
+  {
+    "path": "baseline/capital.csv",
+    "bytes": 3233927,
+    "sha256": "49ee34e2334f9703821363aa19724055e23ec45660f9c49ae861a1bb0e2ec7e4",
+    "archive": "baseline/capital.csv.gz",
+    "archive_sha256": "5d9076295b3e9ee1ece68adf0361944ce418043ba1ba664f21f475cb8d2d58a9"
+  },
+  {
+    "path": "dynamic/capital.csv",
+    "bytes": 2218204,
+    "sha256": "2462e2f3bcb8bd78d69614ff6a33fd63cc671bf555f6e113729b5225006a913e",
+    "archive": "dynamic/capital.csv.gz",
+    "archive_sha256": "702bb02a909e0ece5885024bad876e6a766332f123246bc849309adac0e7a14e"
+  }
+]

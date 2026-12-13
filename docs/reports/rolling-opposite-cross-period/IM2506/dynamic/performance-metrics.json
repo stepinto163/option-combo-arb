@@ -1,0 +1,20 @@
+{
+  "initial_cents": 150000000.0,
+  "elapsed_calendar_days": 90.2291562499989,
+  "trading_days": 60,
+  "net_realized_cents": -782614.2551369863,
+  "account_return": -0.001550761700913242,
+  "realized_only_return": -0.005217428367579908,
+  "annualized_account_return": -0.006273227461698006,
+  "annualized_realized_only_return": -0.021105831344473972,
+  "risk_free_annual_rate": 0.0,
+  "sharpe": null,
+  "sharpe_unavailable_reason": "执行提前停止，缺少完整权益序列",
+  "stale_day_count": 40,
+  "input_sha256": {
+    "capital.csv": "249ef2fe685e6f84efea6dc97c915d961194832cb5804751be85f43d85e77980",
+    "capital-summary.json": "885ded36eb20ee97be7684083dada7cae325eb0ca19bfefd70f23b6448ae1f84",
+    "engine-summary.json": "ec05ac0e9320fd074fbf38c24abaa366d26fd0ab3c2957203e0c819789f4eee1"
+  },
+  "calculator_sha256": "ccf11db0be6f8bb0f4cb2c8594b6e2c724efaf224a02bf6f4465fdcb735011d3"
+}
