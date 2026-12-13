@@ -1,0 +1,26 @@
+{
+  "change": "顶部补充原资金模型已计提利息和扣费扣息已实现净损益；不重跑交易",
+  "inputs": {
+    "engine-summary.json": "30697798a89c0a087c943cbe5dca9d0f1211a9f785b6246b8cfc71ba6e369876",
+    "capital-summary.json": "adde2d1785bce30461dc8e45ffa9fe4f031544b1ac7bf5fd3402a03fcd6345f1",
+    "performance-metrics.json": "70493f5a1b0831dee118552bfffcc102be575bf79a8f87a01da456e7c922a36f",
+    "run-metadata.json": "9eb71c23558bbeb27a656e1a33aa38d6b94029961ea5704dc01e642cb1c23da2",
+    "summary.json": "7a5aaf6101ca616815d5675c5b43fddc66be2bf03b150d642e3841682828a9e4",
+    "cycles.csv": "d301e47111c5ce0bfb5121fcc7a22f4b98f17a8ff95790b02bcb28d135178f23",
+    "fills.csv": "383010ad1a30fd355bbb80d51ba6caeee0730bdc49743c508246296770c47fd0"
+  },
+  "source_sha256": {
+    "performance_report.py": "ccf11db0be6f8bb0f4cb2c8594b6e2c724efaf224a02bf6f4465fdcb735011d3",
+    "backtest_week.py": "e56545734db463653afc5d9dd1162b2a6d82b4fd2ae5536c00694dc187dca005"
+  },
+  "outputs": {
+    "report.md": {
+      "before_sha256": "a7254297788bf53ba8719fab0284d2669ceb234cd53a7c0f6e3aca3762fe24ce",
+      "after_sha256": "8b74d208b4d178e818f70b856b17899832e5f1196b63e09896cb72546b365297"
+    },
+    "report.html": {
+      "before_sha256": "afebccc7d4b702aa061dba371046540a75dab79c56138ed732d8bb78fcef905e",
+      "after_sha256": "3ce373dde09b94bf396e8eebce511a0c9fb67ef472a8626918b4708e601f8479"
+    }
+  }
+}

@@ -63,6 +63,20 @@ def calculate_metrics(capital, engine, daily, risk_free_rate):
                 stale_day_count=sum(row['stale'] == '1' for row in daily))
 
 
+def financing_summary_rows(output, metadata, engine):
+    """顶部明确列出全期间利息和已实现净额，不把未启用资金模型当作零利息。"""
+    if not metadata.get('capital_policy'):
+        return ['| 本期借款利息（扣除项） | 未启用资金模型，未计入 |',
+                '| 扣费扣息已实现净损益（不含浮盈浮亏） | 不可用 |']
+    capital = json.loads((output / 'capital-summary.json').read_text(encoding='utf8'))
+    if capital['fee_cents'] != engine['fee_cents']:
+        raise ValueError('资金与交易手续费不一致，不能生成顶部净收益')
+    interest = capital['interest_cents']
+    net_realized = engine['realized_gross_cents'] - engine['fee_cents'] - interest
+    return [f"| 本期借款利息（扣除项） | ¥{interest / 100:,.2f} |",
+            f"| 扣费扣息已实现净损益（不含浮盈浮亏） | ¥{net_realized / 100:,.2f} |"]
+
+
 def metric_rows(metrics):
     """双口径并列，不把忽略浮亏后的结果冒充总账户回报；陈旧估值显式提示。"""
     percent = lambda value: '不可用' if value is None else f'{value:.4%}'

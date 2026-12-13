@@ -25,3 +25,5 @@ upgrade_spread_midpoint.py text eol=lf
 
 spread_candles.py text eol=lf
 upgrade_spread_candles.py text eol=lf
+
+performance_report.py text eol=lf

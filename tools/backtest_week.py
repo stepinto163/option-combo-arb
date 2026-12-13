@@ -14,7 +14,7 @@ from report_events import event_sections
 from fee_scenario import report_rows as fee_report_rows
 from capital_report import report_rows as capital_report_rows, load_policy
 from strategy_config import load_strategy, save_strategy
-from performance_report import report_rows as performance_report_rows
+from performance_report import report_rows as performance_report_rows, financing_summary_rows
 from backtest_config import load_backtest, save_backtest, latency_nanoseconds
 from account_report import report_rows as account_report_rows
 from depth_stress import load_depth_stress, stressed_row
@@ -184,8 +184,9 @@ def report(output, metadata, risk_free_rate=None):
             f"| 报单 / 撤单 / 成交回报 | {summary['orders']} / {summary['cancels']} / {summary['fill_events']} |",
             f"| 期末活动组合 / 核心门禁 | {summary['active']} / {summary['gate']} |",
             f"| 原模拟手续费 | {'¥' + money(summary['fee_cents']) if fees_known else '未计入；下方另列用户费率情景' if (output / 'fee-scenario-config.json').exists() else '未提供，不计算净收益'} |",
-            f"| 扣假设费用后的已实现收益 | {'¥' + money(summary['realized_gross_cents'] - summary['fee_cents']) if fees_known else '见下方事后扣费情景，未重跑资金门禁' if (output / 'fee-scenario-config.json').exists() else '未知'} |", '',
-            '上表已实现收益不含未平浮盈亏，且扣费用行尚未扣借款利息；含资金成本的双口径收益率、年化与夏普见下表。', '']
+            f"| 扣手续费后的已实现收益（未扣利息） | {'¥' + money(summary['realized_gross_cents'] - summary['fee_cents']) if fees_known else '见下方事后扣费情景，未重跑资金门禁' if (output / 'fee-scenario-config.json').exists() else '未知'} |"]
+    rows += financing_summary_rows(output, metadata, summary)
+    rows += ['', '已实现口径不含未平浮盈亏；借款利息按资金模型覆盖的完整回放期间计提，包含空仓及非交易时段。含浮盈浮亏的账户收益率、年化与夏普见下表。', '']
     if metadata.get('entry_filter_sha256'):
         rows += ['本次启用盘前历史入场筛选，固定开仓阈值仅为底线；实际每日/行权价/方向门槛见[筛选表](entry-filter.csv)。未通过时不新开，已有持仓退出规则不变。', '']
     if metadata.get('backtest_policy'):
