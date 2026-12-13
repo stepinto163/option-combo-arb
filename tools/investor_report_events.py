@@ -56,11 +56,13 @@ def validate_cycle(cycle, orders, fills):
     return submitted
 
 
-def decision_events(cycle, rows):
+def decision_events(cycle, rows, dynamic=False):
     """价差沿用触发时记录的计算结果，不用最终成交倒推一个新的开仓信号。"""
     result = []
     labels = {'0': '开仓条件', '1': '平仓条件', '2': '补腿观察', '3': '撤后补腿检查',
               '4': '触发退出', '5': '平仓门槛调整', '7': '账户减仓'}
+    if dynamic:
+        labels['5'] = '锁定本周期平仓目标'
     for ordinal, row in enumerate(rows):
         kind = row['kind']
         if kind == '6':
@@ -68,7 +70,7 @@ def decision_events(cycle, rows):
         if kind == '4':
             detail = EXIT_REASONS.get(row['reason'], row['reason'])
         elif kind == '5':
-            detail = f"反向平仓门槛调整为{row['threshold_points']}点"
+            detail = f"反向平仓门槛{'锁定为' if dynamic else '调整为'}{row['threshold_points']}点"
         elif row['issue'] != 'valid':
             detail = '本次估值不可用，不作为价差达标依据'
         else:
@@ -197,7 +199,7 @@ def render_events(data):
         session = cycle['session']
         orders, fills, decisions = (grouped[key].get(session, []) for key in ('orders', 'fills', 'decisions'))
         submitted = validate_cycle(cycle, orders, fills)
-        events = decision_events(cycle, decisions) + order_events(orders, submitted, symbols) + fill_events(fills, submitted, symbols)
+        events = decision_events(cycle, decisions, data['metadata'].get('dynamic_entry_exit', False)) + order_events(orders, submitted, symbols) + fill_events(fills, submitted, symbols)
         if cycle['flat_verified'] == '1':
             events.append((cycle['close_day'], cycle['close_time'], 3, 0, 'closed', '周期结束', '持仓及在途数量均已归零'))
         net = int(cycle['realized_gross_cents']) - int(cycle['fee_cents'])

@@ -6,6 +6,7 @@
 
 ## 常用入口
 
+- [2025年投资人报告：动态策略](investor-reports/2025-rolling-opposite/2025%E5%B9%B4%E6%9C%9F%E8%B4%A7%E6%9C%9F%E6%9D%83%E4%BB%B7%E5%B7%AE%E7%AD%96%E7%95%A5%E5%9B%9E%E6%B5%8B%E6%8A%A5%E5%91%8A.html)
 - [IM2506：单份开仓对照](reports/2025-IM2506-rolling-single-unit/report.html)
 - [滚动对边策略：跨区间验证](reports/rolling-opposite-cross-period/report.html)
 - [滚动对边策略逻辑说明](design/rolling-opposite-strategy.md)
@@ -155,6 +156,7 @@
 
 | 文档入口 | 用途与范围 | 路径/情景 |
 | --- | --- | --- |
+| 2025年期货期权价差策略回测报告 · 2025年期货期权价差策略回测报告 · [HTML](investor-reports/2025-rolling-opposite/2025%E5%B9%B4%E6%9C%9F%E8%B4%A7%E6%9C%9F%E6%9D%83%E4%BB%B7%E5%B7%AE%E7%AD%96%E7%95%A5%E5%9B%9E%E6%B5%8B%E6%8A%A5%E5%91%8A.html) | 2025年231日投资人版：四段独立账户，动态开仓/锁定目标，IM2506单份；年化、夏普及116周期，无外链。 | investor-reports/2025-rolling-opposite/2025年期货期权价差策略回测报告.html |
 | 中证1000期货期权套利回测报告｜100万元 · 10ms · 01_100万元_10ms · [HTML](investor-reports/2026-05-11-to-06-05/01_100%E4%B8%87%E5%85%83_10ms.html) | 2026-05-11—06-05投资人简版；包含收益、年化、夏普及开平仓事件。情景见文件名。 | investor-reports/2026-05-11-to-06-05/01_100万元_10ms.html |
 | 中证1000期货期权套利回测报告｜100万元 · 0.5ms · 02_100万元_0.5ms · [HTML](investor-reports/2026-05-11-to-06-05/02_100%E4%B8%87%E5%85%83_0.5ms.html) | 2026-05-11—06-05投资人简版；包含收益、年化、夏普及开平仓事件。情景见文件名。 | investor-reports/2026-05-11-to-06-05/02_100万元_0.5ms.html |
 | 中证1000期货期权套利回测报告｜150万元 · 0.5ms · 7/−4阈值 · 03_150万元_0.5ms_开7平负4 · [HTML](investor-reports/2026-05-11-to-06-05/03_150%E4%B8%87%E5%85%83_0.5ms_%E5%BC%807%E5%B9%B3%E8%B4%9F4.html) | 2026-05-11—06-05投资人简版；包含收益、年化、夏普及开平仓事件。情景见文件名。 | investor-reports/2026-05-11-to-06-05/03_150万元_0.5ms_开7平负4.html |

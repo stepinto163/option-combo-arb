@@ -1,0 +1,86 @@
+{
+  "IM2503": {
+    "source": "rolling-opposite-cross-period/IM2503/dynamic",
+    "files": {
+      "run-metadata.json": "bcf37b5fcf3db396ea010022a73dc93291b8e4edc3946a8dcf021e9d16109d0f",
+      "cycles.csv": "4cb66b00f3de240ca6623c1b8cd8639e26107af28532581f0d00fe9a6618148b",
+      "daily-returns.csv": "0085f0ff9865a69e5b3272fce9eea0cdf2b42027e523bccb6402a0237fd12e6f",
+      "performance-metrics.json": "328ad0a037e7d09db9fef75b4c5cb0adb06904c056435bbcf6b331d566e5022d",
+      "capital-summary.json": "d06abc077c29b450a674051c99ad252b7fec460e827fbd56eb7b842864513e9a",
+      "summary.json": "b83574cb0e3bdffada5235c125479095b97d0e6f0974215064d5ca744cee820d",
+      "decisions.csv": "3a9e2039b6936254b235154967a6ae747d769972712ad3f7a6ff01a86e253c68",
+      "orders.csv": "71af552d3a278ec3a1bd9369fdcfa553fcb53d42e892f265c08034c2b343d558",
+      "fills.csv": "9a579a408565bcd3cc9097f1f5212eaa54c513ce6df60819b301604eff031f5b"
+    },
+    "baseline_source": "rolling-opposite-cross-period/IM2503/baseline",
+    "baseline_files": {
+      "run-metadata.json": "89ee6d00dea7fc9e571ba35568c4c0c6b1457d0b19e1dffacba723f8b011f33f",
+      "capital-summary.json": "09f9c1fa8b2f79e196edf4cbb1396d7c8483d098d31dcd269a231ec6bb277c01",
+      "engine-summary.json": "cd64e6ebcf1b605b18c03fde641bcab6e1fa70f00d72230e7d874c9f35162e67",
+      "cycles.csv": "025f514b1d5e96eb54cddb100c6a25f7fe6fe6fd4e0122a5fd37905913c93a92"
+    }
+  },
+  "IM2506": {
+    "source": "2025-IM2506-rolling-single-unit/dynamic",
+    "files": {
+      "run-metadata.json": "70656bd00b24759087f17645adba7a4069dbc97c0ee2b74b86bd21c60697de48",
+      "cycles.csv": "e5c7eefbf8f3d13212883c2969b8a69d6d1b322112957c08820b9f02aa564941",
+      "daily-returns.csv": "cf59a23d9747e3a54a11e0e6555e5bbcb65ce7b6eaf80d48eea525d6ab5e89c1",
+      "performance-metrics.json": "46d2e75d67c822f0316a0eb6670bfe4c8f7272ca86929a16a402b861e7476226",
+      "capital-summary.json": "af111fcea3ee70f0844028fd43f13ea6bcecc82205081db20eb872ddad29774f",
+      "summary.json": "815bb04b0d949c7ed98a3f4ecf06c2614e0fb7b69c5ee19103a0a84ca837acac",
+      "decisions.csv": "a4cac4a48b0173a943c344e0788d7795925982714154b036f74bfc66ad361bb2",
+      "orders.csv": "9eb7c5619475074c09fa5cefcf887a3ccf276d5971c3265b075826eeb7841f9f",
+      "fills.csv": "f774b462c44b734577b1c9a86090a02ef69127af51ff355e171201b75b16acb5"
+    },
+    "baseline_source": "rolling-opposite-cross-period/IM2506/baseline",
+    "baseline_files": {
+      "run-metadata.json": "193798168c1c80e00f483dba1034bf6fda811526ff5a327dd80ef9793cbe6caf",
+      "capital-summary.json": "fac07a43e7c2faf0ac32d98049642b6c2bc66129f2c71abb3a159e76c909a90b",
+      "engine-summary.json": "8124abe1d02909701398b6f0451ad96c70d468127176b4861a84feb1df2abb08",
+      "cycles.csv": "a861ff57958b6ae51da62115f54d9c64e3d023177ca74419221422f41ba312f5"
+    }
+  },
+  "IM2509": {
+    "source": "rolling-opposite-cross-period/IM2509/dynamic",
+    "files": {
+      "run-metadata.json": "653ba8fef615ff4d8ff148e40e9feee57794e9536d221433c22ea8480ef7d51d",
+      "cycles.csv": "06775026d330d8ee550d876b216c16374c09ee0d6d7cdcf912259c085cef4161",
+      "daily-returns.csv": "0f14fad8fa526399737cfcbe41e0d5e03307c55660a1d47ec5e1a7b0112acff4",
+      "performance-metrics.json": "9a2a1591b8d5edbcee1363b7498202fe198aa43286dbc040553273210dc33f9e",
+      "capital-summary.json": "acafb0c6db60e78f729fd34bc0b3029ef69168c6a8d43a711b73f5639d3e1ca4",
+      "summary.json": "68f44bf495993b3c2a12e205d47df5fa4c338f6f506db5405c94099f035bfb39",
+      "decisions.csv": "8bdb5d059bc121354112304146f0d3e82d8cf9e36d853afd5ba0482d286268d3",
+      "orders.csv": "212b3463091fff97f3faae82624596229a38774e9b7a8bd568c994a317be872d",
+      "fills.csv": "a6ddab4944215e4508ef10f272c3d1d46797f4677918afd9332248f9f16d92bb"
+    },
+    "baseline_source": "rolling-opposite-cross-period/IM2509/baseline",
+    "baseline_files": {
+      "run-metadata.json": "b6ab25b1eaae5a5a622f9dd7dbb08ebb9c5507b646eb4809dcd832b9e495427c",
+      "capital-summary.json": "152f9ec1c154ff23d413c0ad476f520b9a166ab8783ac780e4ceea6bba7d9070",
+      "engine-summary.json": "924d2e637ea6097a87299a7de5e9f6508a1312774883bdc8d80c7e4e9e85faa3",
+      "cycles.csv": "f7ca0e6532e6f46c23a239d2eae31b04d8e299c8b0de20b5379bc4121de0bed9"
+    }
+  },
+  "IM2512": {
+    "source": "2025-IM2512-rolling-opposite-study/dynamic",
+    "files": {
+      "run-metadata.json": "c0cd567fc1d0e9b06dfb27d585ea3d777d3409c02b04db72483937a4f6b4c2bb",
+      "cycles.csv": "d4e433319c413a1078cd0c9d3255011e6e2de78148233c53050fe3ecbb7e3f49",
+      "daily-returns.csv": "4d87bcd78bcfbafe1993122d0bf81f1f24c5acac5624486dbd637d3b5667cd2b",
+      "performance-metrics.json": "0eaedb82ea8ff5a4f15149499f1dede97a3c5bdafb9f1fe1a36870cd8c0b3f2c",
+      "capital-summary.json": "8ce2a9c4b20b0212841668fc1fbd9a3ce76bcf5ab607fdde57a25fe4fe8ac335",
+      "summary.json": "bf1b9a1624d7ca44b5ad38b26cc1c6e09bccbe3884df1a8e3cd4590b585575f1",
+      "decisions.csv": "1441c2b9e51623acbda9515c1c4c3b96c05cd364e3d9323a2e2981260b9d9b8f",
+      "orders.csv": "d008443073dc72d37a98f27b322c83b91370c91d25a32be0ba8d37dad6d6aa62",
+      "fills.csv": "67b180969d2702c9e8338cf60412d8951e6b3326ffe436074bccf3b389c8f8b3"
+    },
+    "baseline_source": "2025-IM2512-rolling-opposite-study/baseline",
+    "baseline_files": {
+      "run-metadata.json": "6c4a3dc8d5bf2faf1da0892295587d5fece2a60982f5a299a3a000af337c14aa",
+      "capital-summary.json": "adde2d1785bce30461dc8e45ffa9fe4f031544b1ac7bf5fd3402a03fcd6345f1",
+      "engine-summary.json": "30697798a89c0a087c943cbe5dca9d0f1211a9f785b6246b8cfc71ba6e369876",
+      "cycles.csv": "d301e47111c5ce0bfb5121fcc7a22f4b98f17a8ff95790b02bcb28d135178f23"
+    }
+  }
+}

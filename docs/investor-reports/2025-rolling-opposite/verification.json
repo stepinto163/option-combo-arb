@@ -1,0 +1,19 @@
+{
+  "finance_segments": 4,
+  "cycles": 116,
+  "closed_complete": 113,
+  "trading_days": 231,
+  "browser": {
+    "browser": "Edge",
+    "mobile_width": 390,
+    "external_requests_or_js_errors": []
+  },
+  "fixed_report_event_compatibility": 3,
+  "source_sha256": {
+    "tools/build_investor_year2025.py": "70e4031a746dffe24ab9f7ebd465a106ef0b6640069c181bd3b32793e70754aa",
+    "tools/investor_report_events.py": "888a6c90e009a0980cd1d2bcbcdae09f344dd0e705528a43b4064e750b3a1f04",
+    "tests/check_investor_year2025.py": "c837bfbd43ba2cd90e7e3a15bba0291bfac6ad84535f5a3ea806cff73f2a2283"
+  },
+  "report_sha256": "f9066b008212ecbc31bdb349fdc8c3f621ac11fa43648e2ff61c11df541647e8",
+  "zip_sha256": "a24add39dc11c2c088317c43e30ab419e1c0fd007d39f30541bb23032ff0ad2e"
+}
