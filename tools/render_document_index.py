@@ -10,6 +10,8 @@ DOCS = ROOT / 'docs'
 OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 # 重要入口人工说明用途与历史边界，其余报告从自己的参数表提取摘要。
 NOTES = {
+    'testing/opening-economics.md': '87笔开仓经济账单：持有到期的成本覆盖、资金与事前/事后口径、复现核验。',
+    'reports/2025-2026-opening-economics/report.html': 'IM2512的19笔与IM2606的68笔；150万元/3%，逐笔权利金、保证金、到期费息与覆盖能力；不是短线交易剔除回测。',
     'testing/period-spread-analysis.md': '2026年20日150万元7/−4五档图：范围、事件归属、生成与真实数据核验命令。',
     'reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html': '2026-05-11—06-05，20交易日、10个固定K；150万元/3%/五档/0.5ms/开7平−4原68周期事件，含单日全点与区间统计。',
     'architecture.md': '当前源码结构、行情通知路径、PortfolioEngine、ComboEngine与OrderLedger职责。',
@@ -53,6 +55,7 @@ NOTES = {
     '../AGENTS.md': '个人项目协作、外部资料边界、记录及发布约定。',
 }
 QUICK = [
+    ('2025／2026逐笔开仓经济账单', 'reports/2025-2026-opening-economics/report.html'),
     ('2026年20日150万元7/−4价差区间图', 'reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html'),
     ('2025全年价差图', 'reports/2025-full-year-spread-range/report.html'),
     ('2026年5月11—15日双向价差图', 'reports/2026-05-11-probability-10ms/price-comparison.html'),

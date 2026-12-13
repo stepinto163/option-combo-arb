@@ -1,0 +1,15 @@
+{
+  "state": "completed",
+  "config_sha256": "803547ac07da5d2a5c20d433dde23bc6e2d9ba335de1e79c82ac33a2f88d7975",
+  "source_sha256": {
+    "opening_economics.py": "24a1b02447800a66c244b8c47816fd37b4d93997c23cf9bcfa766e7e428bf236",
+    "build_opening_economics.py": "d611371ab3afe42c240aa0d05a1e7ef4418adbb84fe3a52747dc80794f3e8dbd",
+    "opening_economics_report.py": "0ad8859d395266d6dc6f6537d47c0629a39ee750cdb9bf14d66b783e406a640d"
+  },
+  "artifacts": {
+    "bills.json": "4e8f7655395c5162698c1bc81f9747dfc6ba49cf5140c87911eb2918f5653a0d",
+    "bills.csv": "4a1efacded6cddd69d48634bcc0976809c132ddf5e795667ac5586e9ad731163",
+    "report.html": "3cfd4fd1d3638f69d46f80de0d08e47b560bb13be527d77fe8dc5e647e92d6b9",
+    "report.md": "9fa01a916c023c646d93515a015a3603beaa54783e2b90c1598aa553058d1b22"
+  }
+}

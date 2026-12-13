@@ -6,6 +6,7 @@
 
 ## 常用入口
 
+- [2025／2026逐笔开仓经济账单](reports/2025-2026-opening-economics/report.html)
 - [2026年20日150万元7/−4价差区间图](reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html)
 - [2025全年价差图](reports/2025-full-year-spread-range/report.html)
 - [2026年5月11—15日双向价差图](reports/2026-05-11-probability-10ms/price-comparison.html)
@@ -47,6 +48,7 @@
 | 期权组合套利 · 测试覆盖矩阵 · [HTML](testing/coverage.html) | 可筛选测试矩阵，查询场景目的、已有检查和缺口。 | testing/coverage.html |
 | 持续低深度容量压力 · [Markdown](testing/depth-capacity-stress.md) | 持续盘口深度缩减为50%/20%的压力测试。 | testing/depth-capacity-stress.md |
 | IM2512 入场筛选对照实验 · [Markdown](testing/entry-filter-study.md) | 首5日观察及历史筛选规则、运行命令和对照实验限制。 | testing/entry-filter-study.md |
+| 两段回测的开仓经济账单 · [Markdown](testing/opening-economics.md) | 87笔开仓经济账单：持有到期的成本覆盖、资金与事前/事后口径、复现核验。 | testing/opening-economics.md |
 | 2026年20日150万元7/−4价差区间图 · [Markdown](testing/period-spread-analysis.md) | 2026年20日150万元7/−4五档图：范围、事件归属、生成与真实数据核验命令。 | testing/period-spread-analysis.md |
 | 固定执行价的双向价差与震荡区间分析 · [Markdown](testing/spread-range-analysis.md) | IM2512固定K7400图的分位、等待时间、平稳性与事后变点方法。 | testing/spread-range-analysis.md |
 | IM2606 / MO2606 历史盘口数据评估 · [Markdown](testing/tick-data-evaluation-2026-11-30.md) | 原始IM2606/MO2606五档CSV的数据质量评估。 | testing/tick-data-evaluation-2026-11-30.md |
@@ -94,6 +96,7 @@
 
 | 文档入口 | 用途与范围 | 路径/情景 |
 | --- | --- | --- |
+| 开仓经济账单 · 150万元 / 年息3% · 2025-2026-opening-economics · [HTML](reports/2025-2026-opening-economics/report.html) / [Markdown](reports/2025-2026-opening-economics/report.md) | IM2512的19笔与IM2606的68笔；150万元/3%，逐笔权利金、保证金、到期费息与覆盖能力；不是短线交易剔除回测。 | reports/2025-2026-opening-economics/report.html<br>reports/2025-2026-opening-economics/report.md |
 | IM2506/MO2506 区间回测：2025-04-01—2025-04-15 · 较早41日数据 / 20250401-20250415 · [HTML](reports/2025-all-recorded-1.5m-open7-exit4/20250401-20250415/report.html) / [Markdown](reports/2025-all-recorded-1.5m-open7-exit4/20250401-20250415/report.md) | 实际输入：530 文件 / 6,595,324 行 / 10 日；开仓 / 补腿阈值（点）：7.0 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201；本金 / 借款金额：¥1,500,000.00 / ¥1,500,000.00；年化基础融资率 / 加点：3.0000% / 0.0bp。实验/情景以完整目录名区分。 | reports/2025-all-recorded-1.5m-open7-exit4/20250401-20250415/report.html<br>reports/2025-all-recorded-1.5m-open7-exit4/20250401-20250415/report.md |
 | IM2509/MO2509 区间回测：2025-06-23—2025-07-07 · 较早41日数据 / 20250623-20250707 · [HTML](reports/2025-all-recorded-1.5m-open7-exit4/20250623-20250707/report.html) / [Markdown](reports/2025-all-recorded-1.5m-open7-exit4/20250623-20250707/report.md) | 实际输入：451 文件 / 5,993,899 行 / 11 日；开仓 / 补腿阈值（点）：7.0 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201；本金 / 借款金额：¥1,500,000.00 / ¥1,500,000.00；年化基础融资率 / 加点：3.0000% / 0.0bp。实验/情景以完整目录名区分。 | reports/2025-all-recorded-1.5m-open7-exit4/20250623-20250707/report.html<br>reports/2025-all-recorded-1.5m-open7-exit4/20250623-20250707/report.md |
 | IM2509/MO2509 区间回测：2025-08-25—2025-09-08 · 较早41日数据 / 20250825-20250908 · [HTML](reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908/report.html) / [Markdown](reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908/report.md) | 实际输入：451 文件 / 10,549,482 行 / 11 日；开仓 / 补腿阈值（点）：7.0 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201；本金 / 借款金额：¥1,500,000.00 / ¥1,500,000.00；年化基础融资率 / 加点：3.0000% / 0.0bp。实验/情景以完整目录名区分。 | reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908/report.html<br>reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908/report.md |

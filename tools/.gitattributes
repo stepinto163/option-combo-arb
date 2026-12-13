@@ -15,3 +15,7 @@ analyze_year_spreads.py text eol=lf
 year_spread_viewer.html text eol=lf
 
 analyze_period_spreads.py text eol=lf
+
+opening_economics.py text eol=lf
+build_opening_economics.py text eol=lf
+opening_economics_report.py text eol=lf

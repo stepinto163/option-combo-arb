@@ -1,0 +1,24 @@
+{
+  "borrowed_yuan": 1500000,
+  "annual_rate": 0.03,
+  "day_basis": 365,
+  "future_delivery_rate": 0.0001,
+  "option_exercise_yuan_per_contract": 2,
+  "exercise_contracts_reserved_per_unit": 4,
+  "reports": [
+    {
+      "name": "IM2512",
+      "path": "docs/reports/2025-full-calendar-1.5m-open7-exit4/IM2512",
+      "expiry": "2025-12-19",
+      "expiry_source": "https://www.cfc108.com/zxjtqh/2025-12/12/article_2025121213544668567.shtml"
+    },
+    {
+      "name": "IM2606",
+      "path": "docs/reports/2026-05-11-to-06-05-depth5-1.5m-rate3-0.5ms-open7-exit4",
+      "expiry": "2026-06-22",
+      "expiry_source": "https://www.bhfcc.com/customer-center-ques-details_id_15679.html"
+    }
+  ],
+  "fee_reference": "https://www.huajinqh.com/UserFiles/upload/file/20250603/%E6%89%8B%E7%BB%AD%E8%B4%B9%E6%A0%87%E5%87%86%E8%A1%A820250610.pdf",
+  "note": "交割费按开仓期货价格代理未知结算价；预留两条期权共4手行权费为偏保守情景，不是已确定的券商实际费用。"
+}

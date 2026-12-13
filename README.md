@@ -10,6 +10,7 @@
 
 - [总体架构与实施计划](docs/design/README.md)
 - [当前架构与源码导读](docs/architecture.md)
+- [2025／2026逐笔开仓经济账单](docs/testing/opening-economics.md)：150万元、3%借款，87笔持有到期的成本覆盖与资金明细。
 - [手动运行：配置、编译、回测与生成报告](docs/manual-backtest.md)
 - [持续低深度容量压力：配置、运行与验证边界](docs/testing/depth-capacity-stress.md)
 - [2025年波动行情：选样、合约适配与运行](docs/testing/2025-volatile-periods.md)
