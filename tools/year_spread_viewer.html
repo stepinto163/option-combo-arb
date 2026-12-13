@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>2025全年双向价差区间分析</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f4f6f8;
+      color: #172330;
+      font:
+        16px/1.6 "Microsoft YaHei",
+        sans-serif;
+    }
+    main {
+      max-width: 1500px;
+      margin: auto;
+      padding: 24px;
+    }
+    h1 {
+      font-size: 27px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 0 0 10px;
+    }
+    .panel {
+      background: white;
+      border: 1px solid #ccd4dd;
+      border-radius: 8px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+    .muted {
+      color: #526170;
+      font-size: 14px;
+    }
+    .notice {
+      background: #edf2f6;
+      border-left: 4px solid #222;
+      padding: 10px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0;
+    }
+    button,
+    select {
+      font: inherit;
+      padding: 6px 10px;
+      border: 1px solid #8796a6;
+      background: white;
+      border-radius: 4px;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+    label {
+      cursor: pointer;
+    }
+    .blue {
+      border-bottom: 3px solid #00549e;
+    }
+    .orange {
+      border-bottom: 3px dashed #bb5700;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .card {
+      background: #f4f6f8;
+      padding: 12px;
+    }
+    .card strong {
+      display: block;
+      font-size: 22px;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #d4dce3;
+      padding: 8px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      background: #edf2f6;
+    }
+    #chart {
+      height: 650px;
+    }
+    #dailyChart {
+      height: 340px;
+    }
+    .error {
+      color: #8a2500;
+    }
+    summary {
+      cursor: pointer;
+    }
+    a {
+      color: #00549e;
+    }
+    @media (max-width: 650px) {
+      main {
+        padding: 10px;
+      }
+      .panel {
+        padding: 10px;
+      }
+      .cards {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      #chart {
+        height: 560px;
+      }
+    }
+  </style>
+  <main>
+    <h1>2025全年双向价差区间分析</h1>
+    <p id="coverage"></p>
+    <p class="notice">
+      全年包含5个合约区间，换合约处断开。总览每段默认展示最长持仓对应的固定行权价及份数；这是事后看图选择，不是当时的交易信号。可切换该段所有实际交易过的行权价和份数。五段独立账户不拼成年化收益或连续换月账户。
+    </p>
+    <section class="panel">
+      <h2>Line1 / Line2 与交易事件</h2>
+      <div class="controls">
+        <label
+          >合约区间
+          <select id="segment">
+            <option value="">全年总览</option>
+          </select></label
+        ><label
+          >行权价 / 份数
+          <select id="series" disabled></select></label
+        ><button id="year">返回全年</button>
+      </div>
+      <p id="selectionNote" class="muted"></p>
+      <div class="cards" id="cards"></div>
+      <div class="controls">
+        <button id="all">所选区间全貌</button
+        ><label
+          >单日全部点
+          <select id="day">
+            <option value="">选择交易日</option>
+          </select></label
+        ><button id="fit">纵轴适配窗口</button>
+      </div>
+      <div class="controls">
+        <label class="blue"
+          ><input id="line1" type="checkbox" checked />① Line1 卖合成＋买期货 ·
+          实线</label
+        ><label class="orange"
+          ><input id="line2" type="checkbox" checked />② Line2 买合成＋卖期货 ·
+          虚线</label
+        ><label><input id="band" type="checkbox" />分钟内P10～P90</label
+        ><label
+          ><input id="invalid" type="checkbox" />不满足条件的参考值 ×</label
+        ><label
+          ><input
+            id="events"
+            type="checkbox"
+            checked
+          />开平决策及订单/成交</label
+        >
+      </div>
+      <p id="status" class="muted" role="status"></p>
+      <div id="chart"></div>
+      <p class="muted">
+        Line1＝K＋Call卖出均价−Put买入均价−Future买入均价；Line2＝Future卖出均价−K−Call买入均价＋Put卖出均价。按所选份数的1:2:2配比逐档凑量，前五档可见且可交易。图线通过盘口检查，不代表资金、ATM选择和账户状态都允许下单。黑菱形/方形为日志中的开/平决策；底部▲报单、○模拟成交、×撤单仅表示事件时间，不表示成交价差。
+      </p>
+    </section>
+    <section class="panel">
+      <h2>每日震荡区间</h2>
+      <p class="muted">
+        按有效分钟中位数等权统计；深蓝实线/深橙虚线为每日中位数，阴影为P10～P90。合约、行权价或份数变化不连接。
+      </p>
+      <div id="dailyChart"></div>
+      <details>
+        <summary>展开每日区间数据</summary>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>日期 / 合约 / K / 份数</th>
+                <th>Line1 P10</th>
+                <th>中位数</th>
+                <th>P90</th>
+                <th>分钟数</th>
+                <th>Line2 P10</th>
+                <th>中位数</th>
+                <th>P90</th>
+                <th>分钟数</th>
+              </tr>
+            </thead>
+            <tbody id="dailyRows"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <section class="panel">
+      <h2>区间统计与等待</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>合约 / K / 份数 / 方向</th>
+              <th>P10 / 中位数 / P90</th>
+              <th>ADF p</th>
+              <th>KPSS p</th>
+              <th>事后变点</th>
+              <th>到达 / 未到达</th>
+              <th>已到达等待中位（自然日）</th>
+            </tr>
+          </thead>
+          <tbody id="statistics"></tbody>
+        </table>
+      </div>
+      <p class="muted">
+        ADF原假设为单位根，KPSS原假设为水平平稳；短样本或常数序列不检验。PELT使用全段每日中位数检出事后变点，不能用来指导更早的交易。P值和历史等待比例均不是未来盈利概率。每天09:35后首个开仓达标点寻找随后反向退出达标点；观察可重叠，不模拟账户/撮合，未到达保留右删失。
+      </p>
+      <details>
+        <summary>展开事后分段</summary>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>系列 / 区间</th>
+                <th>Line1 P10 / 中位数 / P90</th>
+                <th>Line2 P10 / 中位数 / P90</th>
+              </tr>
+            </thead>
+            <tbody id="regimes"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <section class="panel">
+      <h2>实际回测开平周期</h2>
+      <p id="cycleNote" class="muted"></p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>定位曲线</th>
+              <th>合约 / 周期</th>
+              <th>K / 份数 / 方向</th>
+              <th>开仓</th>
+              <th>开仓点差</th>
+              <th>平仓</th>
+              <th>毛损益（元）</th>
+              <th>手续费（元）</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="cycleRows"></tbody>
+        </table>
+      </div>
+    </section>
+    <details class="panel">
+      <summary>数据口径与文件说明</summary>
+      <p>
+        总览为有效分钟中位数，单日为同一毫秒取各腿最后已出现盘口形成的全部观察点。三腿时间差≤100ms、新鲜度≤1秒、连续交易时段、双侧盘口顺序、价差≤100点及足量同时检查；不插值、不跨日补旧报价，空腿不补零。日志按核心逐批事件生成，遇到同毫秒多条行情时，决策点可以与聚合观察值略有差别。
+      </p>
+      <p>
+        每条系列同时固定合约、行权价和份数。同K但1份与2份分别计算五档成交均价。买合成方向的开仓看Line2，退出看Line1；卖合成方向相反。期末未平仓不画虚构的平仓点，持有天数只算到数据截止。
+      </p>
+      <p>
+        主HTML已内嵌所有系列的分钟资料，可单独复制离线查看。单日全点需要同目录的_days文件夹（大体积本机数据不上传Git）。日明细缺失时明确提示；原始行情及账户资料不在本文件内。区间图是对既有回测的描述，不新增策略收益。
+      </p>
+    </details>
+  </main>
+  <script>
+    __PLOTLY__;
+  </script>
+  <script>
+    const DATA = __PAYLOAD__;
+    const el = (id) => document.getElementById(id);
+    const colors = ["#00549e", "#bb5700"];
+    const config = { responsive: true, scrollZoom: true, displaylogo: false };
+    const fmt = (value) =>
+      value === null || value === undefined ? "—" : Number(value).toFixed(2);
+    const stamp = (value) =>
+      new Date(value).toISOString().slice(0, 23).replace("T", " ");
+    const cache = new Map();
+    let shown = [],
+      activeDay = null,
+      visibleRange = null,
+      selectedCycle = null,
+      loadVersion = 0,
+      currentTraces = [];
+    el("coverage").textContent =
+      `2025-01-02—2025-12-31 · 243个交易日 · ${DATA.segments.length}个合约区间 · ${Object.keys(DATA.series).length}条固定K/份数系列 · ${DATA.cycles.length}个原回测周期`;
+    for (const segment of DATA.segments)
+      el("segment").add(
+        new Option(
+          `${segment.symbol} ${segment.start}—${segment.end}`,
+          segment.symbol,
+        ),
+      );
+    function escapeText(value) {
+      return String(value ?? "").replace(
+        /[&<>"']/g,
+        (char) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[char],
+      );
+    }
+    async function unpack(encoded) {
+      const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+      const stream = new Blob([bytes])
+        .stream()
+        .pipeThrough(new DecompressionStream("gzip"));
+      return JSON.parse(await new Response(stream).text());
+    }
+    // 最多缓存六条已解压系列，避免切换时积累全年所有大数组。
+    async function getSeries(key) {
+      if (cache.has(key)) return cache.get(key);
+      const value = await unpack(DATA.series[key]);
+      cache.set(key, value);
+      if (cache.size > 6) cache.delete(cache.keys().next().value);
+      return value;
+    }
+    function parts(key) {
+      const [symbol, strike, units] = key.split("/");
+      return { symbol, strike, units };
+    }
+    function label(key) {
+      const p = parts(key);
+      return `${p.symbol} / K${p.strike} / ${p.units}份`;
+    }
+    function flagsText(flags) {
+      return (
+        Object.entries(DATA.flags)
+          .filter(([bit]) => flags & Number(bit))
+          .map(([, text]) => text)
+          .join("；") || "盘口合格"
+      );
+    }
+    function fillSeries(segment) {
+      el("series").replaceChildren();
+      el("series").disabled = !segment;
+      if (segment) {
+        for (const key of segment.keys)
+          el("series").add(new Option(label(key), key));
+        el("series").value = segment.default_key;
+      }
+    }
+    // 版本号使旧异步请求不能覆盖用户刚选择的新系列。
+    async function selectView(key = null) {
+      const version = ++loadVersion;
+      activeDay = null;
+      visibleRange = null;
+      selectedCycle = null;
+      el("status").textContent = "正在载入分钟图…";
+      const segment = DATA.segments.find(
+        (row) => row.symbol === el("segment").value,
+      );
+      const keys = segment
+        ? [key || el("series").value || segment.default_key]
+        : DATA.segments.map((row) => row.default_key);
+      const series = await Promise.all(keys.map(getSeries));
+      if (version !== loadVersion) return;
+      shown = series;
+      el("day").replaceChildren(new Option("选择交易日", ""));
+      for (const item of shown)
+        for (const day of item.days)
+          el("day").add(
+            new Option(
+              `${day.day} ${parts(item.key).symbol}`,
+              `${item.key}/${day.day}`,
+            ),
+          );
+      el("selectionNote").textContent =
+        (segment ? "当前固定系列：" : "全年分段参考系列：") +
+        shown.map((row) => label(row.key)).join("；") +
+        "。本图只标所示系列的事件；下方周期表可定位其他系列。";
+      renderTables();
+      await render();
+    }
+    function lineTrace(x, y, number, key, extra = {}) {
+      return {
+        x,
+        y,
+        type: "scattergl",
+        mode: "lines",
+        name: `Line${number} ${label(key)}`,
+        line: {
+          color: colors[number - 1],
+          width: 1.4,
+          dash: number === 1 ? "solid" : "dash",
+        },
+        connectgaps: false,
+        hovertemplate: "%{x}<br>%{y:.2f} 点<extra>%{fullData.name}</extra>",
+        ...extra,
+      };
+    }
+    function minuteRows(series) {
+      const result = [];
+      let previous = null;
+      for (const row of series.minutes) {
+        if (previous !== null && row[0] - previous > 61000)
+          result.push([previous + 60000]);
+        result.push(row);
+        previous = row[0];
+      }
+      return result;
+    }
+    function priceTraces(series) {
+      const traces = [];
+      const rows =
+        activeDay?.key === series.key ? activeDay.rows : minuteRows(series);
+      const x = [];
+      let previous = null;
+      const prepared = [];
+      for (const row of rows) {
+        if (activeDay && previous !== null && row[0] - previous > 1000)
+          prepared.push([previous + 1, null, null, 32, 32]);
+        prepared.push(row);
+        previous = row[0];
+      }
+      for (const row of prepared) x.push(stamp(row[0]));
+      for (const number of [1, 2]) {
+        if (!el(`line${number}`).checked) continue;
+        const y = prepared.map((row) =>
+          activeDay
+            ? row[number + 2] === 0
+              ? row[number]
+              : null
+            : (row[number] ?? null),
+        );
+        traces.push(
+          lineTrace(
+            x,
+            y,
+            number,
+            series.key,
+            activeDay
+              ? {
+                  mode: "lines+markers",
+                  marker: { size: 2, color: colors[number - 1] },
+                }
+              : {},
+          ),
+        );
+        traces.push(...supplementalPriceTraces(x, prepared, number, series));
+      }
+      return traces;
+    }
+    // 区间带与不合格参考值独立构造，不能把缺报价填成零。
+    function supplementalPriceTraces(x, prepared, number, series) {
+      const traces = [];
+      if (!activeDay && el("band").checked) {
+        const low = number === 1 ? 3 : 5,
+          high = low + 1;
+        traces.push(
+          lineTrace(
+            x,
+            prepared.map((row) => row[low] ?? null),
+            number,
+            series.key,
+            { type: "scatter", line: { width: 0 }, hoverinfo: "skip" },
+          ),
+        );
+        traces.push(
+          lineTrace(
+            x,
+            prepared.map((row) => row[high] ?? null),
+            number,
+            series.key,
+            {
+              type: "scatter",
+              line: { width: 0 },
+              fill: "tonexty",
+              fillcolor:
+                number === 1 ? "rgba(0,84,158,.14)" : "rgba(187,87,0,.14)",
+              hoverinfo: "skip",
+            },
+          ),
+        );
+      }
+      if (el("invalid").checked) {
+        const values = prepared.map((row) =>
+          activeDay
+            ? row[number + 2] !== 0
+              ? row[number]
+              : null
+            : row[number] == null
+              ? row[number === 1 ? 7 : 8]
+              : null,
+        );
+        traces.push(
+          lineTrace(x, values, number, series.key, {
+            name: `Line${number} 条件未满足`,
+            mode: "markers",
+            marker: { symbol: "x", size: 4, color: "#777" },
+            text: prepared.map((row) =>
+              activeDay ? flagsText(row[number + 2]) : "本分钟没有合格盘口",
+            ),
+            hovertemplate:
+              "%{x}<br>%{y:.2f} 点<br>%{text}<extra>参考值</extra>",
+          }),
+        );
+      }
+      return traces;
+    }
+    // 同时刻三腿合并悬停，事件轨道不使用成交价作为价差纵坐标。
+    function eventTraces(series) {
+      if (!el("events").checked) return [];
+      const traces = [];
+      for (const kind of ["开仓决策", "平仓决策"]) {
+        const markers = series.markers.filter(
+          (row) => row.kind === kind && el(`line${row.line}`).checked,
+        );
+        traces.push({
+          type: "scatter",
+          mode: "markers",
+          name: kind,
+          x: markers.map((row) => stamp(row.time)),
+          y: markers.map((row) => row.value),
+          marker: {
+            color: "#111",
+            symbol: kind === "开仓决策" ? "diamond" : "square",
+            size: 9,
+          },
+          text: markers.map(
+            (row) =>
+              `${label(series.key)} 组合${row.session} ${kind} Line${row.line}`,
+          ),
+          hovertemplate: "%{x}<br>%{y:.2f} 点<br>%{text}<extra></extra>",
+        });
+      }
+      for (const [kind, symbol] of [
+        ["报单", "triangle-up"],
+        ["模拟成交", "circle-open"],
+        ["撤单", "x"],
+      ]) {
+        const grouped = new Map();
+        for (const event of series.events.filter((row) => row.kind === kind)) {
+          const key = `${event.time}/${event.stage}`;
+          if (!grouped.has(key))
+            grouped.set(key, { ...event, description: [] });
+          grouped.get(key).description.push(event.description);
+        }
+        const events = [...grouped.values()];
+        traces.push({
+          type: "scatter",
+          mode: "markers",
+          name: kind,
+          yaxis: "y2",
+          x: events.map((row) => stamp(row.time)),
+          y: events.map((row) =>
+            row.stage === "开仓" ? 1 : row.stage === "平仓" ? 0 : 0.5,
+          ),
+          marker: { color: "#111", symbol, size: 9, line: { width: 2 } },
+          text: events.map((row) => row.description.join("<br>")),
+          hovertemplate: "%{x}<br>%{text}<extra></extra>",
+        });
+      }
+      return traces;
+    }
+    function chartShapes() {
+      const shapes = [];
+      if (selectedCycle) {
+        const end = selectedCycle.closing_ms || shown[0].minutes.at(-1)[0];
+        shapes.push({
+          type: "rect",
+          xref: "x",
+          yref: "paper",
+          x0: stamp(selectedCycle.opening_ms),
+          x1: stamp(end),
+          y0: 0,
+          y1: 1,
+          fillcolor: "rgba(80,80,80,.09)",
+          line: { width: 0 },
+          layer: "below",
+        });
+      }
+      if (shown.length > 1)
+        for (const series of shown.slice(1))
+          shapes.push({
+            type: "line",
+            xref: "x",
+            yref: "paper",
+            x0: stamp(series.minutes[0][0]),
+            x1: stamp(series.minutes[0][0]),
+            y0: 0,
+            y1: 1,
+            line: { color: "#777", dash: "dot", width: 1 },
+          });
+      return shapes;
+    }
+    async function render() {
+      const series = activeDay
+        ? shown.filter((row) => row.key === activeDay.key)
+        : shown;
+      currentTraces = series.flatMap((row) => [
+        ...priceTraces(row),
+        ...eventTraces(row),
+      ]);
+      const annotations =
+        shown.length > 1
+          ? shown.map((row) => ({
+              xref: "x",
+              yref: "paper",
+              x: stamp((row.minutes[0][0] + row.minutes.at(-1)[0]) / 2),
+              y: 1.04,
+              text: label(row.key),
+              showarrow: false,
+              font: { size: 11 },
+            }))
+          : [];
+      await Plotly.react(
+        el("chart"),
+        currentTraces,
+        {
+          margin: { l: 65, r: 20, t: 35, b: 30 },
+          showlegend: false,
+          hovermode: "closest",
+          dragmode: "pan",
+          shapes: chartShapes(),
+          annotations,
+          xaxis: {
+            type: "date",
+            range: visibleRange,
+            rangeslider: { visible: true, thickness: 0.08 },
+          },
+          yaxis: {
+            title: { text: "价差 / 指数点" },
+            domain: [0.25, 1],
+            zeroline: true,
+          },
+          yaxis2: {
+            domain: [0, 0.14],
+            range: [-0.35, 1.35],
+            tickvals: [0, 0.5, 1],
+            ticktext: ["平仓", "撤单", "开仓"],
+            fixedrange: true,
+          },
+          paper_bgcolor: "#fff",
+          plot_bgcolor: "#fff",
+        },
+        config,
+      );
+      el("status").className = "muted";
+      el("status").textContent = activeDay
+        ? `单日全部 ${activeDay.rows.length.toLocaleString()} 个观察点；所示 ${label(activeDay.key)}。无有效价差的缺腿时点不会画成零。`
+        : `分钟总览 ${series.reduce((sum, row) => sum + row.minutes.length, 0).toLocaleString()} 点；按所选固定K/份数绘制，休市或无效报价处断开。`;
+    }
+    function distributionText(value) {
+      return [value.p10, value.p50, value.p90].map(fmt).join(" / ");
+    }
+    function renderTables() {
+      const dailyRows = [],
+        stats = [],
+        regimes = [],
+        dailyTraces = [];
+      let points = 0,
+        days = 0;
+      for (const series of shown) {
+        const s = series.statistics;
+        points += s.points;
+        days += s.daily.length;
+        appendSeriesTables(series, dailyRows, stats, regimes, dailyTraces);
+      }
+      el("dailyRows").innerHTML = dailyRows.join("");
+      el("statistics").innerHTML = stats.join("");
+      el("regimes").innerHTML = regimes.join("");
+      el("cards").innerHTML =
+        `<div class="card">所示交易日<strong>${days}</strong>同日不同K不重复叠加</div><div class="card">所示系列观察点<strong>${points.toLocaleString()}</strong>含无效盘口，不等于开仓机会</div><div class="card">当前固定系列<strong>${shown.length}</strong>仅用于价差统计，不合并账户收益</div>`;
+      Plotly.react(
+        el("dailyChart"),
+        dailyTraces,
+        {
+          margin: { l: 65, r: 20, t: 20, b: 35 },
+          showlegend: false,
+          hovermode: "closest",
+          xaxis: { type: "date" },
+          yaxis: { title: { text: "每日价差区间 / 点" } },
+        },
+        config,
+      );
+      renderCycles();
+    }
+    // 每条固定K/份数独立统计，不跨合约合并平稳性样本。
+    function appendSeriesTables(
+      series,
+      dailyRows,
+      stats,
+      regimes,
+      dailyTraces,
+    ) {
+      const s = series.statistics;
+      for (const day of s.daily)
+        dailyRows.push(
+          `<tr><td>${day.day} / ${label(series.key)}</td>${[1, 2]
+            .map((n) =>
+              [
+                day[`line${n}`].p10,
+                day[`line${n}`].p50,
+                day[`line${n}`].p90,
+                day[`line${n}`].n,
+              ]
+                .map(fmt)
+                .map((v) => `<td>${v}</td>`)
+                .join(""),
+            )
+            .join("")}</tr>`,
+        );
+      for (const n of [1, 2]) {
+        const test = s.tests[`line${n}`],
+          wait = s.waiting[`line${n}`];
+        stats.push(
+          `<tr><td>${label(series.key)} / Line${n}</td><td>${distributionText(s.whole[`line${n}`])}</td><td>${fmt(test.adf_p)}</td><td>${fmt(test.kpss_p)}</td><td>${test.breaks.join("；") || "未检出/样本不足"}</td><td>${wait.reached} / ${wait.censored}</td><td>${fmt(wait.median_days_reached_only)}</td></tr>`,
+        );
+        const x = s.daily.map((row) => row.day);
+        for (const [field, fill] of [
+          ["p10", false],
+          ["p90", true],
+        ])
+          dailyTraces.push({
+            x,
+            y: s.daily.map((row) => row[`line${n}`][field]),
+            type: "scatter",
+            mode: "lines",
+            line: { width: 0 },
+            connectgaps: false,
+            fill: fill ? "tonexty" : "none",
+            fillcolor: n === 1 ? "rgba(0,84,158,.14)" : "rgba(187,87,0,.14)",
+            hoverinfo: "skip",
+          });
+        dailyTraces.push(
+          lineTrace(
+            x,
+            s.daily.map((row) => row[`line${n}`].p50),
+            n,
+            series.key,
+          ),
+        );
+      }
+      for (const regime of s.regimes)
+        regimes.push(
+          `<tr><td>${label(series.key)} ${regime.start}—${regime.end}</td><td>${distributionText(regime.line1)}</td><td>${distributionText(regime.line2)}</td></tr>`,
+        );
+    }
+    function renderCycles() {
+      const symbol = el("segment").value;
+      const cycles = DATA.cycles.filter(
+        (row) => !symbol || row.symbol === symbol,
+      );
+      el("cycleNote").textContent =
+        `显示${cycles.length}个原回测周期；点击“定位”切到该周期对应K和份数。未平仓不计作已完成交易，毛损益未扣手续费和账户融资。`;
+      el("cycleRows").innerHTML = cycles
+        .map(
+          (row) =>
+            `<tr><td><button data-cycle="${row.symbol}/${row.session}">定位</button></td><td>${row.symbol} / ${row.session}</td><td>${row.strike} / ${row.units}份 / ${row.direction === "sell_synthetic" ? "卖合成＋买期货" : "买合成＋卖期货"}</td><td>${stamp(row.opening_ms)}</td><td>${fmt(row.entry_line)}</td><td>${row.closing_ms ? stamp(row.closing_ms) : "期末未平"}</td><td>${fmt(Number(row.realized_gross_cents) / 100)}</td><td>${fmt(Number(row.fee_cents) / 100)}</td><td>${row.flat_verified === "1" ? (row.reached_holding === "1" ? "完整开平" : "未完整建仓后归零") : "未平仓"}</td></tr>`,
+        )
+        .join("");
+      for (const button of el("cycleRows").querySelectorAll("button"))
+        button.onclick = () => focusCycle(button.dataset.cycle);
+    }
+    async function focusCycle(identity) {
+      const cycle = DATA.cycles.find(
+        (row) => `${row.symbol}/${row.session}` === identity,
+      );
+      const segment = DATA.segments.find((row) => row.symbol === cycle.symbol);
+      el("segment").value = cycle.symbol;
+      fillSeries(segment);
+      el("series").value = cycle.key;
+      await selectView(cycle.key);
+      selectedCycle = cycle;
+      const end = cycle.closing_ms || shown[0].minutes.at(-1)[0];
+      visibleRange = [
+        stamp(cycle.opening_ms - 86400000),
+        stamp(end + 86400000),
+      ];
+      const history = cycle.history;
+      el("cards").innerHTML =
+        `<div class="card">实际开仓<strong>${fmt(cycle.entry_line)} 点</strong>${cycle.direction === "sell_synthetic" ? "Line1" : "Line2"}；${stamp(cycle.opening_ms)}</div><div class="card">开仓前历史分位<strong>${fmt(history.percentile)}%</strong>${history.days.length}个交易日期，${history.warmup_complete ? "覆盖" : "未满"}5日窗口</div><div class="card">${cycle.closing_ms ? "持仓" : "已观察持仓"}自然日<strong>${fmt((end - cycle.opening_ms) / 86400000)} 天</strong>${cycle.closing_ms ? "已归零；盈亏见下表" : "期末未平，不假设已经退出"}</div>`;
+      await render();
+      el("chart").scrollIntoView({ block: "center" });
+    }
+    // 单日原始观察按需载入；缺文件明确报错，保留可用的分钟总览。
+    async function loadDay() {
+      const value = el("day").value;
+      if (!value) {
+        activeDay = null;
+        visibleRange = null;
+        await render();
+        return;
+      }
+      const day = value.split("/").at(-1),
+        key = value.slice(0, value.lastIndexOf("/"));
+      if (shown.length > 1) {
+        const segment = DATA.segments.find(
+          (row) => row.symbol === parts(key).symbol,
+        );
+        el("segment").value = segment.symbol;
+        fillSeries(segment);
+        el("series").value = key;
+        await selectView(key);
+        el("day").value = value;
+      }
+      const version = ++loadVersion;
+      const series = shown.find((row) => row.key === key);
+      const item = series.days.find((row) => row.day === day);
+      el("status").textContent = "正在读取该日全部观察点…";
+      try {
+        const payload = await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = item.path;
+          script.onload = () => {
+            const data = window.yearSpreadDay;
+            script.remove();
+            data?.key === value
+              ? resolve(data)
+              : reject(new Error("日明细身份不符"));
+          };
+          script.onerror = () => {
+            script.remove();
+            reject(new Error("缺少同目录_days日明细文件，总览仍可查看"));
+          };
+          document.body.appendChild(script);
+        });
+        const observations = await unpack(payload.compressed);
+        if (version !== loadVersion) return;
+        activeDay = { key, rows: observations };
+        visibleRange = [
+          stamp(observations[0][0]),
+          stamp(observations.at(-1)[0]),
+        ];
+        await render();
+      } catch (error) {
+        if (version === loadVersion) {
+          el("status").className = "error";
+          el("status").textContent = error.message;
+        }
+      }
+    }
+    function fitAxis() {
+      const range = el("chart").layout.xaxis.range;
+      const start = Date.parse(range[0]),
+        end = Date.parse(range[1]);
+      let low = Infinity,
+        high = -Infinity;
+      for (const trace of currentTraces) {
+        if (trace.yaxis === "y2" || trace.name.includes("条件未满足")) continue;
+        for (let i = 0; i < trace.x.length; i++) {
+          const value = trace.y[i],
+            time = Date.parse(trace.x[i]);
+          if (
+            value !== null &&
+            Number.isFinite(value) &&
+            time >= start &&
+            time <= end
+          ) {
+            low = Math.min(low, value);
+            high = Math.max(high, value);
+          }
+        }
+      }
+      if (Number.isFinite(low)) {
+        const padding = Math.max(0.5, (high - low) * 0.08);
+        Plotly.relayout(el("chart"), {
+          "yaxis.range": [low - padding, high + padding],
+        });
+      }
+    }
+    el("segment").onchange = () => {
+      fillSeries(
+        DATA.segments.find((row) => row.symbol === el("segment").value),
+      );
+      selectView();
+    };
+    el("series").onchange = () => selectView(el("series").value);
+    el("year").onclick = () => {
+      el("segment").value = "";
+      fillSeries(null);
+      selectView();
+    };
+    el("day").onchange = loadDay;
+    el("all").onclick = () => {
+      activeDay = null;
+      visibleRange = null;
+      selectedCycle = null;
+      el("day").value = "";
+      renderTables();
+      render();
+    };
+    el("fit").onclick = fitAxis;
+    for (const id of ["line1", "line2", "band", "invalid", "events"])
+      el(id).onchange = render;
+    selectView()
+      .then(() =>
+        el("chart").on("plotly_relayout", (event) => {
+          if (event["xaxis.range[0]"])
+            visibleRange = [event["xaxis.range[0]"], event["xaxis.range[1]"]];
+          if (event["xaxis.autorange"]) visibleRange = null;
+        }),
+      )
+      .catch((error) => {
+        el("status").className = "error";
+        el("status").textContent = error.message;
+      });
+  </script>
+</html>

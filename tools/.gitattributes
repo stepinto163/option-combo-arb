@@ -9,3 +9,7 @@ backtest_week.py text eol=lf
 prepare_entry_filter.py text eol=lf
 run_entry_filter_study.py text eol=lf
 audit_entry_opportunities.py text eol=lf
+
+# 全年图生成来源保持跨平台字节一致。
+analyze_year_spreads.py text eol=lf
+year_spread_viewer.html text eol=lf
