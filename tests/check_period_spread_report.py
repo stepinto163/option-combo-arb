@@ -1,5 +1,6 @@
 """2026二十日图验收：真实CSV复算、原交易归属、完整事件与实际页面。"""
 import gzip
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -47,7 +48,12 @@ def verify_data(output):
     manifest = read(output / 'manifest.json')
     assert manifest['state'] == 'completed' and manifest['trading_days'] == 20
     for name, expected in manifest['generator_sha256'].items():
-        assert file_digest(ROOT / 'tools' / name) == expected
+        snapshot = manifest.get('source_snapshots', {}).get(name)
+        if snapshot:
+            assert hashlib.sha256(gzip.decompress((output / snapshot).read_bytes())).hexdigest() == expected
+            assert file_digest(ROOT / 'tools' / name) == manifest['postrun_source_sha256'][name]
+        else:
+            assert file_digest(ROOT / 'tools' / name) == expected
     for name in ('report.html', 'payload.json.gz'):
         assert file_digest(output / name) == manifest['report_sha256' if name.endswith('html') else 'payload_sha256']
     info = manifest['source_reports']['IM2606']

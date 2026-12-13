@@ -108,7 +108,7 @@ def generate(args):
                     report_sha256=file_digest(args.output / 'report.html'), payload_sha256=file_digest(payload_file))
     (args.output / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
     (args.output / '.gitignore').write_text('/_days/\n', encoding='utf8')
-    (args.output / '.gitattributes').write_text('* -text\nreport.html -whitespace\n', encoding='utf8')
+    (args.output / '.gitattributes').write_text('* -text whitespace=cr-at-eol\nreport.html -whitespace\n', encoding='utf8')
     print(f"DONE days={data['trading_days']} series={len(payloads)} cycles={len(data['cycles'])}", flush=True)
 
 

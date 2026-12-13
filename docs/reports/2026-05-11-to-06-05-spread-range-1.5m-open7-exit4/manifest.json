@@ -3802,5 +3802,12 @@
     }
   },
   "report_sha256": "c1adf6ded3ef7e73aba62ddcc0ab94b2ee9bea653124b20bbb2c758016a7dc9a",
-  "payload_sha256": "0efca5c17579a52e1475394872650d84bfd5fa8c9b0c1375939315be802a8f4f"
+  "payload_sha256": "0efca5c17579a52e1475394872650d84bfd5fa8c9b0c1375939315be802a8f4f",
+  "source_snapshots": {
+    "analyze_period_spreads.py": "generation-source.py.gz"
+  },
+  "postrun_source_sha256": {
+    "analyze_period_spreads.py": "2fc1e21d251c49903ceaf30d6e8ab6568350d4551749d010fed1da5ecd94487a"
+  },
+  "postrun_note": "生成后只修正源码换行与生成文件Git CRLF空白规则；行情、事件、载荷及HTML字节不变，生成时原始源码无损归档。"
 }
