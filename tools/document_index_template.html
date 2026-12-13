@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>期权组合套利 · 文档导航</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#172330;font:16px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1280px;margin:auto;padding:24px}h1{font-size:28px;margin:0}h2{font-size:21px}h3{font-size:17px;margin:0}a{color:#00549e;text-underline-offset:3px}p{margin:10px 0}.intro,.filters{background:white;border:1px solid #c5ced8;border-radius:8px;padding:16px}.quick{display:flex;gap:10px;flex-wrap:wrap}.quick a{border:1px solid #8fa3b8;border-radius:4px;padding:8px 12px;background:white}.filters{position:sticky;top:0;z-index:1;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}input,select,button{font:inherit;padding:8px;max-width:100%;border:1px solid #7d8c9e;border-radius:4px}input{flex:1;min-width:180px}button{background:white;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}article{background:white;border:1px solid #ccd4dd;padding:16px;border-radius:8px;overflow-wrap:anywhere}.path{font:13px/1.6 monospace;color:#526170}summary{cursor:pointer;font-size:14px;margin-top:10px}.muted{color:#526170;font-size:14px}[hidden]{display:none!important}@media(max-width:700px){main{padding:12px}.grid{grid-template-columns:1fr}.filters{position:static}h1{font-size:24px}}
+</style><main>
+<h1>期权组合套利 · 文档导航</h1><p class="muted">2026-12-13更新 · __COUNT__项阅读入口 · 本机离线可用</p>
+<div class="intro"><strong>先按用途找，再核对时间和参数</strong><p>2026旧版价差图覆盖<strong>5月11—15日</strong>；20日收益报告覆盖<strong>5月11—6月5日</strong>。旧图不是20日7/−4五档方案的配套全区间图。2025全年报告按五合约独立分段，不代表连续换月账户。</p><p class="muted">原始行情、JSON/CSV核验证据和源码不逐个列入。相同报告的HTML与Markdown合并展示。单日全点图需保留对应_days目录；历史报告配置不等于当前默认值。</p></div>
+<h2>常用入口</h2><nav class="quick">__QUICK__</nav>
+<div class="filters"><label for="q">搜索</label><input id="q" type="search" placeholder="如：IM2512、150万元、0.5ms、保证金" autocomplete="off"><label for="group">类别</label><select id="group"><option value="">全部类别</option>__OPTIONS__</select><button id="clear">清除</button><span id="count" aria-live="polite"></span></div>
+<p id="empty" hidden>没有匹配文档，请缩短关键词或切换类别。</p>
+__SECTIONS__
+<footer><p><a href="DOCUMENTS.md">Markdown总目录</a> · <a href="../README.md">项目说明</a> · <a href="task-memos/INDEX.md">工作记录</a></p><p class="muted">新增文档后运行 python tools/render_document_index.py 更新；--check 检查遗漏和过期。</p></footer>
+</main><script>
+// 同时检索标题、用途和完整路径，多关键词取交集。
+const query = document.getElementById('q');
+const category = document.getElementById('group');
+function filterDocuments() {
+  const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let visible = 0;
+  for (const section of document.querySelectorAll('section[data-group]')) {
+    let count = 0;
+    for (const card of section.querySelectorAll('article')) {
+      const matches = (!category.value || category.value === section.dataset.group) && words.every(word => card.textContent.toLowerCase().includes(word));
+      card.hidden = !matches;
+      if (matches) count++;
+    }
+    section.hidden = count === 0;
+    visible += count;
+  }
+  document.getElementById('count').textContent = `显示 ${visible} 项`;
+  document.getElementById('empty').hidden = visible !== 0;
+}
+query.addEventListener('input', filterDocuments);
+category.addEventListener('change', filterDocuments);
+document.getElementById('clear').onclick = () => {query.value = ''; category.value = ''; filterDocuments(); query.focus();};
+filterDocuments();
+</script></html>
