@@ -11,12 +11,13 @@ import pandas as pd
 from plotly.offline import get_plotlyjs
 
 from analyze_spread_range import timestamp
+from spread_candles import CANDLE_COLUMNS, add_candle_minutes
 from spread_midpoint import MIDPOINT_COLUMNS, add_midpoint_minutes
 from spread_observations import FLAG_NAMES, align_books, file_digest, minute_summary, read_leg
 from spread_statistics import daily_distributions, distribution, historical_position, regime_distributions, stationarity, waiting_statistics
 
 MINUTES = ['time', 'line1_median', 'line2_median', 'line1_low', 'line1_high',
-           'line2_low', 'line2_high', 'line1_reference', 'line2_reference', 'line1_count', 'line2_count'] + MIDPOINT_COLUMNS
+           'line2_low', 'line2_high', 'line1_reference', 'line2_reference', 'line1_count', 'line2_count'] + MIDPOINT_COLUMNS + CANDLE_COLUMNS
 
 
 def read_json(path):
@@ -125,7 +126,8 @@ def accumulate_day(state, frame, output, key, day, entry, exit_threshold):
     payload = dict(key=f'{key}/{day}', compressed=pack(json.loads(frame.to_json(orient='values', double_precision=4))))
     path.write_text('window.yearSpreadDay=' + json.dumps(payload, separators=(',', ':')) + ';\n', encoding='utf8')
     state['days'].append(dict(day=day, path=path.relative_to(output).as_posix(), sha256=file_digest(path), points=len(frame)))
-    state['minutes'].append(add_midpoint_minutes(minute_summary(frame), frame))
+    summary = add_midpoint_minutes(minute_summary(frame), frame)
+    state['minutes'].append(add_candle_minutes(summary, frame))
     for number in (1, 2):
         origin, exits = observe_waiting(frame, entry, exit_threshold, number)
         if origin:
@@ -209,7 +211,7 @@ def generate(args):
     args.output.mkdir(parents=True)
     manifest = dict(state='running', source_reports={}, sources=[], series={},
                     generator_sha256={name: file_digest(Path(__file__).with_name(name)) for name in
-                    ('analyze_year_spreads.py', 'year_spread_viewer.html', 'spread_observations.py', 'spread_statistics.py', 'spread_midpoint.py')})
+                    ('analyze_year_spreads.py', 'year_spread_viewer.html', 'spread_observations.py', 'spread_statistics.py', 'spread_midpoint.py', 'spread_candles.py')})
     bank, summary, all_cycles = {}, [], []
     for segment in segments:
         payloads, evidence = process_segment(segment, args.output)

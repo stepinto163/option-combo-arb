@@ -129,6 +129,9 @@ def verify_browser(output, data):
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto((output / 'report.html').resolve().as_uri())
+        page.wait_for_function("el('chart').data?.length > 0")
+        if page.locator('#chartMode').count():
+            page.locator('#chartMode').select_option('median')
         page.wait_for_function("el('chart').data?.some(t=>t.name.startsWith('Line3 价差中轴'))")
         symbol = 'IM2512' if len(data['segments']) > 1 else 'IM2606'
         segment = next(row for row in data['segments'] if row['symbol'] == symbol)

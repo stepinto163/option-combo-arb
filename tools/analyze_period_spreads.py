@@ -12,7 +12,7 @@ from analyze_year_spreads import MINUTES, FLAG_NAMES, extract_events, pack, proc
 from spread_observations import file_digest
 
 SOURCES = ('analyze_period_spreads.py', 'analyze_year_spreads.py', 'year_spread_viewer.html',
-           'analyze_spread_range.py', 'spread_observations.py', 'spread_statistics.py', 'spread_midpoint.py')
+           'analyze_spread_range.py', 'spread_observations.py', 'spread_statistics.py', 'spread_midpoint.py', 'spread_candles.py')
 EVIDENCE = ('run-metadata.json', 'cycles.csv', 'decisions.csv', 'orders.csv', 'fills.csv',
             'capital-summary.json', 'summary.json')
 

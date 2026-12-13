@@ -38831,8 +38831,8 @@
     "spread_statistics.py": "ea521a448af10413ba11151dbed326a5e6c7fb40da1ecdfb39a80895ddc9da35"
   },
   "trading_days": 243,
-  "report_sha256": "20c200104cff04dfe042b1bfa473959677aed61cce5c02e439fcf7f47e402116",
-  "payload_sha256": "affb599cbeba04e7f60ce63c69b303da8b037003cbeff606b86803f29e666833",
+  "report_sha256": "021ce3c0edc3081f16f529a5a788424d2d13b1816744adaf8b946bf5240dd902",
+  "payload_sha256": "0b8185f1fc6fdfeb1d3a6ba6e6592bd9350980bd100d38a638ad6955c5dcbffd",
   "line3_upgrade": {
     "original_manifest": "before-line3-manifest.json",
     "original_sources": "before-line3-sources.json.gz",
@@ -38845,5 +38845,17 @@
     },
     "corrected_opening_markers": 9,
     "method": "pointwise midpoint then minute quantiles"
+  },
+  "candle_upgrade": {
+    "original_manifest": "before-candles-manifest.json",
+    "original_sources": "before-candles-sources.json.gz",
+    "source_sha256": {
+      "upgrade_spread_candles.py": "5deaf27e78f0361d2d53ef4e7491a9ee5419b48379c78e6ebb8984637622297f",
+      "spread_candles.py": "72a1638f77683777aa358333368cc5043a92e9353a899b232ad8bd83f1cfca83",
+      "year_spread_viewer.html": "9acf4e48f238b36055cba7d547fa9248f3eabf26caaa7b0fc591951622938211",
+      "analyze_year_spreads.py": "8cb119c62d3df63ae781cb196b3a597790882dd21e0c88bb85326c61eedfb3bb",
+      "analyze_period_spreads.py": "4b0016a8fe894429e65916d3b2fbb73e0b635b256778cb105d434ddbd71dee4f"
+    },
+    "method": "valid pointwise OHLC; exact decision price; display bucket alignment"
   }
 }

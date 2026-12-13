@@ -146,7 +146,7 @@
       全年包含5个合约区间，换合约处断开。总览每段默认展示最长持仓对应的固定行权价及份数；这是事后看图选择，不是当时的交易信号。可切换该段所有实际交易过的行权价和份数。五段独立账户不拼成年化收益或连续换月账户。
     </p>
     <section class="panel">
-      <h2>Line1 / Line2 与交易事件</h2>
+      <h2>价差观察与交易事件</h2>
       <div class="controls">
         <label
           >合约区间
@@ -161,6 +161,7 @@
       <p id="selectionNote" class="muted"></p>
       <div class="cards" id="cards"></div>
       <div class="controls">
+        <label>分钟显示 <select id="chartMode"><option value="candles">价差K线（随缩放调整周期）</option><option value="median">中位数折线</option></select></label>
         <button id="all">所选区间全貌</button
         ><label
           >单日全部点
@@ -172,11 +173,11 @@
       <div class="controls">
         <label class="blue"
           ><input id="line1" type="checkbox" checked />① Line1 卖合成＋买期货 ·
-          实线</label
+          深蓝（折线为实线）</label
         ><label class="orange"
           ><input id="line2" type="checkbox" checked />② Line2 买合成＋卖期货 ·
-          虚线</label
-        ><label style="color:#111;font-weight:700"><input id="line3" type="checkbox" checked />③ Line3 价差中轴 · 黑色粗点划线</label
+          深橙（折线为虚线）</label
+        ><label style="color:#111;font-weight:700"><input id="line3" type="checkbox" checked />③ Line3 价差中轴 · 黑色（折线为粗点划线）</label
         ><label><input id="band" type="checkbox" />分钟内P10～P90</label
         ><label
           ><input id="invalid" type="checkbox" />不满足条件的参考值 ×</label
@@ -189,6 +190,7 @@
         >
       </div>
       <p class="muted">Line3＝（Line1−Line2）÷2＝合成期货中间价−实际期货中间价；同量双侧均价，非可成交价。正值表示合成较贵，负值表示合成较便宜。均值会变化，本图不假定价差必然回到零。</p>
+      <p class="muted">K线仅汇总合格盘口；远景合并周期、放大恢复1分钟：空心表示分钟末值≥首值，实心表示下降；高低影线保留瞬时极值。决策标记对齐所属分钟，悬停保留精确时间；下方报单/成交轨道始终使用真实时刻。选择单日后显示原始逐点折线。</p>
       <p id="status" class="muted" role="status"></p>
       <div id="chart"></div>
       <p class="muted">
@@ -314,6 +316,7 @@
       selectedCycle = null,
       loadVersion = 0,
       currentTraces = [];
+    let candleInterval = 60000, candleTimer = null;
     el("coverage").textContent =
       `2025-01-02—2025-12-31 · 243个交易日 · ${DATA.segments.length}个合约区间 · ${Object.keys(DATA.series).length}条固定K/份数系列 · ${DATA.cycles.length}个原回测周期`;
     for (const segment of DATA.segments)
@@ -436,7 +439,84 @@
       }
       return result;
     }
+    function candleMode() {
+      return !activeDay && el("chartMode").value === "candles";
+    }
+    // 图中时间是交易所本地标签，内部用UTC编码；解析不能再受浏览器时区偏移。
+    function chartTime(value) {
+      const normalized = String(value).replace(" ", "T");
+      return Date.parse(/Z$|[+-]\d{2}:\d{2}$/.test(normalized) ? normalized : normalized + "Z");
+    }
+    // 远景最多约1200个时间桶，缩放后重建细周期；不改变OHLC极值。
+    function chooseCandleInterval() {
+      const start = visibleRange ? chartTime(visibleRange[0]) : -Infinity;
+      const end = visibleRange ? chartTime(visibleRange[1]) : Infinity;
+      const times = shown.flatMap(series => series.minutes.filter(row => row[0]>=start && row[0]<=end && [16,20,24].some(i=>row[i]!=null)).map(row=>row[0]));
+      return [60000, 300000, 900000, 3600000, 86400000].find(interval =>
+        new Set(times.map(time=>Math.floor(time/interval))).size <= 1200) || 86400000;
+    }
+    function candleRows(series) {
+      const buckets = new Map();
+      const start = visibleRange ? chartTime(visibleRange[0]) - candleInterval : -Infinity;
+      const end = visibleRange ? chartTime(visibleRange[1]) + candleInterval : Infinity;
+      for (const row of series.minutes) {
+        if (row[0] < start || row[0] > end) continue;
+        const time = Math.floor(row[0] / candleInterval) * candleInterval;
+        if (!buckets.has(time)) {
+          const entry = new Array(28).fill(null);
+          entry[0] = time;
+          buckets.set(time, entry);
+        }
+        const target = buckets.get(time);
+        for (const i of [16,20,24]) {
+          if (row[i] == null) continue;
+          if (target[i] == null) {
+            target[i] = row[i];
+            target[i+1] = row[i+1];
+            target[i+2] = row[i+2];
+          }
+          target[i+1] = Math.max(target[i+1], row[i+1]);
+          target[i+2] = Math.min(target[i+2], row[i+2]);
+          target[i+3] = row[i+3];
+        }
+      }
+      return [...buckets.values()];
+    }
+    // K线取真实分钟OHLC；三个价差以蓝/橙/黑区分，不用红绿区分涨跌。
+    function candleTraces(series) {
+      const traces = [], rows = candleRows(series), x = rows.map(row => stamp(row[0]));
+      for (const number of [1, 2, 3]) {
+        if (!el(`line${number}`).checked) continue;
+        const start = 16 + (number - 1) * 4;
+        const value = offset => rows.map(row => row[start + offset] ?? null);
+        const color = colors[number - 1];
+        traces.push({ type: "candlestick", name: `Line${number} 分钟K线 ${label(series.key)}`,
+          x, open: value(0), high: value(1), low: value(2), close: value(3),
+          increasing: { line: { color, width: 1.4 }, fillcolor: "rgba(255,255,255,0)" },
+          decreasing: { line: { color, width: 1.4 }, fillcolor: color },
+          whiskerwidth: 0.4, hoverinfo: "text",
+          text: rows.map(row => `${stamp(row[0])} 起 ${candleInterval/60000}分钟K线<br>Line${number} ${label(series.key)}<br>开 ${fmt(row[start])} / 高 ${fmt(row[start+1])}<br>低 ${fmt(row[start+2])} / 收 ${fmt(row[start+3])}<br>合格盘口价差，不是成交价格`),
+        });
+      }
+      return traces;
+    }
+    function decisionStamp(time) {
+      return stamp(candleMode() ? Math.floor(time / candleInterval) * candleInterval : time);
+    }
+    // 标记保留原决策纵坐标，不能为了视觉重合把价格压到K线范围内。
+    function decisionNote(row, series, number, value) {
+      let note = `真实决策时间 ${stamp(row.time)}`;
+      if (!candleMode()) return note;
+      const minute = Math.floor(row.time / candleInterval) * candleInterval;
+      const candle = candleRows(series).find(item => item[0] === minute);
+      const start = 16 + (number - 1) * 4;
+      const within = candle && candle[start+1] != null && value <= candle[start+1]+0.0001 && value >= candle[start+2]-0.0001;
+      note += "<br>横坐标对齐所属K线，纵坐标为原始决策值";
+      if (!within) note += "<br>与合格K线范围不一致，保留原值；请查看单日逐点盘口";
+      return note;
+    }
     function priceTraces(series) {
+      if (candleMode()) return candleTraces(series);
       const traces = [];
       const rows =
         activeDay?.key === series.key ? activeDay.rows : minuteRows(series);
@@ -517,10 +597,10 @@
       return ["开仓决策", "平仓决策"].map(kind => {
         const rows = series.markers.filter(row => row.kind === kind && row.midpoint_value != null);
         return { type: "scatter", mode: "markers", name: `Line3 ${kind}`,
-          x: rows.map(row => stamp(row.time)), y: rows.map(row => row.midpoint_value),
+          x: rows.map(row => decisionStamp(row.time)), y: rows.map(row => row.midpoint_value),
           marker: { color: "#fff", line: { color: "#111", width: 2 },
             symbol: kind === "开仓决策" ? "diamond" : "square", size: 10 },
-          text: rows.map(row => `组合${row.session} ${kind} · ${row.line === 1 ? "卖合成＋买期货" : "买合成＋卖期货"}<br>${flagsText(row.midpoint_flags)}`),
+          text: rows.map(row => `组合${row.session} ${kind} · ${row.line === 1 ? "卖合成＋买期货" : "买合成＋卖期货"}<br>${flagsText(row.midpoint_flags)}<br>${decisionNote(row, series, 3, row.midpoint_value)}`),
           hovertemplate: "%{x}<br>中轴 %{y:.2f} 点<br>%{text}<extra>决策时刻投影，非成交价</extra>" };
       });
     }
@@ -593,7 +673,7 @@
           type: "scatter",
           mode: "markers",
           name: kind,
-          x: markers.map((row) => stamp(row.time)),
+          x: markers.map((row) => decisionStamp(row.time)),
           y: markers.map((row) => row.value),
           marker: {
             color: "#111",
@@ -602,7 +682,7 @@
           },
           text: markers.map(
             (row) =>
-              `${label(series.key)} 组合${row.session} ${kind} Line${row.line}`,
+              `${label(series.key)} 组合${row.session} ${kind} Line${row.line}<br>${decisionNote(row, series, row.line, row.value)}`,
           ),
           hovertemplate: "%{x}<br>%{y:.2f} 点<br>%{text}<extra></extra>",
         });
@@ -668,6 +748,10 @@
       return shapes;
     }
     async function render() {
+      if (candleMode()) candleInterval = chooseCandleInterval();
+      el("chartMode").disabled = !!activeDay;
+      el("invalid").disabled = candleMode();
+      el("band").disabled = !!activeDay || candleMode();
       const series = activeDay
         ? shown.filter((row) => row.key === activeDay.key)
         : shown;
@@ -701,7 +785,7 @@
           xaxis: {
             type: "date",
             range: visibleRange,
-            rangeslider: { visible: true, thickness: 0.08 },
+            rangeslider: { visible: true, thickness: 0.08, range: [stamp(Math.min(...shown.map(row=>row.minutes[0][0]))), stamp(Math.max(...shown.map(row=>row.minutes.at(-1)[0])))] },
           },
           yaxis: {
             title: { text: "价差 / 指数点" },
@@ -723,7 +807,7 @@
       el("status").className = "muted";
       el("status").textContent = activeDay
         ? `单日全部 ${activeDay.rows.length.toLocaleString()} 个观察点；所示 ${label(activeDay.key)}。无有效价差的缺腿时点不会画成零。`
-        : `分钟总览 ${series.reduce((sum, row) => sum + row.minutes.length, 0).toLocaleString()} 点；按所选固定K/份数绘制，休市或无效报价处断开。`;
+        : `分钟总览 ${series.reduce((sum, row) => sum + row.minutes.length, 0).toLocaleString()} ${candleMode() ? `分钟来源；当前${candleInterval/60000}分钟K线，放大可细化至1分钟` : "个中位数点"}；按固定K/份数绘制，休市或无效报价处留空。`;
     }
     function distributionText(value) {
       return [value.p10, value.p50, value.p90].map(fmt).join(" / ");
@@ -917,21 +1001,16 @@
     }
     function fitAxis() {
       const range = el("chart").layout.xaxis.range;
-      const start = Date.parse(range[0]),
-        end = Date.parse(range[1]);
-      let low = Infinity,
-        high = -Infinity;
+      const start = chartTime(range[0]), end = chartTime(range[1]);
+      let low = Infinity, high = -Infinity;
       for (const trace of currentTraces) {
         if (trace.yaxis === "y2" || trace.name.includes("条件未满足")) continue;
         for (let i = 0; i < trace.x.length; i++) {
-          const value = trace.y[i],
-            time = Date.parse(trace.x[i]);
-          if (
-            value !== null &&
-            Number.isFinite(value) &&
-            time >= start &&
-            time <= end
-          ) {
+          const values = trace.type === "candlestick" ? [trace.low[i], trace.high[i]] : [trace.y[i]];
+          const time = chartTime(trace.x[i]);
+          if (time < start || time > end) continue;
+          for (const value of values) {
+            if (value === null || !Number.isFinite(value)) continue;
             low = Math.min(low, value);
             high = Math.max(high, value);
           }
@@ -966,6 +1045,7 @@
       render();
     };
     el("fit").onclick = fitAxis;
+    el("chartMode").onchange = render;
     for (const id of ["line1", "line2", "line3", "band", "invalid", "events"])
       el(id).onchange = render;
     selectView()
@@ -973,7 +1053,13 @@
         el("chart").on("plotly_relayout", (event) => {
           if (event["xaxis.range[0]"])
             visibleRange = [event["xaxis.range[0]"], event["xaxis.range[1]"]];
-          if (event["xaxis.autorange"]) visibleRange = null;
+          else if (event["xaxis.range"]) visibleRange = event["xaxis.range"];
+          else if (event["xaxis.autorange"]) visibleRange = null;
+          else return;
+          if (candleMode()) {
+            clearTimeout(candleTimer);
+            candleTimer = setTimeout(render, 250);
+          }
         }),
       )
       .catch((error) => {

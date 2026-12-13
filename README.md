@@ -18,6 +18,7 @@
 - [2025全年日历数据：五段243日及运行](docs/testing/2025-full-calendar.md)
 - [IM2512入场筛选实验：规则、配置与运行](docs/testing/entry-filter-study.md)
 - [2026年20日150万元7/−4价差区间图](docs/testing/period-spread-analysis.md)：10个固定行权价，标注原68周期报单/成交/撤单及开平仓。
+- [价差K线与开平仓标记](docs/testing/spread-candles.md)：保留分钟极值，缩放细化周期，悬停显示决策精确时间。
 - [Line3价差中轴与交易方向](docs/testing/spread-midpoint.md)：同量合成/实际期货中间价差，支持隐藏原两条线独立观察。
 - [2025全年双向价差交互图](docs/testing/year-spread-analysis.md)：243日、40种实际交易组合，按合约/行权价/份数切换与事件定位。
 - [IM2512双向价差与震荡区间分析](docs/testing/spread-range-analysis.md)：59日固定K7400，开平标记、单日全点、历史分位与事后变点。

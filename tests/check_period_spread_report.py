@@ -82,6 +82,8 @@ def verify_browser(output, data):
         page.goto((output / 'report.html').as_uri())
         key = data['segments'][0]['default_key']
         wait_series(page, key)
+        if page.locator('#chartMode').count():
+            page.locator('#chartMode').select_option('median')
         assert '2026-05-11—2026-06-05 · 20个交易日' in page.locator('#coverage').inner_text()
         assert '账户150万元' in page.locator('.notice').first.inner_text()
         assert '2025' not in page.locator('h1').inner_text()

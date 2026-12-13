@@ -78,6 +78,14 @@ def verify_series_prices(output, key, payload, metadata):
 
 def verify_generation_sources(output, manifest):
     """旧行情生成与本次图形增补分开追溯，不把新模板当作历史执行源码。"""
+    candles = manifest.get('candle_upgrade')
+    candle_sources = {}
+    if candles:
+        candle_sources = json.loads(gzip.decompress((output / candles['original_sources']).read_bytes()))
+        before = read(output / candles['original_manifest'])
+        assert before['line3_upgrade'] == manifest['line3_upgrade']
+        for name, expected in candles['source_sha256'].items():
+            assert file_digest(ROOT / 'tools' / name) == expected
     upgrade = manifest.get('line3_upgrade')
     if upgrade:
         archive = json.loads(gzip.decompress((output / upgrade['original_sources']).read_bytes()))
@@ -86,7 +94,8 @@ def verify_generation_sources(output, manifest):
         for name, expected in manifest['generator_sha256'].items():
             assert hashlib.sha256(base64.b64decode(archive[name])).hexdigest() == expected
         for name, expected in upgrade['source_sha256'].items():
-            assert file_digest(ROOT / 'tools' / name) == expected
+            raw = base64.b64decode(candle_sources[name]) if candles else (ROOT / 'tools' / name).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == expected
         return
     for name, expected in manifest['generator_sha256'].items():
         snapshot = manifest.get('source_snapshots', {}).get(name)
@@ -142,6 +151,8 @@ def verify_browser(output, data):
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto((output / 'report.html').as_uri())
         page.wait_for_function("shown.length===5 && document.getElementById('status').textContent.startsWith('分钟总览')")
+        if page.locator('#chartMode').count():
+            page.locator('#chartMode').select_option('median')
         assert page.locator('#day option').count() == 244
         assert page.locator('#cycleRows tr').count() == 117
         page.screenshot(path=str(ROOT / 'build/year-spread-overview.png'))

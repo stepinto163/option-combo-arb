@@ -50,6 +50,7 @@
 | IM2512 入场筛选对照实验 · [Markdown](testing/entry-filter-study.md) | 首5日观察及历史筛选规则、运行命令和对照实验限制。 | testing/entry-filter-study.md |
 | 两段回测的开仓经济账单 · [Markdown](testing/opening-economics.md) | 87笔开仓经济账单：持有到期的成本覆盖、资金与事前/事后口径、复现核验。 | testing/opening-economics.md |
 | 2026年20日150万元7/−4价差区间图 · [Markdown](testing/period-spread-analysis.md) | 2026年20日150万元7/−4五档图：范围、事件归属、生成与真实数据核验命令。 | testing/period-spread-analysis.md |
+| 价差K线与开平仓标记 · [Markdown](testing/spread-candles.md) | 两份原观察图默认改为价差K线，仍可从图头切回“中位数折线”： | testing/spread-candles.md |
 | Line3价差中轴与交易方向 · [Markdown](testing/spread-midpoint.md) | 两份观察图已在原入口增加Line3： | testing/spread-midpoint.md |
 | 固定执行价的双向价差与震荡区间分析 · [Markdown](testing/spread-range-analysis.md) | IM2512固定K7400图的分位、等待时间、平稳性与事后变点方法。 | testing/spread-range-analysis.md |
 | IM2606 / MO2606 历史盘口数据评估 · [Markdown](testing/tick-data-evaluation-2026-11-30.md) | 原始IM2606/MO2606五档CSV的数据质量评估。 | testing/tick-data-evaluation-2026-11-30.md |
@@ -59,11 +60,11 @@
 
 | 文档入口 | 用途与范围 | 路径/情景 |
 | --- | --- | --- |
-| 2025全年双向价差区间分析 · 2025-full-year-spread-range · [HTML](reports/2025-full-year-spread-range/report.html) | 2025-01-02—12-31，243日、5合约、40种固定K/份数；双向可交易价差与Line3中轴、震荡区间、开平仓定位。 | reports/2025-full-year-spread-range/report.html |
+| 2025全年双向价差区间分析 · 2025-full-year-spread-range · [HTML](reports/2025-full-year-spread-range/report.html) | 2025-01-02—12-31，243日、5合约、40种固定K/份数；三条价差K线/折线、震荡区间、开平仓定位与精确时间提示。 | reports/2025-full-year-spread-range/report.html |
 | IM价差区间分析 · 2025-IM2512-spread-range · [HTML](reports/2025-IM2512-spread-range/report.html) | 2025-09-16—12-15，固定K7400，重点标注9月18日—10月21日持仓；双向价差、历史分位及事后变点。 | reports/2025-IM2512-spread-range/report.html |
 | 实际期货与合成期货 · 双向价差 · [HTML](reports/2026-05-11-probability-10ms/price-comparison.html) | 2026-05-11—05-15；实际期货/合成期货买卖报价及固定方向Line1/Line2。旧版买卖一图，不是20日五档7/−4方案图。 | reports/2026-05-11-probability-10ms/price-comparison.html |
 | 套利价差 · 逐点查看器 · [HTML](reports/2026-05-11-probability-10ms/spread-interactive.html) | 2026-05-11—05-15；按交易周期显示开仓/平仓方向、条件未满足点、报单/模拟成交/撤单。方向随持仓变化。 | reports/2026-05-11-probability-10ms/spread-interactive.html |
-| 2026-05-11—2026-06-05 双向价差区间分析 · 2026-05-11-to-06-05-spread-range-1.5m-open7-exit4 · [HTML](reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html) | 2026-05-11—06-05，20交易日、10个固定K；150万元/3%/五档/0.5ms/开7平−4原68周期事件，含Line3中轴、单日全点与区间统计。 | reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html |
+| 2026-05-11—2026-06-05 双向价差区间分析 · 2026-05-11-to-06-05-spread-range-1.5m-open7-exit4 · [HTML](reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html) | 2026-05-11—06-05，20交易日、10个固定K；150万元/3%/五档/0.5ms/开7平−4原68周期事件，含三条价差K线/折线、单日全点与区间统计。 | reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html |
 
 ## 2026回测与实验
 
