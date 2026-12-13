@@ -1,0 +1,11 @@
+{
+  "rules": 117837,
+  "source_price_checks": 40,
+  "stdout": "RULES 117837\nSOURCE_PRICES 40\n",
+  "auditor_sha256": {
+    "tests/check_rolling_opposite_report.py": "a8b50847db5d0e6804111fc330362729a3e69bdd1ef079f08dd379618c2898a7",
+    "tools/rolling_opposite_report.py": "a63cf6e702bfb7875510d482bb0c7b84a8774bf62ac0ccbe6026ac0b0c3d1822"
+  },
+  "preparation_sha256": "44ed1739b4ab24f071de6ab35dc157b0504e8e93d38c0abce66a56e1b4119984",
+  "rules_sha256": "b6b947d43879218971b4df048322fc7467b4147ddbeb432718aa35a273516520"
+}

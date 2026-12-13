@@ -1,0 +1,16 @@
+{
+  "rules": 117837,
+  "source_prices": 40,
+  "browser": {
+    "browser": "Edge",
+    "events": 24,
+    "narrow_width": 390,
+    "errors": []
+  },
+  "source_sha256": {
+    "tests/check_rolling_opposite_report.py": "a8b50847db5d0e6804111fc330362729a3e69bdd1ef079f08dd379618c2898a7",
+    "tools/rolling_opposite_report.py": "97034ee5603e61beac0e5c78da8c9eaf3cb019f4efbf9844eb5ea74e01a59b56"
+  },
+  "comparison_sha256": "bcac018d5027ad03cfe438b261ef8ee4f05c824a78c524015905b70819f63fa6",
+  "report_sha256": "dc544b4b279710cf2cff313ce8628d9e20defd3cbc71bddaecc095f2d698ede4"
+}

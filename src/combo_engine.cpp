@@ -726,6 +726,33 @@ void ComboEngine::evaluate_open(MonoNs now) {
     }
 }
 
+void ComboEngine::evaluate_selected_open(Direction direction, PriceUnits open_threshold,
+                                         PriceUnits exit_threshold, MonoNs now) {
+    EventGuard guard(*this, now);
+    if (state_ != ComboState::Idle || !risk_permitted_ || ledger_.gate() != Gate::Trading) {
+        return;
+    }
+    if (open_threshold < -max_price || open_threshold > max_price || exit_threshold < -max_price || exit_threshold > max_price) {
+        throw std::invalid_argument("动态开平仓门槛越界");
+    }
+    const auto valuation = quotes_.value(direction, now);
+    if (valuation.issue != QuoteIssue::None) {
+        return;
+    }
+    explain_check(DecisionKind::OpenCheck, direction, valuation, open_threshold);
+    if (valuation.line.at_least(open_threshold)) {
+        Decision target;
+        target.kind = DecisionKind::ThresholdChanged;
+        target.direction = direction;
+        target.previous_threshold = policy_.exit_threshold;
+        target.threshold = exit_threshold;
+        port_.decision(target, context());
+        policy_.open_threshold = open_threshold;
+        policy_.exit_threshold = exit_threshold;
+        begin_open(direction);
+    }
+}
+
 void ComboEngine::set_exit_threshold(PriceUnits threshold, MonoNs now) {
     EventGuard guard(*this, now);
     if (threshold < -max_price || threshold > max_price) {

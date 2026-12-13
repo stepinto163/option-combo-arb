@@ -1,0 +1,9 @@
+{
+  "note": "回放完成后仅维护展示、导航和实际研究配置归档；实际执行来源保留execution-source-snapshot.json.gz。",
+  "source_sha256": {
+    "tools/rolling_opposite_report.py": "97034ee5603e61beac0e5c78da8c9eaf3cb019f4efbf9844eb5ea74e01a59b56",
+    "tools/render_document_index.py": "0939453f86e39288fcd727b0d76c9de0a9bddf9e6fc4d9238fc5cb064554d86f",
+    "tools/run_rolling_opposite_study.py": "b88823ee554cdc546bfc1baec8feb5bb4706abdc8de8dd7c58f9e03927242412"
+  },
+  "research_settings_unchanged": true
+}

@@ -118,6 +118,8 @@ public:
     void advance(MonoNs now);
     void authorize_open(bool allowed, MonoNs now);
     void evaluate_open(MonoNs now);
+    // 动态选优指定方向，避免获准方向与核心再次选向不一致；目标在开仓时固定。
+    void evaluate_selected_open(Direction direction, PriceUnits open_threshold, PriceUnits exit_threshold, MonoNs now);
     Result set_idle_target(Quantities target);
     void set_exit_threshold(PriceUnits threshold, MonoNs now);
     Result roll_simulated_day(std::uint32_t next_day, const SimulatedVerification& proof,

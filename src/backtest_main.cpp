@@ -108,6 +108,7 @@ struct ReplayPort final : TradingPort {
     ProbabilityMatcher matcher;
     BacktestCapital capital;
     bool capital_risk_latched{};
+    const OpeningFilter* opening_filter{};
     std::ofstream probabilities_log;
     std::ofstream fills_log;
     std::ofstream orders_log;
@@ -440,7 +441,7 @@ struct OpeningLiquidity {
 
 // 先以三腿1:2:2检查报价，再决定批量手数，不能把单腿可见量当组合份数。
 OpeningLiquidity opening_liquidity(const CandidateConfig& candidate, const std::map<InstrumentId, Book>& known,
-                                   SessionTime time, Quantity max_batch_units) {
+                                   SessionTime time, Quantity max_batch_units, const OpeningFilter* opening_filter) {
     QuoteCalculator quotes(candidate.spec, candidate.quotes);
     for (const auto& contract : candidate.spec.contracts) {
         const auto found = known.find(contract.spec.instrument);
@@ -453,7 +454,17 @@ OpeningLiquidity opening_liquidity(const CandidateConfig& candidate, const std::
         quotes.set_target({units, 2 * units, 2 * units});
         for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
             const auto valuation = quotes.value(direction, time.mono_ns);
-            if (valuation.issue == QuoteIssue::None && valuation.line.at_least(candidate.execution.open_threshold)) {
+            if (valuation.issue != QuoteIssue::None) {
+                continue;
+            }
+            if (opening_filter && opening_filter->dynamic_terms_enabled()) {
+                // 资金预算前的份数搜索也必须使用该份数的历史门槛，不能偷偷保留固定7点。
+                auto sized_candidate = candidate;
+                sized_candidate.spec.target = {units, 2 * units, 2 * units};
+                if (opening_filter->allow(sized_candidate, direction, valuation, time)) {
+                    return {units, true};
+                }
+            } else if (valuation.line.at_least(candidate.execution.open_threshold)) {
                 return {units, true};
             }
         }
@@ -498,7 +509,7 @@ void update_candidate_budgets(PortfolioEngine& engine, ReplayPort& port, Account
         }
         auto& candidate = port.configs[index];
         const auto liquidity = opening_liquidity(candidate, known, port.time,
-            static_cast<Quantity>(port.capital.policy.max_batch_units));
+            static_cast<Quantity>(port.capital.policy.max_batch_units), port.opening_filter);
         const auto reservation = resize_opening_candidate(candidate, port, liquidity.units, value);
         if (engine.update_opening_reservation(index, reservation, candidate.spec.target) != Result::Applied) {
             throw std::runtime_error("动态开仓资金预算更新失败");
@@ -603,6 +614,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
     std::vector<std::uint32_t> days;
     for (const auto& [day, folder] : folders) { (void)folder; days.push_back(day); }
     ReplayPort port(output, latency_ns, future_fee, option_fee, probabilistic, probability_policy, capital_policy, universe.first_strike);
+    port.opening_filter = opening_filter;
     std::ofstream daily(output / "daily.csv");
     std::ofstream inputs(output / "inputs.csv");
     daily << "day,rows,batches,proxy_atm,cycles_started,cycles_flat,orders,cancels,fill_events,realized_gross_cents,fee_cents,active,gate,execution_stopped\n";
@@ -795,6 +807,9 @@ int main(int argc, char** argv) {
         const auto universe = argc >= 18 ? BacktestUniverse::read(argv[17]) : BacktestUniverse{};
         std::unique_ptr<BacktestEntryFilter> opening_filter;
         if (argc == 19) { opening_filter = std::make_unique<BacktestEntryFilter>(argv[18]); }
+        if (opening_filter && opening_filter->dynamic_terms_enabled() && exit_mode != "spread-only") {
+            throw std::runtime_error("历史动态目标实验必须显式关闭定时强退");
+        }
         run(argv[1], static_cast<std::uint32_t>(std::stoul(argv[2])), static_cast<std::uint32_t>(std::stoul(argv[3])), argv[4],
             parse_latency(argv[5]), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled", strategy, retained_percent, universe, opening_filter.get());
         return 0;

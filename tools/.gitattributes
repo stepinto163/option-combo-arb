@@ -31,3 +31,7 @@ performance_report.py text eol=lf
 run_exit_schedule_study.py text eol=lf
 exit_schedule_comparison.py text eol=lf
 verify_exit_schedule_study.py text eol=lf
+
+prepare_rolling_opposite.py text eol=lf
+run_rolling_opposite_study.py text eol=lf
+rolling_opposite_report.py text eol=lf

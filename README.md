@@ -16,6 +16,7 @@
 - [2025年波动行情：选样、合约适配与运行](docs/testing/2025-volatile-periods.md)
 - [2025年全部已录制行情：四段41日及运行](docs/testing/2025-all-recorded.md)
 - [2025全年日历数据：五段243日及运行](docs/testing/2025-full-calendar.md)
+- [IM2512滚动对边目标与动态开仓门槛](docs/testing/rolling-opposite-study.md)：最近5交易日逐分钟更新，单笔平仓目标锁定，支持负门槛反向开仓，不定时强退。
 - [IM2512退出规则与资金周转对照](docs/testing/exit-schedule-study.md)：固定−4、分时强退、仅分时放宽三组，150万元/3%，含逐笔开平仓与资金指标。
 - [IM2512入场筛选实验：规则、配置与运行](docs/testing/entry-filter-study.md)
 - [2026年20日150万元7/−4价差区间图](docs/testing/period-spread-analysis.md)：10个固定行权价，标注原68周期报单/成交/撤单及开平仓。

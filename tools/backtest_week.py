@@ -157,6 +157,7 @@ def report(output, metadata, risk_free_rate=None):
             raise ValueError(f'引擎实际撮合参数与归档配置不一致：{key}')
     strategy = metadata.get('strategy_policy', dict(open_threshold_points=5, repair_threshold_points=3,
         exit_threshold_points=-.5, exit_1030_points=-1, exit_1330_points=-1.5, exit_1430_points=-2))
+    dynamic_terms = metadata.get('dynamic_entry_exit', False)
     period = '区间' if metadata.get('range_mode') else '周'
     status = '执行提前停止，后续仅扫描行情' if summary['execution_stopped'] else f'完整{period}已回放，期末仍有持仓或在途' if summary['active'] else f'完整{period}已回放，期末已核对归零'
     universe = metadata.get('market_universe', dict(future_symbol='IM2606', option_month='MO2606'))
@@ -173,8 +174,9 @@ def report(output, metadata, risk_free_rate=None):
             f"| 撮合模型 | {'前后盘口逐档概率模型（未校准）' if probabilistic else '旧下一快照模型（不适用于低延迟结论）'} |",
             f"| 退出模式 | {'取消定时退出；保留价差、资金风险及异常退出' if metadata.get('exit_mode') == 'spread-only' else '保留第二个交易日14:50定时退出'} |",
             f"| 可见 / 可交易深度 | 前{metadata.get('quote_depth', 1)}档；同档位范围估值、生成限价及撮合 |",
-            f"| 开仓 / 补腿阈值（点） | {strategy['open_threshold_points']} / {strategy['repair_threshold_points']} |",
-            f"| 平仓阈值（默认 / 次日10:30 / 13:30 / 14:30） | {strategy['exit_threshold_points']} / {strategy['exit_1030_points']} / {strategy['exit_1330_points']} / {strategy['exit_1430_points']} |",
+            f"| 开仓 / 补腿阈值（点） | {'按历史对边及费息逐分钟更新' if dynamic_terms else strategy['open_threshold_points']} / {strategy['repair_threshold_points']} |",
+            ('| 平仓阈值 | 开仓时锁定该笔历史目标，后续不按分时表重置 |' if dynamic_terms else
+             f"| 平仓阈值（默认 / 次日10:30 / 13:30 / 14:30） | {strategy['exit_threshold_points']} / {strategy['exit_1030_points']} / {strategy['exit_1330_points']} / {strategy['exit_1430_points']} |"),
             f"| 到达延迟 / 损失权重 / 随机种子 | {metadata['latency_ms']}ms / {metadata.get('loss_weight', '不适用')} / {metadata.get('seed', '不适用')} |",
             f"| 开仓尝试周期 | {len(cycles)} |",
             f"| 已核对归零周期 | {len(closed)}（其中完整三腿持有后退出 {len(held)}，其余为开仓撤回/缺腿处置） |",
@@ -187,7 +189,9 @@ def report(output, metadata, risk_free_rate=None):
             f"| 扣手续费后的已实现收益（未扣利息） | {'¥' + money(summary['realized_gross_cents'] - summary['fee_cents']) if fees_known else '见下方事后扣费情景，未重跑资金门禁' if (output / 'fee-scenario-config.json').exists() else '未知'} |"]
     rows += financing_summary_rows(output, metadata, summary)
     rows += ['', '已实现口径不含未平浮盈亏；借款利息按资金模型覆盖的完整回放期间计提，包含空仓及非交易时段。含浮盈浮亏的账户收益率、年化与夏普见下表。', '']
-    if metadata.get('entry_filter_sha256'):
+    if dynamic_terms:
+        rows += ['本次使用滚动历史开平仓目标；开仓门槛替代固定值，每笔退出目标在开仓时锁定，未通过历史样本要求时不新开。原始生效规则见[规则表](entry-filter.csv)，统计参数及方法见上级实验报告。', '']
+    elif metadata.get('entry_filter_sha256'):
         rows += ['本次启用盘前历史入场筛选，固定开仓阈值仅为底线；实际每日/行权价/方向门槛见[筛选表](entry-filter.csv)。未通过时不新开，已有持仓退出规则不变。', '']
     if metadata.get('backtest_policy'):
         rows += ['[本次生效的延迟与惩罚权重配置](backtest-config.cfg)（包含命令行覆盖值）', '']
@@ -254,6 +258,8 @@ def report(output, metadata, risk_free_rate=None):
                      f"[周期 {chart['cycle']} 高清矢量图]({chart['svg']})", '']
     rows += event_sections(cycles, records(output / 'decisions.csv'), records(output / 'orders.csv'),
                            records(output / 'fills.csv'), {item['instrument']: item['symbol'] for item in metadata['inputs']})
+    if dynamic_terms:
+        rows += ['动态模式补充：下列分时退出配置为兼容默认值，本次由每笔锁定目标替代，不会每天重新收紧。', '']
     rows += ['', '## 固定规则与模拟假设', '',
              ('- 退出模式spread-only：取消第二个交易日起14:50定时退出、14:55截止失败及最多持有两日限制；保留价差平仓、资金风险退出和异常处置。配比1:2:2；开仓、补腿及分时平仓阈值见上方配置。每日14:50后不再新开。不是只允许盈利平仓，也不是自动持有到期结算。'
               if metadata.get('exit_mode') == 'spread-only' else '- 配比1:2:2；阈值见上方配置，第二日分时调整并在14:50强退，14:55仍未完成则保留异常。每日14:50后不再新开。'),
@@ -469,6 +475,8 @@ def main():
         metadata['source_sha256']['tools/market_universe.py'] = digest(Path('tools/market_universe.py'))
     if args.entry_filter:
         metadata['entry_filter_sha256'] = digest(filter_copy)
+        with filter_copy.open(encoding='utf-8') as rule_stream:
+            metadata['dynamic_entry_exit'] = rule_stream.readline().startswith('day,second,strike,units,')
         for name in ('src/backtest_entry_filter.cpp', 'include/option_arb/backtest_entry_filter.hpp'):
             metadata['source_sha256'][name] = digest(Path(name))
     metadata_path = args.output / 'run-metadata.json'

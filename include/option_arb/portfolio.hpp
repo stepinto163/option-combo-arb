@@ -65,9 +65,19 @@ struct AccountFunds {
 };
 
 // 可选入场筛选只读取完整内存快照；实现不得执行I/O或等待外部服务。
+struct OpeningTerms {
+    PriceUnits open_threshold{};
+    PriceUnits exit_threshold{};
+};
+
 class OpeningFilter {
 public:
     virtual ~OpeningFilter() = default;
+    // 动态模式同时提供开仓经济门槛和本笔固定退出目标；缺样本时不授权。
+    virtual bool dynamic_terms_enabled() const noexcept { return false; }
+    virtual std::optional<OpeningTerms> terms(const CandidateConfig&, Direction, SessionTime) const noexcept {
+        return std::nullopt;
+    }
     virtual bool allow(const CandidateConfig&, Direction, const Valuation&, SessionTime) const noexcept = 0;
 };
 
@@ -106,6 +116,7 @@ private:
         std::unique_ptr<ComboEngine> engine;
         std::int64_t reserved_margin{};
         std::size_t opened_day{};
+        std::optional<PriceUnits> locked_exit_threshold;
     };
     struct IndexSelection {
         std::uint32_t underlying{};

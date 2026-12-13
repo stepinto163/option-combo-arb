@@ -176,7 +176,10 @@ void PortfolioEngine::enter_time(SessionTime time) {
 
 void PortfolioEngine::reconcile_locks() {
     for (std::size_t index = 0; index < count_; ++index) {
-        if (!entries_[index].engine->locked()) { entries_[index].reserved_margin = 0; }
+        if (!entries_[index].engine->locked()) {
+            entries_[index].reserved_margin = 0;
+            entries_[index].locked_exit_threshold.reset();
+        }
     }
 }
 
@@ -195,6 +198,11 @@ void PortfolioEngine::apply_schedule() {
             continue;
         }
         if (engine.state() == ComboState::Holding) {
+            // 新仓使用历史目标时，后续历史更新和跨日分时表都不重定价已有仓位。
+            if (entry.locked_exit_threshold) {
+                engine.set_exit_threshold(*entry.locked_exit_threshold, time_.mono_ns);
+                continue;
+            }
             std::size_t stage = 0;
             if (holding_days >= 2) {
                 while (stage < 3 && time_.second_of_day >= policy_.relaxation_seconds[stage]) { ++stage; }
@@ -321,7 +329,8 @@ std::size_t PortfolioEngine::select_opening_candidate(const IndexSelection& sele
         for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
             const auto valuation = entry.engine->quotes().value(direction, time_.mono_ns);
             if (valuation.issue != QuoteIssue::None ||
-                !valuation.line.at_least(entry.config.execution.open_threshold)) {
+                (!(opening_filter_ && opening_filter_->dynamic_terms_enabled()) &&
+                 !valuation.line.at_least(entry.config.execution.open_threshold))) {
                 continue;
             }
             if (opening_filter_ && !opening_filter_->allow(entry.config, direction, valuation, time_)) {
@@ -351,7 +360,29 @@ void PortfolioEngine::authorize_candidate(std::size_t index) {
     entry.reserved_margin = entry.config.margin_reservation;
     entry.opened_day = day_index_;
     entry.engine->authorize_open(true, time_.mono_ns);
-    entry.engine->evaluate_open(time_.mono_ns);
+    if (opening_filter_ && opening_filter_->dynamic_terms_enabled()) {
+        std::optional<OpeningTerms> selected;
+        Direction selected_direction = Direction::SellSynthetic;
+        RationalLine best_line{};
+        for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
+            const auto terms = opening_filter_->terms(entry.config, direction, time_);
+            const auto valuation = entry.engine->quotes().value(direction, time_.mono_ns);
+            if (!terms || valuation.issue != QuoteIssue::None || !valuation.line.at_least(terms->open_threshold)) {
+                continue;
+            }
+            if (!selected || valuation.line.numerator * best_line.denominator > best_line.numerator * valuation.line.denominator) {
+                selected = terms;
+                selected_direction = direction;
+                best_line = valuation.line;
+            }
+        }
+        if (selected) {
+            entry.locked_exit_threshold = selected->exit_threshold;
+            entry.engine->evaluate_selected_open(selected_direction, selected->open_threshold, selected->exit_threshold, time_.mono_ns);
+        }
+    } else {
+        entry.engine->evaluate_open(time_.mono_ns);
+    }
     if (!entry.engine->locked()) {
         entry.reserved_margin = 0;
     }

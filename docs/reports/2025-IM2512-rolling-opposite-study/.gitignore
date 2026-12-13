@@ -1,0 +1,7 @@
+baseline/capital-positions.csv
+baseline/capital.csv
+dynamic/capital-positions.csv
+dynamic/capital.csv
+statistics/
+rolling-filter.csv
+dynamic/entry-filter.csv

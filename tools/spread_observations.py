@@ -31,7 +31,11 @@ def read_leg(item, quantity, depth):
     path = source_path(item['path'])
     if file_digest(path) != item['sha256']:
         raise ValueError(f'源行情哈希不符：{path}')
-    frame = pd.read_csv(path)
+    return leg_from_frame(pd.read_csv(path), quantity, depth)
+
+
+def leg_from_frame(frame, quantity, depth):
+    """相同原始盘口可重用来计算不同份数；避免为每份重复读磁盘。"""
     stamps = pd.to_datetime(frame['exch_time']).to_numpy(dtype='datetime64[ms]').astype('int64')
     if np.any(np.diff(stamps) < 0):
         raise ValueError(f'行情时间倒序：{path}')
