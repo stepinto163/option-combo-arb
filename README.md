@@ -16,6 +16,7 @@
 - [2025年全部已录制行情：四段41日及运行](docs/testing/2025-all-recorded.md)
 - [2025全年日历数据：五段243日及运行](docs/testing/2025-full-calendar.md)
 - [IM2512入场筛选实验：规则、配置与运行](docs/testing/entry-filter-study.md)
+- [2026年20日150万元7/−4价差区间图](docs/testing/period-spread-analysis.md)：10个固定行权价，标注原68周期报单/成交/撤单及开平仓。
 - [2025全年双向价差交互图](docs/testing/year-spread-analysis.md)：243日、40种实际交易组合，按合约/行权价/份数切换与事件定位。
 - [IM2512双向价差与震荡区间分析](docs/testing/spread-range-analysis.md)：59日固定K7400，开平标记、单日全点、历史分位与事后变点。
 - [150万元固定点差比较](docs/reports/2026-05-11-to-06-05-spread-study-1.5m/report.html)：六组训练、最后一周检验与连续20日；7/−4提高周转，但最后一周净收益落后，保留默认策略。

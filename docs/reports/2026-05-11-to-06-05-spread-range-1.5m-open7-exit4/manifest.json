@@ -1,0 +1,3806 @@
+{
+  "state": "completed",
+  "trading_days": 20,
+  "generator_sha256": {
+    "analyze_period_spreads.py": "dadf41614fb38d72873139e18a25aa201c22b36617fd83c984baca39e9717bf6",
+    "analyze_year_spreads.py": "3600c646973fc5caef26692e4f06b729c217fa746909b9b0cbb551d1c6ec5604",
+    "year_spread_viewer.html": "f1f15cc59af1e70b7388870cd33464567187769e2b8fe356410702c4de1ce6a3",
+    "analyze_spread_range.py": "4e60c90024f1ffbf0f3450eb268a866f5604de4991116bc8db9178d900506533",
+    "spread_observations.py": "981392d8428d67d7b137cb167bc8ed83be31386d6249d6d8146d20e0de32de84",
+    "spread_statistics.py": "ea521a448af10413ba11151dbed326a5e6c7fb40da1ecdfb39a80895ddc9da35"
+  },
+  "source_reports": {
+    "IM2606": {
+      "path": "D:\\workspace\\personal\\option-combo-arb\\docs\\reports\\2026-05-11-to-06-05-depth5-1.5m-rate3-0.5ms-open7-exit4",
+      "hashes": {
+        "run-metadata.json": "c84a788b9005f802dcef994b269001482bf987efd0bf120d30346634907a45f4",
+        "cycles.csv": "bf207f1d2308897cde0c01e7802de6fd05bfa7d7524f4297c924b1ca0eee6d02",
+        "decisions.csv": "5b15a359215c2b1cf61251272b9614748ec7bf5606b2d558f6bf9847a4e114b6",
+        "orders.csv": "cfb4c9038bfe082f2e257ee09d994379cac4627949adefbfb63466bb64ea1569",
+        "fills.csv": "0cb9ef0a3451b324e4d90ace0961c4fc36d7217ab8a97707b4a846c9775124df",
+        "capital-summary.json": "e14fb3b6bf49c99476bb6839cb0249f64dfe2675b9220ebd8173ee4dca3debbc",
+        "summary.json": "45a176346327c7a064844cc708dd7bb076ee9b16acc9c305913758e86e60047d"
+      }
+    }
+  },
+  "inferred_market_universe": {
+    "future_symbol": "IM2606",
+    "option_month": "MO2606"
+  },
+  "sources": [
+    {
+      "day": "20260511",
+      "symbol": "IM2606",
+      "sha256": "b564f0f422ff6c185e70eac60a86afb7d38b2a58d3410087299ee32e9f890c2f",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/IM2606.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-C-8100",
+      "sha256": "045527cbbee69e5c8c3e3b17a701cedf2c1f81c2884df8915115e6f51c0044d7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-P-8100",
+      "sha256": "6dc8e33ba8297053a98e5b01cbe8573a84aadba269acc09f7d655544f1193ab1",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-C-8200",
+      "sha256": "62d27e03ac9dbc08c44a0c02c3854babb1c8460873683b346f69c4671c05e37a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-P-8200",
+      "sha256": "1e721ebadf53cedeeb6300bf4509aa2804813ce9d71d54e3b4137a33993d55dc",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-C-8300",
+      "sha256": "edd781140e6baee80474b929835be8d1712a432a8a70bbfa6e797770f9e28f73",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-P-8300",
+      "sha256": "531a8e927498045e2a5f2d433492e5081ed7236362462cd87030151268fe5e7a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-C-8400",
+      "sha256": "e48a1c267ad937657207d448399816b2e538fa84bfe25c9c53e27294b8703282",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-P-8400",
+      "sha256": "785cbd913db9f6d2b99b434c5a59814361e83bd85fbc6cc60e6929a424678b65",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-C-8500",
+      "sha256": "7d3af13a0f1406edeed509ecf4ff205ff325775035c482cf2cb6cd0cb2305d40",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-P-8500",
+      "sha256": "4ee0dd264061b54a43157606f9f6d023acfffd62e10f4376810bb2ff623bc9cb",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-C-8600",
+      "sha256": "69e96df5d593de3c1e586d8af5e040311d1ec9d59894fb55f04edb279fccb91b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-P-8600",
+      "sha256": "5d06e231bd0aaae8abe77ea03d59ef8835794525e1ef89c2a8639f551f1b5b77",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-C-8700",
+      "sha256": "7633bbfa48d7e107b6b3df287784d7fae1c49e33cc50ea979ba34df5cc0cafd5",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-P-8700",
+      "sha256": "e8172f70f4f9c265d9b3135f6a9cd9d96771cd31509fd372ebea6b792d46903d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-C-8800",
+      "sha256": "b967dc7e711a0d52f264bb1e99bb8fb6b0ff21a16d849ff2b8e65c16244ec557",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-P-8800",
+      "sha256": "2ece8c85bb4086ebafbe4682285761369505c62dbd785e502b3cf517b856028c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-C-8900",
+      "sha256": "1bcd891c3cde83a8e1a756c730b173a506fbe3d0c01cce617c0f3aa4b9978b70",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-P-8900",
+      "sha256": "9681d971ca9ed93ac88898a9004f496fc6507326099f1bbd6da3d78b073b2d64",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-C-9000",
+      "sha256": "fe73b699a8479335b0479997f759a4775a5907de58fb7a6d8144b421db7c4c2e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260511",
+      "symbol": "MO2606-P-9000",
+      "sha256": "d391e1a401f36efde719492267d270a692a113adf8de74cb6bdc057ef7592cf0",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260511/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "IM2606",
+      "sha256": "59d41252a2e1f8e15700075d46c62e4fe42dbd88437c8e442cea46916d58c6ba",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/IM2606.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-C-8100",
+      "sha256": "7291923ff461f2dca9608908bdaf0cc60d773cd9c5d35af0b482c1b1ac264dbe",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-P-8100",
+      "sha256": "f9f3fbe1830893fbca5510c3c15e99ec8249478dc331cac16585d12efd0db282",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-C-8200",
+      "sha256": "3c77ba970a3703136ab2a156604c4609a24f891cd34cbc662a94cb58fe52a0a9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-P-8200",
+      "sha256": "3db663715881527d3e0c123bb0335d5a53f20e06696a89d5d67c6ff9c46045b9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-C-8300",
+      "sha256": "0ea48e834ea5f0f098c4c05035db60f27b0df54d207a5f07db865c4d9b545647",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-P-8300",
+      "sha256": "75926c2f46dcc61a31a5c5fa432f93b4772153708ea0319d2f16c57df1501399",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-C-8400",
+      "sha256": "0e06a7f31e57566433ffd6d4a82d2b2af5e5c6603a3e0a568856ee125aba68c7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-P-8400",
+      "sha256": "6975567c6419e865f9e7eb0bd218631f4779901e81794d8a440cbc6c707671b9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-C-8500",
+      "sha256": "c3cc9832964b9dc3fbca42d1225928202eaa45de88df8fab17cb74a44aab8539",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-P-8500",
+      "sha256": "fc7783d3c51e36ad990b434836f4d39ea4fb5937cf1477904011a081f71a602b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-C-8600",
+      "sha256": "f47ac9eb184c130813fcf6bf09f3a082cd9f20408e33324e8c136bf30a6a39ef",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-P-8600",
+      "sha256": "0c10395859f5551bc87fd0706624ca5b26903de6431e9c1ab4d311aa913844ed",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-C-8700",
+      "sha256": "23ef1c3d8510b54d294fabae049f115d85a17581697f409860895dd1c05e46ba",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-P-8700",
+      "sha256": "da400dc7fa9435577292bcdfdf8ca11b388254d3574831f08d37a046adaa5b90",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-C-8800",
+      "sha256": "06da843f82501b6af00bc68c327c9545117861e2ccbf55c99596de7090e50e66",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-P-8800",
+      "sha256": "01f755130febdc1a19a4e79dac05a2bf542f6196eed01e327df8a2cb31e502b4",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-C-8900",
+      "sha256": "6a2142a7b8b58fe42303715039c0423ac14b15e62a1ae8462180fa8bd1807365",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-P-8900",
+      "sha256": "8a55d9206df8d72349f70c57627cabbd8e83794ad4b06fb47687f2c075deb649",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-C-9000",
+      "sha256": "cac9978a8a2852456442eef5015dc686aeafb4807f7b3cf0e7167a7d586a9fc1",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260512",
+      "symbol": "MO2606-P-9000",
+      "sha256": "d28b84e16e77cf5136c3cadf26a889994c9c50adb737fec6f41d433a4fcc79cd",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260512/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "IM2606",
+      "sha256": "199a362e35255257bb72537d0f91c4c415d63a09731f84290b18197c8312e94a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/IM2606.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-C-8100",
+      "sha256": "cf6a0040e24c78b076cdbbefaa1fa365937d32e762ece6f5a1baa8bc392f03e0",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-P-8100",
+      "sha256": "609b246a6171eadcbcde83b79c0000ea1645a20def381615e79421f60e254a54",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-C-8200",
+      "sha256": "31feb85229c71db49dbff5288f0cca637c5f31b837de4c1bf75bf9bb419d1ebc",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-P-8200",
+      "sha256": "e081962d377cc0ef88d321ec5a94316c655de38eab6df130d4b73ecdf02a4da2",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-C-8300",
+      "sha256": "2556049a39c24e9602c09e63fd53e1ad794d209da9b616ca398ad35597e80ddf",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-P-8300",
+      "sha256": "e1197533a949e7fc7e48ab1d2a2edf3cddf7c50aa7188f67bf7c7e420ed19626",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-C-8400",
+      "sha256": "41c0ae198e42494c97c7729c0f84d6538fbbef8d4687c8e2225494aa902e690a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-P-8400",
+      "sha256": "46a9b198b8a78223143fa81294bbff67c6d96cb4c4b6f019f44b0d9dbda1a27c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-C-8500",
+      "sha256": "ab96223a010a7a668b4565fbb10927638f4b183ab3cf6295563d899f0ece7352",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-P-8500",
+      "sha256": "63567af5eb16e7156e238a9bcbc510a202842c0619345a49327e404e7d11c9fa",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-C-8600",
+      "sha256": "547241dd116dbb04090848c1c738c68c94a2c6211aa600232bba5ef9f1c5a075",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-P-8600",
+      "sha256": "d2cbb12c59c89ff6b445ff9e7e7afc7d38c6282cdcd701deafb0d965b5789489",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-C-8700",
+      "sha256": "cb09d2773d94a13514aff9121df6573f46c4fdfba45804ecfa62058b482d525f",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-P-8700",
+      "sha256": "b993113679cf3e6b4b4ad4cffaf60933823d5cb95537ef790f2468120e488378",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-C-8800",
+      "sha256": "a628b1dcf8e64d0a685dc1af3050316af283677bf18d6a3e5fc1815a6be5be07",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-P-8800",
+      "sha256": "c1187cfa127ffced59ae7b620e00033f45b90b0fab01a5de9babe443b4c1c65e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-C-8900",
+      "sha256": "46edcd4837a9347cc4f99cf9cd365999c2e429b5f3a1551de6e11bda623ae4d1",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-P-8900",
+      "sha256": "68aa7527f07f4db97c21206b8b0da1a27b915abd1c90ffd2cd0004f7311e78ff",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-C-9000",
+      "sha256": "ac7a5882c90421c2a9fd96e1621332c36444bf817d6304952639e2864c9644d0",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260513",
+      "symbol": "MO2606-P-9000",
+      "sha256": "bab2f43535343fb165ccd3d9ebb07d36162fb3748f35fd554735f4fb7df47cd0",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260513/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "IM2606",
+      "sha256": "45b84740590ef0e00780615beffaac7a5355dff1d5004c19bcf638f54e23d38a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/IM2606.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-C-8100",
+      "sha256": "d5758716002146af1f5e0384e65d1025e44335461a0b2632b1719dcae988e33d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-P-8100",
+      "sha256": "ac18a65df5e8f0f757ac3720799bbd3e997a0791ec22528758cc2bdf6eb2e28b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-C-8200",
+      "sha256": "27ebe9481ddb83d6c17914dd06cebdb5d6e3485203d3d21c863019535e24a375",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-P-8200",
+      "sha256": "935bcb830fde87dd54d9064eb4a5a5d4a560935cf66c6a1bebb67e6126322263",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-C-8300",
+      "sha256": "0059aa7e7dc1660541891338b5945837c5056a9afcd6efb6cf84fc9abe6605ab",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-P-8300",
+      "sha256": "326c0c2cb3a6b6e7eef438cf978904e434173729e55f910ea5f679a57ec5d969",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-C-8400",
+      "sha256": "6feee0edf1b9c4528622a393969330981a415d0cbe2228ed14fedb12bc5af7da",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-P-8400",
+      "sha256": "3e831a584f8f80b5fd1e8eaceaac03789e314a4694f59b1bdd9b0a094d63a228",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-C-8500",
+      "sha256": "ff1ed58e423c0b3a2e72ec11a00bba03bd0f846ae514318006a07440457915d7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-P-8500",
+      "sha256": "36d45ec03fec5c4c2fafd25cbc08b632c9381119eb159f6c78b56a5b7658ceaa",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-C-8600",
+      "sha256": "782616a32ca17f6cfa5107bec08bc1a6ca659e68db4a49cb7e3f151e47dee04f",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-P-8600",
+      "sha256": "66a0ab4b29e23510440e0f1aeda97d7068a696a46d2c088b87493297748905c4",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-C-8700",
+      "sha256": "65e6ae2292eaab0e278176ec79a829b4018fe6200b1a8297cd8b61fe7ea24f3b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-P-8700",
+      "sha256": "0d470eb8eee7e987c16088593c1534125c9750ed109f9a7f43f7c4871d3c8832",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-C-8800",
+      "sha256": "6745a2ff3c33ab39ee6e77f0f351d538b42d73d983b7a863fe8affd41069bab8",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-P-8800",
+      "sha256": "10b1ddb6f935cee447aa37744b511a3a49432202bc2a3ca969b69359e6c90de7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-C-8900",
+      "sha256": "1655ff0f606c663b1e692547bf8ead627dd124d131c8d850d20fc10346e83a5f",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-P-8900",
+      "sha256": "88bfcb180884896c0bc017839018e280f6af3ae0452e5885bd0b7d912e59ede4",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-C-9000",
+      "sha256": "2c64cddb3d692fa33f3b4250d40255beb219dfef93226b1e3150efb18e70397d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260514",
+      "symbol": "MO2606-P-9000",
+      "sha256": "fb0f1bb88134b6b7096f49ee996e86b96c0d4743322ba15acf3b0c3cd8f500dd",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260514/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "IM2606",
+      "sha256": "9a174a7c21c2397dce18de3730af1c903b06121eac774e2869777ac8483c525f",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/IM2606.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-C-8100",
+      "sha256": "595a25b51785156c92f08ac0a619ecde045a007c0582412eafdb58780cd5d513",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-P-8100",
+      "sha256": "08bc645fa2161e49edf403b2963687d29c7a7b6ffb42a1182afbae2c31d4d5d9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-C-8200",
+      "sha256": "6428282fbd2dd4a07ff64c706d75088f920858cbd58665ffa80761c6a82d75ca",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-P-8200",
+      "sha256": "44a0943cd9982ae230c2b5706d2d1b55e71e9890749212fd2f6c3784c78fd829",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-C-8300",
+      "sha256": "9de3a05515fcbeb400892412332d4fdc192272332ebba4e6ac2888c80dac0fe8",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-P-8300",
+      "sha256": "c8dd4f5aa9e51ff75be330c2d89a4efc93d0ffa87a5c040c2f5cdb153bb11d52",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-C-8400",
+      "sha256": "ccd7742e2270b53aaa8fec89237879c4e1f17bdd77604bc6c899ef8f494cb00a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-P-8400",
+      "sha256": "6b2f882c7b9740589835ed5361f053763bee86520dbb2499be2f3ec3749e3584",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-C-8500",
+      "sha256": "0851e44dabc1d8852c9e53d057082bcb69a6573890fec6351e06de4603fcf29b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-P-8500",
+      "sha256": "9c5ebc5bdacadc67b85fb586e081d4e92de6cdcd8e70f513b45b49fbcbd9b113",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-C-8600",
+      "sha256": "9c81462cc30b6e007e127f212d6c456f251cf6f8edf2d9405c232f4b1782ad87",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-P-8600",
+      "sha256": "5a599103ec39aa7f4fbfdccc9342a3775ae5a98b955515cc216174dea713cbb5",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-C-8700",
+      "sha256": "19aa747e9db62f687089fdcae6a40a45280109f146d8742403f6749bec562d77",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-P-8700",
+      "sha256": "f92b886a18c83e2c819f359f5a791db1eb1b63295c190169594f888f85e2a397",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-C-8800",
+      "sha256": "9d52e2aa7c8c53b06381919dbc4287c243d4b71f483b26afbad139e4a6211dbb",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-P-8800",
+      "sha256": "4c5a82fce9b27b4731592ae489a737dedb89cedcafec64676084777d146895be",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-C-8900",
+      "sha256": "a4858e8f6c1f270c7c143d43d6c5e33352eae669dd8c214dc84c51e30a98e897",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-P-8900",
+      "sha256": "5d7b5c2e23b9d7ff74f798e7fa2223cc7543503307d74530a953c662b7e35e16",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-C-9000",
+      "sha256": "3430da438e9e37b643428a4239e2239d2d1c310bcbf165d8e45547a8017bd0d6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260515",
+      "symbol": "MO2606-P-9000",
+      "sha256": "89fd51c314c9ca776867ab969c8b64ad71ea553d8f3830d604302f707656af69",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260511-20260515/20260515/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "IM2606",
+      "sha256": "3e2606ac533d3ad4031a1f380c4fbaff568976f57453c047caf5e7c8f1a9d21b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/IM2606.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-C-8100",
+      "sha256": "02c3d29ba8af4b39760983f6768d4c0d9cf29226cb0ddbbf4bb0be8034666b9c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-P-8100",
+      "sha256": "b565fd898ffdf3957d51bfe0c3fd130bd473a9784318801f8f0079962bd8c84d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-C-8200",
+      "sha256": "00dbc11c9a83947634c7990fd7b611dd96ac313bb4661c944bf1b4b18173511f",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-P-8200",
+      "sha256": "5c1772198fc17bd703f2f858a191b4e40606be6559d3a60253118803962d4c0d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-C-8300",
+      "sha256": "27b66f8ac8618a56d35e1461d853418908e60eec521dace471b9175dd45b8a0f",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-P-8300",
+      "sha256": "951d33949727151cebe1c3b246dc404a270e3bae2b85db5c3cadd65eb86f0bd1",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-C-8400",
+      "sha256": "7cf44ef5fcc4a6614bea745bfaac45f1e9643cf4602c6abbd6a67d38aaa88fdc",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-P-8400",
+      "sha256": "e4c2aeb03d6c30b522e5d2909b58490d6b61917f383c2161759974045a51f788",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-C-8500",
+      "sha256": "768ecd587a6f07094b315f5c69587824d3b390bb5d265d8a9bc7edfb7f1ce686",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-P-8500",
+      "sha256": "5a0a6b41014a5b45abdf52d5a1ab06dce605df9aa7c58eefd9111d17d6857ffd",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-C-8600",
+      "sha256": "fea9cebb1bc31b5a8115b828c6181c536841959792572e1ee9da9b290d9599ea",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-P-8600",
+      "sha256": "89ed8177eae18f67a5f4a1dc5a3019f7572c3b531ec86c581f6262add382204f",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-C-8700",
+      "sha256": "ffa03838a4c27a603bc2d432fd15920cdbff354a6dda974cd85053bee580ef3e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-P-8700",
+      "sha256": "97cef3c70caf15dd7024be71632ddf4cdf5eb77d346a16a2848a78785b5836f5",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-C-8800",
+      "sha256": "ea42b04c3cc4ee6c90ff5af3d0bb6cf7fc1a92d02b0cc990898760deb35074df",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-P-8800",
+      "sha256": "dd9a167c27a1da95b8d7287be418b1878c9355cf08abfd764cd1c5ff8b277bd4",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-C-8900",
+      "sha256": "2e3740304a6b6854480f99cfa72591df5dc02edc963d661ac1aaf641639e5c62",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-P-8900",
+      "sha256": "98beaeb929c7c03f9d72c88f78503e5e5ffd81525e12f7fca79c1741aa3d8c9d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-C-9000",
+      "sha256": "77afdd068e760946e8813447ed4cef37a60ff64635d0519f077591a8dbdb67bc",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260518",
+      "symbol": "MO2606-P-9000",
+      "sha256": "b38046c91017e919cf04ff6ceec1aa3fc4edf8202c09ed04fa72e4b5b99a990b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260518/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "IM2606",
+      "sha256": "080a21389e015e052a465373a3dc1d956906abc16aa7d3fd2824138167f2e4f1",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/IM2606.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-C-8100",
+      "sha256": "2e83a7b9f7bb32f388bde394501680149cfd6142300269b948b336dc003aabfb",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-P-8100",
+      "sha256": "1880efa2ca0fe99c867e6e1e156b2094a6dbf3f158783e60b592ebf938c6fa3a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-C-8200",
+      "sha256": "0386319a9684f88373edf4061ac50936c05e55f8fc6c603fe2c004a776003fbb",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-P-8200",
+      "sha256": "0db79849aec400e8e84f7805d6a537dee8c01f254b843d531cd3c115f87b9580",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-C-8300",
+      "sha256": "eaf63a88f867ef5428bfe94bc404d7ab98220007d91ba49eb754d31d77e3b583",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-P-8300",
+      "sha256": "b712a63783bcb6fdea92ce426f656f626f344129eeb497fcfccdbdf993492d45",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-C-8400",
+      "sha256": "55daea722bb20c61790d23d9a5dcf866aa832fedfacd65531839acab6d9fd97c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-P-8400",
+      "sha256": "fc941314f1c207c1399b87d5e718613db53e6661e8bfe88a631f6c3aa242651a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-C-8500",
+      "sha256": "84e59387874e1eb33a0a73e9a971121d16348691257959a8f9d3087db81c2883",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-P-8500",
+      "sha256": "eaaf4207e21d3260aa084aa706a3a2cd7ce93eeecf9c7c8fbce0b4234d555e5d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-C-8600",
+      "sha256": "51c80fb3a2e9b3e126f1607cc51dae8e3570a7073ff7a7ed68b59e29f07821d2",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-P-8600",
+      "sha256": "576d5e18fcaac88b093988fda148597db42426d2d40824cf41ece8c5a50b2deb",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-C-8700",
+      "sha256": "d2ec88c74f2bf6b706b506071305fe1cb07bd2e8b10a05c375514f584f016341",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-P-8700",
+      "sha256": "2e6a3c7b81303fbbb2115aa092ebcb52f98f5abfb3fdb2d156e33b7588f0b498",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-C-8800",
+      "sha256": "86c795982d88193efafe2d5adabf60fa2e868933fb797748aaa14ae8d7c6865b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-P-8800",
+      "sha256": "e6640b2e474b43e0a67cf3def215dcf2d30f779926d1dde66b587136ca59bdf6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-C-8900",
+      "sha256": "1e3f4ef983faf2c8d02919d9a31ba482874f35ac7da42edf445b94c49ec9b3d7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-P-8900",
+      "sha256": "69909bcf604f6029f37139c9ce4b798fe08df242b7b2a43c438e86f9639f7a72",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-C-9000",
+      "sha256": "3490232d09c1b625440ef5369ef2d73f573d504572ac306fc63e599706b72803",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260519",
+      "symbol": "MO2606-P-9000",
+      "sha256": "ec6619df5e05e35d37379d4781792e396430d2d695c62e0d73e53f153a3bc8a9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260519/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "IM2606",
+      "sha256": "c026a84a6fa1288dd1ce2c4ae045a968504490c61c229bed8a71e8fa710fd07e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/IM2606.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-C-8100",
+      "sha256": "9d261c41d0632293f1aece1f1a899ded7f7ec12630cde56a52a9b4f67e1e5a30",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-P-8100",
+      "sha256": "50131c9ad5a587ae58ab9f620bf9c6f0067d853c9b7ea1169ae24834829c0fd3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-C-8200",
+      "sha256": "08e8a8de8b90ab427bf1822d4ef97c4a302a46daf8d75462dd96de818f98cbf0",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-P-8200",
+      "sha256": "5d7b4276efd6d03102aefe1c823c85a1f0a78ca7487771275e39c4e3c2172980",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-C-8300",
+      "sha256": "ced1ea868ac22342eca1b7ea633318d1d2a9ddb37f505a6a116019d49d922e69",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-P-8300",
+      "sha256": "1d5d6433fdde6bedf6fa0e4b85efde86b5ab3485f84f6f39cf7f92a6b771dba1",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-C-8400",
+      "sha256": "bdffb15dfb025eac2909adaeb9f531f0c596d4cdc0c46cf5962f4091a323ba40",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-P-8400",
+      "sha256": "c47f48057f30d5acf091a72c5867e2e850226176ac170775516a7d484358a627",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-C-8500",
+      "sha256": "3259690a480923ab08576da5af85aae439fea3c67f852816925b660e07f10c99",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-P-8500",
+      "sha256": "a6d0dc5087072eb2cf0a7b72fa30f326be57198c9e7431dc542c347a4a63bee6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-C-8600",
+      "sha256": "5482f17c58a4a6d871dec9c9d76faa94c2f4332114537fceeff5f82adde3c45c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-P-8600",
+      "sha256": "2bfa3b5cd624c351148673e20b401e95ff7fd2866b09d2e6601febce8f16f603",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-C-8700",
+      "sha256": "202e9d80e23f7f87002c7c3f6965a30627182ece391e2293d2a9af1846e8fcc5",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-P-8700",
+      "sha256": "7eec6925dd71668df051423cb8ccd726e3d0c26852b810846c6b36f09a82d962",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-C-8800",
+      "sha256": "a1610e750aa58880ace5ec932d3287bfab00321d98f424456166ac30cb5f5712",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-P-8800",
+      "sha256": "f96c8d674f7f974b1a0e034a98f9cf3b40e6ced3a3cb489704eaccb4ee31779c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-C-8900",
+      "sha256": "ad526b362b998c6dca59b75e3fc41008f199676f771fd352bc8ae0e5a5ead87b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-P-8900",
+      "sha256": "37c38fe5ce9e96791839d69200be0a4655d6e6ee3c4c51db6a6ffefd115e8de3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-C-9000",
+      "sha256": "9eaa39854f84f5d71d5c1d0e658d44d476139f2c2adc3e667016d8cf18f5ff99",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260520",
+      "symbol": "MO2606-P-9000",
+      "sha256": "af7a9945353b059b0d25bf05dbff8a80e7b27dd3382f0043a211380eb4ef0935",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260520/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "IM2606",
+      "sha256": "dd2be7b305bad1ce57f2b7596dab7c79098e11466c04b5f5b5ab446bbee1dbec",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/IM2606.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-C-8100",
+      "sha256": "7a7299ea23b270c1d3fb2d4d5e57caed1814f7e1351b600260435e1eb6687e39",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-P-8100",
+      "sha256": "12deeaebdf17c20528120795e66b7e753d97c6183c46c14469fa77b0ff242525",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-C-8200",
+      "sha256": "23e836a68eaa6105e6fe7e98d58c45725faf77fb61d185972f8f81e3efd66e83",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-P-8200",
+      "sha256": "8526f8260cc888632da986b1481fca96629e74803421ebbc3c51bc46531f7ac2",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-C-8300",
+      "sha256": "e089ab9b6b8f512422680fc54ea96a3a93dc65e44daa966e851efd26105da7d9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-P-8300",
+      "sha256": "1d60966bcbed48fe76f6205f6789995b4b60f2492ccc317cbfc068670564be64",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-C-8400",
+      "sha256": "488c8bc1c1b40d19c4c13170d976b30cf6b828109c2cfefafcb940ce7ba53fb7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-P-8400",
+      "sha256": "e29a8a6c41c6e1ffd1a186307151a6007c7462b28aa786bfc33a03f3dfbbaf85",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-C-8500",
+      "sha256": "96f4d88a8f37cf0842d6234a2ec670d7c4cb018e15f02010773da0f97d438155",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-P-8500",
+      "sha256": "2f159b1652f64f225a6a64e22a683b4e952e3e71db96a37154cc4f780f218114",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-C-8600",
+      "sha256": "8b28c59abe2f47c1264ce98b8aa8aeb6158d30f4068f87ffcfc8ca4506da857f",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-P-8600",
+      "sha256": "3700275b9e47451dcc7f1e9c39da4818bdb06289fa61c4d4d032b7dee866c396",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-C-8700",
+      "sha256": "15297e6e26bee4d356407ac2171c4d88a7c547da8aea5b1203a723dd96c4a988",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-P-8700",
+      "sha256": "6595cf55783547aa0ee498c5044d177d686dd68655df62983a23f8a68158feed",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-C-8800",
+      "sha256": "f916bdaa39d1a3fd4f4efd3b85e5547010adc43d21c61a0f6062cdf7dc605992",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-P-8800",
+      "sha256": "4b15ae4b9437db3559f2f6383a1761e00f841f7e1bd9c35f85d84df9d759a29b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-C-8900",
+      "sha256": "fc0125794e51397861ab82690d228ee18a3fc0d61f49ad4f43ade30a9fe1563c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-P-8900",
+      "sha256": "94f869a4f3bc0cc6cf30d1defba441c5b02341d20089de3a4de320ddfceeeb50",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-C-9000",
+      "sha256": "ed75d82e2f71c696256c0f52df00714c88c0b25c8f3db64ea1d51858ca1ec137",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260521",
+      "symbol": "MO2606-P-9000",
+      "sha256": "005f60607966d7d917e5c4a85f2bac3442c071563d50830e0065f6a1f675b443",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260521/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "IM2606",
+      "sha256": "bd9dc6f31068aa8482d7698e2a575b1aa938c4f909405c899a5607cbc0f35e5c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/IM2606.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-C-8100",
+      "sha256": "ab59757c0508490d487eb19e62682ed8d004ab5aed5177e4b3e5b54ea1e43390",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-P-8100",
+      "sha256": "c8c9f77af04feb02b32cc8a51f543c654dd38a8f00146ac982f61e9d8ffacb99",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-C-8200",
+      "sha256": "49e175e725e6229489d451898be77f6dfbe5965b7ee18d9f7103205da025fe44",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-P-8200",
+      "sha256": "71a2f04eb9c44a1306aacb6caece425a214f77a99c003304592314aa97f2c973",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-C-8300",
+      "sha256": "51d295c7a2ac7046c700e4de4a3407cdd9d022a8aa214588f2a1b99005d991c1",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-P-8300",
+      "sha256": "f7dea8acf33ff3ff237d040db90e0e1dfc62e7eb198e9e6c6a0d2efa972af464",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-C-8400",
+      "sha256": "59bfc7349786bcf1338b6181e4ba93a1844706254cf7372dc6fe136500c41e95",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-P-8400",
+      "sha256": "d49554d1f421fb66f419ecd1e7b488789e6b64fb36092e758146b4cf9a4a1174",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-C-8500",
+      "sha256": "b5fc7b133a71cf94205bb64a3625aa17a02c94057bbc1fff96af2ba412f9bd72",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-P-8500",
+      "sha256": "a9af1cbfc5ba19b4a812605ddcae4a64508473870824037f0ffa6cdc15d7772e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-C-8600",
+      "sha256": "e1be0c4a1a3fbe8b904bd494e6d2fc85d2d7344c0ba0d006c67b88f467f8e31a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-P-8600",
+      "sha256": "c29b131a6e1a54bde12161bab00991182d6038e3185d5f714af615596a595a8d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-C-8700",
+      "sha256": "efbc715b3e1c6680b0c02dcfd66b0a3a693a8faced20e405508b508fff4e140d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-P-8700",
+      "sha256": "a50e7925d944f6ff1f7fa6863cc19f1e66163378e0776af967ed82575ef790de",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-C-8800",
+      "sha256": "4b0f827bd6c7ee9524a24096d10ff1512f5896e852c3f3a6862c470f29e8c84b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-P-8800",
+      "sha256": "b6411f03c5408c498f80e1c86adf82602f493e1c37c9f3420cdeae01a54ab6e6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-C-8900",
+      "sha256": "a5ee6898ae05baf4c1cf51b6fff902158191b72c539019f865064f7cb2987574",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-P-8900",
+      "sha256": "5891122f6d2ff0717caeb4de5429c3ebf67e0e13024801b2362196a7a7ec64c3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-C-9000",
+      "sha256": "bd3e56257ee34282b939fc2e447e6eb1c488e97561ad2881da026bc3b2ff39c3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260522",
+      "symbol": "MO2606-P-9000",
+      "sha256": "be92cdfccb884598e71c27435b4fbe6e5a1a08cc6cb290fd4e2085916861217d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260518-20260522/20260522/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "IM2606",
+      "sha256": "979d88fd2b704c00f7d7ab09df0fbc805752210be155b3df60cd149d9ec3413b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/IM2606.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-C-8100",
+      "sha256": "42b700b6d83ba59521945f5a0023cb4702a57b54141bd7ad59af01114ad54ce3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-P-8100",
+      "sha256": "e4ecaa4cd65deb91c69fd210910c11510f38997817211214fb7f451fcab5950b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-C-8200",
+      "sha256": "eea3887718fd2f1880fef8f6e0a4cf6dd7f31487e2bd4d46c4f650a87ac1f252",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-P-8200",
+      "sha256": "6825278692bb9d9db85131b0ee29f9792548d12e9205c34c760b5745c25cc040",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-C-8300",
+      "sha256": "04f9c6dcfd342ebcfc8b5cc25254dc0b2e67e7ff0f967b0540e5c15c863b7604",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-P-8300",
+      "sha256": "25f28eff611e194f5f468064904490b4e3258d683dcafa8994a06532441e8f4d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-C-8400",
+      "sha256": "03f0046caee7affccf4420b23870c34b7a9bf51e747a6377e8892972d47714cf",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-P-8400",
+      "sha256": "21d59c863a1058d682220e2a5ef1d64ce91f9ca3ca9b1a82151b1741094acb31",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-C-8500",
+      "sha256": "76271b2ee659409833bdaa16af57d87de720bc60af0db250d72fbacb231ba6af",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-P-8500",
+      "sha256": "6396bcba25edec3614a650dcc999c7279d54bf06daea5308c98baee0c6e38cbb",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-C-8600",
+      "sha256": "fa737a86770199eeb450ec8da8757c84be943614f4a80fbdc39e16588942f2b8",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-P-8600",
+      "sha256": "82020d69ebead04320f0589b3944ab21537659843b961624ee1eb614cfa96aa6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-C-8700",
+      "sha256": "6c5977121260d8c2292637f65ebdab1a2f5a811c35012e4cf7f31cfdc5a21b69",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-P-8700",
+      "sha256": "693a795eca67420025382cd92b6efd9a552a9f9534fc7905dd387c58383a7280",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-C-8800",
+      "sha256": "a49d566d75e5b7d0afe8f8b8f0be727051ae16c178c5a8c06d786d56ae7f7a3a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-P-8800",
+      "sha256": "0c73a299b475f3780aa85f3dd728f97bcd319126e902f12313c2ae67e5735c3d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-C-8900",
+      "sha256": "2c307e5302859a75420ddc9b296aaaac361f0949101c49353dfcfc0bc2004180",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-P-8900",
+      "sha256": "246f06a4b6c74144c632632d43c6b28ea2cf40cc4e8557cbf1e3c11ffa8bde38",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-C-9000",
+      "sha256": "752ca081a312e90393a2e2f6db876593ace615f2d73e124031041ba76e9d601b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260525",
+      "symbol": "MO2606-P-9000",
+      "sha256": "771aa660efca74934c7175e255c7065806c26e2c44f49338fc6de57f0cee0ef0",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260525/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "IM2606",
+      "sha256": "dd5f3aed769be69100dacd3d3386c27af9d39c33c77d4bed614e2e1951f19275",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/IM2606.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-C-8100",
+      "sha256": "3a04120a51001d20e9551f62a87191657a4b1209883024fe05de2b7ba524bee9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-P-8100",
+      "sha256": "9c575d332866cc5b9bbe1d174f6e59c126de006aa8b3f43bf76de18183e33d5b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-C-8200",
+      "sha256": "46c28dfc92a5f18926fdaa6b990d2769446cb6bd1dfcad915acd26072626511d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-P-8200",
+      "sha256": "1202baeedf51eb4aea2522941da5deaa84fe9236344ea7dd759629b505335eb8",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-C-8300",
+      "sha256": "84eb4b48becf744e8b250dcabccaf932f105a0824db8cf23eb669371e3487454",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-P-8300",
+      "sha256": "e875e01c7e0401839f786c1b386590d7ceae9d237eda7c5dd1ab69932ec0d263",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-C-8400",
+      "sha256": "13823e0531b91476357cb02a09ec160c78ca14ddd9a0ca73847e783887758dd7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-P-8400",
+      "sha256": "1a1386d6855d973025156e71739275b5821f66cdab56f40076cee15a798c4ef2",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-C-8500",
+      "sha256": "f657993cc6b73ab457a5db58e0b71cd6443ff5442b18ade219b7489b45d474d9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-P-8500",
+      "sha256": "db38c943b719a108f3ec8d325bdde8aa471fda4a1350eadd547bfd4ca2fa85be",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-C-8600",
+      "sha256": "52ec9dfdb50cefe9d640b01fe2faf1c8b6b14fe66fdf3bc19864f6d3c1410b24",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-P-8600",
+      "sha256": "9b319e09360af8986a5c81c33b041471357aa033e5e86f6da7331482630f05c9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-C-8700",
+      "sha256": "c4b11e97b20d28d4a76f01df1f974651c9fcef99102055d7d39e3ec5127243bf",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-P-8700",
+      "sha256": "0f5b3ca70e0769f1f8ca2928f6d414802c00f66c402c7ad1a216add70705e0d6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-C-8800",
+      "sha256": "f436047861fae53fa8c7586aa7b5df01b75764041775258d433b37c7e64e4bf8",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-P-8800",
+      "sha256": "d347b063f1e14d7b62126d37e693084b8d802a7e02ba4af26443a6eab84b6475",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-C-8900",
+      "sha256": "24e7651a341596cb7ae082fe9164d50ec0434e6cc4453384522f05d7dae8ec34",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-P-8900",
+      "sha256": "573d742991cf818b23fe1a230b8b6764196f8fd14d7e704327c84e47eb435530",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-C-9000",
+      "sha256": "a33af7d578e893866dfe170edb52f58cb7b18020d0d92604b130e7a797b81d8b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260526",
+      "symbol": "MO2606-P-9000",
+      "sha256": "21bcbbc24706c199e05d500ebe005194c86dd52a7256f62c74e75566d9d7528e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260526/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "IM2606",
+      "sha256": "d5371a5bce3510035376514e8e38b353493a0259264c0693894efc1983f91871",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/IM2606.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-C-8100",
+      "sha256": "3858c0c3affd2d997ded07a3abb22f0ecdb332fd3a419c434ff22e2d4fce84ce",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-P-8100",
+      "sha256": "d544d6eb04e336f8fac7f8261210c525098f65f0812b02b456a2c90a2df7effb",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-C-8200",
+      "sha256": "6600465e63452fcf4c2804c27be6edefc81bc8d7ff3b9d2851a9dda0a6a7d7ed",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-P-8200",
+      "sha256": "c8533e14dfd223a1c9b33971beab4108fe5dabc2ef97adeece1a171b560204ef",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-C-8300",
+      "sha256": "d58ffe13ff57fc717055f9b07bea269157023670843096eb2d7403d2f95e1bfa",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-P-8300",
+      "sha256": "57e6a2bf614d112f9c35c94e8ce23930427f602ce8d4b40967a8df05c29cac9d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-C-8400",
+      "sha256": "02935572a90fed250451e96b1e2d1ca7de9d69ef616b65656c2d630f8fa2f926",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-P-8400",
+      "sha256": "227f35e1f8aaf50731475a2d177064e6c2b505efe8e7083f54aae89eef8a6c00",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-C-8500",
+      "sha256": "392178203cf6eda0a75af9296e9823a524a51cce61afc927169a88a0ee9afde3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-P-8500",
+      "sha256": "a5c4d917e8fc673ebac64acd60cd0da433b166b7634a0c9b2a87959c9451dcc8",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-C-8600",
+      "sha256": "e9bc69d06436f526ca88dbd6b58515bc2e12176ebb42d2668fab4bdee846f86e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-P-8600",
+      "sha256": "5305b890771d7bd0f6e490508f5ca9f94f030f1be09b360748d23630437829c6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-C-8700",
+      "sha256": "a8367c1329825a945295eb8a789b3d209ff3a87a8774347cc822111ab126253d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-P-8700",
+      "sha256": "83f8c1b50c6febb14513743a2ad3b5a5eaa06ebded1c7e1617189094eaebf30b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-C-8800",
+      "sha256": "a8a7d14b542bcdb4c2b2c6d6b2835e4a5600f5d0af2280327957616d9577d956",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-P-8800",
+      "sha256": "d1274186959adaf1ad907207d9be0b7158a33a7f47f8ce7211403a59f935f533",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-C-8900",
+      "sha256": "a4c08eb04b4233df3757960d461e043d663ffc19219f88d36e6dec7af16ff4da",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-P-8900",
+      "sha256": "62b1afd8b1c57aeee93b26e0d891d555a6d24dac706851a16cc83dbe4c24aab7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-C-9000",
+      "sha256": "8732ace46d41e71a5474d3bdbdfe8fad29f079d14e125d792b9973482fe0bba3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260527",
+      "symbol": "MO2606-P-9000",
+      "sha256": "b43460fa84d1e7ddd41ca874a735a7833a1a34f46530f9de6bc9210f247b47bd",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260527/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "IM2606",
+      "sha256": "de5941b6415698c0ffc074798abf0cc886cd1292716b5120c2c053a0ec31154c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/IM2606.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-C-8100",
+      "sha256": "14d2190e6c1dcc27e7ba113963c031bf4b84943a6e97ae6e49128e5440a41f0d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-P-8100",
+      "sha256": "82c46d8f1a79fd5721a1779f43755de11ffe8d0607933546ef7930100d7e2d19",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-C-8200",
+      "sha256": "03d5603365125a78620dc7aac1ebd887c49b88273556be93c94eb7a37288d50a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-P-8200",
+      "sha256": "3e5259c67391326bf573456cba154893e1561ff2a8a51b762c69df0eca2792f6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-C-8300",
+      "sha256": "b06fe841bf79aa172f536e6b11ba2650c42373f824170f3a32bb205e2729d68e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-P-8300",
+      "sha256": "d2d209a68096e6f6a378f84e8a0c2c0ee808402bf9d4ccf57c553f06c0a17c04",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-C-8400",
+      "sha256": "17c622b178796eea88a54a47cfd8d5c334262965375d5284b8dcdccfc5b9c6f5",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-P-8400",
+      "sha256": "a3de30aa1c0d4674f49f3968b66032dc759c0d439b3103ff5cda9ad3171177bf",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-C-8500",
+      "sha256": "ecb20cd2e5e8220f18634311efb47e421a648e0124fee7a8e2909b5972f7f5c3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-P-8500",
+      "sha256": "5603264cda9b7804b93e136e5d32926ac5903afb306cc2a1a587de0a39333d7b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-C-8600",
+      "sha256": "2f77849d28219df6ae88ada7ad78c5d1a4bed834173378f635809a3607858b8b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-P-8600",
+      "sha256": "742de449762156cc05436f77d94133fc6125194e14a7065146fa0dc240debd05",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-C-8700",
+      "sha256": "a0f2ed0bfaf14e2504db5e6f8e379b09332dcd329a94a6e6583e24bb26b50f3b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-P-8700",
+      "sha256": "8aee937642ac423a49274998b42edf30e3cd486d59b77f25172c85971d2ff193",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-C-8800",
+      "sha256": "8583b2936a71fc9fa65f3f8d74c9238639e9a4c9d52fdbae8ae4607035bb7d9d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-P-8800",
+      "sha256": "62dd9f4032428131bcf3eb6c02c2d69d21cfb864eb01ef14ff02bb3f6393c155",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-C-8900",
+      "sha256": "acef37a5154af0fb4667c32803f3a64177156c60449007caf9f06cfd1a35b277",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-P-8900",
+      "sha256": "43766037d1349b8e24367ff30088af10e617c57dee523e5e0aa7b15b42c9200a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-C-9000",
+      "sha256": "6c94d60acf4d2d85208162f78bb90c7f396b8cce4cfa9988ef6d8dac02297613",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260528",
+      "symbol": "MO2606-P-9000",
+      "sha256": "656a6e28b10f9f5b2ad9ca6e8d785e81c93f2d9006148129e466f44d021cf7be",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260528/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "IM2606",
+      "sha256": "470a9b8f4d5e4cd8e2d1d1389970b92ec90205ace23484a4cd8d48dfbb4e153a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/IM2606.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-C-8100",
+      "sha256": "0ac1558d3dc7ef85d2e2180cd270b13e8ff3535ca6e2ca248c81d420cf9b650e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-P-8100",
+      "sha256": "d4421080d3262e3e1803c7cb7291d96bc19632460409eccea69ee8175e559634",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-C-8200",
+      "sha256": "d67858f3dd0efa4323dafb00293a5b839173114e2f17649b9508d693daf85273",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-P-8200",
+      "sha256": "3ac5db969994dce79d3fccc47d208c3de338b19f9294b9cbccfe1b444dd72310",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-C-8300",
+      "sha256": "acbf49b88bd0015f6d2d3395f0d151668fdfb834fc093255876da2a5b05f73d6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-P-8300",
+      "sha256": "a29379f12d9a512d31774a628dc85f4c6424c3d3c591ccca53540cb9fa14583c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-C-8400",
+      "sha256": "c61ba630e5c72a70a36944321f7089649ec6300df6d2fe2d90ed460600dd38c5",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-P-8400",
+      "sha256": "1a45c90bfff4b2b09b8bd4977aa9af964b4399a15c6e8122af0e347c143f5c19",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-C-8500",
+      "sha256": "fa92dad2e9026affa40856d24b156955cb30edcad55864fcf64f252577d054c8",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-P-8500",
+      "sha256": "eba7659152c3a3a68afb5470e7d80697ffaff0bd00046d8d1873df7c3ddfa2c9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-C-8600",
+      "sha256": "efe0f7cb912421e26bdea7edf796d92ca54a4a74e112f4a5393307b4649a2e49",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-P-8600",
+      "sha256": "6b81d2e7c6a2b7269a00e13fa060d61a9f224fe8d74a3e57b0d2e2ab667bd1b5",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-C-8700",
+      "sha256": "045ca64335bd5120f56ad8505b01de9d0d548276d7dc61a869427979ea58463e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-P-8700",
+      "sha256": "baab33f5e832967e256d4e1dd0b33f1320b24282bee9078c5b237580e0ea8bd6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-C-8800",
+      "sha256": "1bb68154b3b048df63d181cee8456d05b687febcaeaabaa89d95c7ac906c984c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-P-8800",
+      "sha256": "53e4e32e9e14defbe8389a5d23acea799dba8badc837d82fed6f0b01fab2b9f5",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-C-8900",
+      "sha256": "06c74db98e82fbf998c823b04db210745fd779608e1d14b01eaecf20635d1490",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-P-8900",
+      "sha256": "1b6a59a93a13dc942f2aa824aa90e80354dfaa386f9d522975be07f55f892d6e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-C-9000",
+      "sha256": "46177517d3339e292e24354113dc84a07ed4663d3615b605c912a78fbf208c44",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260529",
+      "symbol": "MO2606-P-9000",
+      "sha256": "72a109371dca153130a3af80e4164b294a907e552d1b12a17ad28780e4f32da7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260525-20260529/20260529/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "IM2606",
+      "sha256": "ddbcc4fec975245c368adb02cd5d116c9ca6fd4943ae157db3c3e15356aecd4d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/IM2606.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-C-8100",
+      "sha256": "b0e895748c16a967e7b1dd271fe66f887ac06f531ebf19651ea197ccbcc25566",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-P-8100",
+      "sha256": "72742f33b66d1443f2b5e2cfda38413e6b19d96e02589c64f5532b466e76eac1",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-C-8200",
+      "sha256": "b4ca1d6b74e4e173e26c9c346f9df678ff1916597f5040a2e400ae8af92939f7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-P-8200",
+      "sha256": "9112ae40ec0f7aca96b1a3769c2504e570c83d2e7176c0f354e4125df16445ca",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-C-8300",
+      "sha256": "d98fd48c49afdcb594f6e30634d963c723ea2f0cceb40544d44210ccabd4dc88",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-P-8300",
+      "sha256": "d433647da48db36c529dc5477b2828d7bc317a09ddb86b5f8a8ec8ff688ce47d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-C-8400",
+      "sha256": "2a01db89090e9df449db8bfab511101f268e6df7b736c3f62e7e81ba6cf08ec5",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-P-8400",
+      "sha256": "169bf817152de159aa67449d84ebbc6cf02393e87deb7270ecc0c902aacb80c4",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-C-8500",
+      "sha256": "9333239d9fb73117143ab15209d9ece3c116abd86f7ec75f8a9c75bf29f89d6e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-P-8500",
+      "sha256": "9604dfbff8514d32159263a2364f534ada25353ec72c21b1dc9e19fc24822f91",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-C-8600",
+      "sha256": "fbb76cef05bb03c11a22f8667163027f202f56389e447ba0cc5eb18b1d51e6d7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-P-8600",
+      "sha256": "0be677cfd185755ef6b1a38ef0c188c4820a4bbf2f56cce4a32ae46b7a6dd74e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-C-8700",
+      "sha256": "8d9a1de46b2838ea63c226642df6ad39b50945b5e56a898a6fc8f809696ed937",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-P-8700",
+      "sha256": "54c1c37a515ee4329b1696ea972e93d771f6fba755f3ffd2fc263a4bfba39aa9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-C-8800",
+      "sha256": "62116e041cc8eb31bb2936cd5e1c0cc809395a87f8b7faf6ed01f0f14c2dda7d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-P-8800",
+      "sha256": "154737250a12f3d347f36492cdd7146ede801f869f859fab20e9dbd745b8cd24",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-C-8900",
+      "sha256": "f9ce81793a48921773a0dfdeedddbb879f11a895a1cb9383c59f03a5d7c6e4e6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-P-8900",
+      "sha256": "d99061b9c342b9b40bac4ad4737afbedb5d7dc0409ca99d806bfe3e374982131",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-C-9000",
+      "sha256": "558aa254ce373111ed1ddce933e32641ca39bb8a2a455e4f467aee3666cb00b6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260601",
+      "symbol": "MO2606-P-9000",
+      "sha256": "e46fe74c4b8c0756ff58cd056e295d31935869160b9ce493802c22774277510e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260601/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "IM2606",
+      "sha256": "1f73db0cce62037a0b412c78ed2f6e2baa0074c96fd6bbd25cd0eba29a83cd28",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/IM2606.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-C-8100",
+      "sha256": "148e8039a3250e2fac7ce2760970087654175716a67908b170c5557cfc21aee6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-P-8100",
+      "sha256": "83000cab9ac44cb2b01c3e416d972aeff143e8f1c17f1d45331d437e0c34897e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-C-8200",
+      "sha256": "b2e86ffc91bc9f1b90398cc6ef7d4c3c5e4dfb0e86bb7c4ca0b79d9eeb1d0eb4",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-P-8200",
+      "sha256": "214c00d0d0cd3a677256df6c6600cdc761f6914d925dc82efde5af28d41f8646",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-C-8300",
+      "sha256": "352a6c26df616eefd7d39bfc794425d0d63272de9389aec196c445442e2baa2f",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-P-8300",
+      "sha256": "40cf2cc093e61903601197b3bb322c9eb9fdfe82013547b29ff134312a197f95",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-C-8400",
+      "sha256": "a8cbb843cf001cba2431c0b70a24743cbb983531d9917703652071d16fec48af",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-P-8400",
+      "sha256": "31851bd74981e16636b1db0ceb74f4d046dffbcf71ab824596e60db2c0011299",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-C-8500",
+      "sha256": "fc2ec27681f5fd72694bbb3eb183564d6b5b1f47ff78e45e9d314e8a972c6c1d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-P-8500",
+      "sha256": "c72f3490c81538c0c9e486d2f326dc65060f1a2ee620994115e3cdfb2de328df",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-C-8600",
+      "sha256": "dc7361015b1c25726880351938d5e20b02b5e30ae30645f41a5c93eb5af009ea",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-P-8600",
+      "sha256": "85b35dd3a6bb6af74474152603e88b001d16e5acb1e1667fa69cad6beaecc3a6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-C-8700",
+      "sha256": "c270f04bf8cb5237f53fb624c052f840e745e6bb640ca4cb729eb8736f646a09",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-P-8700",
+      "sha256": "e4b84e409d6c992f7123e3075afd6a96891b06dd89e33c38e69c2593e8b56852",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-C-8800",
+      "sha256": "1be1a1db1b5282585b3743dda3b69e10e421ccd4c935ec76968fb6221d4a7bef",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-P-8800",
+      "sha256": "d6cc10fdde95c4bf52ce1a31d5382616640b8dc134080c1ac57aea6a78aeb0e3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-C-8900",
+      "sha256": "b863597ab7ca8aba95f2f8487419234f2f176b5eb9290c7ee2f8f88190698af4",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-P-8900",
+      "sha256": "0ee29ab75d0c7b80d391a8794997eb54bf4a2a66a58136e7ff66ea0440d33931",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-C-9000",
+      "sha256": "5a2452b35f4b7955d2b8d16bddb6f77ccc09913a69b3f170a06b5b152877e765",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260602",
+      "symbol": "MO2606-P-9000",
+      "sha256": "cf08136d6e5cea0d4bea2d31ea9d24187ef3475c472d628af221e1d6015b4a11",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260602/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "IM2606",
+      "sha256": "966cb32286339533f15de44dfa31461c84ad08a4beb7d956fd9b5a7223e0ad21",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/IM2606.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-C-8100",
+      "sha256": "d869a0f1550a76c468de3c68a7c8bfa94af306ca615a64836296b8eb6d767a59",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-P-8100",
+      "sha256": "12f875d240dd42882c893c9f86c1163b50567f07363666b6020af456dcc302ef",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-C-8200",
+      "sha256": "5a3eaba56ae51fd67d561cdcdc92010c3b41048d3369457008b23c2f63ea9fe3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-P-8200",
+      "sha256": "c590233558e65ff44eb362100585d2b0eb52f0d4cd1fc8dbad83d878aec34508",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-C-8300",
+      "sha256": "3a3fdc84c932443ef7470dc78786ee67badf7d874f444c46e659dfc8002632d2",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-P-8300",
+      "sha256": "bd26df4e743422d0242fe93923645ff796cc7a4f35f4e6935dc6903fbf29cc3d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-C-8400",
+      "sha256": "4b312f2cf86d75d464eb8beea08f645113863643996b16db172c461161b12a3f",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-P-8400",
+      "sha256": "f2be25e8e4129b0afa6a9f0996538d54a9b69c25953dacb4ae26eacc4c0be201",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-C-8500",
+      "sha256": "50a852887459fcb8216b24f0a46a1005ce7875689a8b8e8d082bfcba9266c660",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-P-8500",
+      "sha256": "6d688eac080b2240d31dffbfd163f9c4d8ae1e89c2225641e36b787bdc139b52",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-C-8600",
+      "sha256": "f516c4b4d31ed923f8d91cce8377bed70c6e6baecc109180283ff746035dbc74",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-P-8600",
+      "sha256": "8d8d8626c017ba24c8cdef30d3f882858593ab49f599fb6d73052c67baada9d1",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-C-8700",
+      "sha256": "43e03ce1b6f204eaf6d72e4b6995f15754d2711eed3141df7725214835eb962b",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-P-8700",
+      "sha256": "c0392a9a3715535ab18bfe488333069f6a9fe0875852858f6f97a316370ea781",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-C-8800",
+      "sha256": "98ffdf79cc9b8fe24dc79dd5a96c0e2fd5c645eab5b4939479246234025b2f81",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-P-8800",
+      "sha256": "67af79343049a88fd5c712d35510df33b71c7e58b1e0ff980c096f6fed920a17",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-C-8900",
+      "sha256": "5a6746f84d7e911960258a944a30e478878e3b2bc3ed64e03e91c4db9731a750",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-P-8900",
+      "sha256": "25a8dea562d59b2c2e19e482c03680004437d35f258c00c248fc2f8b829e3c25",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-C-9000",
+      "sha256": "09396b82988039ecedd3458ed5a30e4550bd44f61cc1155c444c875c22d1c9db",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260603",
+      "symbol": "MO2606-P-9000",
+      "sha256": "03f8595651c589d273209b6bb3e54297c25ccdead490288fa503d937c26d15e9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260603/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "IM2606",
+      "sha256": "5fd21fa49827492b72bc7292f4dd88a789e78dd25719c6f6a2a2d66417d7f9f9",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/IM2606.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-C-8100",
+      "sha256": "3a5bdf57fb65b3ea403072400839b6ad3ad44f54e2ac639e13419586cf9b151c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-P-8100",
+      "sha256": "d5ba2515d681ba9204d9884192452f9853f7b58e8a73f6eb6740e5ed4ef08e13",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-C-8200",
+      "sha256": "97f3f31c775a1f96240d95b09b8ac6adfeb2f108eb89dcccdb823da99282f6cf",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-P-8200",
+      "sha256": "3fc45b3600747cb843984d803adca3f5bb15c5734c3a408673305f94077e2653",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-C-8300",
+      "sha256": "1d3ca80b7022f49767a51b667f4543a199546b43840ef79946778d6460f3ff22",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-P-8300",
+      "sha256": "b2ed701fe9d22956dbccb8af3c6239d594f5db647bb42abd0b437c61187f0069",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-C-8400",
+      "sha256": "a614d2f8f981f22bc559a56034be916437de5f3db8d3f6ac1cda0ebf1c60cf48",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-P-8400",
+      "sha256": "b5b2361e5b6c7ad5f77c656bfa017e2ad1af67eab472d3ced09472008ab38199",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-C-8500",
+      "sha256": "6660835be094dccfd7889ef05737a12dbca3c8df81b62226d9b82fb1377202c6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-P-8500",
+      "sha256": "241d5dbfe8a167c455587fea9d0edfd1619d4e6ab78e5ee95b30049fe495b67c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-C-8600",
+      "sha256": "431ff7af1de91c8945b9e0283966f18b7627516045f2ceccabf6514a0357621c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-P-8600",
+      "sha256": "687ccf4e91e729d0bb3a7e693fdedcf47d5c946a9b73bc9c53003d541321b0c6",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-C-8700",
+      "sha256": "341995b82328bd838f8ab09d081085eb7c19e14740f4f43b00ee42bfb2e5827e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-P-8700",
+      "sha256": "3b4bb5e13ce3265946c8cd8886faf7bd5b2d1a45c5485757b082d4b6afc46d00",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-C-8800",
+      "sha256": "d2c76791ef9511389cfe0d20391a31219724e8b30f72d6036f59a84ee43bcd60",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-P-8800",
+      "sha256": "d09a11fe844258915a20fe1939b83237ec886d7b26528efceefd65a691ca5b3e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-C-8900",
+      "sha256": "8f3151282896f27884f007d378633dfd7ca772aee2f354cb70839167041585a3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-P-8900",
+      "sha256": "bf5a0aa13f719485273b4ed15e8c57184eaf3334cb57e72f76e78dc5d336716a",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-C-9000",
+      "sha256": "66410df15a0eeeacafc1220040059cea4aa2439123b30a77fc5c7087bbd9b661",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260604",
+      "symbol": "MO2606-P-9000",
+      "sha256": "154d9f0cec42d25a308e2bdc7ed50748c07f827bb03bfd139b618c3fa8b86d3c",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260604/MO2606-P-9000.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "IM2606",
+      "sha256": "091b0cb9605b03ccba8652938900ae311b8f2e76b607b793ea6eb5cdc8a0c8b3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/IM2606.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-C-8100",
+      "sha256": "85d2c55d88e583f6b78a6a25b397a41a47bcccd6826266b0571382fa3f82684d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-C-8100.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-P-8100",
+      "sha256": "68f19536884e75266b81a90d0fcedae6aa9415d3c08fa89e1d7c5055992c0b08",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-P-8100.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-C-8200",
+      "sha256": "48415a3632269872976c5f3367cd624530102e0206c371e3b8ae50ddf4d7c36d",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-C-8200.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-P-8200",
+      "sha256": "ea473b025fc3811bd4639b428ee4d7f62663aa61c77d0ecb8f6d9e29e3b45206",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-P-8200.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-C-8300",
+      "sha256": "6f6dbe0bd839760b461cf7629df519118ad4c2e148c28fccdd54cd3e34341384",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-C-8300.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-P-8300",
+      "sha256": "13e5491b636d721991c6f12509177e44d2b0a12972e2f6a11c0ab807612f8cc5",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-P-8300.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-C-8400",
+      "sha256": "10fb1e6e0c5ca0adde47f9732884cfb95e174eff24400334dc08fddcdd2ed9a8",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-C-8400.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-P-8400",
+      "sha256": "0c7f44ec592d41f175f05926cdf04f086895b84f342302e5bd913ea12997deb7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-P-8400.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-C-8500",
+      "sha256": "408fa9ba891e3af919bc318174710274fdbc6cbd6caf95ef2fdcba41b8eb2ce7",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-C-8500.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-P-8500",
+      "sha256": "559022d48abfb31410b20bdbbb6b014cd14887ec98e499842b46e9c6f66b8027",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-P-8500.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-C-8600",
+      "sha256": "1c0a16478b75a4999c8caae6209b2d7752ea6f2db92f14768068bb0cec3d801e",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-C-8600.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-P-8600",
+      "sha256": "2a6af67063fed242b29c22ec8f947286903e7cdbef1d6e676c6f0e964a910f29",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-P-8600.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-C-8700",
+      "sha256": "4000ef7bd2c1972b3488447aa19c891b7ef9b44c8c7fc9c3e07787aed7327530",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-C-8700.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-P-8700",
+      "sha256": "10adb3890966b24960cbbf3de00fb807fe3119344d501754a387333a3552cac8",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-P-8700.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-C-8800",
+      "sha256": "4e16e40c657c1433c8fed3b2e0b89af615fce0c8c9d601f5731be04916fc07e3",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-C-8800.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-P-8800",
+      "sha256": "6d3f2085ccc05d68775088f4313c2abbc6e0e5b7ddc1df0800638fbd3f270bef",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-P-8800.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-C-8900",
+      "sha256": "fbd2af4d890a97b4a112e9214aff7cd13b113910959ca18e189396ee3ce21bb1",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-C-8900.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-P-8900",
+      "sha256": "a0a2545d255e63057d11e70b19bb885fc759a9a259bc347ac7cc1fda182eb8ed",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-P-8900.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-C-9000",
+      "sha256": "8124626009071be867fb7a76f2f9c4bc2575c2df4f7ce29bddfc9e9368f01b12",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-C-9000.csv"
+    },
+    {
+      "day": "20260605",
+      "symbol": "MO2606-P-9000",
+      "sha256": "13e4edd0ee54b31065bfea4fe9a1cf221c0477d0721d18dd2eefa5831d5d9aaf",
+      "path": "/mnt/d/workspace/personal/option-combo-arb/data/IM2606 26.5.11-26.6.5/IM2606 26.5.11-26.6.5/20260601-20260605/20260605/MO2606-P-9000.csv"
+    }
+  ],
+  "series": {
+    "IM2606/8100/1": {
+      "days": [
+        {
+          "day": "20260511",
+          "path": "_days/IM2606/8100/1/20260511.js",
+          "sha256": "12894fd71cb4320edbf804fe5046f1ee0d81a20973f6f286d01ba6045efedeb6",
+          "points": 28678
+        },
+        {
+          "day": "20260512",
+          "path": "_days/IM2606/8100/1/20260512.js",
+          "sha256": "4cd66aa77d3f8020de6b2d3356e6f1390f3a805865d6c6adca7b3180df1090cb",
+          "points": 28593
+        },
+        {
+          "day": "20260513",
+          "path": "_days/IM2606/8100/1/20260513.js",
+          "sha256": "15ded7bdfd2de903ee71d5157e40b195aaaceab770e8679d3cfa6ebf4f79320f",
+          "points": 28712
+        },
+        {
+          "day": "20260514",
+          "path": "_days/IM2606/8100/1/20260514.js",
+          "sha256": "f4d3f595ddce093f9e28dc46b9c5c9649f5b0c451e8fd5a57ec4eb2b61d7efce",
+          "points": 28749
+        },
+        {
+          "day": "20260515",
+          "path": "_days/IM2606/8100/1/20260515.js",
+          "sha256": "7f3e5a8e0635de012663ee5fa3bf8b3f8ef4d830b3931b59e6f9ac285fc30d5a",
+          "points": 28783
+        },
+        {
+          "day": "20260518",
+          "path": "_days/IM2606/8100/1/20260518.js",
+          "sha256": "2e73680abe6b82b375d9630749ba4f6bc9540e19c3e13abc01f987a8eadeadd6",
+          "points": 28749
+        },
+        {
+          "day": "20260519",
+          "path": "_days/IM2606/8100/1/20260519.js",
+          "sha256": "ab7a389a666badd628028c44b32cbac45d8ed4f926e01391b8fd858b99ace18a",
+          "points": 28771
+        },
+        {
+          "day": "20260520",
+          "path": "_days/IM2606/8100/1/20260520.js",
+          "sha256": "a85802c405167f5b2a915051fed9e3f8e07e4aa6c68c3576c5db1d381e5c1d94",
+          "points": 28758
+        },
+        {
+          "day": "20260521",
+          "path": "_days/IM2606/8100/1/20260521.js",
+          "sha256": "45906cd4ead3af96b25144f4f4f102323e07e5b981854f48677f04a7bbb98c02",
+          "points": 28779
+        },
+        {
+          "day": "20260522",
+          "path": "_days/IM2606/8100/1/20260522.js",
+          "sha256": "8cf5d4d7f05bb60edb9201161d6b61f63b6fb5745cca4014165c7318819b229c",
+          "points": 28778
+        },
+        {
+          "day": "20260525",
+          "path": "_days/IM2606/8100/1/20260525.js",
+          "sha256": "811fec30496fc0cb9ec197d7e102faf241d446c3a6fcecfc18f676b45db30edb",
+          "points": 28750
+        },
+        {
+          "day": "20260526",
+          "path": "_days/IM2606/8100/1/20260526.js",
+          "sha256": "625f467cff946900506d4a5f942cd2de0514500cb2b6222b47d428d0d6483618",
+          "points": 28780
+        },
+        {
+          "day": "20260527",
+          "path": "_days/IM2606/8100/1/20260527.js",
+          "sha256": "f833eaf0216892448d70d615253fed7047e4dcf8d51e289b1472f7d1492c4e3e",
+          "points": 28789
+        },
+        {
+          "day": "20260528",
+          "path": "_days/IM2606/8100/1/20260528.js",
+          "sha256": "27690d4fd08990c54b2481cbb08736a8bb2b98f109a25a2ed8a5b9b37939ad14",
+          "points": 28781
+        },
+        {
+          "day": "20260529",
+          "path": "_days/IM2606/8100/1/20260529.js",
+          "sha256": "1438c50db383b7b939db29a8879288fce2f8074a118a8f16e626d682088edbbe",
+          "points": 28794
+        },
+        {
+          "day": "20260601",
+          "path": "_days/IM2606/8100/1/20260601.js",
+          "sha256": "c351176c0f91bc4e97456a9d11218292571a1acf3375b46804ff59b7be257752",
+          "points": 28795
+        },
+        {
+          "day": "20260602",
+          "path": "_days/IM2606/8100/1/20260602.js",
+          "sha256": "8236a59b6969c90090449f0dcdd2ccb6ca1efc97faa3bc4ba6cbd97ebb079bc9",
+          "points": 28776
+        },
+        {
+          "day": "20260603",
+          "path": "_days/IM2606/8100/1/20260603.js",
+          "sha256": "3904614d1ccab1ad8baf860336d9e7f8a16ab172769f5efddacad7f697c308e7",
+          "points": 28783
+        },
+        {
+          "day": "20260604",
+          "path": "_days/IM2606/8100/1/20260604.js",
+          "sha256": "afb47f93b9c18d63389c0073d370cd2fc7f616895743245ba9bda80a267b669f",
+          "points": 28770
+        },
+        {
+          "day": "20260605",
+          "path": "_days/IM2606/8100/1/20260605.js",
+          "sha256": "6a1f842e83522ad1c0b42b5aac81b8ed10331635fab5e6670310027947382903",
+          "points": 28790
+        }
+      ],
+      "points": 575158
+    },
+    "IM2606/8200/1": {
+      "days": [
+        {
+          "day": "20260511",
+          "path": "_days/IM2606/8200/1/20260511.js",
+          "sha256": "93a87ff81439ae33819f1cefe4e7e436623be390c54c9843a6a7f8c34b5e4cc1",
+          "points": 28657
+        },
+        {
+          "day": "20260512",
+          "path": "_days/IM2606/8200/1/20260512.js",
+          "sha256": "864e7cd9670fc05ae55b33126c60fb828b5a75c8779effa69d7f8e55f1d1d4e8",
+          "points": 28587
+        },
+        {
+          "day": "20260513",
+          "path": "_days/IM2606/8200/1/20260513.js",
+          "sha256": "cfbe03184276d9e41d9998de4a399448944cdfc22991df98239d5124818c7f1c",
+          "points": 28703
+        },
+        {
+          "day": "20260514",
+          "path": "_days/IM2606/8200/1/20260514.js",
+          "sha256": "4df732055d922217dac31e5e1d629dfc51d6dbecf2d4057e78e142fa9d534f9d",
+          "points": 28755
+        },
+        {
+          "day": "20260515",
+          "path": "_days/IM2606/8200/1/20260515.js",
+          "sha256": "7c1c21e1f1e6319982eea60d959356ff1ff5d468cb14da216bda75ac9b0ed1ec",
+          "points": 28781
+        },
+        {
+          "day": "20260518",
+          "path": "_days/IM2606/8200/1/20260518.js",
+          "sha256": "78735f400df7213f353b70d84a43882dd2af82ab8a301c5bd17065859d393b8f",
+          "points": 28762
+        },
+        {
+          "day": "20260519",
+          "path": "_days/IM2606/8200/1/20260519.js",
+          "sha256": "3cfb5be37bfac5e6b3de21c3dccfe2699d22089bbf046011faf3d4e0f4eb28df",
+          "points": 28772
+        },
+        {
+          "day": "20260520",
+          "path": "_days/IM2606/8200/1/20260520.js",
+          "sha256": "ab5f0d61cd1c0958d88e6abb01ccf1a91e95bfd244b8db00e4c369c736726d4f",
+          "points": 28774
+        },
+        {
+          "day": "20260521",
+          "path": "_days/IM2606/8200/1/20260521.js",
+          "sha256": "c581d19363c84a69974339266fbef248327f1d9e8053467b6ab94c2d2a006ad5",
+          "points": 28782
+        },
+        {
+          "day": "20260522",
+          "path": "_days/IM2606/8200/1/20260522.js",
+          "sha256": "ee31de141ec49823e43a8af237b1ce29f644715bc4902b14d723b67e9b913c0f",
+          "points": 28784
+        },
+        {
+          "day": "20260525",
+          "path": "_days/IM2606/8200/1/20260525.js",
+          "sha256": "b1098efcd2498176d9f793f8505b90658be6d78cf464b2cfdeb8475a347fc94c",
+          "points": 28773
+        },
+        {
+          "day": "20260526",
+          "path": "_days/IM2606/8200/1/20260526.js",
+          "sha256": "514b9414ec6e34f64dfbd3a11f2521f5d27c911987cfb487186dc634eb20b04a",
+          "points": 28790
+        },
+        {
+          "day": "20260527",
+          "path": "_days/IM2606/8200/1/20260527.js",
+          "sha256": "7a746bd81caf6005177ee9498a0b314aad50ecd1a78dc1e804e936a8b561fd02",
+          "points": 28793
+        },
+        {
+          "day": "20260528",
+          "path": "_days/IM2606/8200/1/20260528.js",
+          "sha256": "4ba03806c1e34003f930156b65b11bd27991ef45da5ef406a599e17609c99fc2",
+          "points": 28771
+        },
+        {
+          "day": "20260529",
+          "path": "_days/IM2606/8200/1/20260529.js",
+          "sha256": "53aaf08e4775ff858d8498506f5f8bc35721184c5c6b844ec6aeb0fd58cd91fb",
+          "points": 28793
+        },
+        {
+          "day": "20260601",
+          "path": "_days/IM2606/8200/1/20260601.js",
+          "sha256": "4133b62f7abeb1a0b4fd294bf0a938f328d9a4d5cfba8d4aa7a9f6cf6e33fdfb",
+          "points": 28782
+        },
+        {
+          "day": "20260602",
+          "path": "_days/IM2606/8200/1/20260602.js",
+          "sha256": "d64a7f702d6f1ba99e145133c624c1f09203e4e5864193dd716821685da13e58",
+          "points": 28780
+        },
+        {
+          "day": "20260603",
+          "path": "_days/IM2606/8200/1/20260603.js",
+          "sha256": "fe148762e1e188ea50662933efdf18b10f85e35db14c3d695b6cf1edf2449e4b",
+          "points": 28779
+        },
+        {
+          "day": "20260604",
+          "path": "_days/IM2606/8200/1/20260604.js",
+          "sha256": "e3acbc0fdd973088539922dabaf2d3c2750bebfe6024fff89c4b620272d1cef1",
+          "points": 28760
+        },
+        {
+          "day": "20260605",
+          "path": "_days/IM2606/8200/1/20260605.js",
+          "sha256": "654a11f23c8e15bc081bbf5d0e3920485383b0775e2908b2e72c76da6cb1a6f3",
+          "points": 28791
+        }
+      ],
+      "points": 575169
+    },
+    "IM2606/8300/1": {
+      "days": [
+        {
+          "day": "20260511",
+          "path": "_days/IM2606/8300/1/20260511.js",
+          "sha256": "d7280d4a489f0a3ef038883046cbd70ff96f4adfb7c9684e4e20b4432cfe1ed7",
+          "points": 28679
+        },
+        {
+          "day": "20260512",
+          "path": "_days/IM2606/8300/1/20260512.js",
+          "sha256": "efcd6a20b5f84d0bc48d448b700271a49ca865c3deda492976dd9a4649696cad",
+          "points": 28563
+        },
+        {
+          "day": "20260513",
+          "path": "_days/IM2606/8300/1/20260513.js",
+          "sha256": "5ccaa4315be790faf9e87c050ecc3b0c67201a26eae06cb254fd6214800bc1b5",
+          "points": 28716
+        },
+        {
+          "day": "20260514",
+          "path": "_days/IM2606/8300/1/20260514.js",
+          "sha256": "0a90ac6fcc86a05a0580f16ec9a421e31f8f86d72d5df9ea4d277c1a861f138f",
+          "points": 28766
+        },
+        {
+          "day": "20260515",
+          "path": "_days/IM2606/8300/1/20260515.js",
+          "sha256": "842a86a2593f94480512f866e966344d589b12e7d6c87785cb101650b44128da",
+          "points": 28784
+        },
+        {
+          "day": "20260518",
+          "path": "_days/IM2606/8300/1/20260518.js",
+          "sha256": "7348ba9b4d018fa8816817498b81e0df1120b73a7663b894b007a7fc23279e09",
+          "points": 28759
+        },
+        {
+          "day": "20260519",
+          "path": "_days/IM2606/8300/1/20260519.js",
+          "sha256": "e230be4d93114f671a15f3a2f2279d0230324e264d5e5c9caa42705cb7a6450a",
+          "points": 28775
+        },
+        {
+          "day": "20260520",
+          "path": "_days/IM2606/8300/1/20260520.js",
+          "sha256": "2ab5110bbd0769fb97a24d884e6437fd5682d56222bebe00fe71778ee1e7ee22",
+          "points": 28767
+        },
+        {
+          "day": "20260521",
+          "path": "_days/IM2606/8300/1/20260521.js",
+          "sha256": "d1a6bf12003380a8f405f7d594c0e6786d5fcbb6730b28677392923790b87a21",
+          "points": 28786
+        },
+        {
+          "day": "20260522",
+          "path": "_days/IM2606/8300/1/20260522.js",
+          "sha256": "ebd60f1e33f072b2bfe72bd4caf080fc369bf00db7d034915da545653a1c75bc",
+          "points": 28781
+        },
+        {
+          "day": "20260525",
+          "path": "_days/IM2606/8300/1/20260525.js",
+          "sha256": "9ec8db71d9add1df3437e57edab4caa341431c223eb19bd7e87daedd3a75855a",
+          "points": 28777
+        },
+        {
+          "day": "20260526",
+          "path": "_days/IM2606/8300/1/20260526.js",
+          "sha256": "e0751c1a2b4354a0b5b2000684dc930782cf83b83392e82aba7d98795d20f12d",
+          "points": 28792
+        },
+        {
+          "day": "20260527",
+          "path": "_days/IM2606/8300/1/20260527.js",
+          "sha256": "b8083d881eefca47e1decc1f46a841b6897a43ac315f9225901f02c303ce5d56",
+          "points": 28798
+        },
+        {
+          "day": "20260528",
+          "path": "_days/IM2606/8300/1/20260528.js",
+          "sha256": "ba62a98a83052464c7810cb49235c08b93629fa79a96601fbb4ae5ea0f0c78a9",
+          "points": 28776
+        },
+        {
+          "day": "20260529",
+          "path": "_days/IM2606/8300/1/20260529.js",
+          "sha256": "6f3bcae3d3811ce2b43f68e3abed17644a9ea321491f141c57f8df8eeb2ad40d",
+          "points": 28797
+        },
+        {
+          "day": "20260601",
+          "path": "_days/IM2606/8300/1/20260601.js",
+          "sha256": "75a9fc8b1bcf9e7b7e6cfbe671e9bb1f8f05b6249a3f5029e85e73379c657b05",
+          "points": 28794
+        },
+        {
+          "day": "20260602",
+          "path": "_days/IM2606/8300/1/20260602.js",
+          "sha256": "90085422b0d358c4feb3cb6e9c57892a1c540503618863944dc21f84a2ff4951",
+          "points": 28784
+        },
+        {
+          "day": "20260603",
+          "path": "_days/IM2606/8300/1/20260603.js",
+          "sha256": "ab14feb0c5410156965485c07db2baa9e2da52d598ae5b788a8bf3afa4f33f03",
+          "points": 28788
+        },
+        {
+          "day": "20260604",
+          "path": "_days/IM2606/8300/1/20260604.js",
+          "sha256": "2a7e01199f54830940108a072c795baf6fff044e7e27b3c0d7fb6aabc158b40b",
+          "points": 28762
+        },
+        {
+          "day": "20260605",
+          "path": "_days/IM2606/8300/1/20260605.js",
+          "sha256": "8bf1539919a054a0d793ed27cd75a499b6c638e8b45032f2313402e73c8ddd83",
+          "points": 28791
+        }
+      ],
+      "points": 575235
+    },
+    "IM2606/8400/1": {
+      "days": [
+        {
+          "day": "20260511",
+          "path": "_days/IM2606/8400/1/20260511.js",
+          "sha256": "5d4dca1a21e22692f6d0e0b7ce0da97d9288507f32e46813d8149d9ad7e6f847",
+          "points": 28687
+        },
+        {
+          "day": "20260512",
+          "path": "_days/IM2606/8400/1/20260512.js",
+          "sha256": "5bb117c7c54d5abfbf6eda0d7ccb5b1f3c7fbd605a06822a05467f9899795f79",
+          "points": 28622
+        },
+        {
+          "day": "20260513",
+          "path": "_days/IM2606/8400/1/20260513.js",
+          "sha256": "48bdd1176546244b57f581c7bfff0b783f42d28b0ac104ca288179342216edb5",
+          "points": 28744
+        },
+        {
+          "day": "20260514",
+          "path": "_days/IM2606/8400/1/20260514.js",
+          "sha256": "955d9b3c21201d1c85c91c3926c4936bdb77c60f62a066271258fd5524e55283",
+          "points": 28761
+        },
+        {
+          "day": "20260515",
+          "path": "_days/IM2606/8400/1/20260515.js",
+          "sha256": "fbe067869687fb4de30752b1cd6c43a9789c8fe5eaffb43712777e4ffcfe44ef",
+          "points": 28792
+        },
+        {
+          "day": "20260518",
+          "path": "_days/IM2606/8400/1/20260518.js",
+          "sha256": "4f0e701a9ac6269b252fa5eec3e8f8cfad432568e6e988b380ae7fbbcbd29812",
+          "points": 28772
+        },
+        {
+          "day": "20260519",
+          "path": "_days/IM2606/8400/1/20260519.js",
+          "sha256": "935ae03d495ecb04604c55028cf7f3506d3524b797236726381dfefd6eb00f0d",
+          "points": 28770
+        },
+        {
+          "day": "20260520",
+          "path": "_days/IM2606/8400/1/20260520.js",
+          "sha256": "c6720b49a18bbec0e467ac9dd6a490cd890b53dafc7c1750fb7822af6762353c",
+          "points": 28766
+        },
+        {
+          "day": "20260521",
+          "path": "_days/IM2606/8400/1/20260521.js",
+          "sha256": "f7215e82bcae279585b7c72a77803e415136f5042f13c30e597fedaa26c9863f",
+          "points": 28794
+        },
+        {
+          "day": "20260522",
+          "path": "_days/IM2606/8400/1/20260522.js",
+          "sha256": "517dc3825c089912cf8e3e64d31067697fd7181264ae16f1fc0ea3aed8527eee",
+          "points": 28786
+        },
+        {
+          "day": "20260525",
+          "path": "_days/IM2606/8400/1/20260525.js",
+          "sha256": "1bcaa254fd80132e24ca943df964129df76cc7ed9ee7dd3918d42c2a635c5179",
+          "points": 28772
+        },
+        {
+          "day": "20260526",
+          "path": "_days/IM2606/8400/1/20260526.js",
+          "sha256": "d4db4e10fefa46521f4a7262630f9e7b6a69e4d9238fe2b964749fd109c23a32",
+          "points": 28790
+        },
+        {
+          "day": "20260527",
+          "path": "_days/IM2606/8400/1/20260527.js",
+          "sha256": "bfe1107ce11fc6a5c0859ffcc5e4b7f47a9705190caea50bdbc8f14fc5bd0372",
+          "points": 28794
+        },
+        {
+          "day": "20260528",
+          "path": "_days/IM2606/8400/1/20260528.js",
+          "sha256": "06357ca8a59b8ee9e88224d894e4e76ba5c5c3e33a1bfeba9897a212d9dc8cdc",
+          "points": 28785
+        },
+        {
+          "day": "20260529",
+          "path": "_days/IM2606/8400/1/20260529.js",
+          "sha256": "6f8e9e3ed3ec2c3dd450a75eee2b242318c324b15fea3fcb5784c888deef2732",
+          "points": 28796
+        },
+        {
+          "day": "20260601",
+          "path": "_days/IM2606/8400/1/20260601.js",
+          "sha256": "3d5371f84a73f713294c6cbcdce690895f8f625f5c2a9e74b7f765c5d6a5aec5",
+          "points": 28795
+        },
+        {
+          "day": "20260602",
+          "path": "_days/IM2606/8400/1/20260602.js",
+          "sha256": "a58a858fc3f3c794fa786307f68fa8e8c955fdd1527a6df84d838e8ddd7cf4e2",
+          "points": 28791
+        },
+        {
+          "day": "20260603",
+          "path": "_days/IM2606/8400/1/20260603.js",
+          "sha256": "991da1050d9ddfebd5603397a095a0bf50cfaa499ad833743bce6e23bcebe643",
+          "points": 28782
+        },
+        {
+          "day": "20260604",
+          "path": "_days/IM2606/8400/1/20260604.js",
+          "sha256": "2dc8b33ab2034825907368bf602b9bfdb0cfdad03b33d5efc9646746c9e4b8cc",
+          "points": 28764
+        },
+        {
+          "day": "20260605",
+          "path": "_days/IM2606/8400/1/20260605.js",
+          "sha256": "0701cb5ae72584bc7d164b1d4e10632173ef2559f77e9c569cba948f8be231ce",
+          "points": 28798
+        }
+      ],
+      "points": 575361
+    },
+    "IM2606/8500/1": {
+      "days": [
+        {
+          "day": "20260511",
+          "path": "_days/IM2606/8500/1/20260511.js",
+          "sha256": "25cc8270f06dc860c96723f69fd3fccb21cd61a56ded37800ca50e192e72e7f8",
+          "points": 28682
+        },
+        {
+          "day": "20260512",
+          "path": "_days/IM2606/8500/1/20260512.js",
+          "sha256": "489b7497f2812edcc7d4795c9f95d1e9406c9be187c13dcfa6b9959631cb9ec7",
+          "points": 28641
+        },
+        {
+          "day": "20260513",
+          "path": "_days/IM2606/8500/1/20260513.js",
+          "sha256": "ba05b86f6debfbcccfaf0a750447bc3f0ccca8f195e8b98d0cb94daf98a53025",
+          "points": 28740
+        },
+        {
+          "day": "20260514",
+          "path": "_days/IM2606/8500/1/20260514.js",
+          "sha256": "d550ffcbdbe80eaf95a5f3662487b04d5c4b8e74e20961f2a70cc567c8762bb6",
+          "points": 28768
+        },
+        {
+          "day": "20260515",
+          "path": "_days/IM2606/8500/1/20260515.js",
+          "sha256": "e456dde5f98fe7310568a5f5ac91f832c2fbbb835761af107e4ec5406159fa48",
+          "points": 28787
+        },
+        {
+          "day": "20260518",
+          "path": "_days/IM2606/8500/1/20260518.js",
+          "sha256": "f9bfdcff0e3d3f2affbec0fbaeb03c9776d3c958b0193fb6babff7a7f6871001",
+          "points": 28774
+        },
+        {
+          "day": "20260519",
+          "path": "_days/IM2606/8500/1/20260519.js",
+          "sha256": "0f7261337cb3ccb517cd2ca3037fc433bf319379ce79f6db658045b08adfaabf",
+          "points": 28779
+        },
+        {
+          "day": "20260520",
+          "path": "_days/IM2606/8500/1/20260520.js",
+          "sha256": "58914ff941dffc7c23bfec0e288856e6bcf55c443a92caadddbe9f56d5487705",
+          "points": 28761
+        },
+        {
+          "day": "20260521",
+          "path": "_days/IM2606/8500/1/20260521.js",
+          "sha256": "ad676fb969b17f592edcc7bb3e4f56bae446172073ee5700902631126ad706c0",
+          "points": 28790
+        },
+        {
+          "day": "20260522",
+          "path": "_days/IM2606/8500/1/20260522.js",
+          "sha256": "41b1e03cb5e2dadcc5141ce897841de7d8fc572847b9aa02260e87dd5363e554",
+          "points": 28794
+        },
+        {
+          "day": "20260525",
+          "path": "_days/IM2606/8500/1/20260525.js",
+          "sha256": "4668fda998e9c58ce044dd664ce25aaa132ae64f4414e9316ef7d4f909c90bd9",
+          "points": 28780
+        },
+        {
+          "day": "20260526",
+          "path": "_days/IM2606/8500/1/20260526.js",
+          "sha256": "2c856139ae87a75b2f5934c15fefe531484b0a943793b9cf458ec5fe67e8bcc3",
+          "points": 28790
+        },
+        {
+          "day": "20260527",
+          "path": "_days/IM2606/8500/1/20260527.js",
+          "sha256": "45536de98682b6e9cf738733bb91ba1ded4f8f87e5f0a7b11b4ee935e01a31c4",
+          "points": 28795
+        },
+        {
+          "day": "20260528",
+          "path": "_days/IM2606/8500/1/20260528.js",
+          "sha256": "0df2f0bec7ae2459bfe07cc9c0a0c690211125c2d40194bd953fad2f363397d7",
+          "points": 28782
+        },
+        {
+          "day": "20260529",
+          "path": "_days/IM2606/8500/1/20260529.js",
+          "sha256": "01b92189a6ed963b7718ad4e154d498683951a1a4a23ad10d310cdb0baa38406",
+          "points": 28795
+        },
+        {
+          "day": "20260601",
+          "path": "_days/IM2606/8500/1/20260601.js",
+          "sha256": "cd69299af26f2fbe42caf3c1fc37ff5190683b7c8f2d58383ededfb6a368c82d",
+          "points": 28792
+        },
+        {
+          "day": "20260602",
+          "path": "_days/IM2606/8500/1/20260602.js",
+          "sha256": "38521f6c4385aa2ba7dd06d5938be7512b914b3c1876dbef046f5f5a37c0284b",
+          "points": 28791
+        },
+        {
+          "day": "20260603",
+          "path": "_days/IM2606/8500/1/20260603.js",
+          "sha256": "73318774b44b9395db98832b760d024d45b1bdad192f91931088c76815aa6299",
+          "points": 28794
+        },
+        {
+          "day": "20260604",
+          "path": "_days/IM2606/8500/1/20260604.js",
+          "sha256": "485180cbfe08acddb87b611f1ec15c1fc6407bb503304a7230ea96a5903c4e3f",
+          "points": 28760
+        },
+        {
+          "day": "20260605",
+          "path": "_days/IM2606/8500/1/20260605.js",
+          "sha256": "3a183b1e093fd8b0145d88e8ccb36c2014da68f77723ce9cf171f3ff39761474",
+          "points": 28799
+        }
+      ],
+      "points": 575394
+    },
+    "IM2606/8600/1": {
+      "days": [
+        {
+          "day": "20260511",
+          "path": "_days/IM2606/8600/1/20260511.js",
+          "sha256": "29a12bbfa61f062d6fecbce00118ebeb0824018914bb5a3a69d13841651d5d4e",
+          "points": 28704
+        },
+        {
+          "day": "20260512",
+          "path": "_days/IM2606/8600/1/20260512.js",
+          "sha256": "0e0dfec6ca13510da484bdd419b2a3cc36fc50d4b9251bab0e379b0617458887",
+          "points": 28665
+        },
+        {
+          "day": "20260513",
+          "path": "_days/IM2606/8600/1/20260513.js",
+          "sha256": "0af36e7df921c5eb6d613f747d40c0116baca1c111442a12040608410128f4e7",
+          "points": 28733
+        },
+        {
+          "day": "20260514",
+          "path": "_days/IM2606/8600/1/20260514.js",
+          "sha256": "de942883153b16d00b67f72f8471353adf40f32bc09ef903309564de977c46cb",
+          "points": 28773
+        },
+        {
+          "day": "20260515",
+          "path": "_days/IM2606/8600/1/20260515.js",
+          "sha256": "67014a3343b1cb89c60b4993a91026676d92a8f4ee66567d5d5114a54e4ef3d9",
+          "points": 28792
+        },
+        {
+          "day": "20260518",
+          "path": "_days/IM2606/8600/1/20260518.js",
+          "sha256": "5692d66b401ee52ad06c3b5cfe8181c9f6877438f082a8aea46ace60da26bab8",
+          "points": 28779
+        },
+        {
+          "day": "20260519",
+          "path": "_days/IM2606/8600/1/20260519.js",
+          "sha256": "7aad3d49873f847d02afb1527546d0f4dfdaf7a3479726635185fcc1c1fe75f3",
+          "points": 28787
+        },
+        {
+          "day": "20260520",
+          "path": "_days/IM2606/8600/1/20260520.js",
+          "sha256": "4753b6d5e672d5b43b45b8d02b7db8c23234c936f823678e30090354cbb9ebea",
+          "points": 28777
+        },
+        {
+          "day": "20260521",
+          "path": "_days/IM2606/8600/1/20260521.js",
+          "sha256": "4d111d3f0e474707434d6c2d08fcdbc4ccc8add23e2f3cc2797130a171c9bb8a",
+          "points": 28791
+        },
+        {
+          "day": "20260522",
+          "path": "_days/IM2606/8600/1/20260522.js",
+          "sha256": "279f3aa90895940522d33160a7f519c5b3624090fb12552db506b809d63b6ee4",
+          "points": 28795
+        },
+        {
+          "day": "20260525",
+          "path": "_days/IM2606/8600/1/20260525.js",
+          "sha256": "00d5dfd9a037e9124767c4ec12365106315e80d2da178dc12103a29b6c8d54dd",
+          "points": 28795
+        },
+        {
+          "day": "20260526",
+          "path": "_days/IM2606/8600/1/20260526.js",
+          "sha256": "6b0ac1853b6e7ad458821e6d674d4b3872173c20b1cb5544fbb7289a843ccd0d",
+          "points": 28793
+        },
+        {
+          "day": "20260527",
+          "path": "_days/IM2606/8600/1/20260527.js",
+          "sha256": "6c6efbb20601aa3a43936c20b275acf8a25ae7dc3caefb4298a277d3e2e4f39f",
+          "points": 28792
+        },
+        {
+          "day": "20260528",
+          "path": "_days/IM2606/8600/1/20260528.js",
+          "sha256": "9e36fdd9532d541eff7dcd6ec746155ac5af943d95bf8b367b0654095dcf8366",
+          "points": 28783
+        },
+        {
+          "day": "20260529",
+          "path": "_days/IM2606/8600/1/20260529.js",
+          "sha256": "e33b540d4bb82cff51f5aacff9d148df5e79c5a4826254c7766b40bdd2d128f6",
+          "points": 28799
+        },
+        {
+          "day": "20260601",
+          "path": "_days/IM2606/8600/1/20260601.js",
+          "sha256": "8ca1de874cfec7cc87bdf8033426638303b7645d432aebf1f8097d7d9ff5fe78",
+          "points": 28787
+        },
+        {
+          "day": "20260602",
+          "path": "_days/IM2606/8600/1/20260602.js",
+          "sha256": "d5a12797bc40baaf8422725f65f6ad70ce5e0819bea7006e98233eb99d21cd31",
+          "points": 28787
+        },
+        {
+          "day": "20260603",
+          "path": "_days/IM2606/8600/1/20260603.js",
+          "sha256": "50252247d4cb6f02376567f2f3fc397a1ee014e1d917f41b9c79dd7b09776d5e",
+          "points": 28782
+        },
+        {
+          "day": "20260604",
+          "path": "_days/IM2606/8600/1/20260604.js",
+          "sha256": "19db2ff9711467dcc799687f76d432f7acfb81d92c8add3bd5486a1151be8edd",
+          "points": 28771
+        },
+        {
+          "day": "20260605",
+          "path": "_days/IM2606/8600/1/20260605.js",
+          "sha256": "ee736e50dadcfb096f3edf0f77ddcb6ae95a662519f04cf9d9a2f20680eb4e66",
+          "points": 28795
+        }
+      ],
+      "points": 575480
+    },
+    "IM2606/8700/1": {
+      "days": [
+        {
+          "day": "20260511",
+          "path": "_days/IM2606/8700/1/20260511.js",
+          "sha256": "29ff39e0fc6cd3cd65c26faa0507a1f656d0b1f025633c877c577c489d13ab18",
+          "points": 28720
+        },
+        {
+          "day": "20260512",
+          "path": "_days/IM2606/8700/1/20260512.js",
+          "sha256": "817c8b4a2b18feb678ddece35abfecc61cf24763523265406e3ef6edfef81c60",
+          "points": 28678
+        },
+        {
+          "day": "20260513",
+          "path": "_days/IM2606/8700/1/20260513.js",
+          "sha256": "2f0e2bfec21889d4f219e2fb89daa2f14efb31ee414fb7e35c4c3f3b36eab2e4",
+          "points": 28764
+        },
+        {
+          "day": "20260514",
+          "path": "_days/IM2606/8700/1/20260514.js",
+          "sha256": "8f5caa81bb0ad00bcd5897db25d3d9d0aae00e03448e7b234f60c8e620516cba",
+          "points": 28775
+        },
+        {
+          "day": "20260515",
+          "path": "_days/IM2606/8700/1/20260515.js",
+          "sha256": "aaa76d82de79f9df9e1ec587e736d0ab29690ad25c4b446b593de7dc4d342d72",
+          "points": 28792
+        },
+        {
+          "day": "20260518",
+          "path": "_days/IM2606/8700/1/20260518.js",
+          "sha256": "5f153ec686b6601111d934df7172e760d32b7099d5742099f77adddfd45f075c",
+          "points": 28781
+        },
+        {
+          "day": "20260519",
+          "path": "_days/IM2606/8700/1/20260519.js",
+          "sha256": "10c3afed2fe39a44d28056ef27f9a71f7589bc626c9f5732de2623f8fe7cbed2",
+          "points": 28780
+        },
+        {
+          "day": "20260520",
+          "path": "_days/IM2606/8700/1/20260520.js",
+          "sha256": "af650066c4a427ce4f38afdb3ac55f9b53ef51cade160fce4227fdd8a6df0b63",
+          "points": 28782
+        },
+        {
+          "day": "20260521",
+          "path": "_days/IM2606/8700/1/20260521.js",
+          "sha256": "179455e38563d6ac9b66b478c302258831b42dc9af663505200e2f03f94f0307",
+          "points": 28796
+        },
+        {
+          "day": "20260522",
+          "path": "_days/IM2606/8700/1/20260522.js",
+          "sha256": "1731ff44b05b48745d65875a2805cee9908606c7c13f4323bbfb1170d331a761",
+          "points": 28787
+        },
+        {
+          "day": "20260525",
+          "path": "_days/IM2606/8700/1/20260525.js",
+          "sha256": "88eb91e1e408537ecb1cc490379d2b30328d71a4b770ec698fa94245ac3f40ba",
+          "points": 28779
+        },
+        {
+          "day": "20260526",
+          "path": "_days/IM2606/8700/1/20260526.js",
+          "sha256": "9a05718ca00027c466b7d9dca1fdf98fe5144e288d4e28e21b1256b292808595",
+          "points": 28792
+        },
+        {
+          "day": "20260527",
+          "path": "_days/IM2606/8700/1/20260527.js",
+          "sha256": "d9c0c8f574b65c3dfd376964b9e1062310b34db2be27305c8704c38074ec522e",
+          "points": 28797
+        },
+        {
+          "day": "20260528",
+          "path": "_days/IM2606/8700/1/20260528.js",
+          "sha256": "f9682232b9f67f61402b02a24c02c96b8c621ccd008e3ff7e5649b078e708d52",
+          "points": 28786
+        },
+        {
+          "day": "20260529",
+          "path": "_days/IM2606/8700/1/20260529.js",
+          "sha256": "6eddabffcf249288205f92797036e70a65c6a6669d8d72072ea622f1dcafbadd",
+          "points": 28792
+        },
+        {
+          "day": "20260601",
+          "path": "_days/IM2606/8700/1/20260601.js",
+          "sha256": "1bbb2ae437368873bacfbeac3aed2ee02b3a29acab7a3e6a06434b63fecb0eba",
+          "points": 28786
+        },
+        {
+          "day": "20260602",
+          "path": "_days/IM2606/8700/1/20260602.js",
+          "sha256": "0c2cd7fb8a9fcd7ed9297eaa417b4e45ec96525aa701a554bcc754caa61a2b92",
+          "points": 28773
+        },
+        {
+          "day": "20260603",
+          "path": "_days/IM2606/8700/1/20260603.js",
+          "sha256": "1164b77e2f2e1e2187e98b81ed521caf8792a4e46ae5d1a9e6e8960b3505e5ad",
+          "points": 28777
+        },
+        {
+          "day": "20260604",
+          "path": "_days/IM2606/8700/1/20260604.js",
+          "sha256": "f49768da8499ca07e25753e0e42112712fb68efa604570c340a3cbcc303e2254",
+          "points": 28747
+        },
+        {
+          "day": "20260605",
+          "path": "_days/IM2606/8700/1/20260605.js",
+          "sha256": "a5d71833d3d7f9c7a214377faecf779225c2dbe6f910b39a0a76cb5b82aacbef",
+          "points": 28792
+        }
+      ],
+      "points": 575476
+    },
+    "IM2606/8800/1": {
+      "days": [
+        {
+          "day": "20260511",
+          "path": "_days/IM2606/8800/1/20260511.js",
+          "sha256": "c1cf1c230a2526241b09ac89d479365514a04b64c9a49de17a616f7dff4792eb",
+          "points": 28718
+        },
+        {
+          "day": "20260512",
+          "path": "_days/IM2606/8800/1/20260512.js",
+          "sha256": "1749ab542ae5c56c1840eb23af3274b8c4f5ccbd371cd34425816a5a044b79f7",
+          "points": 28679
+        },
+        {
+          "day": "20260513",
+          "path": "_days/IM2606/8800/1/20260513.js",
+          "sha256": "e8d551974f0e1e9d9c2f6b18e2df0cfb29dd19ac00ac5f3c0baea9ac7648211b",
+          "points": 28769
+        },
+        {
+          "day": "20260514",
+          "path": "_days/IM2606/8800/1/20260514.js",
+          "sha256": "5ff31bdf53042578b2544f74a2240202365777764be96024ce62765d44b1a78f",
+          "points": 28778
+        },
+        {
+          "day": "20260515",
+          "path": "_days/IM2606/8800/1/20260515.js",
+          "sha256": "df4362c0c7e2eff7ab21f46103fd7e50b59d9f8e5702eb8e68b9134b2d162e8f",
+          "points": 28791
+        },
+        {
+          "day": "20260518",
+          "path": "_days/IM2606/8800/1/20260518.js",
+          "sha256": "e96807e9f25b24be01f0614e5090c84319ff6b349350c04d4b6d518001929442",
+          "points": 28783
+        },
+        {
+          "day": "20260519",
+          "path": "_days/IM2606/8800/1/20260519.js",
+          "sha256": "70e5417909b035bf0fe740edc2a8380477621c044890ca53955bbc9633b7bb75",
+          "points": 28790
+        },
+        {
+          "day": "20260520",
+          "path": "_days/IM2606/8800/1/20260520.js",
+          "sha256": "cc93d9c4588035dee3492c0263577ce73608d514b2ee92b56c12889ac9945f69",
+          "points": 28784
+        },
+        {
+          "day": "20260521",
+          "path": "_days/IM2606/8800/1/20260521.js",
+          "sha256": "a4fc3bec626556948a63a000994abf00a0d15471c1cbf3aa5d7b130ebd1976d0",
+          "points": 28800
+        },
+        {
+          "day": "20260522",
+          "path": "_days/IM2606/8800/1/20260522.js",
+          "sha256": "b63f6347b888438797b28474746d5b65e6452a4d85740e9896f6ed8f8e29ed83",
+          "points": 28788
+        },
+        {
+          "day": "20260525",
+          "path": "_days/IM2606/8800/1/20260525.js",
+          "sha256": "21c42dece7e314bcb7dbe6e11a11f8d58232228a857c7098c81e452912e36470",
+          "points": 28781
+        },
+        {
+          "day": "20260526",
+          "path": "_days/IM2606/8800/1/20260526.js",
+          "sha256": "cbbb266e6b710a6b2442d1bc53429c5a2e37a1cc235aaed32c304756c9d3dc33",
+          "points": 28784
+        },
+        {
+          "day": "20260527",
+          "path": "_days/IM2606/8800/1/20260527.js",
+          "sha256": "390fea0c0956403580e6e86de5cbeed66bc3cf00ec1a94099c831e8c193d9545",
+          "points": 28794
+        },
+        {
+          "day": "20260528",
+          "path": "_days/IM2606/8800/1/20260528.js",
+          "sha256": "b87a0013049e7642aa24598e2b54522e661c59cdfdd6cf1d29a0cb04e104f608",
+          "points": 28779
+        },
+        {
+          "day": "20260529",
+          "path": "_days/IM2606/8800/1/20260529.js",
+          "sha256": "a71176aeeca551b18f6048400804fa437cba474b0eae18a325ade7fd7f83098a",
+          "points": 28794
+        },
+        {
+          "day": "20260601",
+          "path": "_days/IM2606/8800/1/20260601.js",
+          "sha256": "44118d7f296ddef0ceb245f93c43ebae5726df9a462b4826a0f4fc5f44c94c7b",
+          "points": 28782
+        },
+        {
+          "day": "20260602",
+          "path": "_days/IM2606/8800/1/20260602.js",
+          "sha256": "abdfa149c83e0415b962bf89ec8fa7d8fe98d3eefb77862574bf81e099dae5ef",
+          "points": 28772
+        },
+        {
+          "day": "20260603",
+          "path": "_days/IM2606/8800/1/20260603.js",
+          "sha256": "0a312a09f7a6a9aa3cab272a476bd67021bb816fab6d7843cc2451693af55898",
+          "points": 28767
+        },
+        {
+          "day": "20260604",
+          "path": "_days/IM2606/8800/1/20260604.js",
+          "sha256": "57dbee3d01a5f92c79d2878694743d150f54513215f9fe3976ea0a76ba0872cb",
+          "points": 28751
+        },
+        {
+          "day": "20260605",
+          "path": "_days/IM2606/8800/1/20260605.js",
+          "sha256": "9b3d1565752321232b14fd7a9bc029119077e8e55a00138d759f7a78a316b149",
+          "points": 28788
+        }
+      ],
+      "points": 575472
+    },
+    "IM2606/8900/1": {
+      "days": [
+        {
+          "day": "20260511",
+          "path": "_days/IM2606/8900/1/20260511.js",
+          "sha256": "713776f9bd03e0c0d5f035b08e2be07c1b567efa72f89f90903d712ab938f0c1",
+          "points": 28709
+        },
+        {
+          "day": "20260512",
+          "path": "_days/IM2606/8900/1/20260512.js",
+          "sha256": "657b264ca4376dd1752d1a4d90f9c6296ac5a79448b83f38903da3a86eab8542",
+          "points": 28636
+        },
+        {
+          "day": "20260513",
+          "path": "_days/IM2606/8900/1/20260513.js",
+          "sha256": "8a01851d36f7a430a4040deb4fb0bea0a83b8a77223374dfe1dbb0559c09c51d",
+          "points": 28753
+        },
+        {
+          "day": "20260514",
+          "path": "_days/IM2606/8900/1/20260514.js",
+          "sha256": "f8b19c2cb3667e3004012eed6e2bfe51c3a00dd6b57786f8b6770f2d522e2992",
+          "points": 28780
+        },
+        {
+          "day": "20260515",
+          "path": "_days/IM2606/8900/1/20260515.js",
+          "sha256": "0cbf972f17e0fd92e919e4d2940b6356f336870b3672be936c279bb03813f695",
+          "points": 28792
+        },
+        {
+          "day": "20260518",
+          "path": "_days/IM2606/8900/1/20260518.js",
+          "sha256": "dfac5cdea097d84571b87c6b72b546f30cc7e444e82b9e76d486a3fb9a99aeb9",
+          "points": 28768
+        },
+        {
+          "day": "20260519",
+          "path": "_days/IM2606/8900/1/20260519.js",
+          "sha256": "08b912aac178914e7e3f48ca528c78cc7287f217574ac3c71cb6634700744e3f",
+          "points": 28778
+        },
+        {
+          "day": "20260520",
+          "path": "_days/IM2606/8900/1/20260520.js",
+          "sha256": "15edb6dd262a617e729f27b48408eccdfeb001ad9d79e725883533aa3b6d5913",
+          "points": 28776
+        },
+        {
+          "day": "20260521",
+          "path": "_days/IM2606/8900/1/20260521.js",
+          "sha256": "1e9efcb5a03ea78118f1033f9fa19a7286e7e75a3c98840789fde22762d5e9ad",
+          "points": 28793
+        },
+        {
+          "day": "20260522",
+          "path": "_days/IM2606/8900/1/20260522.js",
+          "sha256": "17f39be0d8ff7ef675e2f26f54efbf9ca9afc39e37a0db6618fc3a2b8634ed64",
+          "points": 28790
+        },
+        {
+          "day": "20260525",
+          "path": "_days/IM2606/8900/1/20260525.js",
+          "sha256": "185228240f89754d3152d1cd53a7c67d36e6b53bdc202316f7805b8e85869f6d",
+          "points": 28784
+        },
+        {
+          "day": "20260526",
+          "path": "_days/IM2606/8900/1/20260526.js",
+          "sha256": "520ad57c82b9ecc7b2b37b50e71674972f0d0073d7ea39b25d345bffc4085981",
+          "points": 28784
+        },
+        {
+          "day": "20260527",
+          "path": "_days/IM2606/8900/1/20260527.js",
+          "sha256": "3c5693e0e75464a12866dcd25cfbaf6c6b0c9dad14ff55bc02cd4aa8b25589b7",
+          "points": 28792
+        },
+        {
+          "day": "20260528",
+          "path": "_days/IM2606/8900/1/20260528.js",
+          "sha256": "40597e826ae9d5d02a3cc6e7062576f7dd714701ffc0b396af97271aaea524a6",
+          "points": 28776
+        },
+        {
+          "day": "20260529",
+          "path": "_days/IM2606/8900/1/20260529.js",
+          "sha256": "58ca6709bbd367018ea1a68e6bff5797db18ab9af151aa9b3e8b2af23fd86f78",
+          "points": 28794
+        },
+        {
+          "day": "20260601",
+          "path": "_days/IM2606/8900/1/20260601.js",
+          "sha256": "e96b42f430f3dd0e64f24483c1bc5bb8c82a4db6e0434581d7ba5d8036834eeb",
+          "points": 28780
+        },
+        {
+          "day": "20260602",
+          "path": "_days/IM2606/8900/1/20260602.js",
+          "sha256": "a5de6be14a75bd0938f495b2dd008a2a47a7dcdd38cfd31de971dfcb5e6aa44a",
+          "points": 28763
+        },
+        {
+          "day": "20260603",
+          "path": "_days/IM2606/8900/1/20260603.js",
+          "sha256": "f4d2c96697355a72bd369a38ae5a0546296b2accf0064a599eeb7750eaded692",
+          "points": 28779
+        },
+        {
+          "day": "20260604",
+          "path": "_days/IM2606/8900/1/20260604.js",
+          "sha256": "d7742c2ab067a461c436f93fd75b5e878df783cef35c2ff4320a1f9bb7a6fdc3",
+          "points": 28729
+        },
+        {
+          "day": "20260605",
+          "path": "_days/IM2606/8900/1/20260605.js",
+          "sha256": "af76eb8aa70189377130a2733d973e8e687578fd432e18b39940a90ef696ed20",
+          "points": 28783
+        }
+      ],
+      "points": 575339
+    },
+    "IM2606/9000/1": {
+      "days": [
+        {
+          "day": "20260511",
+          "path": "_days/IM2606/9000/1/20260511.js",
+          "sha256": "466b3fef014a4d6ade164b08f33e9c546d1bc18f5f89b2c093b2102673de0b7b",
+          "points": 28687
+        },
+        {
+          "day": "20260512",
+          "path": "_days/IM2606/9000/1/20260512.js",
+          "sha256": "19538201050ba0d397a09667c5ff737e705d583097055a8a612e065a4410858e",
+          "points": 28606
+        },
+        {
+          "day": "20260513",
+          "path": "_days/IM2606/9000/1/20260513.js",
+          "sha256": "c1075b592b4c5df963ab77f78e01c42f1d9bc32635a53472e0c001aea3cc667f",
+          "points": 28744
+        },
+        {
+          "day": "20260514",
+          "path": "_days/IM2606/9000/1/20260514.js",
+          "sha256": "1e93e0906fd783efc7a6e7d06dbfe45ef603d228204a5c4e2912d07f8f817370",
+          "points": 28772
+        },
+        {
+          "day": "20260515",
+          "path": "_days/IM2606/9000/1/20260515.js",
+          "sha256": "6a0b6508bc91f00f91f1c75b5323445253a083ae10d3aa1a2393b15f3e8a6c57",
+          "points": 28786
+        },
+        {
+          "day": "20260518",
+          "path": "_days/IM2606/9000/1/20260518.js",
+          "sha256": "36f7b72ab28e8cdc7cc08931da65a8d0d297c5bb1c201f276370800fee676ebc",
+          "points": 28769
+        },
+        {
+          "day": "20260519",
+          "path": "_days/IM2606/9000/1/20260519.js",
+          "sha256": "05ff7758410223124f2de053c9d2b77df4f874bf56f8b0feb1cf09ddb321be9c",
+          "points": 28781
+        },
+        {
+          "day": "20260520",
+          "path": "_days/IM2606/9000/1/20260520.js",
+          "sha256": "30b0dc2ebc09617058ee3851bb84cd200e59ec363e45c5b6f427a94ccd0b5f2f",
+          "points": 28774
+        },
+        {
+          "day": "20260521",
+          "path": "_days/IM2606/9000/1/20260521.js",
+          "sha256": "013e0c0559e99b7b2503b298b87c4ac12743b9b208df62a4726e4966e5b862b8",
+          "points": 28796
+        },
+        {
+          "day": "20260522",
+          "path": "_days/IM2606/9000/1/20260522.js",
+          "sha256": "cf35429e085ebe258dfbae39003e6ffb6c32537cc1057a5e2197c1d047599804",
+          "points": 28788
+        },
+        {
+          "day": "20260525",
+          "path": "_days/IM2606/9000/1/20260525.js",
+          "sha256": "671c4ecca5cbc48caa7c9ca488aff8658b15e0d2082a0a23986d9e2ad6dc312b",
+          "points": 28784
+        },
+        {
+          "day": "20260526",
+          "path": "_days/IM2606/9000/1/20260526.js",
+          "sha256": "fba21fbb916c81ddff2aad945738c6fa1a5b81d9d9757d16cfef60aad76c5528",
+          "points": 28786
+        },
+        {
+          "day": "20260527",
+          "path": "_days/IM2606/9000/1/20260527.js",
+          "sha256": "b48b8e472aaafc591d189e63236f7447039323ef96a00c400f41e54149dbae32",
+          "points": 28793
+        },
+        {
+          "day": "20260528",
+          "path": "_days/IM2606/9000/1/20260528.js",
+          "sha256": "86bda2f406274f8dc0c4aef6602bf6cb18e2dd4e9e6ba0524f56302f8486c1cc",
+          "points": 28785
+        },
+        {
+          "day": "20260529",
+          "path": "_days/IM2606/9000/1/20260529.js",
+          "sha256": "4eb003124334138b48103e32a8787f31d734c9b45ce007241a58d31082c80543",
+          "points": 28796
+        },
+        {
+          "day": "20260601",
+          "path": "_days/IM2606/9000/1/20260601.js",
+          "sha256": "d022c21e3031ac8ca31b242d67eda747bc60040758531fc7cd0a51e98c17e825",
+          "points": 28772
+        },
+        {
+          "day": "20260602",
+          "path": "_days/IM2606/9000/1/20260602.js",
+          "sha256": "25c37afe78674b49eb35b00928053ac3b71ebadb683bdb2ac39b499187174fe6",
+          "points": 28742
+        },
+        {
+          "day": "20260603",
+          "path": "_days/IM2606/9000/1/20260603.js",
+          "sha256": "dd4e259917bfeb791122aa5114e596afa575cd329c86bf8f332f7ee676d5a8fc",
+          "points": 28770
+        },
+        {
+          "day": "20260604",
+          "path": "_days/IM2606/9000/1/20260604.js",
+          "sha256": "bf2b460c475349fe1b4999c95b643a6ca1537c452cff3d69b4c6d2ebf7b1f952",
+          "points": 28732
+        },
+        {
+          "day": "20260605",
+          "path": "_days/IM2606/9000/1/20260605.js",
+          "sha256": "66e082691956be700d377383998ae5e74693353e6cb635559c363d7b79869564",
+          "points": 28779
+        }
+      ],
+      "points": 575242
+    }
+  },
+  "report_sha256": "c1adf6ded3ef7e73aba62ddcc0ab94b2ee9bea653124b20bbb2c758016a7dc9a",
+  "payload_sha256": "0efca5c17579a52e1475394872650d84bfd5fa8c9b0c1375939315be802a8f4f"
+}

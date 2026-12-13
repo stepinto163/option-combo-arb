@@ -10,6 +10,8 @@ DOCS = ROOT / 'docs'
 OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 # 重要入口人工说明用途与历史边界，其余报告从自己的参数表提取摘要。
 NOTES = {
+    'testing/period-spread-analysis.md': '2026年20日150万元7/−4五档图：范围、事件归属、生成与真实数据核验命令。',
+    'reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html': '2026-05-11—06-05，20交易日、10个固定K；150万元/3%/五档/0.5ms/开7平−4原68周期事件，含单日全点与区间统计。',
     'architecture.md': '当前源码结构、行情通知路径、PortfolioEngine、ComboEngine与OrderLedger职责。',
     'manual-backtest.md': '手动修改配置、编译、启动回测、独立核验及生成报告的命令。',
     'capital-and-sizing.md': '保证金、权利金、账户权益、借款利息、压力占用和一次开多份。',
@@ -51,6 +53,7 @@ NOTES = {
     '../AGENTS.md': '个人项目协作、外部资料边界、记录及发布约定。',
 }
 QUICK = [
+    ('2026年20日150万元7/−4价差区间图', 'reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html'),
     ('2025全年价差图', 'reports/2025-full-year-spread-range/report.html'),
     ('2026年5月11—15日双向价差图', 'reports/2026-05-11-probability-10ms/price-comparison.html'),
     ('2026年5月11—15日交易事件图', 'reports/2026-05-11-probability-10ms/spread-interactive.html'),
@@ -109,7 +112,7 @@ def group_for(relative):
     if relative.startswith('investor-reports/'):
         return '投资人简版'
     if relative.startswith('reports/'):
-        if any(word in relative for word in ('spread-range/', 'spread-interactive.html', 'price-comparison.html')):
+        if any(word in relative for word in ('spread-range', 'spread-interactive.html', 'price-comparison.html')):
             return '价差交互图'
         return '2025回测与实验' if relative.startswith('reports/2025') else '2026回测与实验'
     if relative.startswith('testing/') or relative in ('manual-backtest.md', 'backtesting.md', 'p2-ctp.md', 'coding-guidelines.md'):
@@ -164,7 +167,7 @@ def collect():
 def markdown(entries):
     lines = ['# 文档导航', '', '更新日期：2026-12-13。覆盖docs下全部Markdown/HTML，以及项目README和协作约定；同内容HTML/Markdown合并列出。原始行情、JSON/CSV证据、配置和源码不作为阅读文档逐个列出。', '', '[可搜索的浏览器目录](index.html)', '', '## 常用入口', '']
     lines += [f'- [{title}]({quote(path, safe="/.-")})' for title, path in QUICK]
-    lines += ['', '**时间范围提醒：** 2026旧版价差图是5月11—15日，20日收益报告是5月11—6月5日；旧图不是20日7/−4五档方案的配套全区间图。2025全年图按五合约分段，不是单合约全年连续曲线。', '', '主HTML可离线打开；全年图的单日全点需要同目录_days。GitHub通常展示HTML源码，请下载后用浏览器打开。历史报告保留旧配置，不代表当前默认值。', '']
+    lines += ['', '**时间范围提醒：** 2026旧版价差图是5月11—15日，20日收益报告是5月11—6月5日；旧图不是20日7/−4五档方案的配套全区间图，完整20日图已另列常用入口。2025全年图按五合约分段，不是单合约全年连续曲线。', '', '主HTML可离线打开；全年图的单日全点需要同目录_days。GitHub通常展示HTML源码，请下载后用浏览器打开。历史报告保留旧配置，不代表当前默认值。', '']
     for group in GROUPS:
         lines += ['## ' + group, '', '| 文档入口 | 用途与范围 | 路径/情景 |', '| --- | --- | --- |']
         for item in entries:

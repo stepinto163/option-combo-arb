@@ -6,6 +6,7 @@
 
 ## 常用入口
 
+- [2026年20日150万元7/−4价差区间图](reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html)
 - [2025全年价差图](reports/2025-full-year-spread-range/report.html)
 - [2026年5月11—15日双向价差图](reports/2026-05-11-probability-10ms/price-comparison.html)
 - [2026年5月11—15日交易事件图](reports/2026-05-11-probability-10ms/spread-interactive.html)
@@ -14,7 +15,7 @@
 - [IM2512长持仓专题图](reports/2025-IM2512-spread-range/report.html)
 - [手动配置、编译与运行](manual-backtest.md)
 
-**时间范围提醒：** 2026旧版价差图是5月11—15日，20日收益报告是5月11—6月5日；旧图不是20日7/−4五档方案的配套全区间图。2025全年图按五合约分段，不是单合约全年连续曲线。
+**时间范围提醒：** 2026旧版价差图是5月11—15日，20日收益报告是5月11—6月5日；旧图不是20日7/−4五档方案的配套全区间图，完整20日图已另列常用入口。2025全年图按五合约分段，不是单合约全年连续曲线。
 
 主HTML可离线打开；全年图的单日全点需要同目录_days。GitHub通常展示HTML源码，请下载后用浏览器打开。历史报告保留旧配置，不代表当前默认值。
 
@@ -46,6 +47,7 @@
 | 期权组合套利 · 测试覆盖矩阵 · [HTML](testing/coverage.html) | 可筛选测试矩阵，查询场景目的、已有检查和缺口。 | testing/coverage.html |
 | 持续低深度容量压力 · [Markdown](testing/depth-capacity-stress.md) | 持续盘口深度缩减为50%/20%的压力测试。 | testing/depth-capacity-stress.md |
 | IM2512 入场筛选对照实验 · [Markdown](testing/entry-filter-study.md) | 首5日观察及历史筛选规则、运行命令和对照实验限制。 | testing/entry-filter-study.md |
+| 2026年20日150万元7/−4价差区间图 · [Markdown](testing/period-spread-analysis.md) | 2026年20日150万元7/−4五档图：范围、事件归属、生成与真实数据核验命令。 | testing/period-spread-analysis.md |
 | 固定执行价的双向价差与震荡区间分析 · [Markdown](testing/spread-range-analysis.md) | IM2512固定K7400图的分位、等待时间、平稳性与事后变点方法。 | testing/spread-range-analysis.md |
 | IM2606 / MO2606 历史盘口数据评估 · [Markdown](testing/tick-data-evaluation-2026-11-30.md) | 原始IM2606/MO2606五档CSV的数据质量评估。 | testing/tick-data-evaluation-2026-11-30.md |
 | 2025全年双向价差交互图 · [Markdown](testing/year-spread-analysis.md) | 全年图范围、固定K/份数、分钟统计、单日全点及生成/验收命令。 | testing/year-spread-analysis.md |
@@ -58,6 +60,7 @@
 | IM价差区间分析 · 2025-IM2512-spread-range · [HTML](reports/2025-IM2512-spread-range/report.html) | 2025-09-16—12-15，固定K7400，重点标注9月18日—10月21日持仓；双向价差、历史分位及事后变点。 | reports/2025-IM2512-spread-range/report.html |
 | 实际期货与合成期货 · 双向价差 · [HTML](reports/2026-05-11-probability-10ms/price-comparison.html) | 2026-05-11—05-15；实际期货/合成期货买卖报价及固定方向Line1/Line2。旧版买卖一图，不是20日五档7/−4方案图。 | reports/2026-05-11-probability-10ms/price-comparison.html |
 | 套利价差 · 逐点查看器 · [HTML](reports/2026-05-11-probability-10ms/spread-interactive.html) | 2026-05-11—05-15；按交易周期显示开仓/平仓方向、条件未满足点、报单/模拟成交/撤单。方向随持仓变化。 | reports/2026-05-11-probability-10ms/spread-interactive.html |
+| 2026-05-11—2026-06-05 双向价差区间分析 · 2026-05-11-to-06-05-spread-range-1.5m-open7-exit4 · [HTML](reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html) | 2026-05-11—06-05，20交易日、10个固定K；150万元/3%/五档/0.5ms/开7平−4原68周期事件，含单日全点与区间统计。 | reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html |
 
 ## 2026回测与实验
 
