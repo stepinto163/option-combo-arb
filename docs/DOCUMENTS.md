@@ -6,6 +6,7 @@
 
 ## 常用入口
 
+- [大额回撤：原因与退出结果](reports/2025-drawdown-diagnosis/report.html)
 - [2025年投资人报告：动态策略](investor-reports/2025-rolling-opposite/2025%E5%B9%B4%E6%9C%9F%E8%B4%A7%E6%9C%9F%E6%9D%83%E4%BB%B7%E5%B7%AE%E7%AD%96%E7%95%A5%E5%9B%9E%E6%B5%8B%E6%8A%A5%E5%91%8A.html)
 - [IM2506：单份开仓对照](reports/2025-IM2506-rolling-single-unit/report.html)
 - [滚动对边策略：跨区间验证](reports/rolling-opposite-cross-period/report.html)
@@ -129,7 +130,7 @@
 | IM2509/MO2509 区间回测：2025-08-25—2025-09-08 · 较早41日数据 / 20250825-20250908 · [HTML](reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908/report.html) / [Markdown](reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908/report.md) | 实际输入：451 文件 / 10,549,482 行 / 11 日；开仓 / 补腿阈值（点）：7.0 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201；本金 / 借款金额：¥1,500,000.00 / ¥1,500,000.00；年化基础融资率 / 加点：3.0000% / 0.0bp。实验/情景以完整目录名区分。 | reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908/report.html<br>reports/2025-all-recorded-1.5m-open7-exit4/20250825-20250908/report.md |
 | IM2512/MO2512 区间回测：2025-09-29—2025-10-17 · 较早41日数据 / 20250929-20251017 · [HTML](reports/2025-all-recorded-1.5m-open7-exit4/20250929-20251017/report.html) / [Markdown](reports/2025-all-recorded-1.5m-open7-exit4/20250929-20251017/report.md) | 实际输入：369 文件 / 5,454,332 行 / 9 日；开仓 / 补腿阈值（点）：7.0 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201；本金 / 借款金额：¥1,500,000.00 / ¥1,500,000.00；年化基础融资率 / 加点：3.0000% / 0.0bp。实验/情景以完整目录名区分。 | reports/2025-all-recorded-1.5m-open7-exit4/20250929-20251017/report.html<br>reports/2025-all-recorded-1.5m-open7-exit4/20250929-20251017/report.md |
 | 2025年全部已录制行情回测 · 较早41日数据 · [HTML](reports/2025-all-recorded-1.5m-open7-exit4/report.html) / [Markdown](reports/2025-all-recorded-1.5m-open7-exit4/report.md) | 覆盖4段、41个交易日，已读取28,593,037行行情。数据并非2025全年；区间之间缺少行情，各段独立以150万元空账户启动，段内连续持仓。 | reports/2025-all-recorded-1.5m-open7-exit4/report.html<br>reports/2025-all-recorded-1.5m-open7-exit4/report.md |
-| 2025年两次大额回撤的估值归因 · 2025-drawdown-diagnosis · [Markdown](reports/2025-drawdown-diagnosis/report.md) | 核对日期：2026-12-13。对象为投资人报告所用IM2506单份结果及IM2512动态结果。本次只调查，不更改交易、估值算法或原报告数字。 | reports/2025-drawdown-diagnosis/report.md |
+| 2025年大额回撤原因与退出结果 · 2025-drawdown-diagnosis · [HTML](reports/2025-drawdown-diagnosis/report.html) / [Markdown](reports/2025-drawdown-diagnosis/report.md) | 两次约16万元回撤的完整时间线：市场与期货状态、三腿估值拆账、盘口消失机制、最终模拟退出及证据边界。 | reports/2025-drawdown-diagnosis/report.html<br>reports/2025-drawdown-diagnosis/report.md |
 | IM2503/MO2503 区间回测：2025-01-02—2025-03-19 · 全年243日独立合约段 / IM2503 · [HTML](reports/2025-full-calendar-1.5m-open7-exit4/IM2503/report.html) / [Markdown](reports/2025-full-calendar-1.5m-open7-exit4/IM2503/report.md) | 实际输入：2989 文件 / 44,205,355 行 / 49 日；开仓 / 补腿阈值（点）：7.0 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201；本金 / 借款金额：¥1,500,000.00 / ¥1,500,000.00；年化基础融资率 / 加点：3.0000% / 0.0bp。实验/情景以完整目录名区分。 | reports/2025-full-calendar-1.5m-open7-exit4/IM2503/report.html<br>reports/2025-full-calendar-1.5m-open7-exit4/IM2503/report.md |
 | IM2506/MO2506 区间回测：2025-03-20—2025-06-18 · 全年243日独立合约段 / IM2506 · [HTML](reports/2025-full-calendar-1.5m-open7-exit4/IM2506/report.html) / [Markdown](reports/2025-full-calendar-1.5m-open7-exit4/IM2506/report.md) | 实际输入：3660 文件 / 49,841,899 行 / 60 日；开仓 / 补腿阈值（点）：7.0 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201；本金 / 借款金额：¥1,500,000.00 / ¥1,500,000.00；年化基础融资率 / 加点：3.0000% / 0.0bp。实验/情景以完整目录名区分。 | reports/2025-full-calendar-1.5m-open7-exit4/IM2506/report.html<br>reports/2025-full-calendar-1.5m-open7-exit4/IM2506/report.md |
 | IM2509/MO2509 区间回测：2025-06-19—2025-09-15 · 全年243日独立合约段 / IM2509 · [HTML](reports/2025-full-calendar-1.5m-open7-exit4/IM2509/report.html) / [Markdown](reports/2025-full-calendar-1.5m-open7-exit4/IM2509/report.md) | 实际输入：3843 文件 / 54,618,703 行 / 63 日；开仓 / 补腿阈值（点）：7.0 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201。实验/情景以完整目录名区分。 | reports/2025-full-calendar-1.5m-open7-exit4/IM2509/report.html<br>reports/2025-full-calendar-1.5m-open7-exit4/IM2509/report.md |
@@ -180,6 +181,7 @@
 | 2026年12月9日工作备忘 · [Markdown](task-memos/2026-12-09.md) | 2026-12-09工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-09.md |
 | 2026年12月11日工作备忘 · [Markdown](task-memos/2026-12-11.md) | 2026-12-11工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-11.md |
 | 2026年12月13日 · [Markdown](task-memos/2026-12-13.md) | 2026-12-13工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-13.md |
+| 2026年12月14日工作记录 · [Markdown](task-memos/2026-12-14.md) | 2026-12-14工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-14.md |
 | 个人期权策略工作记录 · [Markdown](task-memos/INDEX.md) | 按任务和日期追溯改动、验证、已知问题及发布状态。 | task-memos/INDEX.md |
 
 ## 项目约定

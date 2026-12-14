@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-14",
+  "raw_files_checked": 9,
+  "peak_trough_checks": 2,
+  "cycle_exit_checks": 2,
+  "browser": "Edge",
+  "sections": 8,
+  "mobile_width": 390,
+  "js_errors": [],
+  "report_sha256": "fa34c49a7e56cba66e99f80a21c998d756d205ed76a4efa571105085a27c459f"
+}
