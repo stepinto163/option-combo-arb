@@ -10,6 +10,7 @@ DOCS = ROOT / 'docs'
 OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 # 重要入口人工说明用途与历史边界，其余报告从自己的参数表提取摘要。
 NOTES = {
+    'investor-reports/2025-drawdown-explanation/2025年极端行情与组合回撤说明.html': '投资人回撤补充：4月7日及10月13日，单组合开仓成本拆账、盘中/日末回撤、真实报价点及模拟退出；单文件内嵌图、无外链。',
     'reports/2025-drawdown-diagnosis/report.html': '两次约16万元回撤：全天期货图、三腿买卖盘/成交价与权益联动图（可缩放隐藏）、估值拆账、退出结果与证据边界。',
     'investor-reports/2025-rolling-opposite/2025年期货期权价差策略回测报告.html': '2025年231日投资人版：四段独立账户，动态开仓/锁定目标，IM2506单份；年化、夏普及116周期，无外链。',
     'reports/2025-IM2506-rolling-single-unit/report.html': 'IM2506仅将最多5份改为1份：42次全部归零，扣费扣息净25,068.10元；原多份停机与单份资金风险、周转对照。',

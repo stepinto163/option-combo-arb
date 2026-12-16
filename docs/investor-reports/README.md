@@ -43,3 +43,18 @@ build/chart-venv/Scripts/python.exe tests/check_investor_reports.py
 ```
 
 读取实际归档，不重新回测；Python依赖沿用pandas、numpy、Matplotlib、Playwright及本机Edge。动态事件的kind=5显示“锁定本周期平仓目标”，旧固定阈值报告事件渲染逐字节兼容。核验包括4段自然秒利息/收益/年化/夏普复算、116周期金额和事件、目标锁定、未平与亏损展开、390px页面、无网络请求/外链及ZIP一致性。
+
+## 2025年极端行情与组合回撤补充说明（2026-12-16）
+
+[投资人说明](2025-drawdown-explanation/2025年极端行情与组合回撤说明.html)，同目录同名ZIP仅含内嵌三张图的单文件HTML。无外部链接、脚本或网络依赖；source-manifest.json、verification.json及独立PNG为内部留档，不在外发ZIP中。
+
+覆盖IM2506的4月7日及IM2512的10月13日事件，解释原投资人报告盘中指示回撤与日末快照回撤、低点三腿毛浮亏、最终模拟退出扣手续费收益。明确4月7日为清明假期后首个交易日，宏观背景与具体盘口异常因果未证实；报价图仅画实际记录点，不跨缺录区间延续横线。保留原始不利记录及估值/足量退出限制；单笔已实现结果未分摊全账户融资利息，不替代基金净值或实盘结果。
+
+项目根目录运行：
+
+```powershell
+.\build\chart-venv\Scripts\python.exe tools/build_investor_drawdown.py
+.\build\chart-venv\Scripts\python.exe tests/check_investor_drawdown.py
+```
+
+依赖Matplotlib、Playwright、本机Edge与微软雅黑；需要既有chart-data.json/evidence.json、三张源图中的全天期货图、原始六份行情及两段归档成交/资金文件。工具校验原始行情哈希，不重跑策略。验证独立复算4月7日688张持仓快照与开仓以来最大毛浮亏163,600元、两笔成交费损，并检查Edge图片、无外链/网络、390px页面及ZIP逐字节一致性。

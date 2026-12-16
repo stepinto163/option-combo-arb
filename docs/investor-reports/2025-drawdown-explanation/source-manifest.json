@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-16",
+  "report_sha256": "8c8363b28d00227385771ee81f5d5293728d756703a3f409cee981692555a143",
+  "sources": {
+    "docs\\reports\\2025-drawdown-diagnosis\\evidence.json": "3346be8c36bc7cc4638cd7f258b72d122a651994e80896a47d099f5e8b1816b9",
+    "docs\\reports\\2025-drawdown-diagnosis\\chart-data.json": "40c38b2b3d1cd35dd11b366ccdc61702072b4ecaf15fd97e0f8c0a8fa6ef3e06",
+    "docs\\reports\\2025-drawdown-diagnosis\\futures-day.png": "621f0b53220041ae380cefd333711279a6c348d93e3efb03c38aeaac84ac543e",
+    "docs\\reports\\2025-IM2506-rolling-single-unit\\dynamic\\fills.csv": "f774b462c44b734577b1c9a86090a02ef69127af51ff355e171201b75b16acb5",
+    "docs\\reports\\2025-IM2506-rolling-single-unit\\dynamic\\cycles.csv": "e5c7eefbf8f3d13212883c2969b8a69d6d1b322112957c08820b9f02aa564941",
+    "docs\\reports\\2025-IM2506-rolling-single-unit\\dynamic\\capital.csv": "c8afe21cc1938e46858a4ead5763b6d5506596e3c0db4ecf33aa7684cfb42a0e",
+    "docs\\reports\\2025-IM2506-rolling-single-unit\\dynamic\\capital-positions.csv": "92af8223568124b86cbae72a3c0dd98ea78245e292399d29638595b75bbbe4e9",
+    "docs\\reports\\2025-IM2512-rolling-opposite-study\\dynamic\\fills.csv": "67b180969d2702c9e8338cf60412d8951e6b3326ffe436074bccf3b389c8f8b3",
+    "docs\\reports\\2025-IM2512-rolling-opposite-study\\dynamic\\cycles.csv": "d4e433319c413a1078cd0c9d3255011e6e2de78148233c53050fe3ecbb7e3f49",
+    "docs\\reports\\2025-IM2512-rolling-opposite-study\\dynamic\\capital.csv": "16526119bea598d05c59fd3c43c444727da2502ebb1c00037e845af1ac014d9a",
+    "docs\\reports\\2025-IM2512-rolling-opposite-study\\dynamic\\capital-positions.csv": "cf4e2b273aff85a13f7e9d9cc1206b96f00b84089ad39e23add13773790b278a"
+  },
+  "floating_at_account_trough": [
+    -163599.99999999988,
+    -164239.99999999997
+  ],
+  "net_before_interest": [
+    1289.05,
+    3434.8
+  ],
+  "packaging": "ZIP仅含内嵌图像HTML；本清单及PNG不在外发包中。"
+}
