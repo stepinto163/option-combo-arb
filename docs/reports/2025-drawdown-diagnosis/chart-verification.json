@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-16",
+  "source_hash_checks": 6,
+  "trough_quote_checks": 12,
+  "capital_trough_checks": 2,
+  "images_loaded": 3,
+  "interactive_charts": 2,
+  "legend_clicks": 2,
+  "mouse_zoom_shared_axes": 2,
+  "browser": "Edge",
+  "mobile_report_width": 390,
+  "js_errors": [],
+  "remote_requests": [],
+  "report_sha256": "6e614549a81a680583948697c7289c52a5b3d210470a29b1abb25afec317e089",
+  "scope": "原行情/资金快照→绘图→报告→Edge实际加载、图例与缩放；未重跑策略或实盘"
+}

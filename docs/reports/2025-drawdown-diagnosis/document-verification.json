@@ -7,5 +7,6 @@
   "sections": 8,
   "mobile_width": 390,
   "js_errors": [],
-  "report_sha256": "fa34c49a7e56cba66e99f80a21c998d756d205ed76a4efa571105085a27c459f"
+  "report_sha256": "fa34c49a7e56cba66e99f80a21c998d756d205ed76a4efa571105085a27c459f",
+  "historical_version_note": "此记录对应2026-12-14文字版；2026-12-16新增图表后的当前页面验证与SHA256见chart-verification.json，旧核验范围和哈希保留追溯。"
 }
