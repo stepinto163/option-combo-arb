@@ -11,6 +11,17 @@
   "mobile_report_width": 390,
   "js_errors": [],
   "remote_requests": [],
-  "report_sha256": "6e614549a81a680583948697c7289c52a5b3d210470a29b1abb25afec317e089",
-  "scope": "原行情/资金快照→绘图→报告→Edge实际加载、图例与缩放；未重跑策略或实盘"
+  "report_sha256": "1fe3352ec6ea3ae7fb0577be0088f81c7a3b81334b89ef37f1702fa9ae8fd842",
+  "scope": "原行情/资金快照→绘图→报告→Edge实际加载、图例与缩放；未重跑策略或实盘",
+  "report_sha256_before_background_clarification": "6e614549a81a680583948697c7289c52a5b3d210470a29b1abb25afec317e089",
+  "background_clarification_check": {
+    "date": "2026-12-16",
+    "browser": "Edge",
+    "first_trading_day_text": true,
+    "causality_limits": true,
+    "source_link": true,
+    "figure_elements": 3,
+    "js_errors": [],
+    "scope": "仅本轮文字与链接检查；原图表交互核验沿用前次记录，本轮未重跑行情或图表生成。"
+  }
 }
