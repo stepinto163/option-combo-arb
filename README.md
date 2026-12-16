@@ -10,6 +10,7 @@
 
 - [总体架构与实施计划](docs/design/README.md)
 - [当前架构与源码导读](docs/architecture.md)
+- [易达SDK接入与风控静态评估](docs/design/yd-sdk-assessment.md)：原生C++接口、五档行情缺口、席位/流控、三腿执行与生产验证边界。
 - [2025／2026逐笔开仓经济账单](docs/testing/opening-economics.md)：150万元、3%借款，87笔持有到期的成本覆盖与资金明细。
 - [手动运行：配置、编译、回测与生成报告](docs/manual-backtest.md)
 - [持续低深度容量压力：配置、运行与验证边界](docs/testing/depth-capacity-stress.md)
