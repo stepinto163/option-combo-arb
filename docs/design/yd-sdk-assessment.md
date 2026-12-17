@@ -93,3 +93,8 @@ XTCP未开启时手册描述会降级到TCP，UDP未开启时发送可能直接�
 - 项目 `include/option_arb/gateway.hpp`、`ctp.hpp`、`order_ledger.hpp`、`portfolio.hpp`、`backtest_capital.hpp`及README中的阶段边界。
 
 外部包不纳入公开仓库。在线版本检索未获得本次精确版本的发行页面，未据此宣称它是最新版本。
+
+
+## 后续实际验证（2026-12-17）
+
+[公共环境连接记录](../testing/yd-public-readonly.md)：Windows原生SDK两次登录返回成功，但初始化前断开，尚未取得行情；此结果补充本篇静态评估，不代表实盘或Linux端到端通过。
