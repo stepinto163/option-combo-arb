@@ -53,6 +53,8 @@ with tempfile.TemporaryDirectory() as temporary:
     assert json.loads((root/'missing_units/engine-summary.json').read_text())['orders'] == 0
     # 资金充足且五档可交易时，不能让旧固定100点门槛把动态批量份数压成1。
     capital = (root/'capital.cfg').read_text().replace('initial_cents=150000000', 'initial_cents=1000000000')
+    # 此用例明确验证五份；不能继承实际账户后来收紧到一份的限制。
+    capital = capital.replace('max_batch_units=1', 'max_batch_units=5')
     (root/'capital.cfg').write_text(capital)
     (root/'strategy.cfg').write_text(strategy.replace('quote_depth=1', 'quote_depth=5')+'\n')
     result = run(sys.argv[1], root, 'batch', content.replace(',8700,1,', ',8700,5,'))
