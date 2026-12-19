@@ -98,6 +98,10 @@ public:
     // 适配层重估空闲候选预算；不覆盖已锁定周期的预占身份。
     Result update_opening_reservation(std::size_t index, std::int64_t amount, Quantities target);
     Result resume(SessionTime time);
+    // 人工暂停只禁止新组合，不撤销已有仓位的补齐与风险处置权限。
+    void pause_openings(bool paused);
+    void cancel_active_orders(SessionTime time);
+    void request_manual_exit(SessionTime time);
     const ComboEngine& candidate(std::size_t index) const;
     std::size_t candidate_count() const { return count_; }
     std::size_t active_count() const;
@@ -162,6 +166,7 @@ private:
     std::uint64_t last_reduction_sequence_{};
     unsigned submissions_{};
     unsigned cancellations_{};
+    bool openings_paused_{};
     bool reduce_only_{};
     bool final_incomplete_{};
     bool in_port_call_{};

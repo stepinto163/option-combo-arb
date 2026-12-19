@@ -282,7 +282,7 @@ void PortfolioEngine::request_account_reduction(std::size_t selected) {
 
 // 按标的逐组选优；前一组开仓的预占立即参与后一组资金检查。
 void PortfolioEngine::select_candidates() {
-    if (reduce_only_ || ledger_.gate() != Gate::Trading || !funds_fresh() || !trading_session() ||
+    if (openings_paused_ || reduce_only_ || ledger_.gate() != Gate::Trading || !funds_fresh() || !trading_session() ||
         time_.second_of_day >= policy_.last_open) {
         return;
     }
@@ -611,4 +611,26 @@ void PortfolioEngine::decision(const Decision& evidence, const ActionContext& co
     in_port_call_ = previous;
 }
 
+}
+
+namespace option_arb {
+void PortfolioEngine::pause_openings(bool paused) {
+    openings_paused_ = paused;
+    for (std::size_t index = 0; index < count_; ++index) {
+        entries_[index].engine->pause_openings(paused);
+    }
+}
+void PortfolioEngine::cancel_active_orders(SessionTime time) {
+    enter_time(time);
+    for (std::size_t index = 0; index < count_; ++index) {
+        entries_[index].engine->cancel_active_orders(time.mono_ns);
+    }
+}
+void PortfolioEngine::request_manual_exit(SessionTime time) {
+    pause_openings(true);
+    enter_time(time);
+    for (std::size_t index = 0; index < count_; ++index) {
+        entries_[index].engine->request_exit(time.mono_ns, ExitReason::Manual);
+    }
+}
 }

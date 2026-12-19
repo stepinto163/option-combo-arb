@@ -19,6 +19,11 @@ struct HistoricalRunConfig {
     CapitalPolicy capital;
     StrategyConfig strategy;
     BacktestUniverse universe;
+    // 以下仅用于交互式离线市场；不影响撮合虚拟时间或生产行情路径。
+    bool terminal_enabled{};
+    bool start_paused{true};
+    bool pause_on_order{};
+    unsigned replay_speed{600};
 };
 // 统一启动器和旧CLI共享这份策略/市场装配，不在策略核心区分SDK或历史文件。
 struct HistoricalRunResult {

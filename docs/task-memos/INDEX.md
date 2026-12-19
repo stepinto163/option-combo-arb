@@ -1,5 +1,7 @@
 # 个人期权策略工作记录
 
+- [2026年12月19日 VeighNa与SSH远程历史市场](2026-12-19.md#veighna历史市场与ssh跨系统管理)：[使用说明](../veighna-terminal.md)；Windows→Ubuntu真实历史、断连/关闭恢复及撤平归零；终端跨仓记录D:/workspace/personal/option-arb-terminal/docs/task-memos/2026-12-19.md。生产另验，旧Web间歇失败待追查。
+
 - [2026年12月19日 VeighNa源码fork与桌面方向](2026-12-19.md#桌面终端方向与veighna静态评估)：[接入方案](../design/veighna-terminal-assessment.md)，保留已有2018年fork与旧master，从当前上游建立独立定制分支；跨仓记录在终端docs/task-memos/2026-12-19.md，尚未完成桌面集成。
 
 - [2026年12月19日 Web工作台与人工控制](2026-12-19.md#web工作台与人工控制实现)：[启动和使用](../management-gui.md)，历史页面/配置回放、暂停/恢复/撤单/退出；真实CSV浏览器回放及32项回归通过，控制经替身链路验证，真实柜台按钮仍待验。

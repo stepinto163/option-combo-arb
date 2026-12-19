@@ -82,7 +82,8 @@ unsigned integer(Fields &fields, const std::string &key, unsigned minimum, unsig
     return result;
 }
 std::filesystem::path resolve(const std::filesystem::path &root, const std::string &value) {
-    const auto path = std::filesystem::u8path(value);
+    // C++20显式UTF-8路径，兼容Windows中文目录和GCC 15，避免已弃用的u8path。
+    const auto path = std::filesystem::path(std::u8string(value.begin(), value.end()));
     return std::filesystem::absolute(path.is_absolute() ? path : root / path).lexically_normal();
 }
 ConnectionConfig connection(Fields &fields, const std::string &section, const std::filesystem::path &root,
@@ -198,8 +199,18 @@ void historical_config(Fields &fields, const std::filesystem::path &root, Runtim
     if (required(fields, "runtime.market_channel") != "historical" ||
         required(fields, "runtime.execution_channel") != "simulated")
         throw std::runtime_error("历史市场必须显式选择historical行情与simulated交易");
+    const auto flag = [&](const char *key, const char *fallback) {
+        const auto value = take(fields, key, fallback);
+        if (value != "true" && value != "false")
+            throw std::invalid_argument(std::string(key) + "须为true或false");
+        return value == "true";
+    };
     result.replay_wall_timeout_seconds = integer(fields, "replay.wall_timeout_seconds", 1, 86400, 900);
     HistoricalRunConfig config;
+    config.terminal_enabled = flag("replay.terminal_enabled", "false");
+    config.start_paused = flag("replay.start_paused", "true");
+    config.pause_on_order = flag("replay.pause_on_order", "false");
+    config.replay_speed = integer(fields, "replay.speed", 0, 100000, 600);
     config.data_root = resolve(root, required(fields, "replay.data_root", 2048));
     config.output = resolve(root, required(fields, "replay.output", 2048));
     config.from = integer(fields, "replay.from", 20000101, 20991231);

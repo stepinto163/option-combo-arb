@@ -109,7 +109,9 @@ int main(int argc, char **argv) {
         const std::string_view flag = argc == 4 ? argv[3] : "";
         if (!flag.empty() && flag != "--check-config" && flag != "--execute-public-test")
             throw std::invalid_argument("未知启动参数");
-        const auto config = read_config(std::filesystem::u8path(argv[2]));
+        const std::string config_argument(argv[2]);
+        const auto config_path = std::filesystem::path(std::u8string(config_argument.begin(), config_argument.end()));
+        const auto config = read_config(config_path);
         if (flag == "--check-config") {
             std::cout << "CONFIG_OK market=" << name(config.market.provider)
                       << " execution=" << name(config.execution.provider)

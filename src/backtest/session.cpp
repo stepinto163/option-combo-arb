@@ -16,6 +16,7 @@
 #include <set>
 #include <sstream>
 #include <stdexcept>
+#include "terminal_session.hpp"
 
 using namespace option_arb;
 namespace fs = std::filesystem;
@@ -102,6 +103,7 @@ struct ReplayPort final : TradingPort {
     std::uint64_t decisions_seen{};
     std::uint64_t submissions{};
     std::uint64_t cancellations{};
+    std::function<void(const TradeFill&)> terminal_fill;
     bool restart{};
     bool probabilistic{};
     bool capital_risk_latched{};
@@ -349,6 +351,7 @@ struct ReplayPort final : TradingPort {
     }
 
     void apply_simulated_fill(PortfolioEngine &engine, const TradeFill &fill) {
+        if (terminal_fill) terminal_fill(fill);
         const auto &accounting = market.accounting(fill.key);
         cycles.back().gross_cents += accounting.realized_cents;
         cycles.back().fee_cents += accounting.fee_cents;
@@ -604,7 +607,8 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
 HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
          MonoNs latency_ns, std::int64_t future_fee, std::int64_t option_fee,
          bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, bool scheduled_exit_enabled,
-         const BacktestStrategyPolicy& strategy, unsigned retained_percent, const BacktestUniverse& universe, const OpeningFilter* opening_filter) {
+         const BacktestStrategyPolicy& strategy, unsigned retained_percent, const BacktestUniverse& universe, const OpeningFilter* opening_filter,
+         const HistoricalRunConfig& terminal_config) {
     std::map<std::uint32_t, fs::path> folders;
     for (const auto& week : fs::directory_iterator(root)) {
         if (!week.is_directory()) { continue; }
@@ -623,6 +627,8 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
     for (const auto& [day, folder] : folders) { (void)folder; days.push_back(day); }
     ReplayPort port(output, latency_ns, future_fee, option_fee, probabilistic, probability_policy, capital_policy, universe.first_strike);
     port.opening_filter = opening_filter;
+    HistoricalTerminal terminal(terminal_config, port);
+    if (terminal.enabled()) port.terminal_fill = [&](const TradeFill& fill) { terminal.fill(fill); };
     std::ofstream daily(output / "daily.csv");
     std::ofstream inputs(output / "inputs.csv");
     daily << "day,rows,batches,proxy_atm,cycles_started,cycles_flat,orders,cancels,fill_events,realized_gross_cents,fee_cents,active,gate,execution_stopped\n";
@@ -674,6 +680,9 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
         while (true) {
             const auto next_market=feed.next_time();
             if (next_market == std::numeric_limits<MonoNs>::max()) { break; }
+            const auto next_event = engine && engine->active_count() != 0
+                ? std::min({next_market, next_timer, port.next_cancel(), port.next_arrival()}) : next_market;
+            terminal.before(engine.get(), next_event);
             if (engine && !stopped && engine->active_count() != 0) {
                 const auto next = std::min({next_timer, port.next_cancel(), port.next_arrival()});
                 if (next < next_market) {
@@ -683,6 +692,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
                     if (probabilistic) { port.match(*engine, {}, known, feed); }
                     if (capital_policy.enabled) { funds(*engine, port, ++funds_sequence, known); }
                     next_timer = next + 100'000'000;
+                    terminal.publish(engine.get());
                     if (engine->gate() == Gate::Trading) { continue; }
                     stopped = true;
                     stop_reason = "core_gate_" + std::string(name(engine->gate()));
@@ -712,12 +722,14 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
                     (void)instrument;
                     if (position.quantity || position.cost_cents) { throw std::runtime_error("归档时仍有模拟持仓"); }
                 }
+                terminal.publish(engine.get(), true);
                 port.reset_transport();
                 port.restart = false;
                 port.configs = candidates(day, atm, strategy, universe);
                 auto policy = policy_for(days, day_index, ++port.session, scheduled_exit_enabled, strategy);
                 if (capital_policy.enabled) { policy.utilization_limit_bps = static_cast<unsigned>(std::llround(capital_policy.liquidation_utilization * 10000)); }
                 engine = std::make_unique<PortfolioEngine>(policy, port.configs, port, opening_filter);
+                engine->pause_openings(terminal.paused());
                 port.audit(*engine,"startup");
                 funds(*engine, port, ++funds_sequence, known);
                 atm_seeded = false;
@@ -734,6 +746,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
             if (capital_policy.enabled) { funds(*engine, port, ++funds_sequence, known); }
             if (!port.restart) { engine->on_books(batch, port.time); }
             port.verify_pending(*engine);
+            terminal.publish(engine.get());
             if (engine->gate() != Gate::Trading) {
                 stopped = true;
                 stop_reason = "core_gate_" + std::string(name(engine->gate()));
@@ -758,6 +771,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
     }
     port.dispatch(*engine);
     if(!stopped)port.audit(*engine,"end_of_data");
+    terminal.publish(engine.get(), true, true);
     write_run_outputs(output, port, engine.get(), daily, inputs, total_rows, total_batches,
                       stopped, stop_reason, stop_day, stop_time, latency_ns, probabilistic,
                       probability_policy, capital_policy, retained_percent);
@@ -774,7 +788,7 @@ HistoricalRunResult option_arb::run_historical_market(const HistoricalRunConfig&
     probability.depth_limit=config.strategy.quote_depth;
     return run(config.data_root,config.from,config.through,config.output,config.latency_ns,config.future_fee,config.option_fee,
         config.probabilistic,probability,config.capital,config.scheduled_exit_enabled,config.strategy,
-        config.retained_percent,config.universe,filter.get());
+        config.retained_percent,config.universe,filter.get(),config);
 }
 
 int option_arb::run_backtest_cli(int argc, char** argv) {

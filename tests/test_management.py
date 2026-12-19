@@ -53,6 +53,9 @@ class ManagementTests(unittest.TestCase):
             self.process.terminate()
             self.process.wait(timeout=5)
         if self.process and self.process.stdout:
+            output = self.process.stdout.read().decode("utf8", errors="replace")
+            if self.process.returncode not in (0, None):
+                print("管理测试子进程退出：", self.process.returncode, output[-1000:])
             self.process.stdout.close()
         self.server.shutdown()
         self.server.server_close()

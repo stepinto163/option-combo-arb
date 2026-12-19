@@ -1,6 +1,7 @@
 # Option Combo Arb
 
-- [VeighNa源码fork与桌面终端方案](docs/design/veighna-terminal-assessment.md)：保留Linux C++交易核心，定制完整管理终端；当前已建立源码基线，集成待实施。
+- [VeighNa桌面与Linux远程历史回放](docs/veighna-terminal.md)：委托、成交、持仓、资金及撤平控制；Windows→SSH→Ubuntu断连/重连验证，实盘另验。
+- [VeighNa源码fork与接入设计](docs/design/veighna-terminal-assessment.md)：保留Linux C++交易核心，上游历史与个人终端分支独立维护。
 
 - [历史市场统一启动、配置与验收](docs/testing/historical-market.md)：历史行情和模拟柜台共用策略及交易路由，支持独立资金与账本核验。
 - [策略工作台启动与使用](docs/management-gui.md)：本机Web界面、历史回放、订单/资金/对账，以及暂停、撤单和退出控制；真实柜台按钮仍待验。

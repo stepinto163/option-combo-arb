@@ -1,0 +1,76 @@
+{
+  "status": "passed",
+  "run": "20261219-125919-9a9b9ee6",
+  "initial_pause_verified": true,
+  "authentication_rejection_verified": true,
+  "stale_command_rejection_verified": true,
+  "tunnel_disconnect": {
+    "same_core_pid": 8914,
+    "before_ns": "120838700000000",
+    "after_ns": "121943300000000",
+    "fills": 3
+  },
+  "terminal_engine_closed": {
+    "same_core_pid": 8914,
+    "before_ns": "122135400000000",
+    "after_ns": "122615700000000"
+  },
+  "flat": {
+    "orders": 10,
+    "fills": 7,
+    "reconciliations": 7,
+    "positions": [
+      {
+        "instrument": 1,
+        "quantity": 0,
+        "price": 0
+      },
+      {
+        "instrument": 26,
+        "quantity": 0,
+        "price": 0
+      },
+      {
+        "instrument": 27,
+        "quantity": 0,
+        "price": 0
+      }
+    ],
+    "equity": 1498536.8754965754,
+    "margin": 0,
+    "frozen": 0,
+    "available": 1498536.8754965754
+  },
+  "scope": "Windows/OpenSSH/Ubuntu-WSL，真实历史CSV；不是实盘或收益评估",
+  "data": {
+    "day": 20260511,
+    "files": 41,
+    "rows": 887721
+  },
+  "final": {
+    "orders": 10,
+    "fills": 7,
+    "reconciliations": 9,
+    "positions": [
+      {
+        "instrument": 1,
+        "quantity": 0,
+        "price": 0
+      },
+      {
+        "instrument": 26,
+        "quantity": 0,
+        "price": 0
+      },
+      {
+        "instrument": 27,
+        "quantity": 0,
+        "price": 0
+      }
+    ],
+    "equity": 1498511.5572888127,
+    "margin": 0,
+    "frozen": 0,
+    "available": 1498511.5572888127
+  }
+}
