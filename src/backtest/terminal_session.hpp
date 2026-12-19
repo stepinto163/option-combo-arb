@@ -45,6 +45,18 @@ template <class Port> class HistoricalTerminal final {
     }
     bool enabled() const { return config_.terminal_enabled; }
     bool paused() const { return paused_; }
+    bool stop_requested() const { return stop_requested_; }
+    // 仅历史回放轮询独立运行目录；停止不产生撤单、成交或强平。
+    bool check_stop() {
+        if (!enabled())
+            return false;
+        const auto now = Clock::now();
+        if (!stop_requested_ && now - stop_checked_ >= std::chrono::milliseconds(10)) {
+            stop_requested_ = std::filesystem::exists(directory_ / "stop.request");
+            stop_checked_ = now;
+        }
+        return stop_requested_;
+    }
     // 序号覆盖所有事件，重连可检查缺口；离线日志写失败必须中止，不静默丢事件。
     void emit(const std::string &type, const std::string &fields) {
         if (!enabled())
@@ -83,7 +95,7 @@ template <class Port> class HistoricalTerminal final {
         const auto funds = port_.capital.value(port_.time, port_.orders);
         std::ostringstream out;
         out << std::setprecision(18) << time_fields() << ",\"epoch\":\"" << epoch_ << "\",\"paused\":" << paused_
-            << ",\"speed\":" << speed_ << ",\"finished\":" << finished << ",\"gate\":\""
+            << ",\"stop_requested\":" << stop_requested_ << ",\"speed\":" << speed_ << ",\"finished\":" << finished << ",\"gate\":\""
             << name(engine->gate()) << "\",\"active_combos\":" << engine->active_count()
             << ",\"orders\":" << port_.submissions << ",\"fills\":" << port_.trade_sequence
             << ",\"reconciliations\":" << port_.reconciliation_count << ",\"equity\":" << funds.equity / 100
@@ -108,7 +120,7 @@ template <class Port> class HistoricalTerminal final {
     }
     // 等待墙上回放节奏时仍消费控制；生产策略不会调用此函数。
     void before(PortfolioEngine *engine, MonoNs next) {
-        if (!enabled() || !engine)
+        if (check_stop() || !enabled() || !engine)
             return;
         const auto delta = last_virtual_ && next > last_virtual_ ? next - last_virtual_ : 0;
         // 回放速度只控制墙钟等待；休市长间隔跳过，撮合仍按原始虚拟时间执行。
@@ -117,6 +129,8 @@ template <class Port> class HistoricalTerminal final {
             pacing_deadline_ = Clock::now();
         pacing_deadline_ += std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(seconds));
         do {
+            if (check_stop())
+                return;
             const auto wall = Clock::now();
             if (wall - commands_checked_ >= std::chrono::milliseconds(10)) {
                 read_commands(*engine);
@@ -274,6 +288,8 @@ template <class Port> class HistoricalTerminal final {
     std::uint64_t sequence_{}, pending_{};
     unsigned pending_action_{};
     bool paused_{};
+    bool stop_requested_{};
+    Clock::time_point stop_checked_{};
     double speed_{};
     MonoNs last_virtual_{};
     Clock::time_point published_{}, commands_checked_{}, pacing_deadline_{};

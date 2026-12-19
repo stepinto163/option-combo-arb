@@ -586,8 +586,8 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
     std::ofstream summary(output / "engine-summary.json");
     summary << "{\"rows\":" << total_rows << ",\"batches\":" << total_batches << ",\"cycles\":" << port.cycles.size()
         << ",\"orders\":" << port.submissions << ",\"cancels\":" << port.cancellations << ",\"fill_events\":" << port.trade_sequence
-        << ",\"realized_gross_cents\":" << port.gross << ",\"fee_cents\":" << port.fees << ",\"active\":" << engine->active_count()
-        << ",\"gate\":\"" << name(engine->gate()) << "\",\"execution_stopped\":" << (stopped ? "true" : "false")
+        << ",\"realized_gross_cents\":" << port.gross << ",\"fee_cents\":" << port.fees << ",\"active\":" << (engine ? engine->active_count() : 0)
+        << ",\"gate\":\"" << (engine ? name(engine->gate()) : "not_started") << "\",\"execution_stopped\":" << (stopped ? "true" : "false")
         << ",\"stop_reason\":\"" << stop_reason << "\",\"stop_day\":" << stop_day << ",\"stop_time\":\"" << stamp(stop_time)
         << "\",\"decision_events\":" << port.decisions_seen << ",\"latency_ms\":" << std::setprecision(9) << latency_ns / 1'000'000.L
         << ",\"model\":\"" << (probabilistic ? "probability_bridge_depth_v2" : "legacy_next_quote") << "\",\"seed\":" << probability_policy.seed
@@ -643,6 +643,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
     std::uint32_t stop_day = 0;
     MonoNs stop_time = 0;
     for (std::size_t day_index = 0; day_index < days.size(); ++day_index) {
+        if (terminal.check_stop()) { break; }
         const auto day = days[day_index];
         known.clear();
         const auto symbols=universe.symbols();
@@ -685,6 +686,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
             const auto next_event = engine && engine->active_count() != 0
                 ? std::min({next_market, next_timer, port.next_cancel(), port.next_arrival()}) : next_market;
             terminal.before(engine.get(), next_event);
+            if (terminal.stop_requested()) { break; }
             if (engine && !stopped && engine->active_count() != 0) {
                 const auto next = std::min({next_timer, port.next_cancel(), port.next_arrival()});
                 if (next < next_market) {
@@ -769,17 +771,37 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
         const auto flat_now = std::count_if(port.cycles.begin(), port.cycles.end(), [](const auto& cycle) { return cycle.flat; });
         daily << day << ',' << rows << ',' << batches << ',' << atm / 10 << ',' << port.cycles.size() - cycles_before << ',' << flat_now - flat_before
             << ',' << port.submissions - orders_before << ',' << port.cancellations - cancels_before << ',' << port.trade_sequence - fills_before
-            << ',' << port.gross - gross_before << ',' << port.fees - fees_before << ',' << engine->active_count() << ',' << name(engine->gate()) << ',' << stopped << '\n';
+            << ',' << port.gross - gross_before << ',' << port.fees - fees_before << ',' << (engine ? engine->active_count() : 0) << ',' << (engine ? name(engine->gate()) : "not_started") << ',' << (stopped || terminal.stop_requested()) << '\n';
         std::cout << "DAY " << day << " rows=" << rows << " cycles=" << port.cycles.size() - cycles_before << " gross_realized="
-            << (port.gross - gross_before) / 100.0 << " active=" << engine->active_count() << " gate=" << name(engine->gate()) << " stopped=" << stopped << std::endl;
+            << (port.gross - gross_before) / 100.0 << " active=" << (engine ? engine->active_count() : 0) << " gate=" << (engine ? name(engine->gate()) : "not_started") << " stopped=" << stopped << std::endl;
     }
-    port.dispatch(*engine);
-    if(!stopped)port.audit(*engine,"end_of_data");
+    const bool user_stopped = terminal.stop_requested();
+    if (user_stopped && !engine && capital_policy.enabled) {
+        // 启动即停时尚无行情；仅登记空账户，不构造报价、成交或资金收益。
+        if (!port.time.trading_day) {
+            port.set_time({days.front(), 34200, 86400 * second + 34200 * second});
+        }
+        port.capital.observe({}, port.time);
+        port.capital.record(port.time, port.capital.value(port.time, port.orders), 0, 0, false, false);
+    }
+    if (user_stopped && !stopped) {
+        stop_reason = "user_stop";
+        stop_day = port.time.trading_day;
+        stop_time = port.time.mono_ns;
+    }
+    // 停止时封存当前状态，不派发尚未处理的委托，也不虚构撤单或平仓。
+    if (engine && !user_stopped) {
+        port.dispatch(*engine);
+        if (!stopped) { port.audit(*engine, "end_of_data"); }
+    }
     terminal.publish(engine.get(), true, true);
     write_run_outputs(output, port, engine.get(), daily, inputs, total_rows, total_batches,
-                      stopped, stop_reason, stop_day, stop_time, latency_ns, probabilistic,
+                      stopped || user_stopped, stop_reason, stop_day, stop_time, latency_ns, probabilistic,
                       probability_policy, capital_policy, retained_percent);
-    return {total_rows,port.submissions,port.trade_sequence,port.reconciliation_count,engine->active_count(),stopped};
+    // 只有输出完整落盘后才确认正常停止；管理端还必须等待进程成功退出。
+    if (user_stopped) { terminal.emit("replay_stopped", terminal.time_fields()); }
+    return {total_rows, port.submissions, port.trade_sequence, port.reconciliation_count,
+            engine ? engine->active_count() : 0, stopped, user_stopped};
 }
 }
 

@@ -54,7 +54,8 @@ void run(const RuntimeConfig &config, AsyncLog &log, option_arb::MonoNs started)
         if (result.stopped)
             throw std::runtime_error("历史策略停止，输出保留供核对；未宣称完成验收");
         std::filesystem::remove(output / "run-in-progress");
-        log.write("INFO service=option_arb_live component=historical_market state=replay_complete mode=historical "
+        log.write(std::string("INFO service=option_arb_live component=historical_market state=") +
+                  (result.user_stopped ? "replay_stopped" : "replay_complete") + " mode=historical "
                   "orders_are_simulated=true rows=" +
                   std::to_string(result.rows) + " orders=" + std::to_string(result.orders) + " fills=" +
                   std::to_string(result.fills) + " reconciliations=" + std::to_string(result.reconciliations) +

@@ -1,0 +1,132 @@
+{
+  "first": "20261219-164556-6cdfc277",
+  "slow": "20261219-164557-7af44eef",
+  "complete": "20261219-164558-4aee195c",
+  "early": "20261219-164607-0b664746",
+  "stop_seconds": 0.42145999998319894,
+  "slow_stop_seconds": 0.4007722999667749,
+  "stopped_snapshot": {
+    "seq": 58,
+    "type": "snapshot",
+    "day": 20260511,
+    "mono_ns": "121009900000000",
+    "session": "1",
+    "epoch": "1797669956182",
+    "paused": 0,
+    "stop_requested": 1,
+    "speed": 600,
+    "finished": 1,
+    "gate": "trading",
+    "active_combos": 1,
+    "orders": 3,
+    "fills": 4,
+    "reconciliations": 2,
+    "equity": 1498779.385239726,
+    "collateral": 1479779.385239726,
+    "margin": 546853,
+    "frozen": 0,
+    "available": 932926.385239726,
+    "interest": 0.5847602739726692,
+    "fees": 100.03,
+    "gross": 0,
+    "stress_available": 685069.0252397261,
+    "valuation_stale": 0,
+    "positions": [
+      {
+        "instrument": 1,
+        "quantity": 1,
+        "price": 8702
+      },
+      {
+        "instrument": 26,
+        "quantity": -2,
+        "price": 238.4
+      },
+      {
+        "instrument": 27,
+        "quantity": 2,
+        "price": 327.4
+      }
+    ]
+  },
+  "fresh_snapshot": {
+    "seq": 43,
+    "type": "snapshot",
+    "day": 20260511,
+    "mono_ns": "120600100000000",
+    "session": "1",
+    "epoch": "1797669957319",
+    "paused": 0,
+    "stop_requested": 0,
+    "speed": 0.1,
+    "finished": 0,
+    "gate": "trading",
+    "active_combos": 0,
+    "orders": 0,
+    "fills": 0,
+    "reconciliations": 1,
+    "equity": 1500000,
+    "collateral": 1500000,
+    "margin": 0,
+    "frozen": 0,
+    "available": 1500000,
+    "interest": 0,
+    "fees": 0,
+    "gross": 0,
+    "stress_available": 1500000,
+    "valuation_stale": 0,
+    "positions": []
+  },
+  "completed_snapshot": {
+    "seq": 100,
+    "type": "snapshot",
+    "day": 20260511,
+    "mono_ns": "140399600000000",
+    "session": "1",
+    "epoch": "1797669958294",
+    "paused": 0,
+    "stop_requested": 0,
+    "speed": 0,
+    "finished": 1,
+    "gate": "trading",
+    "active_combos": 1,
+    "orders": 3,
+    "fills": 4,
+    "reconciliations": 3,
+    "equity": 1496631.7172888129,
+    "collateral": 1486231.7172888129,
+    "margin": 561397,
+    "frozen": 0,
+    "available": 924834.7172888127,
+    "interest": 28.25271118721461,
+    "fees": 100.03,
+    "gross": 0,
+    "stress_available": 673081.4372888128,
+    "valuation_stale": 1,
+    "positions": [
+      {
+        "instrument": 1,
+        "quantity": 1,
+        "price": 8702
+      },
+      {
+        "instrument": 26,
+        "quantity": -2,
+        "price": 238.4
+      },
+      {
+        "instrument": 27,
+        "quantity": 2,
+        "price": 327.4
+      }
+    ]
+  },
+  "old_run_unchanged": true,
+  "yd_rejected": true,
+  "native_ui_run": "20261219-164711-6db3ed70",
+  "native_window": 1710738,
+  "partial_files_verified": true,
+  "linux_ctest": "32/32; early-stop fix historical_launcher_cli 1/1",
+  "windows_core_build": "not rerun this task",
+  "production": "not tested"
+}

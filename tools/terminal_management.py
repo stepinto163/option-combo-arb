@@ -53,7 +53,7 @@ class TerminalService:
         # 服务重启不能将旧进程误当停止；未知状态禁止再启动，保留独立核对。
         for path in sorted((self.directory / "runs").glob("*/terminal-run.json")):
             item = json.loads(path.read_text(encoding="utf8"))
-            if item["status"] in ("starting", "running"):
+            if item["status"] in ("starting", "running", "stopping"):
                 item["status"] = "unknown"
             self.runs[item["id"]] = item
         self.worker = None
@@ -188,6 +188,25 @@ class TerminalService:
     def _save(self, item):
         write_json(self.directory / "runs" / item["id"] / "terminal-run.json", item)
 
+    def stop_replay(self, body):
+        """按运行身份幂等停止历史市场；不提供实盘进程终止接口。"""
+        request_id = str(uuid.UUID(body["request_id"]))
+        with self.lock:
+            item = self.runs[body["run"]]
+            if item["mode"] != "historical":
+                raise ValueError("停止回测仅适用于历史模拟环境")
+            if item["status"] in ("completed", "stopped", "failed"):
+                return {"status": item["status"], "message": "本轮已结束，原记录保留"}
+            if self.active != item["id"] or item["status"] not in ("starting", "running", "stopping"):
+                raise ValueError("所选运行不是可停止的当前历史回放")
+            if item["status"] != "stopping":
+                folder = Path(item["output"]) / "terminal"
+                folder.mkdir(parents=True, exist_ok=True)
+                write_json(folder / "stop.request", {"request_id": request_id})
+                item.update(status="stopping", stop_requested_at=time.time())
+                self._save(item)
+            return {"status": "submitted", "message": "正在停止回测并保存当前结果；不会自动平仓"}
+
     def _run(self, key):
         item = self.runs[key]
         folder = Path(item["config"]).parent
@@ -208,7 +227,7 @@ class TerminalService:
                     creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
                 )
                 with self.lock:
-                    item.update(status="running", pid=process.pid)
+                    item.update(status="stopping" if item["status"] == "stopping" else "running", pid=process.pid)
                     self._save(item)
                 deadline = time.monotonic() + self.jobs.base.getint(
                     "replay", "wall_timeout_seconds", fallback=900
@@ -233,6 +252,8 @@ class TerminalService:
                                 if event["type"] == "snapshot":
                                     item["snapshot"] = event
                                     item["heartbeat"] = time.time()
+                                elif event["type"] == "replay_stopped":
+                                    item["stop_confirmed"] = True
                                 elif event["type"] == "reply":
                                     item["replies"][event["id"]] = event
                     if process.poll() is not None:
@@ -242,9 +263,13 @@ class TerminalService:
                                 event = json.loads(line)
                                 if event["type"] == "snapshot":
                                     item["snapshot"] = event
+                                elif event["type"] == "replay_stopped":
+                                    item["stop_confirmed"] = True
                                 elif event["type"] == "reply":
                                     item["replies"][event["id"]] = event
                         break
+                    if item.get("stop_requested_at") and time.time() - item["stop_requested_at"] > 30:
+                        raise TimeoutError("停止回测超过30秒，终止模拟进程；部分结果保留，未正常完成收尾")
                     if time.monotonic() >= deadline:
                         process.kill()
                         process.wait(timeout=10)
@@ -254,7 +279,7 @@ class TerminalService:
                     time.sleep(0.05)
                 with self.lock:
                     item.update(
-                        status="completed" if process.returncode == 0 else "failed",
+                        status=("stopped" if item.get("stop_confirmed") else "completed") if process.returncode == 0 else "failed",
                         exit_code=process.returncode,
                     )
         except Exception as error:
@@ -412,6 +437,8 @@ class Handler(BaseHTTPRequestHandler):
                     result = service.start(body)
                 elif route.path == "/api/control":
                     result = service.control(body)
+                elif route.path == "/api/stop-replay":
+                    result = service.stop_replay(body)
                 else:
                     raise ValueError("未知接口")
             else:

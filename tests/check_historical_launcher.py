@@ -66,4 +66,21 @@ with tempfile.TemporaryDirectory() as temporary:
     cfg['runtime']['execution_channel'] = 'simulated'
     cfg['simulation']['loss_weight'] = 'nan';save()
     assert run(sys.argv[1], path, True).returncode != 0
+    # 启动即停不能把零日期送入融资计息；停止结果不是完整区间回测。
+    cfg['simulation']['loss_weight'] = '1'
+    cfg['replay'].update(output=str(base/'stopped'), terminal_enabled='true', speed='0')
+    (base/'stopped/terminal').mkdir(parents=True)
+    (base/'stopped/terminal/stop.request').write_text('{}')
+    save()
+    result = run(sys.argv[1], path)
+    assert result.returncode == 0, result.stderr
+    assert 'state=replay_stopped' in result.stdout
+    partial = json.loads((base/'stopped/engine-summary.json').read_text())
+    assert partial['stop_reason'] == 'user_stop' and partial['execution_stopped']
+    assert partial['orders'] == 0 and partial['fill_events'] == 0
+    capital = json.loads((base/'stopped/capital-summary.json').read_text())
+    assert capital['net_pnl_cents'] == 0 and capital['interest_cents'] == 0
+    assert not (base/'stopped/run-in-progress').exists()
+    events = [json.loads(line) for line in (base/'stopped/terminal/events.jsonl').read_text().splitlines()]
+    assert events[-1]['type'] == 'replay_stopped'
     print('PASS unified historical market / identical strategy results / independent reconciliation / no SDK / fail closed')

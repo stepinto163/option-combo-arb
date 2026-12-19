@@ -1,5 +1,8 @@
 # 个人期权策略工作记录
 
+- [2026-12-19：停止历史回测与重跑](2026-12-19.md#历史回放停止与重新回测)：历史独立停止/部分结果、全新账户重跑，真实Linux→Qt及桌面通过；原旧版回放强制终止另记录。
+
+
 - [2026年12月19日 终端收益概览](2026-12-19.md#终端收益概览与资金口径)：显示净收益、浮盈亏、费息和账户收益率；[实际五日证据](../testing/evidence/terminal-profit-20261219.json)，跨仓实现见个人option-arb-terminal，本地提交b9bceac6。
 
 - [2026年12月19日 日志、多日回测与投资人架构图](2026-12-19.md#终端日志多日回测与投资人架构图)：真实五日Qt/SSH/C++验证38委托40成交、跨日持仓资金与日志重连；[架构图](../investor-reports/system-architecture/架构说明.html)、[证据](../testing/evidence/terminal-multiday-20261219.json)。终端跨仓记录见个人option-arb-terminal，本地提交623fd719。

@@ -33,6 +33,7 @@ struct HistoricalRunResult {
     std::uint64_t reconciliations{};
     std::size_t active_combos{};
     bool stopped{};
+    bool user_stopped{};
 };
 HistoricalRunResult run_historical_market(const HistoricalRunConfig &config);
 int run_backtest_cli(int argc, char **argv);
