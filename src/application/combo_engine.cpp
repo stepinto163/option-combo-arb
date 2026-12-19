@@ -171,6 +171,9 @@ bool ComboEngine::outstanding(bool closing) const {
 }
 
 void ComboEngine::cancel_orders(bool closing) {
+    if (observing_ && !manual_exit_ && !manual_cancel_) {
+        return;
+    }
     for (std::size_t index = 0; index < ledger_.order_count(); ++index) {
         const auto& order = ledger_.order_at(index);
         if (!current_order(order, closing) || ledger_.reserved(order) == 0 || terminal(order.state) || order.cancel_pending) {
@@ -300,7 +303,7 @@ void ComboEngine::explain_check(DecisionKind kind, Direction direction, const Va
 }
 
 void ComboEngine::begin_exit(ExitReason reason, MonoNs trigger_deadline, unsigned schedule_second) {
-    if (!locked_) {
+    if (!locked_ || (observing_ && !manual_exit_)) {
         return;
     }
     if (!exit_requested_) {
@@ -351,7 +354,31 @@ void ComboEngine::begin_close() {
     close_deadline_ = deadline(policy_.exit_timeout);
 }
 
+// 暂停只停止交易决策；已发生的成交、撤单终态及独立核对仍推进事实状态。
+void ComboEngine::observe_execution() {
+    if (state_ == ComboState::VerifyingOpen || state_ == ComboState::VerifyingFlat) {
+        refresh_verification();
+        return;
+    }
+    if (!locked_ || outstanding(false) || outstanding(true) || ledger_.gate() != Gate::Trading) {
+        return;
+    }
+    if (!any_position()) {
+        verify_state(ComboState::VerifyingFlat);
+    } else if ((state_ == ComboState::Opening || state_ == ComboState::RepairingOpen ||
+                state_ == ComboState::CancelingOpen) && targets_filled() && !exit_requested_) {
+        verify_state(ComboState::VerifyingOpen);
+    }
+}
+
 void ComboEngine::drive(bool new_quote) {
+    if (state_ == ComboState::Idle) {
+        manual_exit_ = false;
+    }
+    if (observing_ && !manual_exit_) {
+        observe_execution();
+        return;
+    }
     if (state_ == ComboState::Idle) {
         evaluate_idle(new_quote);
         return;
@@ -550,6 +577,9 @@ void ComboEngine::advance_closing(bool new_quote) {
 
 void ComboEngine::tick(MonoNs now) {
     now_ = now;
+    if (observing_ && !manual_exit_) {
+        return;
+    }
     if (close_deadline_ != 0 && now >= close_deadline_) {
         cancel_orders(true);
         fail("退出总期限到达，持仓与在途仍需处置");
@@ -742,12 +772,17 @@ Result ComboEngine::set_idle_target(Quantities target) {
 // 撤单保持原有意图和数量预占，后续仍由真实回报驱动；不能当作清仓。
 void ComboEngine::cancel_active_orders(MonoNs now) {
     EventGuard guard(*this, now);
+    manual_cancel_ = true;
     cancel_orders(false);
     cancel_orders(true);
+    manual_cancel_ = false;
 }
 
 void ComboEngine::request_exit(MonoNs now, ExitReason reason, unsigned schedule_second) {
     EventGuard guard(*this, now);
+    if (reason == ExitReason::Manual && locked_) {
+        manual_exit_ = true;
+    }
     begin_exit(reason, 0, schedule_second);
     drive(false);
 }
@@ -772,7 +807,7 @@ void ComboEngine::evaluate_open(MonoNs now) {
 void ComboEngine::evaluate_selected_open(Direction direction, PriceUnits open_threshold,
                                          PriceUnits exit_threshold, MonoNs now) {
     EventGuard guard(*this, now);
-    if (openings_paused_) {
+    if (openings_paused_ || observing_) {
         return;
     }
     if (state_ != ComboState::Idle || !risk_permitted_ || ledger_.gate() != Gate::Trading) {

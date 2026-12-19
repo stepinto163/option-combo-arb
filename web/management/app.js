@@ -338,7 +338,7 @@ function replay() {
                            '')}</div><div class="notice">本表采用全天固定平仓目标，不定时强平，保留原资金风险与异常退出。点差／资金修改仅作用于本次新任务。1ms = 1000微秒。</div><div id="interest-preview" class="caption"></div>${
                    defaults.dynamic
                        ? '<div class="notice warn">当前启动模板带滚动规则表，本版暂不允许从简洁表单启动，请使用匹配规则表的命令行。</div>'
-                       : ''}</div><div class="form-actions"><span class="hint">每次生成独立配置、运行记录和报告</span><button type="button" class="secondary" id="save-draft">保存草稿</button><button type="submit" class="primary" ${
+                       : ''}</div><div class="form-actions"><span class="hint">每次生成独立配置、运行记录和报告</span><button type="button" class="secondary" id="save-draft">保存配置</button><button type="submit" class="primary" ${
                    !defaults.binary_ready || defaults.dynamic ? 'disabled' : ''}>▷ 启动历史回放</button></div></form>`,
                badge('仅模拟市场')) +
            card('任务记录', '<div id="job-list"></div>');
@@ -388,8 +388,8 @@ function renderLive() {
         return;
     const s = state.live || {}, ready = s.connected && s.ready;
     const actions = [
-        [ 'pause', '暂停新开仓', '不再建立新组合。已有持仓仍继续补齐、风控和退出。' ],
-        [ 'resume', '恢复新开仓', '重新允许新开仓，仍须通过资金、行情和对账门禁。' ],
+        [ 'pause', '暂停策略', '进入观察模式：行情、回报和资金更新继续，停止自动报单、撤单和风险减仓。' ],
+        [ 'resume', '继续策略', '根据当前行情、委托和持仓继续执行，仍须通过资金、行情和对账检查。' ],
         [ 'cancel', '撤销在途委托', '撤销当前在途委托。迟到成交仍须处理，策略可能按规则补报。' ],
         [ 'exit', '退出持仓组合', '停止新开并由核心处理撤单及平仓；独立对账归零后才算完成。' ]
     ];
@@ -509,7 +509,7 @@ function bind() {
         $('#save-draft').onclick = () => {
             localStorage.setItem('parity-draft',
                                  JSON.stringify({dataset : state.defaults.dataset, values : collect()}));
-            toast('草稿已保存在本浏览器，尚未应用到策略');
+            toast('配置已保存，下次启动时使用');
         };
         const interest = () => {
             const v = collect();

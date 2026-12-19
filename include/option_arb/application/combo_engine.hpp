@@ -63,10 +63,13 @@ public:
     void on_risk(bool allow_open, MonoNs now, ExitReason reason = ExitReason::RiskPermission);
     void request_exit(MonoNs now, ExitReason reason = ExitReason::Manual, unsigned schedule_second = 0);
     void advance(MonoNs now);
-    // 人工暂停只影响新建组合，不改变已有持仓的补齐、风险和退出。
+    // 内部开仓门禁仅限制新组合；用户暂停使用独立的观察模式。
     void pause_openings(bool paused) {
         openings_paused_ = paused;
     }
+    // 观察模式继续记账和核对，但不自动报单、撤单；人工撤平仍可执行。
+    void set_observing(bool observing) { observing_ = observing; }
+    bool observing() const { return observing_; }
     void cancel_active_orders(MonoNs now);
     void authorize_open(bool allowed, MonoNs now);
     void evaluate_open(MonoNs now);
@@ -105,6 +108,7 @@ private:
     void fail(const char* reason);
     // 事件入口只负责分派；各阶段保持原有回报、撤单及对账顺序。
     void drive(bool new_quote);
+    void observe_execution();
     void evaluate_idle(bool new_quote);
     void advance_opening(bool new_quote);
     void submit_repair_after_cancel();
@@ -166,6 +170,9 @@ private:
     // 组合锁表示该生命周期尚未核对结束，并非线程互斥锁或保证金。
     bool locked_{};
     bool openings_paused_{};
+    bool observing_{};
+    bool manual_exit_{};
+    bool manual_cancel_{};
     bool exit_requested_{};
     bool closing_cancel_{};
     bool processing_{};

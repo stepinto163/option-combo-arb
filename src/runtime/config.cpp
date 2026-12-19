@@ -208,9 +208,10 @@ void historical_config(Fields &fields, const std::filesystem::path &root, Runtim
     result.replay_wall_timeout_seconds = integer(fields, "replay.wall_timeout_seconds", 1, 86400, 900);
     HistoricalRunConfig config;
     config.terminal_enabled = flag("replay.terminal_enabled", "false");
-    config.start_paused = flag("replay.start_paused", "true");
+    config.start_paused = flag("replay.start_paused", "false");
     config.pause_on_order = flag("replay.pause_on_order", "false");
-    config.replay_speed = integer(fields, "replay.speed", 0, 100000, 600);
+    if (config.pause_on_order)
+        throw std::runtime_error("首批报单断点已移除，请将replay.pause_on_order设为false");
     config.data_root = resolve(root, required(fields, "replay.data_root", 2048));
     config.output = resolve(root, required(fields, "replay.output", 2048));
     config.from = integer(fields, "replay.from", 20000101, 20991231);
@@ -225,6 +226,7 @@ void historical_config(Fields &fields, const std::filesystem::path &root, Runtim
             throw std::runtime_error("模拟概率参数无效");
         return number;
     };
+    config.replay_speed = real(take(fields, "replay.speed", "600"), 100000);
     config.probability.loss_weight = real(weight, 100);
     config.probability.shared_fraction = real(shared, 1);
     config.probability.seed = integer(fields, "simulation.seed", 0, 4294967295U, 20261201);

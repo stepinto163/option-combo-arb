@@ -2,6 +2,7 @@
 #include "option_arb/backtest/session.hpp"
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <fstream>
 #include <iomanip>
 #include <map>
@@ -29,6 +30,7 @@ template <class Port> class HistoricalTerminal final {
             throw std::runtime_error("无法创建终端事件日志");
         epoch_ = std::to_string(wall_ms());
         paused_ = config.start_paused;
+        speed_ = config.replay_speed;
         emit("hello", "\"epoch\":\"" + epoch_ + "\",\"schema\":1,\"environment\":\"historical\"");
         const auto symbols = config.universe.symbols();
         for (std::size_t i = 0; i < symbols.size(); ++i) {
@@ -81,7 +83,7 @@ template <class Port> class HistoricalTerminal final {
         const auto funds = port_.capital.value(port_.time, port_.orders);
         std::ostringstream out;
         out << std::setprecision(18) << time_fields() << ",\"epoch\":\"" << epoch_ << "\",\"paused\":" << paused_
-            << ",\"clock_paused\":" << clock_paused_ << ",\"finished\":" << finished << ",\"gate\":\""
+            << ",\"speed\":" << speed_ << ",\"finished\":" << finished << ",\"gate\":\""
             << name(engine->gate()) << "\",\"active_combos\":" << engine->active_count()
             << ",\"orders\":" << port_.submissions << ",\"fills\":" << port_.trade_sequence
             << ",\"reconciliations\":" << port_.reconciliation_count << ",\"equity\":" << funds.equity / 100
@@ -108,12 +110,9 @@ template <class Port> class HistoricalTerminal final {
     void before(PortfolioEngine *engine, MonoNs next) {
         if (!enabled() || !engine)
             return;
-        if (config_.pause_on_order && !order_break_done_ && port_.submissions) {
-            clock_paused_ = true;
-            order_break_done_ = true;
-        }
         const auto delta = last_virtual_ && next > last_virtual_ ? next - last_virtual_ : 0;
-        const auto seconds = config_.replay_speed ? std::min(0.25, delta / (1e9 * config_.replay_speed)) : 0.;
+        // 回放速度只控制墙钟等待；休市长间隔跳过，撮合仍按原始虚拟时间执行。
+        const auto seconds = speed_ && delta <= 60'000'000'000ULL ? delta / (1e9 * speed_) : 0.;
         if (pacing_deadline_ == Clock::time_point{})
             pacing_deadline_ = Clock::now();
         pacing_deadline_ += std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(seconds));
@@ -124,14 +123,9 @@ template <class Port> class HistoricalTerminal final {
                 commands_checked_ = wall;
             }
             publish(engine);
-            if (!clock_paused_ && Clock::now() >= pacing_deadline_)
+            if (Clock::now() >= pacing_deadline_)
                 break;
-            if (clock_paused_) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(5));
-                pacing_deadline_ = Clock::now();
-            } else {
-                std::this_thread::sleep_until(std::min(pacing_deadline_, Clock::now() + std::chrono::milliseconds(5)));
-            }
+            std::this_thread::sleep_until(std::min(pacing_deadline_, Clock::now() + std::chrono::milliseconds(5)));
         } while (true);
         last_virtual_ = next;
     }
@@ -220,36 +214,40 @@ template <class Port> class HistoricalTerminal final {
             long long expires{};
             if (!(input >> id >> epoch >> session >> action >> expires))
                 throw std::runtime_error("终端命令格式损坏");
-            if (epoch != epoch_ || session != port_.session || expires < wall_ms()) {
+            if (epoch != epoch_ || (action != 7 && session != port_.session) || expires < wall_ms()) {
                 reply(id, "rejected", "命令过期或会话已变化");
                 continue;
             }
-            execute_command(engine, id, action);
+            double speed{};
+            if (action == 7 && (!(input >> speed) || !std::isfinite(speed) || speed < 0 || speed > 100000)) {
+                reply(id, "rejected", "回放速度无效");
+                continue;
+            }
+            execute_command(engine, id, action, speed);
         }
     }
     // 已校验身份的人工意图由策略线程串行执行，撤平仅记录受理，完成另行核对。
-    void execute_command(PortfolioEngine &engine, std::uint64_t id, unsigned action) {
+    void execute_command(PortfolioEngine &engine, std::uint64_t id, unsigned action, double speed) {
         if (action == 1 || action == 2) {
             if (action == 2 && (pending_ || engine.gate() != Gate::Trading)) {
-                reply(id, "rejected", "撤平执行中或核心未就绪，不能恢复开仓");
+                reply(id, "rejected", "撤平执行中或核心未就绪，不能继续策略");
                 return;
             }
             paused_ = action == 1;
-            engine.pause_openings(paused_);
-            reply(id, "completed", paused_ ? "已暂停新开仓；已有仓位继续管理" : "已恢复新开仓");
-        } else if (action == 5 || action == 6) {
-            if (pending_ && action == 5) {
-                reply(id, "rejected", "撤平执行中，请保持历史时间推进");
-                return;
-            }
-            clock_paused_ = action == 5;
-            reply(id, "completed", clock_paused_ ? "历史时间已暂停" : "历史时间已继续");
+            engine.set_observing(paused_);
+            engine.pause_openings(false);
+            reply(id, "completed", paused_ ? "策略已暂停：观察模式；行情与回报继续，自动报撤单停止" : "策略已继续：按当前持仓和行情执行");
+        } else if (action == 7) {
+            speed_ = speed;
+            pacing_deadline_ = Clock::now();
+            reply(id, "completed", "回放速度已更新；下单延迟和撮合模型不变");
         } else if (action == 3 || action == 4) {
             if (pending_ || engine.gate() != Gate::Trading) {
                 reply(id, "rejected", "已有撤平命令或核心门禁异常");
                 return;
             }
             paused_ = true;
+            engine.set_observing(true);
             engine.pause_openings(true);
             pending_ = id;
             pending_action_ = action;
@@ -263,7 +261,7 @@ template <class Port> class HistoricalTerminal final {
             else
                 engine.request_manual_exit(port_.time);
             port_.verify_pending(engine);
-            clock_paused_ = false;
+
         } else
             reply(id, "rejected", "未知命令");
         publish(&engine, true);
@@ -275,7 +273,8 @@ template <class Port> class HistoricalTerminal final {
     std::string epoch_;
     std::uint64_t sequence_{}, pending_{};
     unsigned pending_action_{};
-    bool paused_{}, clock_paused_{}, order_break_done_{};
+    bool paused_{};
+    double speed_{};
     MonoNs last_virtual_{};
     Clock::time_point published_{}, commands_checked_{}, pacing_deadline_{};
     std::unordered_set<std::string> seen_;

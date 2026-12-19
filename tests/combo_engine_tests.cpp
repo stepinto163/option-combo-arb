@@ -137,6 +137,59 @@ struct Harness {
     }
 };
 
+// 暂停不能冻结市场或丢弃迟到成交，也不能暗中补腿、平仓或超时撤单。
+void observation_accepts_fills_without_automatic_trading() {
+    Harness test;
+    test.open();
+    test.engine.set_observing(true);
+    CHECK(test.fill(1, 1, 2) == Result::Applied);
+    test.engine.advance(200);
+    test.engine.on_risk(false, 201);
+    CHECK(test.port.orders.size() == 3 && test.port.cancels.empty());
+    CHECK(test.engine.positions() == Quantities({1, 0, 0}));
+    CHECK(test.fill(2, 3, 202) == Result::Applied);
+    CHECK(test.fill(3, 3, 203) == Result::Applied);
+    CHECK(test.engine.state() == ComboState::VerifyingOpen);
+    CHECK(test.engine.on_verification(test.proof({1, -3, 3}), 204) == Result::Applied);
+    CHECK(test.engine.state() == ComboState::Holding);
+    test.engine.on_book(book(0, 40100, 40110, 205, 2), 205);
+    test.engine.on_book(book(1, 990, 1000, 205, 2), 205);
+    test.engine.on_book(book(2, 1000, 1010, 205, 2), 205);
+    CHECK(test.port.orders.size() == 3 && test.port.cancels.empty());
+    test.engine.set_observing(false);
+    test.engine.on_book(book(0, 40100, 40110, 206, 3), 206);
+    CHECK(test.port.orders.size() == 6);
+}
+
+void observation_allows_explicit_cancel_and_exit() {
+    Harness opening;
+    opening.open();
+    opening.engine.set_observing(true);
+    opening.engine.cancel_active_orders(2);
+    CHECK(opening.port.cancels.size() == 3);
+    for (unsigned reference = 1; reference <= 3; ++reference) {
+        CHECK(opening.update(reference, OrderState::Canceled, 0, 3) == Result::Applied);
+    }
+    CHECK(opening.engine.state() == ComboState::VerifyingFlat);
+    CHECK(opening.engine.on_verification(opening.proof({}), 4) == Result::Applied);
+    CHECK(!opening.engine.locked());
+    opening.engine.on_book(book(0, 40040, 40050, 5, 2), 5);
+    CHECK(opening.port.orders.size() == 3);
+
+    Harness held;
+    held.holding();
+    held.engine.set_observing(true);
+    held.engine.request_exit(4);
+    CHECK(held.port.orders.size() == 6);
+    CHECK(held.fill(4, 1, 5) == Result::Applied);
+    CHECK(held.fill(5, 3, 5) == Result::Applied);
+    CHECK(held.fill(6, 3, 5) == Result::Applied);
+    CHECK(held.engine.on_verification(held.proof({}), 6) == Result::Applied);
+    CHECK(held.engine.observing() && !held.engine.locked());
+    held.engine.on_book(book(0, 40040, 40050, 7, 2), 7);
+    CHECK(held.port.orders.size() == 6);
+}
+
 void directions_and_complete_cycle() {
     for (const bool reverse : {false, true}) {
         Harness test;
@@ -823,6 +876,8 @@ void time_overflow_and_bad_book_block() {
 
 int main() {
     const std::vector<std::pair<const char*, std::function<void()>>> tests{
+        {"observation accepts late fills without automatic trading", observation_accepts_fills_without_automatic_trading},
+        {"observation explicit cancel and exit", observation_allows_explicit_cancel_and_exit},
         {"Q11 Q12 Q14 Level-2 capability gates", level2_capabilities_fail_closed},
         {"Q12 configurable 250ms and 500ms publication", level2_publication_intervals_are_configurable},
         {"Q12 Q13 independent timing and depth", level2_timing_and_depth_are_independent},

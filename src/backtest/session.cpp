@@ -729,7 +729,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
                 auto policy = policy_for(days, day_index, ++port.session, scheduled_exit_enabled, strategy);
                 if (capital_policy.enabled) { policy.utilization_limit_bps = static_cast<unsigned>(std::llround(capital_policy.liquidation_utilization * 10000)); }
                 engine = std::make_unique<PortfolioEngine>(policy, port.configs, port, opening_filter);
-                engine->pause_openings(terminal.paused());
+                engine->set_observing(terminal.paused());
                 port.audit(*engine,"startup");
                 funds(*engine, port, ++funds_sequence, known);
                 atm_seeded = false;

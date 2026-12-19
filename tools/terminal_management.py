@@ -5,6 +5,7 @@ import argparse
 import configparser
 import copy
 import json
+import math
 import os
 from pathlib import Path
 import secrets
@@ -71,14 +72,14 @@ class TerminalService:
             execution_channel="simulated",
             account="SIM-150W",
             speed=600,
-            start_paused=True,
+            start_paused=False,
             pause_on_order=False,
         )
         if self.yd:
             result["modes"].append("yd_test_execution")
             result["yd_values"] = self.yd.defaults()
             result["yd_description"] = (
-                "供应商公共测试001 / cu2701 / 单手；启动暂停，恢复挂单→撤单→恢复买开→平仓核对。最长120秒后自动清理。"
+                "供应商公共测试001 / cu2701 / 单手；连接后观察，继续测试挂单→撤销委托→继续测试买开→平仓核对。最长120秒后自动清理。"
             )
         return result
 
@@ -173,12 +174,15 @@ class TerminalService:
         speed = profile.pop("speed")
         paused, breakpoint = profile.pop("start_paused"), profile.pop("pause_on_order")
         if (
-            type(speed) is not int
+            type(speed) not in (int, float)
+            or not math.isfinite(speed)
             or not 0 <= speed <= 100000
             or type(paused) is not bool
             or type(breakpoint) is not bool
         ):
             raise ValueError("回放速度或暂停参数无效")
+        if paused or breakpoint:
+            raise ValueError("历史回测默认连续运行，旧启动暂停/首单断点配置已停用，请更新终端配置")
         return account, speed, paused, breakpoint, self.jobs.validate(profile)
 
     def _save(self, item):
@@ -303,8 +307,7 @@ class TerminalService:
             "resume": 2,
             "cancel": 3,
             "exit": 4,
-            "pause_replay": 5,
-            "resume_replay": 6,
+            "speed": 7,
         }
         if body["action"] not in actions:
             raise ValueError("不支持的操作")
@@ -318,8 +321,10 @@ class TerminalService:
                     raise ValueError("重复命令ID参数不同")
                 return original
             is_yd = item.get("mode") == "yd_test_execution"
-            if is_yd and body["action"] in ("pause_replay", "resume_replay"):
-                raise ValueError("真实柜台行情不能暂停历史时间")
+            if body["action"] == "speed":
+                speed = body.get("speed")
+                if is_yd or type(speed) not in (int, float) or not math.isfinite(speed) or not 0 <= speed <= 100000:
+                    raise ValueError("回放速度仅用于历史环境，范围0—100000；0为最快")
             snapshot = item["snapshot"]
             if (
                 item["status"] != "running"
@@ -329,7 +334,7 @@ class TerminalService:
                 raise ValueError("核心未运行或状态已过期，禁止发送控制")
             if (
                 str(body["epoch"]) != snapshot["epoch"]
-                or str(body["session"]) != snapshot["session"]
+                or (body["action"] != "speed" and str(body["session"]) != snapshot["session"])
             ):
                 raise ValueError("界面会话已过期，请等待最新快照")
             if self.sequence >= 4096:
@@ -349,6 +354,8 @@ class TerminalService:
                 payload = f"{command_id} {actions[body['action']]} {snapshot['epoch']} {snapshot['session']} {int(time.time() * 1000) + 10000}\n"
             else:
                 payload = f"{command_id} {snapshot['epoch']} {snapshot['session']} {actions[body['action']]} {int(time.time() * 1000) + 10000}\n"
+            if body["action"] == "speed":
+                payload = payload.rstrip("\n") + f" {body['speed']}\n"
             path.write_text(
                 payload,
                 encoding="ascii",

@@ -100,6 +100,7 @@ public:
     Result resume(SessionTime time);
     // 人工暂停只禁止新组合，不撤销已有仓位的补齐与风险处置权限。
     void pause_openings(bool paused);
+    void set_observing(bool observing);
     void cancel_active_orders(SessionTime time);
     void request_manual_exit(SessionTime time);
     const ComboEngine& candidate(std::size_t index) const;
@@ -167,6 +168,7 @@ private:
     unsigned submissions_{};
     unsigned cancellations_{};
     bool openings_paused_{};
+    bool observing_{};
     bool reduce_only_{};
     bool final_incomplete_{};
     bool in_port_call_{};

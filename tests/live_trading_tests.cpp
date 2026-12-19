@@ -377,6 +377,38 @@ void terminal_controls() {
     CHECK(test.trading->status().complete);
     CHECK(test.trading->control_progress()->message == ControlMessage::FlatVerified);
 }
+// 观察模式不因挂单时长自动撤单；柜台之后送来的成交仍正常记账。
+void terminal_observation_keeps_working_order() {
+    Test test(1'000'000'000ULL, true);
+    test.advance();
+    test.proof();
+    test.quote();
+    command(test, ControlAction::Resume, 501);
+    test.advance();
+    test.order(0, OrderState::Working, 0);
+    command(test, ControlAction::Pause, 502);
+    test.time += 31'000'000'000ULL;
+    test.quote();
+    test.advance();
+    CHECK(test.session.wire.cancels == 0 && test.session.wire.orders.size() == 1);
+    test.order(0, OrderState::Filled, 1);
+    test.fill(0);
+    test.advance();
+    test.proof();
+    CHECK(test.trading->management_snapshot().positions[0] == 1);
+    CHECK(test.trading->management_snapshot().paused);
+    CHECK(test.session.wire.orders.size() == 1);
+    command(test, ControlAction::Exit, 503);
+    test.quote();
+    test.advance();
+    CHECK(test.session.wire.orders.size() == 2);
+    test.order(1, OrderState::Filled, 1);
+    test.fill(1);
+    test.advance();
+    test.proof();
+    CHECK(test.trading->status().complete);
+}
+
 // 超时撤单必须另起等待时钟，否则下一次推进立即误报超时。
 void terminal_timeout_cancel(bool total_timeout = false) {
     Test test(1'000'000'000ULL, true);
@@ -442,6 +474,7 @@ int main(int argc, char **argv) {
         funding_and_existing_position();
         manual_controls();
         terminal_controls();
+        terminal_observation_keeps_working_order();
         terminal_timeout_cancel();
         terminal_timeout_cancel(true);
         three_leg_strategy_dispatch();

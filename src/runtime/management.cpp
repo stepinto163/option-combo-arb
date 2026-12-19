@@ -45,9 +45,9 @@ const char *result_name(ControlResult value) {
 const char *message_name(ControlMessage value) {
     switch (value) {
     case ControlMessage::Paused:
-        return "已暂停新开仓，旧仓继续管理";
+        return "策略已暂停：观察模式；行情与回报继续，自动报撤单停止";
     case ControlMessage::Resumed:
-        return "已恢复新开仓许可，仍受风险门禁约束";
+        return "策略已继续，仍受风险门禁约束";
     case ControlMessage::OrdersTerminal:
         return "目标在途委托均已终态，可能包含成交；不表示仓位归零";
     case ControlMessage::FlatVerified:
@@ -59,7 +59,7 @@ const char *message_name(ControlMessage value) {
     case ControlMessage::Busy:
         return "已有管理操作执行中或队列容量不足";
     case ControlMessage::Stopping:
-        return "策略正在退出，不能恢复新开仓";
+        return "策略正在退出，不能继续策略";
     case ControlMessage::Expired:
         return "命令已过期或实例不匹配";
     case ControlMessage::Fault:

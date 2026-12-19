@@ -184,6 +184,9 @@ void PortfolioEngine::reconcile_locks() {
 }
 
 void PortfolioEngine::apply_schedule() {
+    if (observing_) {
+        return;
+    }
     for (std::size_t index = 0; index < count_; ++index) {
         auto& entry = entries_[index];
         auto& engine = *entry.engine;
@@ -222,7 +225,7 @@ void PortfolioEngine::manage_risk(bool select_liquidation) {
         suspend_openings();
     }
     // 一份资金回报最多触发一次减仓，避免反复使用尚未反映平仓结果的权益。
-    if (!select_liquidation || !breach || ledger_.gate() != Gate::Trading ||
+    if (observing_ || !select_liquidation || !breach || ledger_.gate() != Gate::Trading ||
         funds_.sequence <= last_reduction_sequence_) {
         return;
     }
@@ -282,7 +285,7 @@ void PortfolioEngine::request_account_reduction(std::size_t selected) {
 
 // 按标的逐组选优；前一组开仓的预占立即参与后一组资金检查。
 void PortfolioEngine::select_candidates() {
-    if (openings_paused_ || reduce_only_ || ledger_.gate() != Gate::Trading || !funds_fresh() || !trading_session() ||
+    if (observing_ || openings_paused_ || reduce_only_ || ledger_.gate() != Gate::Trading || !funds_fresh() || !trading_session() ||
         time_.second_of_day >= policy_.last_open) {
         return;
     }
@@ -614,6 +617,13 @@ void PortfolioEngine::decision(const Decision& evidence, const ActionContext& co
 }
 
 namespace option_arb {
+void PortfolioEngine::set_observing(bool observing) {
+    observing_ = observing;
+    for (std::size_t index = 0; index < count_; ++index) {
+        entries_[index].engine->set_observing(observing);
+    }
+}
+
 void PortfolioEngine::pause_openings(bool paused) {
     openings_paused_ = paused;
     for (std::size_t index = 0; index < count_; ++index) {

@@ -53,6 +53,8 @@ LiveTrading::LiveTrading(const RuntimeConfig &config, Session &session, Executio
                                                 static_cast<TradingPort &>(*this));
     }
     openings_paused_ = config_.terminal_control;
+    if (engine_)
+        engine_->set_observing(openings_paused_);
     trace("state=awaiting_broker_reconciliation");
 }
 const OrderLedger &LiveTrading::ledger() const { return engine_ ? engine_->ledger() : *execution_ledger_; }
@@ -236,7 +238,7 @@ void LiveTrading::advance_execution(MonoNs now) {
         } else if (phase_ == Phase::Passive && order->state == OrderState::Working && !config_.terminal_control) {
             cancel_active(now);
             phase_ = Phase::Canceling;
-        } else if (now - phase_started_ >
+        } else if ((!openings_paused_ || stopping_ || order->cancel_pending) && now - phase_started_ >
                    (!order->cancel_pending && config_.terminal_control ? 30'000'000'000ULL : 8'000'000'000ULL)) {
             if (!order->cancel_pending) {
                 cancel_active(now);
@@ -245,6 +247,8 @@ void LiveTrading::advance_execution(MonoNs now) {
                 throw std::runtime_error("撤单回报超时，保持未决记录");
         }
     }
+    if (openings_paused_ && !stopping_)
+        return;
     if (!quote_ || !quote_->bid_count || !quote_->ask_count || quote_->bids[0].quantity < 1 ||
         quote_->asks[0].quantity < 1 || now < quote_->received_ns || now - quote_->received_ns > 2'000'000'000ULL ||
         quote_->bids[0].price > quote_->asks[0].price)

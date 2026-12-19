@@ -16,13 +16,13 @@ ControlReply LiveTrading::control(const ControlCommand &command, MonoNs now) {
         return reject(ControlMessage::StaleCycle);
     if (pending_control_.id)
         return reject(ControlMessage::Busy);
-    // 暂停不撤销风险许可，否则会把旧仓补齐误变成人工退出。
+    // 观察模式停止自动交易决策，保留行情、回报与独立核对。
     if (command.action == ControlAction::Pause || command.action == ControlAction::Resume) {
         if (command.action == ControlAction::Resume && stopping_)
             return reject(ControlMessage::Stopping);
         openings_paused_ = command.action == ControlAction::Pause;
         if (engine_)
-            engine_->pause_openings(openings_paused_);
+            engine_->set_observing(openings_paused_);
         return {command.id, ControlResult::Completed,
                 openings_paused_ ? ControlMessage::Paused : ControlMessage::Resumed};
     }
@@ -38,7 +38,7 @@ ControlReply LiveTrading::control(const ControlCommand &command, MonoNs now) {
     pending_control_ = command;
     openings_paused_ = true;
     if (engine_)
-        engine_->pause_openings(true);
+        engine_->set_observing(true);
     if (command.action == ControlAction::Cancel) {
         if (engine_)
             engine_->cancel_active_orders(now);
@@ -52,7 +52,7 @@ ControlReply LiveTrading::control(const ControlCommand &command, MonoNs now) {
         stopping_ = true;
         openings_paused_ = true;
         if (engine_) {
-            engine_->pause_openings(true);
+            engine_->set_observing(true);
             engine_->request_exit(now);
         } else if (control_target_count_)
             cancel_active(now);

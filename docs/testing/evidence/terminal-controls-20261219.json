@@ -1,0 +1,90 @@
+{
+  "scope": "历史CSV→Linux核心→SSH→VeighNa缓存及可见桌面；易达供应商公共测试，不涉及私人/生产账户",
+  "history": {
+    "run": "20261219-154028-1aec6c44",
+    "automatic_start_verified": true,
+    "observation_continues_market": true,
+    "slow_speed": {
+      "speed": 0.1,
+      "before_ns": "120908000000000",
+      "after_ns": "120908200000000"
+    },
+    "tunnel_disconnect": {
+      "same_core_pid": 159327,
+      "before_ns": "120921500000000",
+      "after_ns": "121186100000000",
+      "fills": 4
+    },
+    "terminal_engine_closed": {
+      "same_core_pid": 159327,
+      "before_ns": "121210100000000",
+      "after_ns": "121330300000000"
+    },
+    "status": "passed"
+  },
+  "history_final": {
+    "orders": 9,
+    "fills": 7,
+    "reconciliations": 7,
+    "positions": [
+      {
+        "instrument": 1,
+        "quantity": 0,
+        "price": 0
+      },
+      {
+        "instrument": 26,
+        "quantity": 0,
+        "price": 0
+      },
+      {
+        "instrument": 27,
+        "quantity": 0,
+        "price": 0
+      }
+    ],
+    "margin": 0,
+    "frozen": 0,
+    "equity": 1498492.7372888129,
+    "available": 1498492.7372888129
+  },
+  "yd": {
+    "run": "20261219-154517-62d5dd13",
+    "status": "passed",
+    "terminal_orders": 3,
+    "terminal_trades": 2
+  },
+  "baseline": {
+    "compared_files": 15,
+    "result": "终端桥关闭与启用的真实单日CSV/JSON逐字节一致"
+  },
+  "regression": {
+    "linux_ctest": "32/32",
+    "windows_ctest": "32/32",
+    "management_http_core": "3/3",
+    "additional_runtime_observation": "通过"
+  },
+  "ui": {
+    "manual_controls_run": "20261219-154212-addcd0b4",
+    "manual_close": "6委托7成交；持仓组、保证金、冻结归零",
+    "final_layout_run": "20261219-154702-5de500e5",
+    "verified": [
+      "保存配置",
+      "固定开始回测按钮",
+      "自动3委托4成交",
+      "观察模式行情继续",
+      "0.1×和60×生效",
+      "人工平仓完成",
+      "移除两个暂停勾选项"
+    ]
+  },
+  "failures_corrected": [
+    "首次端到端平仓后调速被组合会话检查误拒，调速改绑定运行epoch，交易控制保留会话检查；最终复验通过",
+    "新增状态机测试误调用私有positions方法导致编译失败；改读正式管理快照后编译及测试通过"
+  ],
+  "limits": [
+    "未验证生产CFFEX三腿或真实托管网络",
+    "Web文案同步及HTTP核心回归通过，本轮未做Web浏览器全流程验收",
+    "带人工控制的回放不是无人干预策略绩效报告"
+  ]
+}
