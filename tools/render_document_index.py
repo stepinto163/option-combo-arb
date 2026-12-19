@@ -10,6 +10,8 @@ DOCS = ROOT / 'docs'
 OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 # 重要入口人工说明用途与历史边界，其余报告从自己的参数表提取摘要。
 NOTES = {
+    'investor-reports/system-architecture/架构说明.html': '投资人系统架构图：Linux独立交易核心、多通道、资金风控与远程终端；明确已验与生产待验范围，无外链。',
+    'architecture/investor-system-architecture.md': '架构图下载、讲解词与内部实现依据；区分当前能力和托管部署目标。',
     'veighna-terminal.md': 'Windows桌面切换历史/易达公共测试，Linux原生柜台报撤开平、资金核对、SSH断连恢复及命令；私人实盘另验。',
     'reports/2026-05-11-to-15-historical-market-verified/report.html': '统一启动器历史周验收：205文件、38报5撤40成交、18次核对；5归零1未平，关键结果与旧入口一致。',
     'testing/historical-market.md': '历史行情/模拟执行接入统一启动器，配置与独立核验；不替代真实柜台验收。',

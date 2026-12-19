@@ -1,5 +1,7 @@
 # Option Combo Arb
 
+- [投资人系统架构图](docs/investor-reports/system-architecture/架构说明.html) · [讲解说明与图片下载](docs/architecture/investor-system-architecture.md)
+
 - [VeighNa桌面与Linux远程管理](docs/veighna-terminal.md)：委托、成交、持仓、资金及撤平控制；历史/易达公共测试切换、远程报撤开平和资金核对；私人实盘另验。
 - [VeighNa源码fork与接入设计](docs/design/veighna-terminal-assessment.md)：保留Linux C++交易核心，上游历史与个人终端分支独立维护。
 

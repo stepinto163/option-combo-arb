@@ -674,6 +674,8 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
                 if (engine->active_count() == 0) { port.restart = true; }
             }
         }
+        // 跨日核对后、消费当日行情前发布承接仓位，避免快放略过开盘前状态。
+        terminal.publish(engine.get(), true);
         bool atm_seeded = false;
         std::uint64_t batches = 0;
         MonoNs next_timer = port.time.mono_ns;
@@ -754,6 +756,8 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
                 stop_time = next_market;
             }
         }
+        // 日末强制发布一次：快放时也保留每个交易日的持仓、资金与核对证据。
+        terminal.publish(engine.get(), true);
         std::uint64_t rows = 0;
         for (std::size_t index = 0; index < symbols.size(); ++index) {
             rows += feed.rows(index);

@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "run": "20261219-160334-c4d61019",
+  "days": [
+    "20260511",
+    "20260512",
+    "20260513",
+    "20260514",
+    "20260515"
+  ],
+  "orders": 38,
+  "fills": 40,
+  "reconciliations": 18,
+  "active_combos": 1,
+  "equity": 1502813.576033105,
+  "interest": 521.4039668949772,
+  "log_rows": 147,
+  "overnight": [
+    {
+      "from": "20260511",
+      "to": "20260512",
+      "positions_match": true,
+      "interest_before": 28.25271118721461,
+      "interest_after": 123.28752853881282
+    },
+    {
+      "from": "20260512",
+      "to": "20260513",
+      "positions_match": true,
+      "interest_before": 151.54081050228316,
+      "interest_after": 246.57519977168954
+    },
+    {
+      "from": "20260513",
+      "to": "20260514",
+      "positions_match": true,
+      "interest_before": 274.82805365296804,
+      "interest_after": 369.8628710045662
+    },
+    {
+      "from": "20260514",
+      "to": "20260515",
+      "positions_match": true,
+      "interest_before": 398.11586757990864,
+      "interest_after": 493.15054223744295
+    }
+  ],
+  "reconnect_no_duplicate_fills_or_logs": true,
+  "qt_tables_checked": true,
+  "source_csv_files": 205,
+  "source_rows": 4609652,
+  "linux_ctest": "32/32",
+  "windows_affected_ctest": "2/2",
+  "bridge_on_off_identical_files": 15,
+  "visible_desktop_logs_verified": true,
+  "production_verified": false
+}

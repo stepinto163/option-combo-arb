@@ -32,6 +32,7 @@
 
 | 文档入口 | 用途与范围 | 路径/情景 |
 | --- | --- | --- |
+| 投资人交流：期货期权组合策略系统架构 · [Markdown](architecture/investor-system-architecture.md) | 架构图下载、讲解词与内部实现依据；区分当前能力和托管部署目标。 | architecture/investor-system-architecture.md |
 | 运行架构、品种组合与多通道接入 · [Markdown](architecture/runtime-architecture.md) | 日期：2026-12-19。目标为同一套期货期权平价策略支持IF/IO、IH/HO、IM/MO，行情与交易通道独立选择。采用进程内端口/适配器、单写者状态机及组合优于继承的组织方式，不引入服务间RPC或通用事件总线到交易热路径。 | architecture/runtime-architecture.md |
 | 期权组合套利系统架构与源码导读 · [Markdown](architecture.md) | 当前源码结构、行情通知路径、PortfolioEngine、ComboEngine与OrderLedger职责。 | architecture.md |
 | 资金、融资成本与增仓方式 · [Markdown](capital-and-sizing.md) | 保证金、权利金、账户权益、借款利息、压力占用和一次开多份。 | capital-and-sizing.md |
@@ -180,6 +181,7 @@
 | 中证1000期货期权套利回测报告｜100万元 · 0.5ms · 02_100万元_0.5ms · [HTML](investor-reports/2026-05-11-to-06-05/02_100%E4%B8%87%E5%85%83_0.5ms.html) | 2026-05-11—06-05投资人简版；包含收益、年化、夏普及开平仓事件。情景见文件名。 | investor-reports/2026-05-11-to-06-05/02_100万元_0.5ms.html |
 | 中证1000期货期权套利回测报告｜150万元 · 0.5ms · 7/−4阈值 · 03_150万元_0.5ms_开7平负4 · [HTML](investor-reports/2026-05-11-to-06-05/03_150%E4%B8%87%E5%85%83_0.5ms_%E5%BC%807%E5%B9%B3%E8%B4%9F4.html) | 2026-05-11—06-05投资人简版；包含收益、年化、夏普及开平仓事件。情景见文件名。 | investor-reports/2026-05-11-to-06-05/03_150万元_0.5ms_开7平负4.html |
 | 投资人简版报告维护 · [Markdown](investor-reports/README.md) | 三份投资人简版的生成、外发范围与收益口径。 | investor-reports/README.md |
+| 期货期权组合策略 · 系统架构 · 架构说明 · [HTML](investor-reports/system-architecture/%E6%9E%B6%E6%9E%84%E8%AF%B4%E6%98%8E.html) | 投资人系统架构图：Linux独立交易核心、多通道、资金风控与远程终端；明确已验与生产待验范围，无外链。 | investor-reports/system-architecture/架构说明.html |
 
 ## 工作记录
 

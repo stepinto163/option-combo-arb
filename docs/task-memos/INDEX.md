@@ -1,5 +1,7 @@
 # 个人期权策略工作记录
 
+- [2026年12月19日 日志、多日回测与投资人架构图](2026-12-19.md#终端日志多日回测与投资人架构图)：真实五日Qt/SSH/C++验证38委托40成交、跨日持仓资金与日志重连；[架构图](../investor-reports/system-architecture/架构说明.html)、[证据](../testing/evidence/terminal-multiday-20261219.json)。终端跨仓记录见个人option-arb-terminal，本地提交623fd719。
+
 - [2026年12月19日 终端操作与观察模式整改](2026-12-19.md#终端操作语义与观察模式整改)：[操作说明](../veighna-terminal.md)、[验收摘要](../testing/evidence/terminal-controls-20261219.json)；取消首单断点和启动暂停、自动回测、运行中倍速、真实历史/易达公共复验；替代此前首单断点指导。跨仓：D:/workspace/personal/option-arb-terminal，终端本地提交f09a0909及ff784751，核心91777f3。
 
 - [2026年12月19日 易达公共测试接入VeighNa](2026-12-19.md#易达公共测试接入veighna与远程报撤开平)：[操作说明](../veighna-terminal.md)、[脱敏证据](../testing/evidence/veighna-yd-20261219.json)；远程与可见窗口3报1撤2成交及独立归零，超时修复复验；终端ef4b24b7，跨仓记录D:/workspace/personal/option-arb-terminal/docs/task-memos/2026-12-19.md。公共SHFE单手，CFFEX/生产另验。
