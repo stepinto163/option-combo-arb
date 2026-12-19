@@ -44,6 +44,7 @@
 | 易达 SDK 1.502.53.98 静态接入评估 · [Markdown](design/yd-sdk-assessment.md) | 评估日期：2026-12-16。对象：本机 `external/ydClient_1_502_53_98/ydClient`。结论基于随包手册、头文件、示例及项目源码；未加载动态库、未连接账户、未报撤单、未做性能测试。 | design/yd-sdk-assessment.md |
 | 高频Level-2行情输入契约 · [Markdown](market-data.md) | Level-2能力、五档深度、250/500ms发布周期及行情门禁。 | market-data.md |
 | 前后盘口条件下的概率成交模型 · [Markdown](probability-execution.md) | 前后盘口概率成交、延迟和损失权重；模型尚未实盘校准。 | probability-execution.md |
+| 统一行情与交易通道启动 · [Markdown](runtime-channels.md) | 更新：2026-12-19。程序为`option_arb_live`，使用同一份INI配置独立选择行情和交易通道。部署时同时编译两套适配器；之后切换CTP、易达只修改配置并重启，无需改策略源码或重新编译。 | runtime-channels.md |
 
 ## 操作与测试说明
 

@@ -39,7 +39,7 @@ CTP行情适配器 / 易达行情适配器 / 未来独立行情源
               ExecutionEvent → 核心订单/成交入口
 ```
 
-启动时构造合约目录、行情源、交易通道及策略实例。路由配置目前通过启动装配API完成，例如`router.add(ctp_channel)`、`router.add(yd_channel)`、`router.bind(strategy_id, channel_id)`；它不依赖重新编译策略算法，但完整的文件驱动实盘启动器尚未提供。不同资金账户使用不同路由实例和账本，不能随意把两个柜台账户映射成同一账户、重复计算余额。
+启动时构造合约目录、行情源、交易通道及策略实例。路由配置目前通过启动装配API完成，例如`router.add(ctp_channel)`、`router.add(yd_channel)`、`router.bind(strategy_id, channel_id)`；新增[统一配置启动器](../runtime-channels.md)按文件装配这些对象，切换通道只改选择器并重启；当前只开放真实连接观察模式，完整实盘策略启动与恢复仍未提供。不同资金账户使用不同路由实例和账本，不能随意把两个柜台账户映射成同一账户、重复计算余额。
 
 适配器的`ApiTransport`使用真实SDK对象，功能测试注入协议传输替身。测试替身只替换网络发送，订单结构和回报转换代码与真实接入相同。真实易达验证使用`ApiTransport`，没有伪造报单、撤单或成交回报。
 

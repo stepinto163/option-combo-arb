@@ -80,7 +80,7 @@ P3SyntheticProfile改为PortfolioSimulationProfile，synthetic_p3_v1()函数改�
 
 ## 交付边界
 
-结构重构完成后，已单独实现三品种组合工厂、行情/交易双端口、账户内路由、CTP和易达适配器，详见[实现与边界](../design/multi-product-multi-channel.md)。易达公共环境的执行闭环已通过；CTP当前为编译和协议测试通过。现有ComboEngine的仿真确认及SimulatedVerification不能伪装成真实柜台恢复证明；接入验收会先使用真实报撤单回报与独立账本，完整组合上线仍需真实对账契约。
+结构重构完成后，已单独实现三品种组合工厂、行情/交易双端口、账户内路由、CTP和易达适配器，详见[实现与边界](../design/multi-product-multi-channel.md)。易达公共环境的执行闭环已通过；CTP当前为编译和协议测试通过。 新增[统一配置启动器](../runtime-channels.md)，行情和交易分别选择通道，当前支持真实连接观察，自动策略发单仍受恢复门禁限制。现有ComboEngine的仿真确认及SimulatedVerification不能伪装成真实柜台恢复证明；接入验收会先使用真实报撤单回报与独立账本，完整组合上线仍需真实对账契约。
 
 公共易达测试环境只含SHFE/INE。铜合约的小数量执行测试用于验证交易通道，不扩大需求中的套利标的范围，也不证明IF/IO、IH/HO、IM/MO已完成端到端测试。当前一档历史行情不能用于通过五档实时生产门禁。
 ## 编译与回归
