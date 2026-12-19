@@ -1,5 +1,7 @@
 # Option Combo Arb
 
+- [历史市场统一启动、配置与验收](docs/testing/historical-market.md)：历史行情和模拟柜台共用策略及交易路由，支持独立资金与账本核验。
+- [策略Web管理界面设计](docs/design/strategy-management-gui.md)：外挂监控、决策解释与受控操作；本轮为设计方案。
 **文档导航：[可搜索浏览器目录](docs/index.html) · [全部文档及用途说明](docs/DOCUMENTS.md)**
 
 个人公开仓库：[stepinto163/option-combo-arb](https://github.com/stepinto163/option-combo-arb)。保留代码、测试、小型夹具、文档及回测报告；`data/`原始行情、`external/`外部资料/账户配置、`build/`编译和本机产物不上传。克隆后运行历史数据回测需自行在本机准备对应行情及SDK，仓库不包含账户凭据。

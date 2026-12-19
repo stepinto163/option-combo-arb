@@ -80,6 +80,17 @@ def main():
         assert run(cfg).returncode == 0
         refused = run(cfg, check=False)
         assert refused.returncode != 0 and '--execute-public-test' in refused.stderr
+        # 同一策略文件也能用于原生公共三腿入口；公共一档行情拒绝五档配置。
+        shared = original()
+        shared['runtime'].update(mode='yd_test_strategy', market_channel='yd', execution_channel='yd')
+        shared['channel.yd'].update(endpoint='118.190.175.212', port='41600', user='001', investor='001')
+        one_level = root/'strategy-one-level.cfg'
+        one_level.write_text((template.parent/'strategy.cfg').read_text(encoding='utf8').replace('quote_depth=5', 'quote_depth=1'), encoding='utf8')
+        shared['strategy'] = {'config': str(one_level)}
+        shared_result = run(shared)
+        assert shared_result.returncode == 0, shared_result.stderr
+        shared['strategy']['config'] = str(template.parent/'strategy-candidate-open7-exit4.cfg')
+        assert run(shared).returncode != 0
         cfg['channel.yd']['endpoint'] = '127.0.0.1'
         assert run(cfg).returncode != 0
     print('PASS 四种配置、错误字段/模式/角色/重复项、路径独立、SDK失败与脱敏日志')

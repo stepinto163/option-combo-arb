@@ -1,5 +1,7 @@
 # 统一行情与交易通道启动
 
+历史模式使用 `mode=historical`、`market_channel=historical`、`execution_channel=simulated`。无需SDK，可复用现有策略／资金配置；[配置、命令及边界](testing/historical-market.md)。
+
 更新：2026-12-19。程序为`option_arb_live`，使用同一份INI配置独立选择行情和交易通道。部署时同时编译两套适配器；之后切换CTP、易达只修改配置并重启，无需改策略源码或重新编译。
 
 默认 `observe` 只连接观察。新增公共易达 `yd_test_execution` 自动执行验收及 `yd_test_strategy` 三腿接线入口，必须显式传入 `--execute-public-test`。真实对账证明已独立于仿真证明；当前只接受所选合约空仓启动，不支持生产旧仓恢复。[真实对账、测试配置和验收边界](testing/live-broker-reconciliation.md)。

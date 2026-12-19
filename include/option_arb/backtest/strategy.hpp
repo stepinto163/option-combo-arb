@@ -1,5 +1,6 @@
 #pragma once
 #include "option_arb/domain/pricing.hpp"
+#include "option_arb/application/strategy_config.hpp"
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -21,13 +22,6 @@ struct BacktestUniverse {
     InstrumentId instrument_id(std::size_t index) const;
 };
 
-// 离线策略参数。内部价格单位为0.1点；配置文件使用指数点，读取时精确校验。
-struct BacktestStrategyPolicy {
-    std::size_t quote_depth{1};
-    PriceUnits open_threshold{50};
-    PriceUnits repair_threshold{30};
-    std::array<PriceUnits, 4> exit_thresholds{-5, -10, -15, -20};
-    static BacktestStrategyPolicy read(const std::filesystem::path& path);
-};
-
+// 历史调用兼容名；文件和价格单位契约由应用层统一定义。
+using BacktestStrategyPolicy = StrategyConfig;
 }

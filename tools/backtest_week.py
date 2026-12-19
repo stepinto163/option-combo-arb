@@ -1,5 +1,6 @@
 """运行指定周或连续日期区间的真实CSV离线回测，独立核对成交与收益并生成中文报告。"""
 import argparse
+import configparser
 import csv
 import datetime as dt
 from decimal import Decimal
@@ -197,6 +198,9 @@ def report(output, metadata, risk_free_rate=None):
         rows += ['[本次生效的延迟与惩罚权重配置](backtest-config.cfg)（包含命令行覆盖值）', '']
     if metadata.get('market_universe'):
         rows += ['', '缺失报价估值：单侧价格为空时用当前另一侧作指示价；双侧都为空时沿用最后已观察参考价，并标记不可执行/陈旧。仅用于资金估算，不会补造策略行情或成交；跌停无买盘不代表资产价值为零，也不代表能够退出。', '']
+    if metadata.get('runtime_mode') == 'historical':
+        from historical_reconciliation import report_rows as reconciliation_report_rows
+        rows += reconciliation_report_rows(output)
     rows += account_report_rows(output, metadata)
     rows += performance_report_rows(output, metadata, risk_free_rate)
     held_pnl = sum(int(row['realized_gross_cents']) for row in held)
@@ -362,6 +366,7 @@ def main():
     parser.add_argument('--binary', type=Path, default=Path('build/linux/option_arb_backtest'))
     parser.add_argument('--timeout-seconds', type=int, default=None, help='离线引擎超时秒数；缺省周300、连续区间1200')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--runtime-config', type=Path, help='使用option_arb_live历史市场模式，保存实际启动INI')
     parser.add_argument('--entry-filter', type=Path, help='研究专用盘前入场筛选表，仅接受带明确合约配置的回测')
     parser.add_argument('--depth-stress-config', type=Path, help='可选离线容量压力配置；默认不缩量')
     parser.add_argument('--backtest-config', type=Path, default=Path(__file__).resolve().parents[1] / 'configs/backtest.cfg', help='离线撮合延迟和惩罚权重配置，默认configs/backtest.cfg')
@@ -457,12 +462,32 @@ def main():
         filter_copy = args.output / 'entry-filter.csv'
         filter_copy.write_text(args.entry_filter.read_text(encoding='utf-8-sig'), encoding='utf8')
         command.append(str(filter_copy.resolve()))
+    if args.runtime_config:
+        launch = configparser.ConfigParser(interpolation=None)
+        launch.read(args.runtime_config, encoding='utf-8-sig')
+        if launch['runtime'].get('mode') != 'historical':
+            parser.error('报告工具只允许历史市场，禁止连接真实柜台')
+        launch['runtime']['state_directory'] = str((args.output / 'runtime-state').resolve())
+        launch['replay'].update(data_root=str(root), output=str(args.output.resolve()), **{'from': start_key, 'through': end_key})
+        launch['strategy']['config'] = str(strategy_copy.resolve())
+        launch['strategy']['exit_mode'] = args.exit_mode
+        launch['account']['config'] = str(config_copy.resolve())
+        launch['simulation'].update(latency_us=str(latency_nanoseconds(args.latency_ms)//1000), loss_weight=str(args.loss_weight),
+            seed=str(args.seed), shared_fraction=str(args.shared_fraction), max_gap_ms=str(args.max_bridge_gap_ms), depth_retained_percent=str(retained_percent))
+        if universe:
+            launch['replay']['universe'] = str(universe_copy.resolve())
+        if args.entry_filter:
+            launch['strategy']['entry_filter'] = str(filter_copy.resolve())
+        effective = args.output / 'runtime-config.ini'
+        with effective.open('w', encoding='utf8') as stream:
+            launch.write(stream)
+        command = [str(binary), '--config', str(effective.resolve())]
     metadata = dict(quote_depth=strategy_policy['quote_depth'], strategy_policy=strategy_policy, strategy_config_sha256=digest(strategy_copy), exit_mode=args.exit_mode, range_mode=bool(args.start), capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(start), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
                     backtest_policy=backtest_policy, backtest_config_sha256=digest(backtest_copy),
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
                     seed=args.seed, max_bridge_gap_ms=args.max_bridge_gap_ms, command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
                     source_sha256={str(path): digest(path) for path in [Path('apps/backtest_main.cpp'), Path('src/backtest/session.cpp'), Path('include/option_arb/backtest/session.hpp'), Path('include/option_arb/application/trading_port.hpp'), Path('src/backtest/strategy.cpp'), Path('include/option_arb/backtest/strategy.hpp'), Path('tools/strategy_config.py'), Path('src/backtest/csv_replay.cpp'),
-                                     Path('src/backtest/probability_matcher.cpp'), Path('tools/backtest_config.py'), Path('src/backtest/capital.cpp'), Path('include/option_arb/backtest/capital.hpp'), Path('tools/capital_report.py'), Path('tools/capital_source_quotes.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
+                                     Path('src/backtest/probability_matcher.cpp'), Path('src/adapters/historical/market.cpp'), Path('src/adapters/historical/feed.cpp'), Path('include/option_arb/adapters/historical/market.hpp'), Path('src/application/strategy_config.cpp'), Path('tools/backtest_config.py'), Path('src/backtest/capital.cpp'), Path('include/option_arb/backtest/capital.hpp'), Path('tools/capital_report.py'), Path('tools/capital_source_quotes.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
                                      Path('src/application/combo_engine.cpp'), Path('src/application/portfolio.cpp'), Path('include/option_arb/application/portfolio.hpp'), Path('src/domain/pricing.cpp'), Path('src/domain/order_ledger.cpp'), Path(__file__)]},
                     state='running')
     if args.depth_stress_config:
@@ -478,6 +503,10 @@ def main():
         with filter_copy.open(encoding='utf-8') as rule_stream:
             metadata['dynamic_entry_exit'] = rule_stream.readline().startswith('day,second,strike,units,')
         for name in ('src/backtest/entry_filter.cpp', 'include/option_arb/backtest/entry_filter.hpp'):
+            metadata['source_sha256'][name] = digest(Path(name))
+    if args.runtime_config:
+        metadata.update(runtime_mode='historical', runtime_config_sha256=digest(effective))
+        for name in ('apps/live_main.cpp', 'src/runtime/config.cpp', 'tools/run_historical_market.py', 'tools/historical_reconciliation.py', 'src/application/channels.cpp', 'include/option_arb/application/strategy_config.hpp'):
             metadata['source_sha256'][name] = digest(Path(name))
     metadata_path = args.output / 'run-metadata.json'
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf8')

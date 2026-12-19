@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "checkpoints": 18,
+  "startup_checks": 6,
+  "ending_position_lots": 5,
+  "ending_active_orders": 0,
+  "evidence": "historical_simulated_market"
+}

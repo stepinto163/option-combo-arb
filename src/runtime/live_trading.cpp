@@ -33,6 +33,13 @@ LiveTrading::LiveTrading(const RuntimeConfig &config, Session &session, Executio
         policy.open_threshold = config.open_threshold;
         policy.repair_threshold = 0;
         policy.exit_threshold = config.exit_threshold;
+        // 文件用指数点，通道用自身整数尺度；不能直接把回放的0.1点单位用于实盘。
+        if (config.strategy) {
+            const auto price_scale = spec->contracts[0].spec.price_scale;
+            policy.open_threshold = StrategyConfig::scale(config.strategy->open_threshold, price_scale);
+            policy.repair_threshold = StrategyConfig::scale(config.strategy->repair_threshold, price_scale);
+            policy.exit_threshold = StrategyConfig::scale(config.strategy->exit_thresholds[0], price_scale);
+        }
         policy.opening_timeout = 5'000'000'000ULL;
         policy.observation_timeout = 2'000'000'000ULL;
         policy.cancel_timeout = 5'000'000'000ULL;

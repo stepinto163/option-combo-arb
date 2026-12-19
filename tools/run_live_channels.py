@@ -26,7 +26,7 @@ def main():
     settings = configparser.ConfigParser(interpolation=None)
     settings.read(config, encoding='utf-8-sig')
     runtime = settings['runtime']
-    automatic = runtime.get('mode') != 'observe'
+    automatic = runtime.get('mode') in ('yd_test_execution', 'yd_test_strategy')
     if automatic and not args.execute_public_test:
         parser.error('自动测试需要 --execute-public-test')
     if args.execute_public_test:
@@ -38,7 +38,10 @@ def main():
     timeout = runtime.getint('startup_timeout_seconds', 40) + runtime.getint('observation_seconds', 15) + 15
     if automatic:
         timeout = runtime.getint('startup_timeout_seconds', 40) + settings.getint('trading', 'max_seconds', fallback=60) + 30
-    uncertainty = 'positions_unverified=true' if automatic else 'orders_sent=0'
+    if runtime.get('mode') == 'historical':
+        timeout = settings.getint('replay', 'wall_timeout_seconds', fallback=900)
+    uncertainty = ('simulation_incomplete=true' if runtime.get('mode') == 'historical'
+                   else 'positions_unverified=true' if automatic else 'orders_sent=0')
     # SDK原始输出只进入临时文件，避免账户/机器信息混入终端摘要；正式日志由C++写出。
     with tempfile.TemporaryDirectory(prefix='option-arb-start-') as temporary:
         capture = Path(temporary) / 'sdk-output.log'
@@ -54,7 +57,7 @@ def main():
                     pending = b'' if final else lines.pop()
                     for line in lines:
                         text = line.decode('utf-8', errors='replace').strip()
-                        if text.startswith(('INFO service=option_arb_live ', 'ERROR service=option_arb_live ')):
+                        if text.startswith(('INFO service=option_arb_live ', 'ERROR service=option_arb_live ', 'DAY ')):
                             print(text, flush=True)
                     # SDK异常输出一条极长行时，不让摘要器无限积累内存。
                     if len(pending) > 65536:

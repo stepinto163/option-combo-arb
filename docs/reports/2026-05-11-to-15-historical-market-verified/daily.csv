@@ -1,0 +1,6 @@
+day,rows,batches,proxy_atm,cycles_started,cycles_flat,orders,cancels,fill_events,realized_gross_cents,fee_cents,active,gate,execution_stopped
+20260511,887721,28798,8700,1,0,3,0,4,0,10003,1,trading,0
+20260512,855491,28799,8700,1,1,6,0,6,332000,20029,1,trading,0
+20260513,906809,28799,8700,2,2,15,3,14,300000,76422,1,trading,0
+20260514,939234,28800,8900,1,1,6,0,9,26000,20040,1,trading,0
+20260515,1020397,28800,8700,1,1,8,2,7,74000,20008,1,trading,0

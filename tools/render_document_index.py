@@ -10,6 +10,9 @@ DOCS = ROOT / 'docs'
 OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 # 重要入口人工说明用途与历史边界，其余报告从自己的参数表提取摘要。
 NOTES = {
+    'reports/2026-05-11-to-15-historical-market-verified/report.html': '统一启动器历史周验收：205文件、38报5撤40成交、18次核对；5归零1未平，关键结果与旧入口一致。',
+    'testing/historical-market.md': '历史行情/模拟执行接入统一启动器，配置与独立核验；不替代真实柜台验收。',
+    'design/strategy-management-gui.md': '外挂Web管理端的功能、只读优先、命令语义和低延迟隔离设计，尚未实现页面。',
     'testing/live-broker-reconciliation.md': '独立柜台快照、真实启动证明、自动公共执行命令与3报1撤2成交；CFFEX三腿及生产恢复未验。',
     'investor-reports/2025-drawdown-explanation/2025年极端行情与组合回撤说明.html': '投资人回撤补充：4月7日及10月13日，单组合开仓成本拆账、盘中/日末回撤、真实报价点及模拟退出；单文件内嵌图、无外链。',
     'reports/2025-drawdown-diagnosis/report.html': '两次约16万元回撤：全天期货图、三腿买卖盘/成交价与权益联动图（可缩放隐藏）、估值拆账、退出结果与证据边界。',

@@ -1,5 +1,6 @@
 #include "option_arb/runtime/config.hpp"
 #include <charconv>
+#include <cmath>
 #include <fstream>
 #include <map>
 #include <set>
@@ -192,12 +193,70 @@ void read_instruments(Fields &fields, unsigned count, RuntimeConfig &result) {
         result.instruments.push_back(item);
     }
 }
+// 只解析历史市场所需字段；真实柜台配置不能混入，禁止读文件失败后回退实盘。
+void historical_config(Fields &fields, const std::filesystem::path &root, RuntimeConfig &result) {
+    if (required(fields, "runtime.market_channel") != "historical" ||
+        required(fields, "runtime.execution_channel") != "simulated")
+        throw std::runtime_error("历史市场必须显式选择historical行情与simulated交易");
+    result.replay_wall_timeout_seconds = integer(fields, "replay.wall_timeout_seconds", 1, 86400, 900);
+    HistoricalRunConfig config;
+    config.data_root = resolve(root, required(fields, "replay.data_root", 2048));
+    config.output = resolve(root, required(fields, "replay.output", 2048));
+    config.from = integer(fields, "replay.from", 20000101, 20991231);
+    config.through = integer(fields, "replay.through", 20000101, 20991231);
+    config.latency_ns = static_cast<MonoNs>(integer(fields, "simulation.latency_us", 1, 5000000, 500)) * 1000;
+    const auto weight = take(fields, "simulation.loss_weight", "1");
+    const auto shared = take(fields, "simulation.shared_fraction", "0.5");
+    const auto real = [](const std::string &value, double maximum) {
+        std::size_t used{};
+        auto number = std::stod(value, &used);
+        if (used != value.size() || !std::isfinite(number) || number < 0 || number > maximum)
+            throw std::runtime_error("模拟概率参数无效");
+        return number;
+    };
+    config.probability.loss_weight = real(weight, 100);
+    config.probability.shared_fraction = real(shared, 1);
+    config.probability.seed = integer(fields, "simulation.seed", 0, 4294967295U, 20261201);
+    config.probability.max_gap_ns =
+        static_cast<MonoNs>(integer(fields, "simulation.max_gap_ms", 1, 5000, 1000)) * 1000000;
+    config.retained_percent = integer(fields, "simulation.depth_retained_percent", 1, 100, 100);
+    config.strategy = StrategyConfig::read(resolve(root, required(fields, "strategy.config", 2048)));
+    config.capital = CapitalPolicy::read(resolve(root, required(fields, "account.config", 2048)));
+    config.probability.depth_limit = config.strategy.quote_depth;
+    const auto universe = take(fields, "replay.universe");
+    if (!universe.empty())
+        config.universe = BacktestUniverse::read(resolve(root, universe));
+    const auto filter = take(fields, "strategy.entry_filter");
+    if (!filter.empty())
+        config.entry_filter = resolve(root, filter);
+    const auto exit = take(fields, "strategy.exit_mode", "spread-only");
+    if (exit != "spread-only" && exit != "scheduled")
+        throw std::runtime_error("退出模式无效");
+    config.scheduled_exit_enabled = exit == "scheduled";
+    if (config.from > config.through || config.through >= config.universe.expiry)
+        throw std::runtime_error("回放日期或到期范围无效");
+    result.market.provider = Provider::Historical;
+    result.execution.provider = Provider::Simulated;
+    result.historical = std::move(config);
+}
 } // namespace
 const char *name(Provider provider) {
-    return provider == Provider::Ctp ? "ctp" : "yd";
+    switch (provider) {
+    case Provider::Ctp:
+        return "ctp";
+    case Provider::Yd:
+        return "yd";
+    case Provider::Historical:
+        return "historical";
+    case Provider::Simulated:
+        return "simulated";
+    }
+    throw std::logic_error("未知通道类型");
 }
 const char *name(RunMode mode) {
     switch (mode) {
+    case RunMode::Historical:
+        return "historical";
     case RunMode::Observe:
         return "observe";
     case RunMode::PublicExecution:
@@ -212,7 +271,9 @@ RuntimeConfig read_config(const std::filesystem::path &path) {
     const auto root = std::filesystem::absolute(path).parent_path();
     RuntimeConfig result;
     const auto mode = required(fields, "runtime.mode");
-    if (mode == "observe")
+    if (mode == "historical")
+        result.mode = RunMode::Historical;
+    else if (mode == "observe")
         result.mode = RunMode::Observe;
     else if (mode == "yd_test_execution")
         result.mode = RunMode::PublicExecution;
@@ -223,6 +284,15 @@ RuntimeConfig read_config(const std::filesystem::path &path) {
     result.state_directory = resolve(root, required(fields, "runtime.state_directory", 2048));
     result.startup_timeout_seconds = integer(fields, "runtime.startup_timeout_seconds", 1, 120, 40);
     result.observation_seconds = integer(fields, "runtime.observation_seconds", 1, 3600, 15);
+    if (result.mode == RunMode::Historical) {
+        historical_config(fields, root, result);
+        if (!fields.empty())
+            throw std::runtime_error("历史模式存在未知配置键：" + fields.begin()->first);
+        return result;
+    }
+    const auto strategy_file = take(fields, "strategy.config");
+    if (!strategy_file.empty())
+        result.strategy = StrategyConfig::read(resolve(root, strategy_file));
     result.account_id = integer(fields, "runtime.account_id", 1, 1000000, 1);
     const auto count = integer(fields, "runtime.instrument_count", 1, 64);
     const auto market_name = required(fields, "runtime.market_channel", 64);
@@ -240,7 +310,11 @@ RuntimeConfig read_config(const std::filesystem::path &path) {
             throw std::runtime_error("自动测试合约数量或作用域错误");
         result.min_available = integer(fields, "trading.min_available_yuan", 1, 1000000000, 1000);
         result.trading_seconds = integer(fields, "trading.max_seconds", 5, 120, 60);
-        if (result.mode == RunMode::PublicStrategy) {
+        if (result.mode == RunMode::PublicStrategy && result.strategy) {
+            if (result.strategy->quote_depth != 1)
+                throw std::runtime_error("易达公共一档测试不能使用多档策略配置");
+        }
+        if (result.mode == RunMode::PublicStrategy && !result.strategy) {
             result.open_threshold =
                 integer(fields, "trading.open_threshold_units", 1, static_cast<unsigned>(max_price));
             const auto value = required(fields, "trading.exit_threshold_units");

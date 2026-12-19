@@ -1,4 +1,5 @@
 #include "option_arb/backtest/session.hpp"
+#include "option_arb/adapters/historical/market.hpp"
 #include "option_arb/backtest/csv_replay.hpp"
 #include "option_arb/backtest/capital.hpp"
 #include "option_arb/backtest/strategy.hpp"
@@ -79,17 +80,17 @@ struct Cycle {
     bool flat{};
 };
 
-struct PositionCost {
-    Quantity quantity{};
-    std::int64_t cost_cents{};
-};
-
 struct ReplayPort final : TradingPort {
-    std::vector<RestingReplayOrder> orders;
+    historical::Market market;
+    const std::vector<RestingReplayOrder> &orders;
+    const std::map<InstrumentId, historical::PositionCost> &costs;
+    const std::uint64_t &trade_sequence;
+    const std::int64_t &gross;
+    const std::int64_t &fees;
+    BacktestCapital &capital;
+    std::unique_ptr<ExecutionRouter> router;
     std::vector<Cycle> cycles;
-    std::array<Quantities, 5> positions{};
     std::array<Decision, 5> opening{};
-    std::map<InstrumentId, PositionCost> costs;
     std::map<std::string, unsigned> alerts;
     std::set<std::size_t> verifications;
     std::vector<CandidateConfig> configs;
@@ -97,75 +98,139 @@ struct ReplayPort final : TradingPort {
     MonoNs latency{};
     std::int64_t future_fee{};
     std::int64_t option_fee{};
-    std::int64_t gross{};
-    std::int64_t fees{};
     std::uint64_t session{};
-    std::uint64_t trade_sequence{};
     std::uint64_t decisions_seen{};
     std::uint64_t submissions{};
     std::uint64_t cancellations{};
     bool restart{};
     bool probabilistic{};
-    ProbabilityMatcher matcher;
-    BacktestCapital capital;
     bool capital_risk_latched{};
-    const OpeningFilter* opening_filter{};
+    const OpeningFilter *opening_filter{};
     std::ofstream probabilities_log;
     std::ofstream fills_log;
     std::ofstream orders_log;
     std::ofstream decisions_log;
     std::ofstream alerts_log;
     std::ofstream budgets_log;
+    std::ofstream reconciliations_log;
+    std::uint64_t reconciliation_count{};
     std::array<MonoNs, 5> last_budget_minute{};
 
-    ReplayPort(const fs::path& output, MonoNs delay, std::int64_t future_cost, std::int64_t option_cost,
-               bool probability_mode, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, int first_strike)
-        : latency(delay), future_fee(future_cost), option_fee(option_cost), probabilistic(probability_mode), matcher(probability_policy), capital(capital_policy, output, first_strike),
-          probabilities_log(output / "probabilities.csv"), fills_log(output / "fills.csv"),
-          orders_log(output / "orders.csv"), decisions_log(output / "decisions.csv"), alerts_log(output / "alerts.csv") {
-        if (!fills_log || !orders_log || !decisions_log || !alerts_log || !probabilities_log) { throw std::runtime_error("无法创建回测日志"); }
+    ReplayPort(const fs::path &output, MonoNs delay, std::int64_t future_cost, std::int64_t option_cost,
+               bool probability_mode, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy,
+               int first_strike)
+        : market(delay, probability_mode, probability_policy, capital_policy, output, first_strike, future_cost,
+                 option_cost),
+          orders(market.orders()), costs(market.costs()), trade_sequence(market.trade_sequence()),
+          gross(market.gross()), fees(market.fees()), capital(market.capital), latency(delay), future_fee(future_cost),
+          option_fee(option_cost), probabilistic(probability_mode), probabilities_log(output / "probabilities.csv"),
+          fills_log(output / "fills.csv"), orders_log(output / "orders.csv"), decisions_log(output / "decisions.csv"),
+          alerts_log(output / "alerts.csv") {
+        if (!fills_log || !orders_log || !decisions_log || !alerts_log || !probabilities_log) {
+            throw std::runtime_error("无法创建回测日志");
+        }
+        market.observe_probability = [this](const auto &order, const auto &previous, const auto *next,
+                                            const auto &evidence) {
+            record_probability(order, previous, next, evidence);
+        };
+        reconciliations_log.open(output / "reconciliations.csv");
+        if (!reconciliations_log)
+            throw std::runtime_error("无法创建独立市场对账日志");
+        reconciliations_log << "day,time,session,stage,orders,trades,active_orders,position_lots,equity_cents,margin_"
+                               "cents,frozen_cents,interest_cents,status\n";
         probabilities_log << std::setprecision(17);
-        probabilities_log << "day,time,mono_ns,session,reference,instrument,side,previous_ns,next_ns,status,elapsed_fraction,retention,adverse,unit_probability,full_probability,available,slot_start,allocated,filled,price_points,draws,level\n";
-        fills_log << "day,time,mono_ns,session,reference,trade_id,instrument,side,offset,quantity,price_points,fee_cents,realized_cents\n";
+        probabilities_log << "day,time,mono_ns,session,reference,instrument,side,previous_ns,next_ns,status,elapsed_"
+                             "fraction,retention,adverse,unit_probability,full_probability,available,slot_start,"
+                             "allocated,filled,price_points,draws,level\n";
+        fills_log << "day,time,mono_ns,session,reference,trade_id,instrument,side,offset,quantity,price_points,fee_"
+                     "cents,realized_cents\n";
         orders_log << "day,time,mono_ns,session,reference,action,instrument,side,offset,quantity,limit_points\n";
-        decisions_log << "day,time,session,candidate,kind,direction,issue,line_points,threshold_points,future_cost_units,call_cost_units,put_cost_units,reason,future_target,option_target\n";
+        decisions_log << "day,time,session,candidate,kind,direction,issue,line_points,threshold_points,future_cost_"
+                         "units,call_cost_units,put_cost_units,reason,future_target,option_target\n";
         alerts_log << "day,time,session,message\n";
         if (capital_policy.enabled) {
             budgets_log.open(output / "opening-budgets.csv");
-            if (!budgets_log) { throw std::runtime_error("无法创建开仓预算日志"); }
-            budgets_log << "day,time,mono_ns,session,candidate,strike,units,liquidity_units,required_cents,collateral_cents,allowed\n";
+            if (!budgets_log) {
+                throw std::runtime_error("无法创建开仓预算日志");
+            }
+            budgets_log << "day,time,mono_ns,session,candidate,strike,units,liquidity_units,required_cents,collateral_"
+                           "cents,allowed\n";
         }
     }
 
-    SubmitResult submit(const OutboundOrder& order, const ActionContext& context) override {
-        orders.push_back({order, context.time + latency, 0, 0, true});
+    SubmitResult submit(const OutboundOrder &order, const ActionContext &context) override {
+        const auto result = router->submit(order, context);
+        if (result != SubmitResult::AcceptedLocally)
+            return result;
         ++submissions;
         ++cycles.back().orders;
         orders_log << time.trading_day << ',' << stamp(context.time) << ',' << context.time << ',' << session << ','
-                   << order.request.key.reference << ",submit," << order.instrument << ',' << (order.side == Side::Buy ? "buy" : "sell")
-                   << ',' << static_cast<unsigned>(order.open_close) << ',' << order.request.quantity << ',' << order.request.limit_price / 10.0 << '\n';
+                   << order.request.key.reference << ",submit," << order.instrument << ','
+                   << (order.side == Side::Buy ? "buy" : "sell") << ',' << static_cast<unsigned>(order.open_close)
+                   << ',' << order.request.quantity << ',' << order.request.limit_price / 10.0 << '\n';
         return SubmitResult::AcceptedLocally;
     }
 
-    SubmitResult cancel(OrderKey key, const ActionContext& context) override {
-        for (auto& resting : orders) {
-            if (resting.order.request.key == key) {
-                if (resting.active && resting.cancel_at == 0) { resting.cancel_at = context.time + latency; }
-                ++cancellations;
-                ++cycles.back().cancels;
-                orders_log << time.trading_day << ',' << stamp(context.time) << ',' << context.time << ',' << session << ','
-                           << key.reference << ",cancel,0,,0,0,0\n";
-                return SubmitResult::AcceptedLocally;
-            }
+    SubmitResult cancel(OrderKey key, const ActionContext &context) override {
+        const auto result = router->cancel(key, context);
+        if (result == SubmitResult::AcceptedLocally) {
+            ++cancellations;
+            ++cycles.back().cancels;
+            orders_log << time.trading_day << ',' << stamp(context.time) << ',' << context.time << ',' << session << ','
+                       << key.reference << ",cancel,0,,0,0,0\n";
         }
-        return SubmitResult::NotSent;
+        return result;
+    }
+    void set_time(SessionTime value) {
+        time = value;
+        market.set_time(value);
+    }
+    void reset_transport() {
+        market.reset_session();
+        router = std::make_unique<ExecutionRouter>(1, *this);
+        router->add(market);
+        for (unsigned candidate = 1; candidate <= 5; ++candidate)
+            router->bind(candidate, market.id());
+    }
+    void audit(const PortfolioEngine &engine, const char *stage) {
+        market.audit(engine.ledger());
+        const auto value = capital.policy.enabled ? capital.value(time, orders) : CapitalSnapshot{};
+        Quantity lots = 0;
+        std::size_t active = 0;
+        for (const auto &order : orders)
+            active += order.active;
+        for (const auto &[id, position] : costs) {
+            (void)id;
+            lots += std::abs(position.quantity);
+        }
+        reconciliations_log << std::setprecision(18) << time.trading_day << ',' << stamp(time.mono_ns) << ',' << session
+                            << ',' << stage << ',' << orders.size() << ',' << engine.ledger().fill_count() << ','
+                            << active << ',' << lots << ',' << value.equity << ',' << value.margin << ','
+                            << value.frozen << ',' << value.interest << ",passed\n";
+        ++reconciliation_count;
+    }
+    void dispatch(PortfolioEngine &engine) {
+        for (const auto &event : market.take_events()) {
+            if (!router->accepts(event.channel, event.order))
+                throw std::runtime_error("历史市场回报路由不一致");
+            if (event.kind == ExecutionEventKind::Fill)
+                apply_simulated_fill(engine, event.fill);
+            else if (event.kind == ExecutionEventKind::Order) {
+                const auto result = engine.on_update(event.update, time);
+                if (result != Result::Applied && result != Result::Duplicate && result != Result::Stale)
+                    throw std::runtime_error("历史市场委托回报未被接受");
+            } else
+                throw std::runtime_error("历史市场回报类型错误");
+        }
     }
 
-    void verify(ComboState, const ActionContext& context) noexcept override { verifications.insert(context.strategy_id - 1); }
+    void verify(ComboState, const ActionContext &context) noexcept override {
+        verifications.insert(context.strategy_id - 1);
+    }
 
-    void transition(ComboState state, const ActionContext& context) noexcept override {
+    void transition(ComboState state, const ActionContext &context) noexcept override {
         if (state == ComboState::Opening) {
-            const auto& check = opening[context.strategy_id - 1];
+            const auto &check = opening[context.strategy_id - 1];
             Cycle cycle;
             cycle.session = session;
             cycle.open_day = time.trading_day;
@@ -187,33 +252,60 @@ struct ReplayPort final : TradingPort {
         }
     }
 
-    void alert(const char* message, const ActionContext& context) noexcept override {
-        if (++alerts[message] == 1) { alerts_log << time.trading_day << ',' << stamp(context.time) << ',' << session << ',' << message << '\n'; }
+    void alert(const char *message, const ActionContext &context) noexcept override {
+        if (++alerts[message] == 1) {
+            alerts_log << time.trading_day << ',' << stamp(context.time) << ',' << session << ',' << message << '\n';
+        }
     }
 
-    void decision(const Decision& value, const ActionContext& context) noexcept override {
+    void decision(const Decision &value, const ActionContext &context) noexcept override {
         ++decisions_seen;
-        if (value.kind == DecisionKind::OpenCheck) { opening[context.strategy_id - 1] = value; }
+        if (value.kind == DecisionKind::OpenCheck) {
+            opening[context.strategy_id - 1] = value;
+        }
         if (value.kind == DecisionKind::CloseCheck &&
-            (value.valuation.issue != QuoteIssue::None || !value.valuation.line.at_least(value.threshold))) { return; }
-        if (value.kind == DecisionKind::Exit && !cycles.empty()) { cycles.back().reason = reason_name(value.exit_reason); }
-        decisions_log << time.trading_day << ',' << stamp(context.time) << ',' << session << ',' << context.strategy_id << ','
-            << static_cast<unsigned>(value.kind) << ',' << direction_name(value.direction) << ',' << name(value.valuation.issue) << ',';
-        if (value.valuation.issue == QuoteIssue::None) { decisions_log << value.valuation.line.numerator / (10.0 * value.valuation.line.denominator); }
-        decisions_log << ',' << value.threshold / 10.0 << ',' << value.valuation.costs[0] << ',' << value.valuation.costs[1] << ','
-            << value.valuation.costs[2] << ',' << (value.kind == DecisionKind::Exit ? reason_name(value.exit_reason) : "")
-            << ',' << configs[context.strategy_id - 1].spec.target[0] << ',' << configs[context.strategy_id - 1].spec.target[1] << '\n';
+            (value.valuation.issue != QuoteIssue::None || !value.valuation.line.at_least(value.threshold))) {
+            return;
+        }
+        if (value.kind == DecisionKind::Exit && !cycles.empty()) {
+            cycles.back().reason = reason_name(value.exit_reason);
+        }
+        decisions_log << time.trading_day << ',' << stamp(context.time) << ',' << session << ',' << context.strategy_id
+                      << ',' << static_cast<unsigned>(value.kind) << ',' << direction_name(value.direction) << ','
+                      << name(value.valuation.issue) << ',';
+        if (value.valuation.issue == QuoteIssue::None) {
+            decisions_log << value.valuation.line.numerator / (10.0 * value.valuation.line.denominator);
+        }
+        decisions_log << ',' << value.threshold / 10.0 << ',' << value.valuation.costs[0] << ','
+                      << value.valuation.costs[1] << ',' << value.valuation.costs[2] << ','
+                      << (value.kind == DecisionKind::Exit ? reason_name(value.exit_reason) : "") << ','
+                      << configs[context.strategy_id - 1].spec.target[0] << ','
+                      << configs[context.strategy_id - 1].spec.target[1] << '\n';
     }
 
-    SimulatedVerification proof(const PortfolioEngine& engine, std::size_t index, std::uint32_t day) const {
+    SimulatedVerification proof(const PortfolioEngine &engine, std::size_t index, std::uint32_t day) const {
         std::size_t active = 0;
-        for (const auto& order : orders) { active += order.active && (order.order.request.key.reference >> 32) == index + 1; }
-        const auto& candidate = engine.candidate(index);
+        for (const auto &order : orders) {
+            active += order.active && (order.order.request.key.reference >> 32) == index + 1;
+        }
+        const auto &candidate = engine.candidate(index);
         // 数量来自独立模拟柜台，不从核心持仓复制“正确答案”。
-        return {candidate.cycle(), candidate.revision(), day, true, true, true, true, positions[index], active, false};
+        return {candidate.cycle(),
+                candidate.revision(),
+                day,
+                true,
+                true,
+                true,
+                true,
+                market.positions(index, configs[index].spec),
+                active,
+                false};
     }
 
-    void verify_pending(PortfolioEngine& engine) {
+    void verify_pending(PortfolioEngine &engine) {
+        dispatch(engine);
+        if (!verifications.empty())
+            audit(engine, "verification");
         const auto pending = verifications;
         verifications.clear();
         for (const auto index : pending) {
@@ -224,46 +316,29 @@ struct ReplayPort final : TradingPort {
     }
 
     MonoNs next_cancel() const {
-        MonoNs next = std::numeric_limits<MonoNs>::max();
-        for (const auto& order : orders) {
-            if (order.active && order.cancel_at) { next = std::min(next, order.cancel_at); }
-        }
-        return next;
+        return market.next_cancel();
     }
-
     MonoNs next_arrival() const {
-        MonoNs next = std::numeric_limits<MonoNs>::max();
-        if (probabilistic) {
-            for (const auto& order : orders) {
-                if (order.active && !order.arrival_processed) { next = std::min(next, order.eligible_at); }
-            }
-        }
-        return next;
+        return market.next_arrival();
     }
-
-    void acknowledge_cancels(PortfolioEngine& engine) {
-        const auto count = orders.size();
-        for (std::size_t index = 0; index < count; ++index) {
-            auto& order = orders[index];
-            if (!order.active || !order.cancel_at || order.cancel_at > time.mono_ns) { continue; }
-            order.active = false;
-            const OrderUpdate update{order.order.request.key, OrderState::Canceled, order.order.request.quantity,
-                order.filled, order.order.request.quantity - order.filled};
-            if (engine.on_update(update, time) != Result::Applied) { throw std::runtime_error("撤单回报未被核心接受"); }
-        }
+    void acknowledge_cancels(PortfolioEngine &engine) {
+        market.acknowledge_cancels();
+        dispatch(engine);
         verify_pending(engine);
     }
 
     // 一行对应一个档位；价格、数量、随机数与源盘口可逐项独立核对。
-    void record_probability(const OutboundOrder& order, const Book& previous, const Book* next,
-                            const ProbabilityEvidence& evidence) {
-        probabilities_log << time.trading_day << ',' << stamp(time.mono_ns) << ',' << time.mono_ns << ',' << session << ','
-            << order.request.key.reference << ',' << order.instrument << ',' << (order.side == Side::Buy ? "buy" : "sell") << ','
-            << previous.received_ns << ',' << (next ? next->received_ns : 0) << ',' << evidence.status << ','
-            << evidence.elapsed_fraction << ',' << evidence.retention << ',' << evidence.adverse << ',' << evidence.unit_probability << ','
-            << evidence.full_probability << ',' << evidence.available << ',' << evidence.slot_start << ',' << evidence.allocated << ','
-            << evidence.filled << ',' << std::fixed << std::setprecision(1) << evidence.price / 10.0
-            << ',' << std::defaultfloat << std::setprecision(17);
+    void record_probability(const OutboundOrder &order, const Book &previous, const Book *next,
+                            const ProbabilityEvidence &evidence) {
+        probabilities_log << time.trading_day << ',' << stamp(time.mono_ns) << ',' << time.mono_ns << ',' << session
+                          << ',' << order.request.key.reference << ',' << order.instrument << ','
+                          << (order.side == Side::Buy ? "buy" : "sell") << ',' << previous.received_ns << ','
+                          << (next ? next->received_ns : 0) << ',' << evidence.status << ','
+                          << evidence.elapsed_fraction << ',' << evidence.retention << ',' << evidence.adverse << ','
+                          << evidence.unit_probability << ',' << evidence.full_probability << ',' << evidence.available
+                          << ',' << evidence.slot_start << ',' << evidence.allocated << ',' << evidence.filled << ','
+                          << std::fixed << std::setprecision(1) << evidence.price / 10.0 << ',' << std::defaultfloat
+                          << std::setprecision(17);
         for (std::size_t index = 0; index < evidence.draws.size(); ++index) {
             if (index) {
                 probabilities_log << ';';
@@ -273,97 +348,29 @@ struct ReplayPort final : TradingPort {
         probabilities_log << ',' << evidence.level << '\n';
     }
 
-    // 未来盘口只在模拟柜台内使用；核心策略只看到已经到时的known。
-    void collect_probability_fills(const std::map<InstrumentId, Book>& known,
-                                   const std::map<InstrumentId, Book>& future, std::vector<TradeFill>& fills) {
-        for (auto& resting : orders) {
-            const auto& order = resting.order;
-            const auto found = known.find(order.instrument);
-            if (!resting.active || time.mono_ns < resting.eligible_at || found == known.end() ||
-                resting.last_attempt_book_ns == found->second.received_ns) {
-                continue;
-            }
-            const auto right = future.find(order.instrument);
-            const auto* next = right == future.end() ? nullptr : &right->second;
-            for (const auto& evidence : matcher.attempt(found->second, next, resting, time.mono_ns)) {
-                record_probability(order, found->second, next, evidence);
-                if (evidence.filled) {
-                    fills.push_back({{1, 1, time.trading_day, session, ++trade_sequence}, order.request.key,
-                        order.instrument, order.side, order.open_close, evidence.filled, evidence.price});
-                }
-            }
-        }
-    }
-
-    // 独立柜台先更新自己的持仓、成本和费用，再向核心发送成交回报。
-    // 对账使用这份独立状态，不能复制核心持仓作为“核对成功”的证明。
-    void apply_simulated_fill(PortfolioEngine& engine, const TradeFill& fill) {
-        const auto owner = (fill.order.reference >> 32) - 1;
-        std::size_t leg = 0;
-        while (leg < 3 && configs[owner].spec.contracts[leg].spec.instrument != fill.instrument) {
-            ++leg;
-        }
-        if (leg == 3) {
-            throw std::runtime_error("模拟成交合约未登记");
-        }
-        positions[owner][leg] += fill.side == Side::Buy ? fill.quantity : -fill.quantity;
-        const auto multiplier = configs[owner].spec.contracts[leg].spec.multiplier;
-        auto& position = costs[fill.instrument];
-        const auto amount = fill.price * multiplier * 10 * fill.quantity;
-        std::int64_t realized = 0;
-        if (fill.open_close == OpenClose::Open) {
-            if (position.quantity && ((position.quantity > 0) != (fill.side == Side::Buy))) {
-                throw std::runtime_error("模拟柜台开仓方向冲突");
-            }
-            position.quantity += fill.side == Side::Buy ? fill.quantity : -fill.quantity;
-            position.cost_cents += amount;
-        } else {
-            if (std::abs(position.quantity) < fill.quantity || ((position.quantity > 0) == (fill.side == Side::Buy))) {
-                throw std::runtime_error("模拟柜台超额平仓或方向错误");
-            }
-            const auto basis = position.cost_cents * fill.quantity / std::abs(position.quantity);
-            realized = position.quantity > 0 ? amount - basis : basis - amount;
-            position.quantity += fill.side == Side::Buy ? fill.quantity : -fill.quantity;
-            position.cost_cents -= basis;
-        }
-        const auto fee = capital.policy.enabled ? capital.fee(fill) : fill.quantity * (leg == 0 ? future_fee : option_fee);
-        if (capital.policy.enabled) {
-            capital.on_fill(fill, fee);
-        }
-        gross += realized;
-        fees += fee;
-        cycles.back().gross_cents += realized;
-        cycles.back().fee_cents += fee;
+    void apply_simulated_fill(PortfolioEngine &engine, const TradeFill &fill) {
+        const auto &accounting = market.accounting(fill.key);
+        cycles.back().gross_cents += accounting.realized_cents;
+        cycles.back().fee_cents += accounting.fee_cents;
         ++cycles.back().fills;
         fills_log << time.trading_day << ',' << stamp(time.mono_ns) << ',' << time.mono_ns << ',' << session << ','
-            << fill.order.reference << ',' << fill.key.reference << ',' << fill.instrument << ',' << (fill.side == Side::Buy ? "buy" : "sell")
-            << ',' << static_cast<unsigned>(fill.open_close) << ',' << fill.quantity << ',' << fill.price / 10.0 << ',' << fee << ',' << realized << '\n';
-        if (engine.on_fill(fill, time) != Result::Applied) {
-            throw std::runtime_error("成交回报未被核心接受");
-        }
+                  << fill.order.reference << ',' << fill.key.reference << ',' << fill.instrument << ','
+                  << (fill.side == Side::Buy ? "buy" : "sell") << ',' << static_cast<unsigned>(fill.open_close) << ','
+                  << fill.quantity << ',' << fill.price / 10.0 << ',' << accounting.fee_cents << ','
+                  << accounting.realized_cents << '\n';
+        if (engine.on_fill(fill, time) != Result::Applied)
+            throw std::runtime_error("历史市场成交回报未被核心接受");
     }
-
-    // 先收集本事件所有成交，再依序回报；避免回调中新订单混入当前撮合批次。
-    void match(PortfolioEngine& engine, const std::vector<Book>& batch,
-               const std::map<InstrumentId, Book>& known, const std::map<InstrumentId, Book>& future) {
-        std::vector<TradeFill> fills;
-        if (probabilistic) {
-            collect_probability_fills(known, future, fills);
-        } else for (const auto& book : batch) {
-            for (const auto& match : match_next_quote(book, time.mono_ns, orders, matcher.policy().depth_limit)) {
-                const auto& order = orders[match.order_index].order;
-                fills.push_back({{1, 1, time.trading_day, session, ++trade_sequence}, order.request.key,
-                    order.instrument, order.side, order.open_close, match.quantity, match.price});
-            }
-        }
-        for (const auto& fill : fills) {
-            apply_simulated_fill(engine, fill);
-        }
+    void match(PortfolioEngine &engine, const std::vector<Book> &batch, const std::map<InstrumentId, Book> &known,
+               const historical::Feed &feed) {
+        market.match(batch, known, feed);
+        dispatch(engine);
         verify_pending(engine);
     }
 };
 
-PortfolioPolicy policy_for(const std::vector<std::uint32_t>& days, std::size_t index, std::uint64_t session, bool scheduled_exit_enabled, const BacktestStrategyPolicy& strategy) {
+PortfolioPolicy policy_for(const std::vector<std::uint32_t> &days, std::size_t index, std::uint64_t session,
+                           bool scheduled_exit_enabled, const BacktestStrategyPolicy &strategy) {
     PortfolioPolicy policy;
     policy.acknowledgement = SimulationChoice::ExplicitSimulationOnly;
     policy.day_count = days.size() - index;
@@ -588,13 +595,13 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
         summary << ",\"depth_retained_percent\":" << retained_percent;
     }
     summary << "}\n";
-    for (auto* stream : {&daily, &inputs, &cycles, &positions, &summary, &port.fills_log, &port.orders_log, &port.decisions_log, &port.alerts_log, &port.probabilities_log}) {
+    for (auto* stream : {&daily, &inputs, &cycles, &positions, &summary, &port.fills_log, &port.orders_log, &port.decisions_log, &port.alerts_log, &port.probabilities_log, &port.reconciliations_log}) {
         stream->flush();
         if (!*stream) { throw std::runtime_error("回测输出写入失败"); }
     }
 }
 
-void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
+HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
          MonoNs latency_ns, std::int64_t future_fee, std::int64_t option_fee,
          bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, bool scheduled_exit_enabled,
          const BacktestStrategyPolicy& strategy, unsigned retained_percent, const BacktestUniverse& universe, const OpeningFilter* opening_filter) {
@@ -632,16 +639,14 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
     for (std::size_t day_index = 0; day_index < days.size(); ++day_index) {
         const auto day = days[day_index];
         known.clear();
-        std::vector<std::unique_ptr<CsvTickReader>> readers;
-        const auto symbols = universe.symbols();
-        std::vector<bool> available;
-        for (std::size_t index = 0; index < symbols.size(); ++index) {
-            readers.push_back(std::make_unique<CsvTickReader>(folders.at(day) / (symbols[index] + ".csv"), universe.instrument_id(index), day, day_index, retained_percent, universe.allow_empty_options && index != 0));
-            available.push_back(readers.back()->next());
+        const auto symbols=universe.symbols();
+        historical::Feed feed(folders.at(day),universe,day,day_index,retained_percent);
+        for(std::size_t index=0;index<symbols.size();++index){
+            if(!feed.subscribe(universe.instrument_id(index)))throw std::runtime_error("历史行情订阅失败");
         }
-        const auto first_future = readers[0]->tick();
+        const auto first_future=feed.first_future();
         const auto atm = ((first_future.last + 500) / 1000) * 1000;
-        port.time = {day, 34200, (day_index + 1) * 86400 * second + 34200 * second};
+        port.set_time({day, 34200, (day_index + 1) * 86400 * second + 34200 * second});
         const auto cycles_before = port.cycles.size();
         const auto flat_before = std::count_if(port.cycles.begin(), port.cycles.end(), [](const auto& cycle) { return cycle.flat; });
         const auto orders_before = port.submissions;
@@ -667,23 +672,15 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
         std::uint64_t batches = 0;
         MonoNs next_timer = port.time.mono_ns;
         while (true) {
-            MonoNs next_market = std::numeric_limits<MonoNs>::max();
-            // 仅模拟柜台接收每个合约的下一张盘口；策略只接收known及已到时的batch。
-            std::map<InstrumentId, Book> future;
-            for (std::size_t index = 0; index < readers.size(); ++index) {
-                if (available[index]) {
-                    next_market = std::min(next_market, readers[index]->tick().book.received_ns);
-                    future.emplace(universe.instrument_id(index), readers[index]->tick().book);
-                }
-            }
+            const auto next_market=feed.next_time();
             if (next_market == std::numeric_limits<MonoNs>::max()) { break; }
             if (engine && !stopped && engine->active_count() != 0) {
                 const auto next = std::min({next_timer, port.next_cancel(), port.next_arrival()});
                 if (next < next_market) {
-                    port.time = {day, static_cast<unsigned>(next / second % 86400), next};
+                    port.set_time({day, static_cast<unsigned>(next / second % 86400), next});
                     engine->advance(port.time);
                     port.acknowledge_cancels(*engine);
-                    if (probabilistic) { port.match(*engine, {}, known, future); }
+                    if (probabilistic) { port.match(*engine, {}, known, feed); }
                     if (capital_policy.enabled) { funds(*engine, port, ++funds_sequence, known); }
                     next_timer = next + 100'000'000;
                     if (engine->gate() == Gate::Trading) { continue; }
@@ -693,19 +690,10 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
                     stop_time = next;
                 }
             }
-            port.time = {day, static_cast<unsigned>(next_market / second % 86400), next_market};
+            port.set_time({day, static_cast<unsigned>(next_market / second % 86400), next_market});
             next_timer = next_market + 100'000'000;
-            std::vector<Book> batch;
-            for (std::size_t index = 0; index < readers.size(); ++index) {
-                if (available[index] && readers[index]->tick().book.received_ns == next_market) {
-                    batch.push_back(readers[index]->tick().book);
-                    const auto instrument = universe.instrument_id(index);
-                    known[instrument] = readers[index]->tick().book;
-                    available[index] = readers[index]->next();
-                    if (available[index]) { future[instrument] = readers[index]->tick().book; }
-                    else { future.erase(instrument); }
-                }
-            }
+            auto batch=feed.publish(next_market);
+            for(const auto& book:batch)known[book.instrument]=book;
             ++batches;
             if (stopped) {
                 if (capital_policy.enabled) {
@@ -724,13 +712,13 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
                     (void)instrument;
                     if (position.quantity || position.cost_cents) { throw std::runtime_error("归档时仍有模拟持仓"); }
                 }
-                port.orders.clear();
-                port.positions = {};
+                port.reset_transport();
                 port.restart = false;
                 port.configs = candidates(day, atm, strategy, universe);
                 auto policy = policy_for(days, day_index, ++port.session, scheduled_exit_enabled, strategy);
                 if (capital_policy.enabled) { policy.utilization_limit_bps = static_cast<unsigned>(std::llround(capital_policy.liquidation_utilization * 10000)); }
                 engine = std::make_unique<PortfolioEngine>(policy, port.configs, port, opening_filter);
+                port.audit(*engine,"startup");
                 funds(*engine, port, ++funds_sequence, known);
                 atm_seeded = false;
                 batch.clear();
@@ -742,7 +730,7 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
             }
             // 已到期的撤单先确认；随后撮合旧订单，最后把整个新批次交给策略。
             port.acknowledge_cancels(*engine);
-            port.match(*engine, batch, known, future);
+            port.match(*engine, batch, known, feed);
             if (capital_policy.enabled) { funds(*engine, port, ++funds_sequence, known); }
             if (!port.restart) { engine->on_books(batch, port.time); }
             port.verify_pending(*engine);
@@ -754,9 +742,9 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
             }
         }
         std::uint64_t rows = 0;
-        for (std::size_t index = 0; index < readers.size(); ++index) {
-            rows += readers[index]->rows();
-            inputs << day << ',' << universe.instrument_id(index) << ',' << symbols[index] << ',' << readers[index]->rows() << ','
+        for (std::size_t index = 0; index < symbols.size(); ++index) {
+            rows += feed.rows(index);
+            inputs << day << ',' << universe.instrument_id(index) << ',' << symbols[index] << ',' << feed.rows(index) << ','
                 << fs::file_size(folders.at(day) / (symbols[index] + ".csv")) << '\n';
         }
         total_rows += rows;
@@ -768,10 +756,25 @@ void run(const fs::path& root, std::uint32_t from, std::uint32_t through, const 
         std::cout << "DAY " << day << " rows=" << rows << " cycles=" << port.cycles.size() - cycles_before << " gross_realized="
             << (port.gross - gross_before) / 100.0 << " active=" << engine->active_count() << " gate=" << name(engine->gate()) << " stopped=" << stopped << std::endl;
     }
+    port.dispatch(*engine);
+    if(!stopped)port.audit(*engine,"end_of_data");
     write_run_outputs(output, port, engine.get(), daily, inputs, total_rows, total_batches,
                       stopped, stop_reason, stop_day, stop_time, latency_ns, probabilistic,
                       probability_policy, capital_policy, retained_percent);
+    return {total_rows,port.submissions,port.trade_sequence,port.reconciliation_count,engine->active_count(),stopped};
 }
+}
+
+HistoricalRunResult option_arb::run_historical_market(const HistoricalRunConfig& config) {
+    std::unique_ptr<BacktestEntryFilter> filter;
+    if(!config.entry_filter.empty())filter=std::make_unique<BacktestEntryFilter>(config.entry_filter);
+    if(filter&&filter->dynamic_terms_enabled()&&config.scheduled_exit_enabled)
+        throw std::runtime_error("历史动态目标必须显式关闭定时退出");
+    auto probability=config.probability;
+    probability.depth_limit=config.strategy.quote_depth;
+    return run(config.data_root,config.from,config.through,config.output,config.latency_ns,config.future_fee,config.option_fee,
+        config.probabilistic,probability,config.capital,config.scheduled_exit_enabled,config.strategy,
+        config.retained_percent,config.universe,filter.get());
 }
 
 int option_arb::run_backtest_cli(int argc, char** argv) {
@@ -806,13 +809,15 @@ int option_arb::run_backtest_cli(int argc, char** argv) {
         probability_policy.depth_limit = strategy.quote_depth;
         const auto capital_policy = argc >= 14 && std::string(argv[13]) != "-" ? CapitalPolicy::read(argv[13]) : CapitalPolicy{};
         const auto universe = argc >= 18 ? BacktestUniverse::read(argv[17]) : BacktestUniverse{};
-        std::unique_ptr<BacktestEntryFilter> opening_filter;
-        if (argc == 19) { opening_filter = std::make_unique<BacktestEntryFilter>(argv[18]); }
-        if (opening_filter && opening_filter->dynamic_terms_enabled() && exit_mode != "spread-only") {
-            throw std::runtime_error("历史动态目标实验必须显式关闭定时强退");
-        }
-        run(argv[1], static_cast<std::uint32_t>(std::stoul(argv[2])), static_cast<std::uint32_t>(std::stoul(argv[3])), argv[4],
-            parse_latency(argv[5]), std::stoll(argv[6]), std::stoll(argv[7]), probabilistic, probability_policy, capital_policy, exit_mode == "scheduled", strategy, retained_percent, universe, opening_filter.get());
+        HistoricalRunConfig config;
+        config.data_root=argv[1];config.from=static_cast<std::uint32_t>(std::stoul(argv[2]));
+        config.through=static_cast<std::uint32_t>(std::stoul(argv[3]));config.output=argv[4];
+        config.latency_ns=parse_latency(argv[5]);config.future_fee=std::stoll(argv[6]);config.option_fee=std::stoll(argv[7]);
+        config.probabilistic=probabilistic;config.probability=probability_policy;config.capital=capital_policy;
+        config.scheduled_exit_enabled=exit_mode=="scheduled";config.strategy=strategy;
+        config.retained_percent=retained_percent;config.universe=universe;
+        if(argc==19)config.entry_filter=argv[18];
+        run_historical_market(config);
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "回测失败: " << error.what() << '\n';

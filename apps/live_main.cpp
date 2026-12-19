@@ -42,6 +42,25 @@ class RunGuard final {
     std::filesystem::path path_;
 };
 void run(const RuntimeConfig &config, AsyncLog &log, option_arb::MonoNs started) {
+    if (config.mode == RunMode::Historical) {
+        log.write("INFO service=option_arb_live component=historical_market state=starting mode=historical "
+                  "orders_are_simulated=true");
+        const auto &output = config.historical->output;
+        std::filesystem::create_directories(output);
+        if (std::filesystem::exists(output / "orders.csv") ||
+            !std::filesystem::create_directory(output / "run-in-progress"))
+            throw std::runtime_error("历史输出已存在或仍有运行标记，拒绝覆盖；请使用新输出目录");
+        const auto result = run_historical_market(*config.historical);
+        if (result.stopped)
+            throw std::runtime_error("历史策略停止，输出保留供核对；未宣称完成验收");
+        std::filesystem::remove(output / "run-in-progress");
+        log.write("INFO service=option_arb_live component=historical_market state=replay_complete mode=historical "
+                  "orders_are_simulated=true rows=" +
+                  std::to_string(result.rows) + " orders=" + std::to_string(result.orders) + " fills=" +
+                  std::to_string(result.fills) + " reconciliations=" + std::to_string(result.reconciliations) +
+                  " active_combos=" + std::to_string(result.active_combos));
+        return;
+    }
     RunGuard guard(config);
     auto host = std::make_unique<RuntimeHost>(config, make_native_session,
                                               [&log](const std::string &entry) { log.write(entry); });
@@ -80,7 +99,7 @@ int main(int argc, char **argv) {
                       << " sdk_loaded=false network_connected=false\n";
             return 0;
         }
-        if (config.mode != RunMode::Observe && flag != "--execute-public-test")
+        if (config.mode != RunMode::Observe && config.mode != RunMode::Historical && flag != "--execute-public-test")
             throw std::invalid_argument("自动测试必须显式传入--execute-public-test");
         const auto started = now_ns();
         log = std::make_unique<AsyncLog>(config.state_directory / ("startup-" + std::to_string(started) + ".log"));

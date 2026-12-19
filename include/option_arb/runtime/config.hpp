@@ -3,10 +3,11 @@
 #include <filesystem>
 #include <string>
 #include <vector>
+#include "option_arb/backtest/session.hpp"
 namespace option_arb::runtime {
-enum class RunMode { Observe, PublicExecution, PublicStrategy };
+enum class RunMode { Observe, PublicExecution, PublicStrategy, Historical };
 const char *name(RunMode mode);
-enum class Provider { Ctp, Yd };
+enum class Provider { Ctp, Yd, Historical, Simulated };
 const char *name(Provider provider);
 struct ConnectionConfig {
     Provider provider{};
@@ -21,7 +22,10 @@ struct InstrumentConfig {
 };
 struct RuntimeConfig {
     RunMode mode{RunMode::Observe};
+    std::optional<HistoricalRunConfig> historical;
+    std::optional<StrategyConfig> strategy;
     unsigned trading_seconds{60};
+    unsigned replay_wall_timeout_seconds{900};
     double min_available{1000};
     PriceUnits open_threshold{70000}, exit_threshold{-40000};
     ConnectionConfig market, execution;

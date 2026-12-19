@@ -41,10 +41,11 @@
 | 期权组合套利原型设计草案 · [Markdown](design/README.md) | 设计总入口：阶段计划、核心架构和未定事项。 | design/README.md |
 | 滚动对边目标与动态开仓规则 · [Markdown](design/rolling-opposite-strategy.md) | 滚动对边策略v1：两方向公式、P75历史目标、成本倒推门槛、逐笔锁定和风险边界。 | design/rolling-opposite-strategy.md |
 | 期权组合套利 · 策略具体方案 · [Markdown](design/sources/strategy-v0.2.md) | 原始策略方案；后续深度、资金和退出规则变更应结合当前配置说明。 | design/sources/strategy-v0.2.md |
+| 策略Web管理界面设计 · [Markdown](design/strategy-management-gui.md) | 外挂Web管理端的功能、只读优先、命令语义和低延迟隔离设计，尚未实现页面。 | design/strategy-management-gui.md |
 | 易达 SDK 1.502.53.98 静态接入评估 · [Markdown](design/yd-sdk-assessment.md) | 评估日期：2026-12-16。对象：本机 `external/ydClient_1_502_53_98/ydClient`。结论基于随包手册、头文件、示例及项目源码；未加载动态库、未连接账户、未报撤单、未做性能测试。 | design/yd-sdk-assessment.md |
 | 高频Level-2行情输入契约 · [Markdown](market-data.md) | Level-2能力、五档深度、250/500ms发布周期及行情门禁。 | market-data.md |
 | 前后盘口条件下的概率成交模型 · [Markdown](probability-execution.md) | 前后盘口概率成交、延迟和损失权重；模型尚未实盘校准。 | probability-execution.md |
-| 统一行情与交易通道启动 · [Markdown](runtime-channels.md) | 更新：2026-12-19。程序为`option_arb_live`，使用同一份INI配置独立选择行情和交易通道。部署时同时编译两套适配器；之后切换CTP、易达只修改配置并重启，无需改策略源码或重新编译。 | runtime-channels.md |
+| 统一行情与交易通道启动 · [Markdown](runtime-channels.md) | 历史模式使用 `mode=historical`、`market_channel=historical`、`execution_channel=simulated`。无需SDK，可复用现有策略／资金配置；[配置、命令及边界](testing/historical-market.md)。 | runtime-channels.md |
 
 ## 操作与测试说明
 
@@ -61,6 +62,7 @@
 | 持续低深度容量压力 · [Markdown](testing/depth-capacity-stress.md) | 持续盘口深度缩减为50%/20%的压力测试。 | testing/depth-capacity-stress.md |
 | IM2512 入场筛选对照实验 · [Markdown](testing/entry-filter-study.md) | 首5日观察及历史筛选规则、运行命令和对照实验限制。 | testing/entry-filter-study.md |
 | IM2512退出规则与资金周转对照 · [Markdown](testing/exit-schedule-study.md) | IM2512三组退出规则、仅放宽每天重置、资金周转口径和运行核验命令。 | testing/exit-schedule-study.md |
+| 历史回放市场与统一启动器 · [Markdown](testing/historical-market.md) | 历史行情/模拟执行接入统一启动器，配置与独立核验；不替代真实柜台验收。 | testing/historical-market.md |
 | 易达真实对账与自动执行接线 · [Markdown](testing/live-broker-reconciliation.md) | 独立柜台快照、真实启动证明、自动公共执行命令与3报1撤2成交；CFFEX三腿及生产恢复未验。 | testing/live-broker-reconciliation.md |
 | 两段回测的开仓经济账单 · [Markdown](testing/opening-economics.md) | 87笔开仓经济账单：持有到期的成本覆盖、资金与事前/事后口径、复现核验。 | testing/opening-economics.md |
 | 2026年20日150万元7/−4价差区间图 · [Markdown](testing/period-spread-analysis.md) | 2026年20日150万元7/−4五档图：范围、事件归属、生成与真实数据核验命令。 | testing/period-spread-analysis.md |
@@ -109,6 +111,7 @@
 | 150万元固定点差比较 · 150万元参数比较 · [HTML](reports/2026-05-11-to-06-05-spread-study-1.5m/report.html) / [Markdown](reports/2026-05-11-to-06-05-spread-study-1.5m/report.md) | 2026-05-11—06-05；六组固定参数、15日训练/5日留出及20日连续运行，7/−4候选最后一周未胜原规则。 | reports/2026-05-11-to-06-05-spread-study-1.5m/report.html<br>reports/2026-05-11-to-06-05-spread-study-1.5m/report.md |
 | IM2606/MO2606 区间回测：2026-06-01—2026-06-05 · 150万元参数比较 / 最后5日留出检验 / 原规则基线 · [HTML](reports/2026-05-11-to-06-05-spread-study-1.5m/validation/baseline/report.html) / [Markdown](reports/2026-05-11-to-06-05-spread-study-1.5m/validation/baseline/report.md) | 实际输入：205 文件 / 4,811,066 行 / 5 日；开仓 / 补腿阈值（点）：5.0 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201；本金 / 借款金额：¥1,500,000.00 / ¥1,500,000.00；年化基础融资率 / 加点：3.0000% / 0.0bp。实验/情景以完整目录名区分。 | reports/2026-05-11-to-06-05-spread-study-1.5m/validation/baseline/report.html<br>reports/2026-05-11-to-06-05-spread-study-1.5m/validation/baseline/report.md |
 | IM2606/MO2606 区间回测：2026-06-01—2026-06-05 · 150万元参数比较 / 最后5日留出检验 / 开7平−4候选 · [HTML](reports/2026-05-11-to-06-05-spread-study-1.5m/validation/open7_exit4/report.html) / [Markdown](reports/2026-05-11-to-06-05-spread-study-1.5m/validation/open7_exit4/report.md) | 实际输入：205 文件 / 4,811,066 行 / 5 日；开仓 / 补腿阈值（点）：7.0 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201；本金 / 借款金额：¥1,500,000.00 / ¥1,500,000.00；年化基础融资率 / 加点：3.0000% / 0.0bp。实验/情景以完整目录名区分。 | reports/2026-05-11-to-06-05-spread-study-1.5m/validation/open7_exit4/report.html<br>reports/2026-05-11-to-06-05-spread-study-1.5m/validation/open7_exit4/report.md |
+| IM2606/MO2606 区间回测：2026-05-11—2026-05-15 · 2026-05-11-to-15-historical-market-verified · [HTML](reports/2026-05-11-to-15-historical-market-verified/report.html) / [Markdown](reports/2026-05-11-to-15-historical-market-verified/report.md) | 统一启动器历史周验收：205文件、38报5撤40成交、18次核对；5归零1未平，关键结果与旧入口一致。 | reports/2026-05-11-to-15-historical-market-verified/report.html<br>reports/2026-05-11-to-15-historical-market-verified/report.md |
 | IM2606/MO2606 周回测：2026-05-11—2026-05-15 · 早期下一快照回放（已替代） · [HTML](reports/2026-05-11-week/report.html) / [Markdown](reports/2026-05-11-week/report.md) | 2026-05-11—05-15早期下一快照撮合报告；已被概率模型替代，仅作历史追溯。 | reports/2026-05-11-week/report.html<br>reports/2026-05-11-week/report.md |
 | IM2503/MO2503 区间回测：2025-01-02—2025-03-19 · 滚动对边跨区间固定参数验证 / IM2503 / 原规则基线 · [HTML](reports/rolling-opposite-cross-period/IM2503/baseline/report.html) / [Markdown](reports/rolling-opposite-cross-period/IM2503/baseline/report.md) | 实际输入：2989 文件 / 44,205,355 行 / 49 日；开仓 / 补腿阈值（点）：7.0 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201；本金 / 借款金额：¥1,500,000.00 / ¥1,500,000.00；年化基础融资率 / 加点：3.0000% / 0.0bp。实验/情景以完整目录名区分。 | reports/rolling-opposite-cross-period/IM2503/baseline/report.html<br>reports/rolling-opposite-cross-period/IM2503/baseline/report.md |
 | IM2503/MO2503 区间回测：2025-01-02—2025-03-19 · 滚动对边跨区间固定参数验证 / IM2503 / 每分钟更新开仓、逐笔锁定退出 · [HTML](reports/rolling-opposite-cross-period/IM2503/dynamic/report.html) / [Markdown](reports/rolling-opposite-cross-period/IM2503/dynamic/report.md) | 实际输入：2989 文件 / 44,205,355 行 / 49 日；开仓 / 补腿阈值（点）：按历史对边及费息逐分钟更新 / 3.0；到达延迟 / 损失权重 / 随机种子：0.5ms / 1.0 / 20261201；本金 / 借款金额：¥1,500,000.00 / ¥1,500,000.00；年化基础融资率 / 加点：3.0000% / 0.0bp。实验/情景以完整目录名区分。 | reports/rolling-opposite-cross-period/IM2503/dynamic/report.html<br>reports/rolling-opposite-cross-period/IM2503/dynamic/report.md |

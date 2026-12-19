@@ -1,0 +1,16 @@
+{
+  "baseline_commit": "8fb2835",
+  "files_identical": {
+    "orders.csv": true,
+    "fills.csv": true,
+    "cycles.csv": true,
+    "positions.csv": true,
+    "decisions.csv": true,
+    "daily.csv": true,
+    "probabilities.csv": true,
+    "capital.csv": true,
+    "capital-positions.csv": true,
+    "opening-budgets.csv": true,
+    "engine-summary.json": true
+  }
+}

@@ -1,8 +1,34 @@
 #pragma once
-
+#include "option_arb/backtest/capital.hpp"
+#include "option_arb/backtest/probability_matcher.hpp"
+#include "option_arb/backtest/strategy.hpp"
 namespace option_arb {
-
-// 离线回测装配入口；负责文件、撮合与报告，不能从实时策略线程调用。
-int run_backtest_cli(int argc, char** argv);
-
-}
+struct HistoricalRunConfig {
+    std::filesystem::path data_root;
+    std::filesystem::path output;
+    std::filesystem::path entry_filter;
+    std::uint32_t from{};
+    std::uint32_t through{};
+    MonoNs latency_ns{500000};
+    std::int64_t future_fee{};
+    std::int64_t option_fee{};
+    bool probabilistic{true};
+    bool scheduled_exit_enabled{};
+    unsigned retained_percent{100};
+    ProbabilityPolicy probability;
+    CapitalPolicy capital;
+    StrategyConfig strategy;
+    BacktestUniverse universe;
+};
+// 统一启动器和旧CLI共享这份策略/市场装配，不在策略核心区分SDK或历史文件。
+struct HistoricalRunResult {
+    std::uint64_t rows{};
+    std::uint64_t orders{};
+    std::uint64_t fills{};
+    std::uint64_t reconciliations{};
+    std::size_t active_combos{};
+    bool stopped{};
+};
+HistoricalRunResult run_historical_market(const HistoricalRunConfig &config);
+int run_backtest_cli(int argc, char **argv);
+} // namespace option_arb
