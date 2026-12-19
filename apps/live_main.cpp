@@ -68,7 +68,7 @@ void run(const RuntimeConfig &config, AsyncLog &log, option_arb::MonoNs started)
     std::unique_ptr<ManagementBridge> management;
     if (config.management_enabled)
         management =
-            std::make_unique<ManagementBridge>(config.state_directory / "management", started, name(config.mode));
+            std::make_unique<ManagementBridge>(config.state_directory / "management", started, name(config.mode), config);
     host->start(started);
     option_arb::MonoNs last_report{}, last_management{};
     while (true) {
@@ -81,6 +81,7 @@ void run(const RuntimeConfig &config, AsyncLog &log, option_arb::MonoNs started)
         }
         const auto status = host->step(now);
         if (management) {
+            host->publish_terminal(*management);
             if (auto reply = host->control_progress())
                 management->reply(*reply);
             if (now - last_management >= 200'000'000ULL || status.complete) {

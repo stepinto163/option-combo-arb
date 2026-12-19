@@ -1,8 +1,12 @@
 #pragma once
+#include "option_arb/application/reconciliation.hpp"
+#include "option_arb/domain/order_ledger.hpp"
 #include "option_arb/domain/pricing.hpp"
+#include "option_arb/runtime/config.hpp"
 #include <array>
 #include <atomic>
 #include <filesystem>
+#include <fstream>
 #include <optional>
 #include <thread>
 namespace option_arb::runtime {
@@ -36,6 +40,21 @@ struct ManagementSnapshot {
     bool ready{}, paused{}, alive{true};
     unsigned active_orders{}, orders{}, fills{}, verifications{};
     Quantities positions{};
+    std::uint32_t trading_day{};
+    bool finished{}, funds_valid{}, funds_current{};
+    double balance{}, equity{}, margin{}, available{}, commission{};
+    std::uint64_t funds_generation{}, funds_captured_ns{};
+    std::array<double, 3> average_prices{};
+    std::array<BrokerPosition, 3> broker_positions{};
+    std::size_t broker_position_count{};
+};
+// 回报展示只复制定长值；写盘线程按序输出，不能在行情线程串行化JSON。
+struct ManagementEvent {
+    bool trade{};
+    OrderRecord order{};
+    LegIntent intent{};
+    TradeFill fill{};
+    std::int64_t wall_ms{};
 };
 // 每条队列只有一个生产者与消费者；核心只复制定长内存，不等待文件或HTTP。
 template <class T, std::size_t N> class ManagementQueue {
@@ -66,16 +85,26 @@ template <class T, std::size_t N> class ManagementQueue {
 class ManagementBridge final {
   public:
     ManagementBridge(std::filesystem::path directory, std::uint64_t epoch, std::string mode);
+    ManagementBridge(std::filesystem::path directory, std::uint64_t epoch, std::string mode,
+                     const RuntimeConfig &config);
     ~ManagementBridge();
+    void event(ManagementEvent value);
     std::optional<ControlCommand> next();
     void reply(ControlReply value);
     void publish(ManagementSnapshot value);
-    bool failed() const {
-        return failed_.load();
-    }
+    bool failed() const { return failed_.load(); }
 
   private:
     void run();
+    void open_terminal();
+    void write_event(const ManagementEvent &value);
+    void write_terminal_snapshot(const ManagementSnapshot &value);
+    void emit(const char *type, const std::string &fields);
+    std::filesystem::path terminal_directory_;
+    std::vector<InstrumentConfig> instruments_;
+    std::ofstream terminal_stream_;
+    std::uint64_t sequence_{};
+    ManagementQueue<ManagementEvent, 256> events_;
     void read_commands();
     void write_reply(ControlReply value);
     void write_snapshot(ManagementSnapshot value);

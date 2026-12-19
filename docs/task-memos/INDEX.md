@@ -1,5 +1,7 @@
 # 个人期权策略工作记录
 
+- [2026年12月19日 易达公共测试接入VeighNa](2026-12-19.md#易达公共测试接入veighna与远程报撤开平)：[操作说明](../veighna-terminal.md)、[脱敏证据](../testing/evidence/veighna-yd-20261219.json)；远程与可见窗口3报1撤2成交及独立归零，超时修复复验；终端ef4b24b7，跨仓记录D:/workspace/personal/option-arb-terminal/docs/task-memos/2026-12-19.md。公共SHFE单手，CFFEX/生产另验。
+
 - [2026年12月19日 VeighNa与SSH远程历史市场](2026-12-19.md#veighna历史市场与ssh跨系统管理)：[使用说明](../veighna-terminal.md)；Windows→Ubuntu真实历史、断连/关闭恢复及撤平归零；终端跨仓记录D:/workspace/personal/option-arb-terminal/docs/task-memos/2026-12-19.md。生产另验，旧Web间歇失败待追查。
 
 - [2026年12月19日 VeighNa源码fork与桌面方向](2026-12-19.md#桌面终端方向与veighna静态评估)：[接入方案](../design/veighna-terminal-assessment.md)，保留已有2018年fork与旧master，从当前上游建立独立定制分支；跨仓记录在终端docs/task-memos/2026-12-19.md，尚未完成桌面集成。

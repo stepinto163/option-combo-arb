@@ -6,7 +6,7 @@
 
 ## 常用入口
 
-- [VeighNa终端与远程回放](veighna-terminal.md)
+- [VeighNa终端与远程柜台](veighna-terminal.md)
 - [大额回撤：原因与退出结果](reports/2025-drawdown-diagnosis/report.html)
 - [2025年投资人报告：动态策略](investor-reports/2025-rolling-opposite/2025%E5%B9%B4%E6%9C%9F%E8%B4%A7%E6%9C%9F%E6%9D%83%E4%BB%B7%E5%B7%AE%E7%AD%96%E7%95%A5%E5%9B%9E%E6%B5%8B%E6%8A%A5%E5%91%8A.html)
 - [IM2506：单份开仓对照](reports/2025-IM2506-rolling-single-unit/report.html)
@@ -49,7 +49,7 @@
 | 高频Level-2行情输入契约 · [Markdown](market-data.md) | Level-2能力、五档深度、250/500ms发布周期及行情门禁。 | market-data.md |
 | 前后盘口条件下的概率成交模型 · [Markdown](probability-execution.md) | 前后盘口概率成交、延迟和损失权重；模型尚未实盘校准。 | probability-execution.md |
 | 统一行情与交易通道启动 · [Markdown](runtime-channels.md) | 历史模式使用 `mode=historical`、`market_channel=historical`、`execution_channel=simulated`。无需SDK，可复用现有策略／资金配置；[配置、命令及边界](testing/historical-market.md)。 | runtime-channels.md |
-| VeighNa策略终端与远程历史回放 · [Markdown](veighna-terminal.md) | Windows桌面、Linux历史核心、SSH隧道、数据复制校验、控制回执及断线恢复；实盘与托管机房另验。 | veighna-terminal.md |
+| VeighNa策略终端：历史回放与易达公共测试 · [Markdown](veighna-terminal.md) | Windows桌面切换历史/易达公共测试，Linux原生柜台报撤开平、资金核对、SSH断连恢复及命令；私人实盘另验。 | veighna-terminal.md |
 
 ## 操作与测试说明
 

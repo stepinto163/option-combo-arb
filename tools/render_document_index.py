@@ -10,7 +10,7 @@ DOCS = ROOT / 'docs'
 OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 # 重要入口人工说明用途与历史边界，其余报告从自己的参数表提取摘要。
 NOTES = {
-    'veighna-terminal.md': 'Windows桌面、Linux历史核心、SSH隧道、数据复制校验、控制回执及断线恢复；实盘与托管机房另验。',
+    'veighna-terminal.md': 'Windows桌面切换历史/易达公共测试，Linux原生柜台报撤开平、资金核对、SSH断连恢复及命令；私人实盘另验。',
     'reports/2026-05-11-to-15-historical-market-verified/report.html': '统一启动器历史周验收：205文件、38报5撤40成交、18次核对；5归零1未平，关键结果与旧入口一致。',
     'testing/historical-market.md': '历史行情/模拟执行接入统一启动器，配置与独立核验；不替代真实柜台验收。',
     'design/veighna-terminal-assessment.md': 'VeighNa源码fork、桌面定制、Linux核心管理接口、环境配置、资金口径与接入验收计划。',
@@ -73,7 +73,7 @@ NOTES = {
     '../AGENTS.md': '个人项目协作、外部资料边界、记录及发布约定。',
 }
 QUICK = [
-    ('VeighNa终端与远程回放', 'veighna-terminal.md'),
+    ('VeighNa终端与远程柜台', 'veighna-terminal.md'),
     ('大额回撤：原因与退出结果', 'reports/2025-drawdown-diagnosis/report.html'),
     ('2025年投资人报告：动态策略', 'investor-reports/2025-rolling-opposite/2025年期货期权价差策略回测报告.html'),
     ('IM2506：单份开仓对照', 'reports/2025-IM2506-rolling-single-unit/report.html'),

@@ -75,14 +75,29 @@ ManagementBridge::ManagementBridge(std::filesystem::path directory, std::uint64_
     std::filesystem::create_directories(directory_ / "replies");
     worker_ = std::thread([this] { run(); });
 }
+ManagementBridge::ManagementBridge(std::filesystem::path directory, std::uint64_t epoch, std::string mode,
+                                   const RuntimeConfig &config)
+    : terminal_directory_(config.terminal_directory), instruments_(config.instruments),
+      directory_(std::move(directory)), epoch_(epoch), mode_(std::move(mode)) {
+    std::filesystem::create_directories(directory_ / "inbox");
+    std::filesystem::create_directories(directory_ / "replies");
+    worker_ = std::thread([this] { run(); });
+}
+void ManagementBridge::event(ManagementEvent value) {
+    if (terminal_directory_.empty())
+        return;
+    value.wall_ms =
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch())
+            .count();
+    if (!events_.push(value))
+        throw std::runtime_error("终端交易事件队列满，停止新交易并保留未决记录");
+}
 ManagementBridge::~ManagementBridge() {
     stopping_ = true;
     if (worker_.joinable())
         worker_.join();
 }
-std::optional<ControlCommand> ManagementBridge::next() {
-    return commands_.pop();
-}
+std::optional<ControlCommand> ManagementBridge::next() { return commands_.pop(); }
 void ManagementBridge::reply(ControlReply value) {
     if (!replies_.push(value))
         throw std::runtime_error("管理回执队列已满，禁止假报成功");
@@ -96,6 +111,8 @@ void ManagementBridge::write_reply(ControlReply value) {
     text << "{\"id\":" << value.id << ",\"status\":\"" << result_name(value.result) << "\",\"message\":\""
          << message_name(value.message) << "\"}\n";
     atomic_write(directory_ / "replies" / (std::to_string(value.id) + ".json"), text.str());
+    emit("reply", "\"id\":\"" + std::to_string(value.id) + "\",\"status\":\"" + result_name(value.result) +
+                      "\",\"message\":\"" + message_name(value.message) + "\"");
 }
 void ManagementBridge::write_snapshot(ManagementSnapshot value) {
     std::ostringstream text;
@@ -155,26 +172,34 @@ void ManagementBridge::run() {
     ManagementSnapshot latest;
     latest.epoch = epoch_;
     try {
+        open_terminal();
         while (!stopping_) {
             read_commands();
             while (auto reply = replies_.pop())
                 write_reply(*reply);
+            while (auto event = events_.pop())
+                write_event(*event);
             bool updated = false;
             while (auto snapshot = snapshots_.pop()) {
                 latest = *snapshot;
                 updated = true;
             }
-            if (updated)
+            if (updated) {
                 write_snapshot(latest);
+                write_terminal_snapshot(latest);
+            }
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
         }
         while (auto reply = replies_.pop())
             write_reply(*reply);
+        while (auto event = events_.pop())
+            write_event(*event);
         while (auto snapshot = snapshots_.pop())
             latest = *snapshot;
         latest.alive = false;
         latest.ready = false;
         write_snapshot(latest);
+        write_terminal_snapshot(latest);
     } catch (...) {
         failed_ = true;
     }

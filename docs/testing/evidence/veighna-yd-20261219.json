@@ -1,0 +1,492 @@
+{
+  "scope": "Windows VeighNa -> SSH -> Ubuntu C++ -> YD public cu2701; not CFFEX arbitrage",
+  "runs": [
+    {
+      "run": "20261219-134202-b19284fa",
+      "status": "completed",
+      "mode": "yd_test_execution",
+      "snapshot": {
+        "seq": 45,
+        "type": "snapshot",
+        "epoch": "3713841005332",
+        "session": "1",
+        "wall_ms": 1797658928321,
+        "trading_day": 20261218,
+        "paused": true,
+        "ready": false,
+        "alive": false,
+        "finished": true,
+        "clock_paused": false,
+        "orders": 3,
+        "fills": 2,
+        "active_orders": 0,
+        "active_combos": 0,
+        "reconciliations": 9,
+        "gate": "trading",
+        "positions": [
+          {
+            "instrument": 1,
+            "quantity": 0,
+            "price": 0
+          }
+        ],
+        "funds_valid": true,
+        "funds_current": true,
+        "funds_generation": "112",
+        "funds_captured_ns": "3719194430965",
+        "broker_positions": [
+          {
+            "instrument": 1,
+            "long_today": 0,
+            "long_history": 0,
+            "short_today": 0,
+            "short_history": 0,
+            "frozen": 0
+          }
+        ],
+        "funds_source": "YD SDK independent account view",
+        "frozen": null,
+        "interest": null,
+        "stress_available": null,
+        "valuation_stale": false,
+        "equity": 5005143195.5725,
+        "broker_balance": 5000000000,
+        "margin": 13349002.799999999,
+        "available": 4986650756.2725,
+        "fees": 140.9275
+      }
+    },
+    {
+      "run": "20261219-134250-3c76701e",
+      "status": "completed",
+      "mode": "yd_test_execution",
+      "snapshot": {
+        "seq": 528,
+        "type": "snapshot",
+        "epoch": "3761390692466",
+        "session": "1",
+        "wall_ms": 1797659072475,
+        "trading_day": 20261218,
+        "paused": true,
+        "ready": false,
+        "alive": false,
+        "finished": true,
+        "clock_paused": false,
+        "orders": 3,
+        "fills": 2,
+        "active_orders": 0,
+        "active_combos": 0,
+        "reconciliations": 239,
+        "gate": "trading",
+        "positions": [
+          {
+            "instrument": 1,
+            "quantity": 0,
+            "price": 0
+          }
+        ],
+        "funds_valid": true,
+        "funds_current": true,
+        "funds_generation": "152",
+        "funds_captured_ns": "3863242170019",
+        "broker_positions": [
+          {
+            "instrument": 1,
+            "long_today": 0,
+            "long_history": 0,
+            "short_today": 0,
+            "short_history": 0,
+            "frozen": 0
+          }
+        ],
+        "funds_source": "YD SDK independent account view",
+        "frozen": null,
+        "interest": null,
+        "stress_available": null,
+        "valuation_stale": false,
+        "equity": 5005143075.09,
+        "broker_balance": 5000000000,
+        "margin": 13349002.799999999,
+        "available": 4986650635.79,
+        "fees": 211.41000000000003
+      }
+    },
+    {
+      "run": "20261219-134518-678e3d21",
+      "status": "completed",
+      "mode": "historical",
+      "snapshot": {
+        "seq": 60,
+        "type": "snapshot",
+        "day": 20260511,
+        "mono_ns": "140399600000000",
+        "session": "1",
+        "epoch": "1797659119638",
+        "paused": 1,
+        "clock_paused": 0,
+        "finished": 1,
+        "gate": "trading",
+        "active_combos": 0,
+        "orders": 0,
+        "fills": 0,
+        "reconciliations": 2,
+        "equity": 1499971.7472888129,
+        "collateral": 1499971.7472888129,
+        "margin": 0,
+        "frozen": 0,
+        "available": 1499971.7472888129,
+        "interest": 28.25271118721461,
+        "fees": 0,
+        "gross": 0,
+        "stress_available": 1499971.7472888129,
+        "valuation_stale": 0,
+        "positions": []
+      }
+    },
+    {
+      "run": "20261219-134556-0cf3d3c8",
+      "status": "completed",
+      "mode": "yd_test_execution",
+      "snapshot": {
+        "seq": 170,
+        "type": "snapshot",
+        "epoch": "3947365048360",
+        "session": "1",
+        "wall_ms": 1797659188849,
+        "trading_day": 20261218,
+        "paused": false,
+        "ready": false,
+        "alive": false,
+        "finished": true,
+        "clock_paused": false,
+        "orders": 1,
+        "fills": 0,
+        "active_orders": 0,
+        "active_combos": 0,
+        "reconciliations": 3,
+        "gate": "trading",
+        "positions": [
+          {
+            "instrument": 1,
+            "quantity": 0,
+            "price": 0
+          }
+        ],
+        "funds_valid": true,
+        "funds_current": true,
+        "funds_generation": "128",
+        "funds_captured_ns": "3979694838479",
+        "broker_positions": [
+          {
+            "instrument": 1,
+            "long_today": 0,
+            "long_history": 0,
+            "short_today": 0,
+            "short_history": 0,
+            "frozen": 0
+          }
+        ],
+        "funds_source": "YD SDK independent account view",
+        "frozen": null,
+        "interest": null,
+        "stress_available": null,
+        "valuation_stale": false,
+        "equity": 5005143075.09,
+        "broker_balance": 5000000000,
+        "margin": 13349002.799999999,
+        "available": 4986650635.79,
+        "fees": 211.41000000000003
+      }
+    }
+  ],
+  "automated": {
+    "scope": "Windows→SSH→Ubuntu→供应商易达公共柜台；cu2701单手，非套利收益测试",
+    "run": "20261219-134202-b19284fa",
+    "initial": {
+      "seq": 12,
+      "type": "snapshot",
+      "epoch": "3713841005332",
+      "session": "1",
+      "wall_ms": 1797658925030,
+      "trading_day": 20261218,
+      "paused": true,
+      "ready": true,
+      "alive": true,
+      "finished": false,
+      "clock_paused": false,
+      "orders": 0,
+      "fills": 0,
+      "active_orders": 0,
+      "active_combos": 0,
+      "reconciliations": 1,
+      "gate": "trading",
+      "positions": [
+        {
+          "instrument": 1,
+          "quantity": 0,
+          "price": 0
+        }
+      ],
+      "funds_valid": true,
+      "funds_current": true,
+      "funds_generation": "90",
+      "funds_captured_ns": "3715841287422",
+      "broker_positions": [
+        {
+          "instrument": 1,
+          "long_today": 0,
+          "long_history": 0,
+          "short_today": 0,
+          "short_history": 0,
+          "frozen": 0
+        }
+      ],
+      "funds_source": "YD SDK independent account view",
+      "frozen": null,
+      "interest": null,
+      "stress_available": null,
+      "valuation_stale": false,
+      "equity": 5005143316.0775,
+      "broker_balance": 5000000000,
+      "margin": 13349002.799999999,
+      "available": 4986650876.7775,
+      "fees": 70.4225
+    },
+    "history_control_rejected": true,
+    "controls": [
+      {
+        "action": "resume",
+        "status": "completed"
+      },
+      {
+        "action": "cancel",
+        "status": "completed"
+      },
+      {
+        "action": "resume",
+        "status": "completed"
+      },
+      {
+        "action": "exit",
+        "status": "completed"
+      }
+    ],
+    "holding": {
+      "seq": 31,
+      "type": "snapshot",
+      "epoch": "3713841005332",
+      "session": "1",
+      "wall_ms": 1797658926662,
+      "trading_day": 20261218,
+      "paused": false,
+      "ready": true,
+      "alive": true,
+      "finished": false,
+      "clock_paused": false,
+      "orders": 2,
+      "fills": 1,
+      "active_orders": 0,
+      "active_combos": 1,
+      "reconciliations": 4,
+      "gate": "trading",
+      "positions": [
+        {
+          "instrument": 1,
+          "quantity": 1,
+          "price": 93080
+        }
+      ],
+      "funds_valid": true,
+      "funds_current": true,
+      "funds_generation": "104",
+      "funds_captured_ns": "3717364056569",
+      "broker_positions": [
+        {
+          "instrument": 1,
+          "long_today": 1,
+          "long_history": 0,
+          "short_today": 0,
+          "short_history": 0,
+          "frozen": 0
+        }
+      ],
+      "funds_source": "YD SDK independent account view",
+      "frozen": null,
+      "interest": null,
+      "stress_available": null,
+      "valuation_stale": false,
+      "equity": 5005143192.3575,
+      "broker_balance": 5000000000,
+      "margin": 13349002.799999999,
+      "available": 4986650753.0575,
+      "fees": 94.14250000000001
+    },
+    "reconnect_same_pid": 43884,
+    "status": "passed",
+    "final": {
+      "seq": 45,
+      "type": "snapshot",
+      "epoch": "3713841005332",
+      "session": "1",
+      "wall_ms": 1797658928321,
+      "trading_day": 20261218,
+      "paused": true,
+      "ready": false,
+      "alive": false,
+      "finished": true,
+      "clock_paused": false,
+      "orders": 3,
+      "fills": 2,
+      "active_orders": 0,
+      "active_combos": 0,
+      "reconciliations": 9,
+      "gate": "trading",
+      "positions": [
+        {
+          "instrument": 1,
+          "quantity": 0,
+          "price": 0
+        }
+      ],
+      "funds_valid": true,
+      "funds_current": true,
+      "funds_generation": "112",
+      "funds_captured_ns": "3719194430965",
+      "broker_positions": [
+        {
+          "instrument": 1,
+          "long_today": 0,
+          "long_history": 0,
+          "short_today": 0,
+          "short_history": 0,
+          "frozen": 0
+        }
+      ],
+      "funds_source": "YD SDK independent account view",
+      "frozen": null,
+      "interest": null,
+      "stress_available": null,
+      "valuation_stale": false,
+      "equity": 5005143195.5725,
+      "broker_balance": 5000000000,
+      "margin": 13349002.799999999,
+      "available": 4986650756.2725,
+      "fees": 140.9275
+    },
+    "terminal_orders": 3,
+    "terminal_trades": 2
+  },
+  "timeout_cleanup": {
+    "scope": "Windows→SSH→Ubuntu→供应商易达公共柜台；cu2701单手，非套利收益测试",
+    "run": "20261219-134556-0cf3d3c8",
+    "initial": {
+      "seq": 11,
+      "type": "snapshot",
+      "epoch": "3947365048360",
+      "session": "1",
+      "wall_ms": 1797659158284,
+      "trading_day": 20261218,
+      "paused": true,
+      "ready": true,
+      "alive": true,
+      "finished": false,
+      "clock_paused": false,
+      "orders": 0,
+      "fills": 0,
+      "active_orders": 0,
+      "active_combos": 0,
+      "reconciliations": 1,
+      "gate": "trading",
+      "positions": [
+        {
+          "instrument": 1,
+          "quantity": 0,
+          "price": 0
+        }
+      ],
+      "funds_valid": true,
+      "funds_current": true,
+      "funds_generation": "122",
+      "funds_captured_ns": "3949043289630",
+      "broker_positions": [
+        {
+          "instrument": 1,
+          "long_today": 0,
+          "long_history": 0,
+          "short_today": 0,
+          "short_history": 0,
+          "frozen": 0
+        }
+      ],
+      "funds_source": "YD SDK independent account view",
+      "frozen": null,
+      "interest": null,
+      "stress_available": null,
+      "valuation_stale": false,
+      "equity": 5005143075.09,
+      "broker_balance": 5000000000,
+      "margin": 13349002.799999999,
+      "available": 4986650635.79,
+      "fees": 211.41000000000003
+    },
+    "history_control_rejected": true,
+    "controls": [
+      {
+        "action": "resume",
+        "status": "completed"
+      }
+    ],
+    "status": "passed",
+    "scenario": "passive_timeout_cleanup",
+    "final": {
+      "seq": 170,
+      "type": "snapshot",
+      "epoch": "3947365048360",
+      "session": "1",
+      "wall_ms": 1797659188849,
+      "trading_day": 20261218,
+      "paused": false,
+      "ready": false,
+      "alive": false,
+      "finished": true,
+      "clock_paused": false,
+      "orders": 1,
+      "fills": 0,
+      "active_orders": 0,
+      "active_combos": 0,
+      "reconciliations": 3,
+      "gate": "trading",
+      "positions": [
+        {
+          "instrument": 1,
+          "quantity": 0,
+          "price": 0
+        }
+      ],
+      "funds_valid": true,
+      "funds_current": true,
+      "funds_generation": "128",
+      "funds_captured_ns": "3979694838479",
+      "broker_positions": [
+        {
+          "instrument": 1,
+          "long_today": 0,
+          "long_history": 0,
+          "short_today": 0,
+          "short_history": 0,
+          "frozen": 0
+        }
+      ],
+      "funds_source": "YD SDK independent account view",
+      "frozen": null,
+      "interest": null,
+      "stress_available": null,
+      "valuation_stale": false,
+      "equity": 5005143075.09,
+      "broker_balance": 5000000000,
+      "margin": 13349002.799999999,
+      "available": 4986650635.79,
+      "fees": 211.41000000000003
+    }
+  }
+}

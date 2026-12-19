@@ -1,9 +1,9 @@
 #include "option_arb/runtime/live_trading.hpp"
+#include <chrono>
 #include <iostream>
 #include <stdexcept>
-#include <vector>
-#include <chrono>
 #include <thread>
+#include <vector>
 using namespace option_arb;
 using namespace option_arb::runtime;
 #define CHECK(x)                                                                                                       \
@@ -13,12 +13,8 @@ using namespace option_arb::runtime;
     } while (false)
 namespace {
 struct Observer : TradingPort {
-    SubmitResult submit(const OutboundOrder &, const ActionContext &) override {
-        return SubmitResult::NotSent;
-    }
-    SubmitResult cancel(OrderKey, const ActionContext &) override {
-        return SubmitResult::NotSent;
-    }
+    SubmitResult submit(const OutboundOrder &, const ActionContext &) override { return SubmitResult::NotSent; }
+    SubmitResult cancel(OrderKey, const ActionContext &) override { return SubmitResult::NotSent; }
     void verify(ComboState, const ActionContext &) noexcept override {}
     void transition(ComboState, const ActionContext &) noexcept override {}
     void alert(const char *, const ActionContext &) noexcept override {}
@@ -26,15 +22,9 @@ struct Observer : TradingPort {
 struct Wire : ExecutionChannel {
     std::vector<OutboundOrder> orders;
     unsigned cancels{};
-    ChannelId id() const noexcept override {
-        return 201;
-    }
-    std::uint32_t account() const noexcept override {
-        return 1;
-    }
-    bool ready() const noexcept override {
-        return true;
-    }
+    ChannelId id() const noexcept override { return 201; }
+    std::uint32_t account() const noexcept override { return 1; }
+    bool ready() const noexcept override { return true; }
     SubmitResult submit(const OutboundOrder &order) override {
         orders.push_back(order);
         return SubmitResult::AcceptedLocally;
@@ -47,21 +37,13 @@ struct Wire : ExecutionChannel {
 struct SessionStub : Session {
     Wire wire;
     std::optional<ComboSpec> specification;
-    std::optional<ComboSpec> combo_spec() override {
-        return specification;
-    }
+    std::optional<ComboSpec> combo_spec() override { return specification; }
     std::uint64_t request{}, cycle{}, revision{};
     void start() override {}
     void poll(EventSink &) override {}
-    bool initialized() const override {
-        return true;
-    }
-    std::uint32_t trading_day() const override {
-        return 20261218;
-    }
-    ExecutionChannel *execution() override {
-        return &wire;
-    }
+    bool initialized() const override { return true; }
+    std::uint32_t trading_day() const override { return 20261218; }
+    ExecutionChannel *execution() override { return &wire; }
     void stop() override {}
     bool request_snapshot(std::uint64_t r, std::uint64_t c, std::uint64_t v) override {
         request = r;
@@ -69,12 +51,8 @@ struct SessionStub : Session {
         revision = v;
         return true;
     }
-    std::uint64_t account_generation() const override {
-        return 1;
-    }
-    std::optional<PriceUnits> bounded_price(InstrumentId, PriceUnits value) override {
-        return value;
-    }
+    std::uint64_t account_generation() const override { return 1; }
+    std::optional<PriceUnits> bounded_price(InstrumentId, PriceUnits value) override { return value; }
 };
 struct Test {
     Observer observer;
@@ -83,10 +61,11 @@ struct Test {
     MonoNs time{1'000'000'000};
     std::unique_ptr<LiveTrading> trading;
     std::unique_ptr<BrokerSnapshot> external = std::make_unique<BrokerSnapshot>();
-    explicit Test(MonoNs started = 1'000'000'000ULL) : time(started) {
+    explicit Test(MonoNs started = 1'000'000'000ULL, bool terminal_control = false) : time(started) {
         RuntimeConfig config;
         config.mode = RunMode::PublicExecution;
         config.trading_seconds = 300;
+        config.terminal_control = terminal_control;
         config.instruments.push_back({{1, 10, 100, 5, 1}, "cu2701", "SHFE"});
         router.add(session.wire);
         router.bind(0, 201);
@@ -352,6 +331,72 @@ void funding_and_existing_position() {
     CHECK(rejected);
     CHECK(old.session.wire.orders.empty());
 }
+// 人工测试分阶段推进；不能用自动撤单和自动平仓冒充远程按钮生效。
+void terminal_controls() {
+    Test test(1'000'000'000ULL, true);
+    test.advance();
+    test.proof();
+    test.quote();
+    test.advance();
+    CHECK(test.session.wire.orders.empty());
+    test.proof(); // 回答暂停阶段已发出的独立查询，不制造悬挂的旧版本快照。
+    command(test, ControlAction::Resume, 301);
+    test.advance();
+    CHECK(test.session.wire.orders.size() == 1);
+    test.order(0, OrderState::Working, 0);
+    test.advance();
+    CHECK(test.session.wire.cancels == 0);
+    command(test, ControlAction::Cancel, 302);
+    CHECK(test.session.wire.cancels == 1);
+    test.order(0, OrderState::Canceled, 0);
+    test.advance();
+    test.proof();
+    CHECK(test.trading->control_progress()->result == ControlResult::Completed);
+    test.quote();
+    test.advance();
+    CHECK(test.session.wire.orders.size() == 1);
+    test.proof();
+    command(test, ControlAction::Resume, 303);
+    test.advance();
+    CHECK(test.session.wire.orders.size() == 2);
+    test.order(1, OrderState::Filled, 1);
+    test.fill(1);
+    test.advance();
+    test.proof();
+    test.advance();
+    CHECK(test.session.wire.orders.size() == 2);
+    test.proof();
+    command(test, ControlAction::Exit, 304);
+    test.quote();
+    test.advance();
+    CHECK(test.session.wire.orders.size() == 3);
+    test.order(2, OrderState::Filled, 1);
+    test.fill(2);
+    test.advance();
+    test.proof();
+    CHECK(test.trading->status().complete);
+    CHECK(test.trading->control_progress()->message == ControlMessage::FlatVerified);
+}
+// 超时撤单必须另起等待时钟，否则下一次推进立即误报超时。
+void terminal_timeout_cancel(bool total_timeout = false) {
+    Test test(1'000'000'000ULL, true);
+    test.advance();
+    test.proof();
+    test.quote();
+    command(test, ControlAction::Resume, 401);
+    test.advance();
+    test.order(0, OrderState::Working, 0);
+    test.time += total_timeout ? 301'000'000'000ULL : 31'000'000'000ULL;
+    test.quote();
+    test.advance();
+    CHECK(test.session.wire.cancels == 1);
+    test.advance();
+    CHECK(test.session.wire.cancels == 1);
+    test.order(0, OrderState::Canceled, 0);
+    test.advance();
+    test.proof();
+    CHECK(test.trading->status().complete);
+}
 // GUI集成测试专用：真实管理桥和LiveTrading，柜台为内存替身，不连接外部服务。
 int management_harness(const std::filesystem::path &directory) {
     Test test(now_ns());
@@ -396,6 +441,9 @@ int main(int argc, char **argv) {
         complete_cycle(true);
         funding_and_existing_position();
         manual_controls();
+        terminal_controls();
+        terminal_timeout_cancel();
+        terminal_timeout_cancel(true);
         three_leg_strategy_dispatch();
         std::cout << "自动执行状态机替身检查通过\n";
         return 0;

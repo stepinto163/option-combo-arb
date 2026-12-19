@@ -104,8 +104,10 @@ void YdSnapshotWorker::capture(RawYdSnapshot &result) {
     account.available = funds->usable();
     account.balance = funds->Balance;
     account.margin = funds->Margin;
+    account.equity = funds->marketValue();
+    account.commission = funds->Commission;
     account.funds_complete =
-        std::isfinite(account.available) && std::isfinite(account.balance) && std::isfinite(account.margin);
+        std::isfinite(account.available) && std::isfinite(account.balance) && std::isfinite(account.margin) && std::isfinite(account.equity) && std::isfinite(account.commission);
     account.orders_complete = account.trades_complete = account.positions_complete = true;
     account.captured_ns = now_ns();
     account.stable = account.generation == generation_.load();

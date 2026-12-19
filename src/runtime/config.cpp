@@ -299,6 +299,18 @@ RuntimeConfig read_config(const std::filesystem::path &path) {
     if (management != "true" && management != "false")
         throw std::invalid_argument("management.enabled须为true或false");
     result.management_enabled = management == "true";
+    const auto terminal_directory = take(fields, "management.terminal_directory");
+    if (!terminal_directory.empty()) {
+        if (!result.management_enabled || result.mode != RunMode::PublicExecution)
+            throw std::invalid_argument("终端测试桥仅开放已启用管理的公共执行模式");
+        result.terminal_directory = resolve(root, terminal_directory);
+    }
+    const auto terminal_control = take(fields, "trading.terminal_control", "false");
+    if (terminal_control != "true" && terminal_control != "false")
+        throw std::invalid_argument("trading.terminal_control须为true或false");
+    result.terminal_control = terminal_control == "true";
+    if (result.terminal_control && (result.terminal_directory.empty() || result.mode != RunMode::PublicExecution))
+        throw std::invalid_argument("人工分阶段测试必须启用公共执行终端桥");
     if (result.management_enabled && result.mode == RunMode::Observe)
         throw std::invalid_argument("观察模式没有交易控制对象，请关闭management.enabled");
     if (result.management_enabled && result.mode == RunMode::Historical)

@@ -16,18 +16,27 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 from management.jobs import Jobs, write_json
+from management.terminal_yd import YdTestProfile
 
 
 class TerminalService:
     """服务拥有子进程生命周期，桌面断开不会停止历史运行。"""
 
-    def __init__(self, project: Path, directory: Path, template: Path, binary: Path):
+    def __init__(
+        self,
+        project: Path,
+        directory: Path,
+        template: Path,
+        binary: Path,
+        yd_template=None,
+    ):
         self.directory = directory.resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
         self.jobs = Jobs(
             project, self.directory / "runs", template, binary, lambda: None
         )
         self.binary = binary.resolve()
+        self.yd = YdTestProfile(yd_template) if yd_template else None
         self.lock = threading.RLock()
         self.runs = {}
         self.active = None
@@ -65,6 +74,12 @@ class TerminalService:
             start_paused=True,
             pause_on_order=False,
         )
+        if self.yd:
+            result["modes"].append("yd_test_execution")
+            result["yd_values"] = self.yd.defaults()
+            result["yd_description"] = (
+                "供应商公共测试001 / cu2701 / 单手；启动暂停，恢复挂单→撤单→恢复买开→平仓核对。最长120秒后自动清理。"
+            )
         return result
 
     def state(self):
@@ -77,30 +92,16 @@ class TerminalService:
     def start(self, body):
         request_id = str(uuid.UUID(body["request_id"]))
         profile = dict(body["profile"])
-        if (
-            profile.pop("mode"),
-            profile.pop("market_channel"),
-            profile.pop("execution_channel"),
-        ) != ("historical", "historical", "simulated"):
-            raise ValueError("本轮仅开放历史市场，不能将GUI标签改为实盘绕过核心门禁")
-        account = profile.pop("account")
-        if (
-            not isinstance(account, str)
-            or not account
-            or len(account) > 40
-            or any(not (c.isascii() and (c.isalnum() or c in "-_")) for c in account)
-        ):
-            raise ValueError("模拟账户标识须为1—40位英文、数字、横线或下划线")
-        speed = profile.pop("speed")
-        paused, breakpoint = profile.pop("start_paused"), profile.pop("pause_on_order")
-        if (
-            type(speed) is not int
-            or not 0 <= speed <= 100000
-            or type(paused) is not bool
-            or type(breakpoint) is not bool
-        ):
-            raise ValueError("回放速度或暂停参数无效")
-        values = self.jobs.validate(profile)
+        mode = profile.get("mode")
+        if mode == "yd_test_execution":
+            if not self.yd:
+                raise ValueError("服务端未配置易达公共测试档案")
+            account = "YD-PUBLIC-001"
+            values = None
+        else:
+            account, speed, paused, breakpoint, values = self._historical_parameters(
+                profile
+            )
         with self.lock:
             for item in self.runs.values():
                 if item["request_id"] == request_id:
@@ -110,17 +111,20 @@ class TerminalService:
             if self.active or any(r["status"] == "unknown" for r in self.runs.values()):
                 raise ValueError("已有运行或未知进程，请先核对")
             key = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:8]
-            config = self.jobs.prepare(key, values)
-            settings = configparser.ConfigParser(interpolation=None)
-            settings.read(config, encoding="utf8")
-            settings["replay"].update(
-                terminal_enabled="true",
-                start_paused=str(paused).lower(),
-                pause_on_order=str(breakpoint).lower(),
-                speed=str(speed),
-            )
-            with config.open("w", encoding="utf8") as stream:
-                settings.write(stream)
+            if mode == "yd_test_execution":
+                config = self.yd.prepare(self.directory / "runs" / key, profile)
+            else:
+                config = self.jobs.prepare(key, values)
+                settings = configparser.ConfigParser(interpolation=None)
+                settings.read(config, encoding="utf8")
+                settings["replay"].update(
+                    terminal_enabled="true",
+                    start_paused=str(paused).lower(),
+                    pause_on_order=str(breakpoint).lower(),
+                    speed=str(speed),
+                )
+                with config.open("w", encoding="utf8") as stream:
+                    settings.write(stream)
             # 先让同一个C++配置解析器校验实际落盘配置，再启动运行。
             check = subprocess.run(
                 [str(self.binary), "--config", str(config), "--check-config"],
@@ -136,6 +140,10 @@ class TerminalService:
                 request_id=request_id,
                 profile=body["profile"],
                 account=account,
+                mode=mode,
+                management=str(self.yd.state / "management")
+                if mode == "yd_test_execution"
+                else None,
                 status="starting",
                 snapshot={},
                 replies={},
@@ -148,6 +156,31 @@ class TerminalService:
             self.worker.start()
             return copy.deepcopy(item)
 
+    def _historical_parameters(self, profile):
+        if (
+            profile.pop("mode"),
+            profile.pop("market_channel"),
+            profile.pop("execution_channel"),
+        ) != ("historical", "historical", "simulated"):
+            raise ValueError("运行环境或通道不匹配")
+        account = profile.pop("account")
+        if (
+            not isinstance(account, str)
+            or not 1 <= len(account) <= 40
+            or any(not (c.isascii() and (c.isalnum() or c in "-_")) for c in account)
+        ):
+            raise ValueError("模拟账户标识无效")
+        speed = profile.pop("speed")
+        paused, breakpoint = profile.pop("start_paused"), profile.pop("pause_on_order")
+        if (
+            type(speed) is not int
+            or not 0 <= speed <= 100000
+            or type(paused) is not bool
+            or type(breakpoint) is not bool
+        ):
+            raise ValueError("回放速度或暂停参数无效")
+        return account, speed, paused, breakpoint, self.jobs.validate(profile)
+
     def _save(self, item):
         write_json(self.directory / "runs" / item["id"] / "terminal-run.json", item)
 
@@ -159,7 +192,13 @@ class TerminalService:
         try:
             with (folder / "core.log").open("w", encoding="utf8") as log:
                 process = subprocess.Popen(
-                    [str(self.binary), "--config", item["config"]],
+                    [str(self.binary), "--config", item["config"]]
+                    + (
+                        ["--execute-public-test"]
+                        if item.get("mode") == "yd_test_execution"
+                        else []
+                    ),
+                    cwd=folder,
                     stdout=log,
                     stderr=subprocess.STDOUT,
                     creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
@@ -170,6 +209,10 @@ class TerminalService:
                 deadline = time.monotonic() + self.jobs.base.getint(
                     "replay", "wall_timeout_seconds", fallback=900
                 )
+                if item.get("mode") == "yd_test_execution":
+                    deadline = (
+                        time.monotonic() + int(item["profile"]["trading_seconds"]) + 70
+                    )
                 path = Path(item["output"]) / "terminal/events.jsonl"
                 while True:
                     if reader is None and path.exists():
@@ -202,7 +245,7 @@ class TerminalService:
                         process.kill()
                         process.wait(timeout=10)
                         raise TimeoutError(
-                            "历史运行超过墙上时间上限；保留未平仓与未完成控制"
+                            "运行超过墙上时间上限；保留未平仓与未完成控制"
                         )
                     time.sleep(0.05)
                 with self.lock:
@@ -274,6 +317,9 @@ class TerminalService:
                 if original["request"] != body:
                     raise ValueError("重复命令ID参数不同")
                 return original
+            is_yd = item.get("mode") == "yd_test_execution"
+            if is_yd and body["action"] in ("pause_replay", "resume_replay"):
+                raise ValueError("真实柜台行情不能暂停历史时间")
             snapshot = item["snapshot"]
             if (
                 item["status"] != "running"
@@ -293,10 +339,18 @@ class TerminalService:
             result = {"id": str(command_id), "status": "submitted", "request": body}
             # 先持久化请求身份，再原子发布；提交绝不等同于执行完成。
             write_json(audit, result)
-            directory = Path(item["output"]) / "terminal/commands"
+            directory = (
+                Path(item["management"]) / "inbox"
+                if is_yd
+                else Path(item["output"]) / "terminal/commands"
+            )
             path = directory / (str(command_id) + ".tmp")
+            if is_yd:
+                payload = f"{command_id} {actions[body['action']]} {snapshot['epoch']} {snapshot['session']} {int(time.time() * 1000) + 10000}\n"
+            else:
+                payload = f"{command_id} {snapshot['epoch']} {snapshot['session']} {actions[body['action']]} {int(time.time() * 1000) + 10000}\n"
             path.write_text(
-                f"{command_id} {snapshot['epoch']} {snapshot['session']} {actions[body['action']]} {int(time.time() * 1000) + 10000}\n",
+                payload,
                 encoding="ascii",
             )
             path.replace(path.with_suffix(".cmd"))
@@ -377,6 +431,9 @@ def main():
     parser.add_argument("--directory", type=Path)
     parser.add_argument("--template", type=Path)
     parser.add_argument("--binary", type=Path)
+    parser.add_argument(
+        "--yd-template", type=Path, help="仅服务端保存的供应商公共测试配置"
+    )
     parser.add_argument("--port", type=int, default=8787)
     args = parser.parse_args()
     project = args.project.resolve()
@@ -391,6 +448,7 @@ def main():
         directory,
         args.template or project / "configs/replay-market.example.ini",
         binary,
+        args.yd_template,
     )
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     server.service = service

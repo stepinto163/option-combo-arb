@@ -15,23 +15,18 @@ class RuntimeHost final : private EventSink, private TradingPort {
     void start(MonoNs now);
     RuntimeStatus step(MonoNs now);
     void stop();
-    ControlReply control(const ControlCommand& command, MonoNs now);
+    ControlReply control(const ControlCommand &command, MonoNs now);
     std::optional<ControlReply> control_progress();
     ManagementSnapshot management_snapshot() const;
-    const RuntimeStatus &status() const {
-        return status_;
-    }
+    void publish_terminal(ManagementBridge &bridge);
+    const RuntimeStatus &status() const { return status_; }
 
   private:
     void on_book(const Book &book) override;
     void on_execution(const ExecutionEvent &event) override;
     void on_snapshot(const BrokerSnapshot &snapshot) override;
-    SubmitResult submit(const OutboundOrder &, const ActionContext &) override {
-        return SubmitResult::NotSent;
-    }
-    SubmitResult cancel(OrderKey, const ActionContext &) override {
-        return SubmitResult::NotSent;
-    }
+    SubmitResult submit(const OutboundOrder &, const ActionContext &) override { return SubmitResult::NotSent; }
+    SubmitResult cancel(OrderKey, const ActionContext &) override { return SubmitResult::NotSent; }
     void verify(ComboState, const ActionContext &) noexcept override {}
     void transition(ComboState, const ActionContext &) noexcept override {}
     void alert(const char *, const ActionContext &) noexcept override {}

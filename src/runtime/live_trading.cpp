@@ -52,11 +52,10 @@ LiveTrading::LiveTrading(const RuntimeConfig &config, Session &session, Executio
         engine_ = std::make_unique<ComboEngine>(*spec, quotes, policy, config.account_id, 1,
                                                 static_cast<TradingPort &>(*this));
     }
+    openings_paused_ = config_.terminal_control;
     trace("state=awaiting_broker_reconciliation");
 }
-const OrderLedger &LiveTrading::ledger() const {
-    return engine_ ? engine_->ledger() : *execution_ledger_;
-}
+const OrderLedger &LiveTrading::ledger() const { return engine_ ? engine_->ledger() : *execution_ledger_; }
 Quantities LiveTrading::positions() const {
     if (engine_)
         return engine_->positions();
@@ -67,12 +66,8 @@ Quantities LiveTrading::positions() const {
     }
     return result;
 }
-std::uint64_t LiveTrading::cycle() const {
-    return engine_ ? engine_->cycle() : 1;
-}
-std::uint64_t LiveTrading::revision() const {
-    return engine_ ? engine_->revision() : revision_;
-}
+std::uint64_t LiveTrading::cycle() const { return engine_ ? engine_->cycle() : 1; }
+std::uint64_t LiveTrading::revision() const { return engine_ ? engine_->revision() : revision_; }
 void LiveTrading::trace(const std::string &detail) {
     if (log_)
         log_("INFO service=option_arb_live component=trading mode=" + std::string(name(config_.mode)) + " " + detail);
@@ -149,6 +144,16 @@ void LiveTrading::on_snapshot(const BrokerSnapshot &snapshot, MonoNs now) {
     if (!proof)
         throw std::runtime_error("柜台订单/成交/持仓/资金对账不一致，拒绝继续开仓");
     ++status_.verifications;
+    funds_snapshot_.funds_valid = true;
+    funds_snapshot_.equity = snapshot.equity;
+    funds_snapshot_.balance = snapshot.balance;
+    funds_snapshot_.margin = snapshot.margin;
+    funds_snapshot_.available = snapshot.available;
+    funds_snapshot_.commission = snapshot.commission;
+    funds_snapshot_.funds_generation = snapshot.generation;
+    funds_snapshot_.funds_captured_ns = snapshot.captured_ns;
+    funds_snapshot_.broker_positions = snapshot.positions;
+    funds_snapshot_.broker_position_count = snapshot.position_count;
     available_ = snapshot.available;
     required_funds_ = snapshot.required_open_funds;
     verified_at_ = snapshot.captured_ns;
@@ -195,13 +200,14 @@ void LiveTrading::place(Side side, OpenClose offset, PriceUnits desired, MonoNs 
     if (result != SubmitResult::AcceptedLocally)
         throw std::runtime_error("提交失败或结果不明，禁止重发");
 }
-void LiveTrading::cancel_active() {
+void LiveTrading::cancel_active(MonoNs now) {
     if (execution_ledger_->request_cancel(active_) != Result::Applied)
         return;
     const auto result = router_.cancel(active_, {});
     ++status_.cancels;
     ++revision_;
     proof_ready_ = false;
+    phase_started_ = now; // 撤单等待从实际撤单时刻起算，不能沿用挂单计时。
     trace("action=cancel reference=" + std::to_string(active_.reference));
     if (result != SubmitResult::AcceptedLocally)
         throw std::runtime_error("撤单结果不明");
@@ -210,6 +216,12 @@ void LiveTrading::advance_execution(MonoNs now) {
     if (ledger().gate() != Gate::Trading)
         return;
     const auto *order = ledger().order(active_);
+    // 总时限到达后先撤尚未终态的开仓单；平仓单仍按自己的等待周期处理。
+    if (stopping_ && order && !terminal(order->state) && !order->cancel_pending &&
+        (phase_ == Phase::Passive || phase_ == Phase::Opening)) {
+        cancel_active(now);
+        phase_ = Phase::Canceling;
+    }
     if (order && (phase_ == Phase::Passive || phase_ == Phase::Canceling || phase_ == Phase::Opening ||
                   phase_ == Phase::Closing)) {
         if (order->state == OrderState::Rejected)
@@ -221,12 +233,13 @@ void LiveTrading::advance_execution(MonoNs now) {
             // 平仓单撤掉不等于仓位归零；有仓位只能回到持仓核对，不能重新开仓。
             phase_ = positions()[0] != 0 ? Phase::Holding : (stopping_ ? Phase::Flat : Phase::Canceled);
             proof_ready_ = false;
-        } else if (phase_ == Phase::Passive && order->state == OrderState::Working) {
-            cancel_active();
+        } else if (phase_ == Phase::Passive && order->state == OrderState::Working && !config_.terminal_control) {
+            cancel_active(now);
             phase_ = Phase::Canceling;
-        } else if (now - phase_started_ > 8'000'000'000ULL) {
+        } else if (now - phase_started_ >
+                   (!order->cancel_pending && config_.terminal_control ? 30'000'000'000ULL : 8'000'000'000ULL)) {
             if (!order->cancel_pending) {
-                cancel_active();
+                cancel_active(now);
                 stopping_ = true;
             } else
                 throw std::runtime_error("撤单回报超时，保持未决记录");
@@ -247,8 +260,9 @@ void LiveTrading::advance_execution(MonoNs now) {
         place(Side::Buy, OpenClose::Open,
               passive ? quote_->bids[0].price - 20 * tick : quote_->asks[0].price + 2 * tick, now);
         phase_ = passive ? Phase::Passive : Phase::Opening;
-    } else if (phase_ == Phase::Holding && proof_ready_ && verified_generation_ == session_.account_generation() &&
-               now >= verified_at_ && now - verified_at_ <= 2'000'000'000ULL) {
+    } else if (phase_ == Phase::Holding && (!config_.terminal_control || stopping_) && proof_ready_ &&
+               verified_generation_ == session_.account_generation() && now >= verified_at_ &&
+               now - verified_at_ <= 2'000'000'000ULL) {
         place(Side::Sell, OpenClose::CloseToday, quote_->bids[0].price - 2 * tick, now);
         phase_ = Phase::Closing;
     }

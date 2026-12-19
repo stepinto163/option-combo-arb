@@ -15,6 +15,7 @@ struct BrokerSnapshot {
     MonoNs captured_ns{};
     bool orders_complete{}, trades_complete{}, positions_complete{}, funds_complete{}, stable{};
     double available{}, balance{}, margin{}, required_open_funds{};
+    double equity{}, commission{}; // 独立SDK账户市值与手续费，不由策略损益反填。
     std::array<BrokerPosition, 3> positions{};
     std::size_t position_count{}, active_orders{}, order_count{}, trade_count{};
     std::array<OrderUpdate, order_capacity> orders{};

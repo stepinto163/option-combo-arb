@@ -23,6 +23,8 @@ struct InstrumentConfig {
 struct RuntimeConfig {
     RunMode mode{RunMode::Observe};
     bool management_enabled{};
+    bool terminal_control{};
+    std::filesystem::path terminal_directory;
     std::optional<HistoricalRunConfig> historical;
     std::optional<StrategyConfig> strategy;
     unsigned trading_seconds{60};

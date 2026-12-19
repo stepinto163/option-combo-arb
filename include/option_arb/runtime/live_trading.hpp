@@ -1,8 +1,8 @@
 #pragma once
-#include "option_arb/runtime/session.hpp"
 #include "option_arb/application/combo_engine.hpp"
-#include <functional>
 #include "option_arb/runtime/management.hpp"
+#include "option_arb/runtime/session.hpp"
+#include <functional>
 namespace option_arb::runtime {
 using RuntimeLog = std::function<void(const std::string &)>;
 struct TradingStatus {
@@ -18,12 +18,11 @@ class LiveTrading final : private TradingPort {
     void on_snapshot(const BrokerSnapshot &snapshot, MonoNs now);
     void advance(MonoNs now);
     void cancel_known_orders();
-    ControlReply control(const ControlCommand& command, MonoNs now);
+    ControlReply control(const ControlCommand &command, MonoNs now);
     std::optional<ControlReply> control_progress();
     ManagementSnapshot management_snapshot() const;
-    const TradingStatus &status() const {
-        return status_;
-    }
+    void publish_terminal(ManagementBridge &bridge);
+    const TradingStatus &status() const { return status_; }
 
   private:
     enum class Phase { Startup, Passive, Canceling, Canceled, Opening, Holding, Closing, Flat, Complete };
@@ -36,18 +35,17 @@ class LiveTrading final : private TradingPort {
     bool funds_ready(MonoNs now) const;
     void advance_execution(MonoNs now);
     void place(Side side, OpenClose offset, PriceUnits desired, MonoNs now);
-    void cancel_active();
+    void cancel_active(MonoNs now);
     void trace(const std::string &detail);
     bool can_submit(std::size_t count, const ActionContext &context) noexcept override;
     SubmitResult submit(const OutboundOrder &order, const ActionContext &context) override;
     SubmitResult cancel(OrderKey key, const ActionContext &context) override;
-    void verify(ComboState, const ActionContext &) noexcept override {
-        verification_requested_ = true;
-    }
+    void verify(ComboState, const ActionContext &) noexcept override { verification_requested_ = true; }
     void transition(ComboState, const ActionContext &) noexcept override {}
-    void alert(const char *, const ActionContext &) noexcept override {
-        failed_ = true;
-    }
+    void alert(const char *, const ActionContext &) noexcept override { failed_ = true; }
+    std::array<OrderRecord, order_capacity> published_orders_{};
+    std::size_t published_order_count_{}, published_fill_count_{};
+    ManagementSnapshot funds_snapshot_{};
     ControlCommand pending_control_{};
     std::array<OrderKey, order_capacity> control_targets_{};
     std::size_t control_target_count_{};

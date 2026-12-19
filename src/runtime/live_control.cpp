@@ -36,13 +36,17 @@ ControlReply LiveTrading::control(const ControlCommand &command, MonoNs now) {
             control_targets_[control_target_count_++] = order.request.key;
     }
     pending_control_ = command;
+    openings_paused_ = true;
+    if (engine_)
+        engine_->pause_openings(true);
     if (command.action == ControlAction::Cancel) {
         if (engine_)
             engine_->cancel_active_orders(now);
         else
             for (std::size_t i = 0; i < control_target_count_; ++i) {
                 active_ = control_targets_[i];
-                cancel_active();
+                cancel_active(now);
+                phase_ = Phase::Canceling;
             }
     } else {
         stopping_ = true;
@@ -51,7 +55,7 @@ ControlReply LiveTrading::control(const ControlCommand &command, MonoNs now) {
             engine_->pause_openings(true);
             engine_->request_exit(now);
         } else if (control_target_count_)
-            cancel_active();
+            cancel_active(now);
         else if (positions() == Quantities{}) {
             phase_ = Phase::Flat;
             proof_ready_ = false;
@@ -90,7 +94,10 @@ std::optional<ControlReply> LiveTrading::control_progress() {
 }
 // 展示状态仅复制本核心所有的仓位和订单，不查询柜台、不接管其他账户仓位。
 ManagementSnapshot LiveTrading::management_snapshot() const {
-    ManagementSnapshot snapshot;
+    ManagementSnapshot snapshot = funds_snapshot_;
+    snapshot.finished = status_.complete;
+    snapshot.trading_day = session_.trading_day();
+    snapshot.funds_current = proof_ready_ && verified_generation_ == session_.account_generation();
     snapshot.ready = status_.startup_verified && !status_.complete && !failed_ && !router_.halted() &&
                      ledger().gate() == Gate::Trading;
     snapshot.cycle = cycle();
@@ -101,6 +108,14 @@ ManagementSnapshot LiveTrading::management_snapshot() const {
     snapshot.verifications = status_.verifications;
     for (std::size_t i = 0; i < ledger().order_count(); ++i)
         snapshot.active_orders += !terminal(ledger().order_at(i).state);
+    for (std::size_t index = 0; index < ledger().fill_count(); ++index) {
+        const auto &fill = ledger().fill_at(index);
+        for (std::size_t leg = 0; leg < config_.instruments.size(); ++leg) {
+            if (fill.instrument == instruments_[leg] && fill.open_close == OpenClose::Open)
+                snapshot.average_prices[leg] =
+                    static_cast<double>(fill.price) / config_.instruments[leg].spec.price_scale;
+        }
+    }
     return snapshot;
 }
 ControlReply RuntimeHost::control(const ControlCommand &command, MonoNs now) {

@@ -1,10 +1,10 @@
-# VeighNa策略终端与远程历史回放
+# VeighNa策略终端：历史回放与易达公共测试
 
 ## 运行边界
 
 VeighNa运行在Windows电脑；C++策略及历史市场运行在Linux服务器。管理服务独立于桌面进程，桌面关闭、管理连接断开不发送撤单/平仓，也不停止策略。行情到策略、风控、下单、成交回报不经过Qt或远程管理网络。
 
-本版本开放历史模拟：真实历史CSV → 现有PortfolioEngine → 历史市场/独立资金及对账 → 管理事件 → VeighNa委托、成交、持仓、资金。未接入桌面的易达测试及生产选项明确禁用，不会回退成模拟后显示实盘成功。终端不另建同账号交易连接。
+本版本开放历史模拟：真实历史CSV → 现有PortfolioEngine → 历史市场/独立资金及对账 → 管理事件 → VeighNa委托、成交、持仓、资金。另支持切换易达供应商公共测试，Linux直接连接原生柜台，桌面不另建同账号交易连接。生产选项仍禁用，失败不会回退成模拟后显示连接成功。
 
 历史资金模型目前支持IM/MO。本次功能基线为150万元、全部借款、年息3%、最多1份、五档、开7/平−4、0.5ms、种子20261201；不是滚动对边规则重新调参。滚动规则表仍需原工具生成，本界面暂不编辑或启动这类规则。
 
@@ -89,9 +89,9 @@ JSON为url、token两个字段；经隧道时url使用Windows本地转发端口�
 
 ## 性能与生产限制
 
-管理轮询、事件输出和回放节奏属于离线历史市场；当前文件事件桥有同步I/O，不能复制到实盘行情热路径。未来原生实盘桥必须沿用有界队列、异步输出及单写者控制事件。未测微秒性能，不承诺人工远程平仓的响应时间。
+管理轮询、事件输出和回放节奏属于离线历史市场；当前文件事件桥有同步I/O，不能复制到实盘行情热路径。本轮易达桥采用定长事件、有界SPSC队列、独立写盘线程及单写者控制；订单/成交/回执队列满即报错并保留未决状态，展示快照可以跳帧。未测微秒性能，不承诺人工远程平仓的响应时间。
 
-管理服务崩溃恢复、多操作者权限、生产持仓恢复、真实柜台人工控制、托管网络中断等需另行验收。本机WSL SSH验证不等于真实异地或交易所机房验收。
+管理服务崩溃恢复、多操作者权限、生产持仓恢复、私人/生产柜台控制、托管网络中断等需另行验收。本机WSL SSH验证不等于真实异地或交易所机房验收。
 
 ## 验证记录
 
@@ -123,7 +123,95 @@ cd D:/workspace/personal/option-arb-terminal
 ```bash
 sudo /usr/sbin/sshd -f /home/loongx/option-arb-lab/ssh-test/sshd_config
 cd /mnt/d/workspace/personal/option-combo-arb
-nohup python3 tools/terminal_management.py --directory /home/loongx/option-arb-lab/service --template /home/loongx/option-arb-lab/replay.ini --binary /home/loongx/option-arb-lab/build/option_arb_live --port 8789 > /home/loongx/option-arb-lab/management.log 2>&1 < /dev/null &
+nohup python3 tools/terminal_management.py --directory /home/loongx/option-arb-lab/service --template /home/loongx/option-arb-lab/replay.ini --binary /home/loongx/option-arb-lab/build/option_arb_live --port 8789 --yd-template /home/loongx/option-arb-lab/yd-public.local.ini > /home/loongx/option-arb-lab/management.log 2>&1 < /dev/null &
 ```
 
 仅在旧服务已停止且运行状态可核对时重启；若旧任务标记unknown，应检查实际进程和输出，不要手工改成completed。上述测试密钥、服务器目录和本地配置不随公开仓库发布，其他机器按自己的SSH部署流程建立环境。
+
+
+## 易达公共测试接入（2026-12-19）
+
+### 当前验证范围
+
+Windows VeighNa → SSH隧道 → Ubuntu管理服务 → 原生C++/易达SDK → 供应商公共测试柜台。SDK为1.502.53.98；本次初始化7397个合约，仅SHFE/INE，未提供IF/IO、IH/HO、IM/MO。使用cu2701单手买开/卖平测试通讯、账本及资金；这不是股指期权套利验收，更不是生产实盘。柜台交易日20261218，测试行情携带历史日期，不冒充当前真实市场行情。
+
+### 配置和启动
+
+现有Linux原生build已启用`OPTION_ARB_YD=ON`和`OPTION_ARB_CTP_EXECUTION=ON`；当前工厂要求两者一起编译，CTP头文件版本6.7.7。仅按前面的历史专用OFF选项构建，不能连接易达。首次原生构建的SDK参数见[统一配置与通道启动](runtime-channels.md)。现有WSL可直接增量编译：
+
+```bash
+cd /mnt/d/workspace/personal/option-combo-arb
+cmake --build /home/loongx/option-arb-lab/build --target option_arb_live option_arb_verify_public_flat --parallel 2
+```
+
+管理服务增加`--yd-template /home/loongx/option-arb-lab/yd-public.local.ini`即可同时提供两种环境。该本机模板按现有公共执行配置填写原生SDK路径、供应商公共连接资料及固定state_directory；不提交账号授权资料。服务端只接受指定公共端点/001账户/公共执行模式，核心再校验单合约。桌面只选择环境和5—120秒运行上限，不能借此改为私人账户；未传模板时易达选项不可用。
+
+服务为每次运行生成独立配置，并设置：
+
+```ini
+[management]
+enabled=true
+terminal_directory=<本次运行目录>/output/terminal
+[trading]
+terminal_control=true
+max_seconds=120
+```
+
+`terminal_control`仅供此公共执行模式；启动默认暂停开仓。state_directory跨运行保持不变，异常标记不能用新目录绕过。账户凭据保留服务器；运行配置Linux权限0600。已有管理进程时先核对没有活动任务，再停止重启，不启动第二个同端口服务。
+
+### 界面操作
+
+1. 运行环境选择“易达公共测试”。历史本金/回放速度等字段隐藏；界面显示公共测试账户及cu2701单手限制。
+2. 点“连接易达测试（暂停开仓）”，等待柜台初始化和独立对账完成。
+3. 点“恢复新开仓”，核心提交一笔远离盘口的被动买开；委托表出现已受理订单。
+4. 点“撤销在途委托”。核心暂停新开仓并撤当前委托，回执完成只表示目标委托已终态，不表示仓位必然归零。
+5. 再点“恢复新开仓”，核心按有效盘口提交单手买开；成交与持仓表应出现真实柜台回报。
+6. 点“平仓并核对”。收到平仓成交后，再核对柜台订单、成交、持仓和资金，才显示归零完成。
+
+这是受限执行验收流程，不由股指套利信号触发。持仓时关闭/重开桌面不会重启核心或自动平仓，但本测试有独立总时限，达到时限会清理；不能用这个120秒测试判断无限期运行行为。历史暂停/继续时间按钮在易达环境禁用。
+
+挂单等待最长30秒；发出撤单后另起8秒回报等待，不能沿用挂单起点。总运行时限到达后撤开仓在途、处理持仓；额外15秒仍未归零则失败并保留未决标记。管理服务另有独立进程看门狗。公共环境并不保证被动单永远不成交，迟到成交仍按账本处理。
+
+切回“历史回放”恢复原参数；切换的是下次启动草稿，当前查看的运行仍按自身环境标识。已有活动运行时不能叠加启动另一环境。运行记录切换时清理VeighNa本适配器缓存，避免混入旧账户/旧持仓。
+
+### 资金口径
+
+| 界面字段 | 易达数据来源及含义 |
+| --- | --- |
+| 账户权益 | 独立稳定查询的YDExtendedAccount.marketValue() |
+| 可用资金 | SDK usable()，不自行用权益减保证金替代 |
+| 保证金 / 手续费 | SDK Margin / Commission，全账户口径 |
+| 委托冻结 / 利息 / 压力可用 | 本接口未提供对应完整值，显示“—”，不是0 |
+| 资金待更新 | 最近独立查询版本尚未覆盖最新柜台变化；与网络连接是否正常分开 |
+
+001为共享公共账户，其他合约已有保证金/手续费，所以本次cu2701归零不等于整个账户总保证金归零。核对的是本测试合约的多空今昨仓、冻结数量和在途；不得撤平别人的其他合约。终端订单/成交时间为核心观察到回报的时间，非交易所原始成交时间；不能据此测量微秒延迟。
+
+### 实际验收及复跑
+
+[脱敏验收摘要](testing/evidence/veighna-yd-20261219.json)记录完整资金快照和运行身份：
+
+- 自动远程测试`20261219-134202-b19284fa`：3委托、1撤单、2成交、9次独立核对，末仓0；带仓关闭并重建整个MainEngine，核心PID不变、成交无重复，客户端资金与柜台快照一致。
+- 可见界面`20261219-134250-3c76701e`：通过界面逐步执行上述流程，3委托、2成交、239次核对，平仓回执与持仓表均归零；资金表及顶部同源。
+- 原30秒超时场景`20261219-134556-0cf3d3c8`：1委托、1撤单、0成交，3次核对后正常结束。
+- 同一窗口切回历史`20261219-134518-678e3d21`：真实20260511 CSV，在暂停开仓状态完整回放，无订单；历史账户/资金替换公共账户缓存。另实际回放开启/关闭终端桥，15份交易、资金和对账文件逐字节一致。
+
+Windows终端仓库执行（已有SSH隧道；会向供应商公共测试柜台发单）：
+
+```powershell
+cd D:/workspace/personal/option-arb-terminal
+./build/terminal-venv/Scripts/python.exe tests/verify_remote_yd.py --connection D:/workspace/personal/option-combo-arb/build/terminal-linux-validation/connection.local.json --evidence build/remote-yd-check.json --execute-public-test
+```
+
+增加`--timeout-cleanup`复验30秒被动挂单超时后的撤单归零。不要与界面活动测试并行；输出和本机连接文件不提交Git。
+
+### 失败保护与恢复边界
+
+首次界面验收发现撤单等待误用挂单起始时间，导致过早报超时；已修正，并用上述真实公共测试复验。原失败运行`20261219-132601-82f03dfe`保留；恢复前运行只读程序确认cu2701多空今昨仓/冻结/在途均0，且查询完整稳定。核验结果为`complete=1 flat=1 orders_sent=0 cancels_sent=0`后才归档未决目录，没有直接删除标记冒充成功。
+
+```bash
+/home/loongx/option-arb-lab/build/option_arb_verify_public_flat --config /home/loongx/option-arb-lab/yd-public.local.ini
+```
+
+该程序不会报单、撤单或自行清理标记；只能核对固定公共测试合约，不是生产灾难恢复工具。核验前确认旧核心已退出，保留原失败记录；非0退出或共享账户状态变化时不得启动新测试。本机恢复证据在`/home/loongx/option-arb-lab/yd-recovery-evidence.json`。
+
+仍未验证：生产CTP/YD账户、CFFEX三腿套利、Level-2深度行情、服务器崩溃后自动接管、跨日恢复、多操作者冲突和托管机房延迟。当前扩展不改变开平仓阈值、概率撮合、费用或借贷算法。
