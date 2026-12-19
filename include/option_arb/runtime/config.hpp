@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 namespace option_arb::runtime {
+enum class RunMode { Observe, PublicExecution, PublicStrategy };
+const char *name(RunMode mode);
 enum class Provider { Ctp, Yd };
 const char *name(Provider provider);
 struct ConnectionConfig {
@@ -18,6 +20,10 @@ struct InstrumentConfig {
     std::string symbol, exchange;
 };
 struct RuntimeConfig {
+    RunMode mode{RunMode::Observe};
+    unsigned trading_seconds{60};
+    double min_available{1000};
+    PriceUnits open_threshold{70000}, exit_threshold{-40000};
     ConnectionConfig market, execution;
     std::vector<InstrumentConfig> instruments;
     std::filesystem::path state_directory;

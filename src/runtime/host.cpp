@@ -1,5 +1,6 @@
 #include "option_arb/runtime/host.hpp"
 #include <chrono>
+#include <algorithm>
 #include <stdexcept>
 namespace option_arb::runtime {
 MonoNs now_ns() {
@@ -7,8 +8,8 @@ MonoNs now_ns() {
         std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch())
             .count());
 }
-RuntimeHost::RuntimeHost(RuntimeConfig config, SessionFactory factory)
-    : config_(std::move(config)), factory_(factory), router_(config_.account_id, *this) {
+RuntimeHost::RuntimeHost(RuntimeConfig config, SessionFactory factory, RuntimeLog log)
+    : config_(std::move(config)), factory_(factory), router_(config_.account_id, *this), log_(std::move(log)) {
     if (!factory_ || config_.instruments.empty() || config_.instruments.size() > 64) {
         throw std::invalid_argument("运行器缺少会话工厂或合约");
     }
@@ -48,9 +49,11 @@ RuntimeStatus RuntimeHost::step(MonoNs now) {
     if (!started_flag_ || stopped_ || now < started_) {
         throw std::logic_error("运行器状态或单调时间错误");
     }
+    event_time_ = std::max(event_time_, now);
     for (auto &session : sessions_) {
         session->poll(*this);
     }
+    now = event_time_;
     if (!status_.sessions_initialized && market_->initialized() && execution_->initialized()) {
         const auto day = market_->trading_day();
         if (!day || day != execution_->trading_day()) {
@@ -77,6 +80,15 @@ RuntimeStatus RuntimeHost::step(MonoNs now) {
             status_.observed_all = false;
         }
     }
+    if (config_.mode != RunMode::Observe && status_.observed_all && !trading_) {
+        trading_ = std::make_unique<LiveTrading>(config_, *execution_, router_, log_, now);
+    }
+    if (trading_) {
+        trading_->advance(now);
+        status_.trading = trading_->status();
+        status_.complete = status_.trading.complete;
+        return status_;
+    }
     if (!observation_started_) {
         if (status_.observed_all) {
             observation_started_ = now;
@@ -97,6 +109,7 @@ void RuntimeHost::on_book(const Book &book) {
         book.feed.session_id != 1 || book.clock_epoch != 1) {
         throw std::runtime_error("行情身份不匹配");
     }
+    event_time_ = std::max(event_time_, book.received_ns);
     ++status_.received_books;
     last_received_[book.instrument] = book.received_ns;
     if (status_.sessions_initialized) {
@@ -104,11 +117,19 @@ void RuntimeHost::on_book(const Book &book) {
         if (normalized && normalized->bid_count && normalized->ask_count && !normalized->feed.loss_detected) {
             ++status_.current_books;
         }
+        if (normalized && trading_ && config_.mode == RunMode::PublicStrategy)
+            trading_->on_book(*normalized, event_time_);
     }
+    if (trading_ && config_.mode == RunMode::PublicExecution)
+        trading_->on_book(book, event_time_);
     // 历史测试行情仍计入接收统计，但不得改交易日或能力字段使其通过生产门禁。
 }
 void RuntimeHost::on_execution(const ExecutionEvent &event) {
     ++status_.execution_events;
+    if (trading_) {
+        trading_->on_execution(event, event_time_);
+        return;
+    }
     if (event.kind == ExecutionEventKind::Fault) {
         throw std::runtime_error("交易适配器报告故障，停止观察");
     }
@@ -116,11 +137,22 @@ void RuntimeHost::on_execution(const ExecutionEvent &event) {
         throw std::runtime_error("收到无法归属当前路由的执行事件，禁止当作本策略成交");
     }
 }
+void RuntimeHost::on_snapshot(const BrokerSnapshot &snapshot) {
+    event_time_ = std::max(event_time_, snapshot.captured_ns);
+    if (trading_)
+        trading_->on_snapshot(snapshot, event_time_);
+}
 void RuntimeHost::stop() {
     if (stopped_) {
         return;
     }
     stopped_ = true;
+    if (trading_ && !trading_->status().complete) {
+        try {
+            trading_->cancel_known_orders();
+        } catch (...) { /* 未决标记保留，不能冒充归零。 */
+        }
+    }
     for (auto iterator = sessions_.rbegin(); iterator != sessions_.rend(); ++iterator) {
         (*iterator)->stop();
     }

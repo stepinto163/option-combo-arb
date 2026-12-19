@@ -2,11 +2,12 @@
 
 #include "option_arb/domain/order_ledger.hpp"
 #include "option_arb/application/trading_port.hpp"
+#include "option_arb/application/reconciliation.hpp"
 #include <memory>
 
 namespace option_arb {
 
-enum class SimulationChoice { Unspecified, ExplicitSimulationOnly };
+enum class SimulationChoice { Unspecified, ExplicitSimulationOnly, BrokerReconciled };
 enum class LimitPolicy { Unspecified, TopOfBookOnly, ConfiguredDepth };
 
 struct ExecutionPolicy {
@@ -57,6 +58,8 @@ public:
     Result on_update(const OrderUpdate& update, MonoNs now);
     Result on_cancel_failure(OrderKey order, MonoNs now);
     Result on_verification(const SimulatedVerification& proof, MonoNs now);
+    // 真实接入禁止调用仿真证明；只有独立柜台校验成功才能启动或释放组合锁。
+    Result on_broker_verification(const BrokerVerification& proof, MonoNs now);
     void on_risk(bool allow_open, MonoNs now, ExitReason reason = ExitReason::RiskPermission);
     void request_exit(MonoNs now, ExitReason reason = ExitReason::Manual, unsigned schedule_second = 0);
     void advance(MonoNs now);
@@ -154,6 +157,7 @@ private:
     unsigned cancels_{};
     std::int64_t fees_{};
     bool risk_permitted_{};
+    bool broker_startup_verified_{};
     // 组合锁表示该生命周期尚未核对结束，并非线程互斥锁或保证金。
     bool locked_{};
     bool exit_requested_{};

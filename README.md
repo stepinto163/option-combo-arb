@@ -10,7 +10,8 @@
 
 - [总体架构与实施计划](docs/design/README.md)
 - [运行架构、品种组合与多通道](docs/architecture/runtime-architecture.md)
-- [统一配置与双通道启动命令](docs/runtime-channels.md)：只改配置选择CTP／易达，当前为真实连接观察模式，自动策略交易仍有门禁。
+- [统一配置与双通道启动命令](docs/runtime-channels.md)：只改配置选择CTP／易达，默认观察模式；公共易达自动执行另有显式测试入口。
+- [真实柜台对账与公共环境自动执行](docs/testing/live-broker-reconciliation.md)：统一启动器3报1撤2成交并核对归零，股指三腿因公共环境缺合约仍待验。
 - [多品种与CTP／易达双通道实现](docs/design/multi-product-multi-channel.md)
 - [易达公共环境报单、撤单、成交验收与运行命令](docs/testing/yd-public-execution.md)
 - [当前架构与源码导读](docs/architecture.md)

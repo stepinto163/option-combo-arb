@@ -1,10 +1,13 @@
 #include "option_arb/runtime/session.hpp"
+#include "option_arb/runtime/yd_snapshot.hpp"
+#include "option_arb/domain/product_family.hpp"
 #include "option_arb/runtime/sdk_library.hpp"
 #include "option_arb/adapters/yd/execution_channel.hpp"
 #include "option_arb/adapters/yd/market_channel.hpp"
 #include "option_arb/adapters/numeric.hpp"
 #include "option_arb/infrastructure/gateway.hpp"
 #include <atomic>
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -21,11 +24,12 @@ struct Message {
     YDTrade trade{};
     YDFailedCancelOrder cancel{};
 };
-class Listener final : public YDListener {
+class Listener final : public YDListener, public YDExtendedListener {
   public:
     explicit Listener(const ConnectionConfig &connection) : config(connection) {}
     ConnectionConfig config;
-    YDApi *api{};
+    YDExtendedApi *api{};
+    std::atomic<std::uint64_t> generation{1};
     CallbackQueue<Message, 1024> queue;
     std::atomic<bool> attempted{}, logged_in{}, initialized{}, caught_up{}, destroyed{}, failed{};
     std::atomic<int> error{}, maximum_reference{};
@@ -61,6 +65,12 @@ class Listener final : public YDListener {
             failed = true;
         }
     }
+    void notifyExtendedPosition(const YDExtendedPosition *) override {
+        ++generation;
+    }
+    void notifyExtendedAccount(const YDExtendedAccount *) override {
+        ++generation;
+    }
     void notifyMarketData(const YDMarketData *row) override {
         if (!row) {
             failed = true;
@@ -78,6 +88,7 @@ class Listener final : public YDListener {
             return;
         }
         Message event{};
+        ++generation;
         event.kind = Kind::Order;
         event.order = *row;
         event.instrument = instrument->InstrumentRef;
@@ -90,6 +101,7 @@ class Listener final : public YDListener {
             return;
         }
         Message event{};
+        ++generation;
         event.kind = Kind::Trade;
         event.trade = *row;
         queue.push(event);
@@ -121,10 +133,11 @@ class YdSession final : public Session {
         if (!sdk_version || std::string_view(sdk_version) != "1.502.53.98") {
             throw std::runtime_error("易达SDK版本不匹配，要求1.502.53.98");
         }
-        auto create = reinterpret_cast<YDApi *(*)(const char *)>(library_->symbol("makeYDApiFromConfig"));
+        auto create =
+            reinterpret_cast<YDExtendedApi *(*)(const char *)>(library_->symbol("makeYDExtendedApiFromConfig"));
         const auto config = sdk_config();
         listener_.api = create(config.c_str());
-        if (!listener_.api || !listener_.api->start(&listener_)) {
+        if (!listener_.api || !listener_.api->startExtended(&listener_, &listener_)) {
             throw std::runtime_error("易达本地初始化失败");
         }
     }
@@ -167,6 +180,60 @@ class YdSession final : public Session {
                 }
             }
         }
+        publish_snapshot(sink);
+    }
+    std::optional<PriceUnits> bounded_price(InstrumentId id, PriceUnits desired) override {
+        for (const auto &item : request_.instruments) {
+            if (item.spec.instrument != id)
+                continue;
+            const auto *native = listener_.api->getInstrumentByID(item.symbol.c_str());
+            if (!native || !native->m_pMarketData)
+                return std::nullopt;
+            auto lower = adapter::price_units(native->m_pMarketData->LowerLimitPrice, item.spec.price_scale);
+            auto upper = adapter::price_units(native->m_pMarketData->UpperLimitPrice, item.spec.price_scale);
+            if (!lower || !upper || *lower > *upper)
+                return std::nullopt;
+            return std::clamp(desired, *lower, *upper);
+        }
+        return std::nullopt;
+    }
+    std::optional<ComboSpec> combo_spec() override {
+        if (!ready_ || request_.instruments.size() != 3)
+            return std::nullopt;
+        std::array<ListedContract, 3> contracts{};
+        std::array<const YDInstrument *, 3> native{};
+        for (std::size_t i = 0; i < 3; ++i) {
+            native[i] = listener_.api->getInstrumentByID(request_.instruments[i].symbol.c_str());
+            auto *item = native[i];
+            if (!item || !item->m_pProduct || !item->m_pExchange || !item->m_pMarketData ||
+                (i == 0 ? item->ProductClass != YD_PC_Futures : item->ProductClass != YD_PC_Options) ||
+                (i == 1 && item->OptionsType != YD_OT_CallOption) || (i == 2 && item->OptionsType != YD_OT_PutOption))
+                return std::nullopt;
+            auto &contract = contracts[i];
+            contract.product = item->m_pProduct->ProductID;
+            contract.exchange = item->m_pExchange->ExchangeID;
+            const auto spec = request_.instruments[i].spec;
+            const auto lower = adapter::price_units(item->m_pMarketData->LowerLimitPrice, spec.price_scale);
+            const auto upper = adapter::price_units(item->m_pMarketData->UpperLimitPrice, spec.price_scale);
+            const auto strike =
+                i ? adapter::price_units(item->StrikePrice, spec.price_scale) : std::optional<PriceUnits>(0);
+            if (!lower || !upper || !strike)
+                return std::nullopt;
+            contract.contract = {
+                spec,  static_cast<ContractKind>(i), 1, static_cast<std::uint32_t>(item->ExpireDate), *strike, *lower,
+                *upper};
+        }
+        if (native[1]->UnderlyingInstrumentRef != native[2]->UnderlyingInstrumentRef)
+            return std::nullopt;
+        return make_combo(product_family(contracts[0].product, contracts[1].product), contracts, day_, 1);
+    }
+    bool request_snapshot(std::uint64_t id, std::uint64_t cycle, std::uint64_t revision) override {
+        if (!ready_ || !snapshot_worker_)
+            return false;
+        return snapshot_worker_->request({id, cycle, revision});
+    }
+    std::uint64_t account_generation() const override {
+        return listener_.generation.load();
     }
     bool initialized() const override {
         return ready_;
@@ -185,14 +252,17 @@ class YdSession final : public Session {
         if (execution_) {
             execution_->disconnect();
         }
+        if (snapshot_worker_)
+            snapshot_worker_->stop();
         listener_.api->startDestroy();
         const auto deadline = now_ns() + 5'000'000'000ULL;
         while (!listener_.destroyed && now_ns() < deadline) {
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
         if (!listener_.destroyed) {
-            // 不允许销毁仍被SDK线程引用的监听器；启动器仅观察，退出不会留下本次委托。
-            std::fputs("ERROR service=option_arb_live component=yd state=shutdown_timeout orders_sent=0\n", stderr);
+            // 不允许销毁仍被SDK线程引用的监听器；异常退出不能声明订单已归零。
+            std::fputs("ERROR service=option_arb_live component=yd state=shutdown_timeout positions_unverified=true\n",
+                       stderr);
             std::fflush(stderr);
             std::_Exit(5);
         }
@@ -200,6 +270,36 @@ class YdSession final : public Session {
     }
 
   private:
+    void publish_snapshot(EventSink &sink) {
+        if (!snapshot_worker_ || !listener_.queue.empty())
+            return;
+        auto raw = snapshot_worker_->pop();
+        if (!raw)
+            return;
+        if (!raw->error.empty())
+            throw std::runtime_error("柜台快照查询失败：" + raw->error);
+        auto &snapshot = raw->account;
+        snapshot.stable = snapshot.stable && snapshot.generation == listener_.generation.load() && !listener_.failed;
+        for (std::size_t i = 0; i < raw->orders_count; ++i) {
+            if (auto event = execution_->on_order(raw->orders[i], raw->instruments[i], raw->account_ref)) {
+                if (event->kind != ExecutionEventKind::Order) {
+                    snapshot.stable = false;
+                    continue;
+                }
+                snapshot.orders[snapshot.order_count++] = event->update;
+            }
+        }
+        for (std::size_t i = 0; i < raw->trades_count; ++i) {
+            if (auto event = execution_->on_trade(raw->trades[i])) {
+                if (event->kind != ExecutionEventKind::Fill) {
+                    snapshot.stable = false;
+                    continue;
+                }
+                snapshot.trades[snapshot.trade_count++] = event->fill;
+            }
+        }
+        sink.on_snapshot(snapshot);
+    }
     std::string sdk_config() const {
         const auto &connection = request_.connection;
         return "TradingServerIP=" + connection.endpoint + "\nTradingServerPort=" + std::to_string(connection.port) +
@@ -251,6 +351,13 @@ class YdSession final : public Session {
                 }
             }
         }
+        if (execution_ && request_.instruments.size() <= 3) {
+            std::vector<std::pair<InstrumentId, const YDInstrument *>> bindings;
+            for (const auto &item : request_.instruments)
+                bindings.emplace_back(item.spec.instrument, api.getInstrumentByID(item.symbol.c_str()));
+            snapshot_worker_ = std::make_unique<YdSnapshotWorker>(api, *account, std::move(bindings), request_.account,
+                                                                  listener_.generation);
+        }
         ready_ = true;
     }
     SessionRequest request_;
@@ -261,6 +368,7 @@ class YdSession final : public Session {
     std::unique_ptr<yd::ExecutionAdapter> execution_;
     std::unique_ptr<yd::ApiMarketTransport> market_transport_;
     std::unique_ptr<yd::MarketAdapter> market_;
+    std::unique_ptr<YdSnapshotWorker> snapshot_worker_;
     std::uint32_t day_{};
     bool ready_{};
 };

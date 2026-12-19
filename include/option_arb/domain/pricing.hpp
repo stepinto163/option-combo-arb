@@ -30,7 +30,7 @@ struct ComboSpec {
     std::uint64_t clock_epoch{};
 };
 
-enum class MarketDataMode { RequireLevel2, OfflineSimulation };
+enum class MarketDataMode { RequireLevel2, OfflineSimulation, PublicTestLevel1 };
 enum class FeedService { Unknown, Level1, Level2 };
 
 struct FeedIdentity {

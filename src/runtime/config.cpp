@@ -196,13 +196,30 @@ void read_instruments(Fields &fields, unsigned count, RuntimeConfig &result) {
 const char *name(Provider provider) {
     return provider == Provider::Ctp ? "ctp" : "yd";
 }
+const char *name(RunMode mode) {
+    switch (mode) {
+    case RunMode::Observe:
+        return "observe";
+    case RunMode::PublicExecution:
+        return "yd_test_execution";
+    case RunMode::PublicStrategy:
+        return "yd_test_strategy";
+    }
+    throw std::logic_error("未知模式");
+}
 RuntimeConfig read_config(const std::filesystem::path &path) {
     auto fields = parse(path);
     const auto root = std::filesystem::absolute(path).parent_path();
     RuntimeConfig result;
-    if (required(fields, "runtime.mode") != "observe") {
-        throw std::runtime_error("当前启动器仅支持mode=observe；生产恢复与自动策略发单尚未接通");
-    }
+    const auto mode = required(fields, "runtime.mode");
+    if (mode == "observe")
+        result.mode = RunMode::Observe;
+    else if (mode == "yd_test_execution")
+        result.mode = RunMode::PublicExecution;
+    else if (mode == "yd_test_strategy")
+        result.mode = RunMode::PublicStrategy;
+    else
+        throw std::runtime_error("运行模式无效；自动发单仅开放显式易达公共测试模式");
     result.state_directory = resolve(root, required(fields, "runtime.state_directory", 2048));
     result.startup_timeout_seconds = integer(fields, "runtime.startup_timeout_seconds", 1, 120, 40);
     result.observation_seconds = integer(fields, "runtime.observation_seconds", 1, 3600, 15);
@@ -212,6 +229,27 @@ RuntimeConfig read_config(const std::filesystem::path &path) {
     const auto execution_name = required(fields, "runtime.execution_channel", 64);
     select_connections(fields, root, result, market_name, execution_name);
     read_instruments(fields, count, result);
+    if (result.mode != RunMode::Observe) {
+        const auto &c = result.execution;
+        if (result.market != c || c.provider != Provider::Yd || c.endpoint != "118.190.175.212" || c.port != 41600 ||
+            c.user != "001" || c.investor != "001")
+            throw std::runtime_error("自动测试仅允许固定公共易达环境同一行情交易会话");
+        if ((result.mode == RunMode::PublicExecution &&
+             (count != 1 || result.instruments[0].symbol != "cu2701" || result.instruments[0].exchange != "SHFE")) ||
+            (result.mode == RunMode::PublicStrategy && count != 3))
+            throw std::runtime_error("自动测试合约数量或作用域错误");
+        result.min_available = integer(fields, "trading.min_available_yuan", 1, 1000000000, 1000);
+        result.trading_seconds = integer(fields, "trading.max_seconds", 5, 120, 60);
+        if (result.mode == RunMode::PublicStrategy) {
+            result.open_threshold =
+                integer(fields, "trading.open_threshold_units", 1, static_cast<unsigned>(max_price));
+            const auto value = required(fields, "trading.exit_threshold_units");
+            const auto parsed = std::from_chars(value.data(), value.data() + value.size(), result.exit_threshold);
+            if (parsed.ec != std::errc{} || parsed.ptr != value.data() + value.size() ||
+                result.exit_threshold < -max_price || result.exit_threshold > max_price)
+                throw std::runtime_error("平仓阈值无效");
+        }
+    }
     if (!fields.empty()) {
         throw std::runtime_error("未知或不适用配置键：" + fields.begin()->first);
     }

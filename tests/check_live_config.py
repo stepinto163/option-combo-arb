@@ -70,6 +70,18 @@ def main():
         assert wrapped.returncode == 2
         assert 'state=failed' in wrapped.stdout
         assert 'secret-do-not-log' not in wrapped.stdout + wrapped.stderr
+        # 自动执行白名单与显式开关：所有检查均不连接柜台。
+        cfg = original()
+        cfg['runtime'].update(mode='yd_test_execution', market_channel='yd', execution_channel='yd', instrument_count='1')
+        cfg.remove_section('instrument.2')
+        cfg.remove_section('instrument.3')
+        cfg['instrument.1'].update(symbol='cu2701', exchange='SHFE', price_scale='10', tick_size='100', multiplier='5')
+        cfg['channel.yd'].update(endpoint='118.190.175.212', port='41600', user='001', investor='001')
+        assert run(cfg).returncode == 0
+        refused = run(cfg, check=False)
+        assert refused.returncode != 0 and '--execute-public-test' in refused.stderr
+        cfg['channel.yd']['endpoint'] = '127.0.0.1'
+        assert run(cfg).returncode != 0
     print('PASS 四种配置、错误字段/模式/角色/重复项、路径独立、SDK失败与脱敏日志')
 
 

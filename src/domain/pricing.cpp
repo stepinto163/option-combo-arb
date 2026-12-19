@@ -44,7 +44,8 @@ QuoteCalculator::QuoteCalculator(ComboSpec spec, QuotePolicy policy) : spec_(spe
         policy.max_timestamp_resolution_ns == 0 || policy.max_spread <= 0 || policy.max_spread > max_price ||
         policy.depth_limit == 0 || policy.depth_limit > book_depth ||
         (policy.market_data_mode != MarketDataMode::RequireLevel2 &&
-         policy.market_data_mode != MarketDataMode::OfflineSimulation)) {
+         policy.market_data_mode != MarketDataMode::OfflineSimulation &&
+         policy.market_data_mode != MarketDataMode::PublicTestLevel1)) {
         throw std::invalid_argument("组合数量、价格尺度或行情策略配置无效");
     }
     for (std::size_t leg = 0; leg < leg_count; ++leg) {
@@ -78,7 +79,7 @@ std::array<Side, leg_count> QuoteCalculator::sides(Direction direction) {
 }
 
 bool QuoteCalculator::valid_book(std::size_t leg, const Book& book) const {
-    if (!book.continuous || book.bid_count == 0 || book.ask_count == 0 ||
+    if ((!book.continuous && policy_.market_data_mode != MarketDataMode::PublicTestLevel1) || book.bid_count == 0 || book.ask_count == 0 ||
         book.bid_count > book_depth || book.ask_count > book_depth) {
         return false;
     }
@@ -148,10 +149,14 @@ QuoteIssue QuoteCalculator::health(std::size_t leg, MonoNs now) const {
             return QuoteIssue::IncompleteFeed;
         }
     }
+    // 仅公共测试策略允许一档/未知交易时段；生产模式仍要求已验证Level-2，不修改源字段。
+    if(policy_.market_data_mode==MarketDataMode::PublicTestLevel1 &&
+       (book.feed.service!=FeedService::Level1 || !book.feed.complete_snapshot || book.feed.loss_detected ||
+        book.feed.source_id!=policy_.feeds[leg].source_id || book.feed.session_id!=policy_.feeds[leg].session_id))return QuoteIssue::FeedMismatch;
     if (!valid_book(leg, book)) {
         return QuoteIssue::Invalid;
     }
-    if (book.resolution_ns == 0 || book.resolution_ns > policy_.max_timestamp_resolution_ns) {
+    if (policy_.market_data_mode!=MarketDataMode::PublicTestLevel1 && (book.resolution_ns == 0 || book.resolution_ns > policy_.max_timestamp_resolution_ns)) {
         return QuoteIssue::Timestamp;
     }
     if (book.received_ns > now || now - book.received_ns > policy_.freshness_ns) {

@@ -39,7 +39,8 @@ ComboEngine::ComboEngine(ComboSpec spec, QuotePolicy quotes, ExecutionPolicy exe
     }
     next_order_ = identity_base_ + 1;
     fee_version_ = execution.version;
-    if (account == 0 || session == 0 || execution.acknowledgement != SimulationChoice::ExplicitSimulationOnly ||
+    if (account == 0 || session == 0 || (execution.acknowledgement != SimulationChoice::ExplicitSimulationOnly &&
+         execution.acknowledgement != SimulationChoice::BrokerReconciled) ||
         (execution.limit_policy != LimitPolicy::TopOfBookOnly && execution.limit_policy != LimitPolicy::ConfiguredDepth) ||
         execution.version == 0 ||
         execution.open_threshold < 0 || execution.open_threshold > max_price ||
@@ -48,7 +49,7 @@ ComboEngine::ComboEngine(ComboSpec spec, QuotePolicy quotes, ExecutionPolicy exe
         execution.max_repairs > 16 || execution.max_close_rounds == 0 || execution.max_close_rounds > 16 ||
         execution.submit_budget < 3 || execution.submit_budget > 96 ||
         execution.cancel_budget == 0 || execution.cancel_budget > 96) {
-        throw std::invalid_argument("必须显式提供有效的组合仿真策略配置");
+        throw std::invalid_argument("必须显式提供有效的组合执行策略配置");
     }
     for (const auto timeout : {execution.opening_timeout, execution.observation_timeout, execution.cancel_timeout,
                                execution.exit_timeout, execution.verification_timeout}) {
@@ -250,6 +251,7 @@ void ComboEngine::send_orders(bool closing, const Quantities& quantity, const Pr
 }
 
 void ComboEngine::begin_open(Direction direction) {
+    if (policy_.acknowledgement == SimulationChoice::BrokerReconciled && !broker_startup_verified_) { return; }
     if (ledger_.intents_available() < 6) {
         fail("组合意图容量不足");
         return;
@@ -661,6 +663,7 @@ Result ComboEngine::on_cancel_failure(OrderKey order, MonoNs now) {
 }
 
 Result ComboEngine::on_verification(const SimulatedVerification& proof, MonoNs now) {
+    if (policy_.acknowledgement != SimulationChoice::ExplicitSimulationOnly) { return Result::Blocked; }
     EventGuard guard(*this, now);
     if ((state_ != ComboState::VerifyingOpen && state_ != ComboState::VerifyingFlat) ||
         proof.cycle != cycle_ || proof.ledger_revision != revision_ || proof.ledger_revision != requested_revision_) {
@@ -677,6 +680,39 @@ Result ComboEngine::on_verification(const SimulatedVerification& proof, MonoNs n
     }
     if (ledger_.gate() != Gate::Trading) {
         return Result::Blocked;
+    }
+    phase_deadline_ = 0;
+    if (state_ == ComboState::VerifyingOpen) {
+        set_state(ComboState::Holding);
+    } else {
+        locked_ = false;
+        set_state(ComboState::Idle);
+    }
+    return Result::Applied;
+}
+
+Result ComboEngine::on_broker_verification(const BrokerVerification &proof, MonoNs now) {
+    EventGuard guard(*this, now);
+    if (policy_.acknowledgement != SimulationChoice::BrokerReconciled) {
+        return Result::Blocked;
+    }
+    const auto &snapshot = proof.snapshot();
+    const std::array<InstrumentId, 3> instruments{quotes_.spec().contracts[0].spec.instrument,
+                                                  quotes_.spec().contracts[1].spec.instrument,
+                                                  quotes_.spec().contracts[2].spec.instrument};
+    const auto expected = positions();
+    // 证明绑定账本版本及会话，调用前出现任何成交/订单变化都必须重新取证。
+    if (!AccountReconciler::verify(snapshot, ledger_, instruments, expected, account_, quotes_.spec().trading_day,
+                                   session_, cycle_, revision_, now)) {
+        return Result::Conflict;
+    }
+    if (state_ == ComboState::Idle && cycle_ == 0 && !locked_ && ledger_.order_count() == 0) {
+        broker_startup_verified_ = true;
+        return Result::Applied;
+    }
+    if ((state_ != ComboState::VerifyingOpen && state_ != ComboState::VerifyingFlat) ||
+        requested_revision_ != revision_) {
+        return Result::Stale;
     }
     phase_deadline_ = 0;
     if (state_ == ComboState::VerifyingOpen) {
@@ -774,6 +810,7 @@ void ComboEngine::set_exit_threshold(PriceUnits threshold, MonoNs now) {
 Result ComboEngine::roll_simulated_day(std::uint32_t next_day, const SimulatedVerification& proof,
                                       Prices close_yesterday_fees, std::uint64_t fee_version, MonoNs now) {
     EventGuard guard(*this, now);
+    if (policy_.acknowledgement != SimulationChoice::ExplicitSimulationOnly) { return Result::Blocked; }
     if ((state_ != ComboState::Idle && state_ != ComboState::Holding) || ledger_.gate() != Gate::Trading ||
         outstanding(false) || outstanding(true) || next_day <= quotes_.spec().trading_day ||
         next_day > quotes_.spec().contracts[0].expiry || fee_version == 0 ||

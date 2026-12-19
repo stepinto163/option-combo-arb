@@ -61,6 +61,7 @@
 | 持续低深度容量压力 · [Markdown](testing/depth-capacity-stress.md) | 持续盘口深度缩减为50%/20%的压力测试。 | testing/depth-capacity-stress.md |
 | IM2512 入场筛选对照实验 · [Markdown](testing/entry-filter-study.md) | 首5日观察及历史筛选规则、运行命令和对照实验限制。 | testing/entry-filter-study.md |
 | IM2512退出规则与资金周转对照 · [Markdown](testing/exit-schedule-study.md) | IM2512三组退出规则、仅放宽每天重置、资金周转口径和运行核验命令。 | testing/exit-schedule-study.md |
+| 易达真实对账与自动执行接线 · [Markdown](testing/live-broker-reconciliation.md) | 独立柜台快照、真实启动证明、自动公共执行命令与3报1撤2成交；CFFEX三腿及生产恢复未验。 | testing/live-broker-reconciliation.md |
 | 两段回测的开仓经济账单 · [Markdown](testing/opening-economics.md) | 87笔开仓经济账单：持有到期的成本覆盖、资金与事前/事后口径、复现核验。 | testing/opening-economics.md |
 | 2026年20日150万元7/−4价差区间图 · [Markdown](testing/period-spread-analysis.md) | 2026年20日150万元7/−4五档图：范围、事件归属、生成与真实数据核验命令。 | testing/period-spread-analysis.md |
 | IM2512滚动对边目标实验 · [Markdown](testing/rolling-opposite-study.md) | 过去5日对边P75反推开仓门槛，每分钟滚动、逐笔锁定退出；配置、复现及边界。 | testing/rolling-opposite-study.md |
