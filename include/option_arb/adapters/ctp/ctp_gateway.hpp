@@ -16,13 +16,14 @@ namespace option_arb::ctp {
 enum class Channel { Market, Trader };
 enum class EventKind {
     Connected, Disconnected, Authenticated, Login, Error, Instruments,
-    Orders, Trades, Positions, Funds, Subscription, Quote, LiveOrder, LiveTrade
+    Orders, Trades, Positions, Funds, Subscription, Quote, LiveOrder, LiveTrade, InsertResponse, CancelResponse
 };
 
 using Payload = std::variant<std::monostate, CThostFtdcRspUserLoginField,
     CThostFtdcInstrumentField, CThostFtdcOrderField, CThostFtdcTradeField,
     CThostFtdcInvestorPositionField, CThostFtdcTradingAccountField,
-    CThostFtdcSpecificInstrumentField, CThostFtdcDepthMarketDataField>;
+    CThostFtdcSpecificInstrumentField, CThostFtdcDepthMarketDataField,
+    CThostFtdcInputOrderField, CThostFtdcInputOrderActionField, CThostFtdcOrderActionField>;
 
 struct Event {
     Channel channel{};
@@ -73,6 +74,10 @@ public:
     void OnRspQryTrade(CThostFtdcTradeField*, CThostFtdcRspInfoField*, int, bool) override;
     void OnRspQryInvestorPosition(CThostFtdcInvestorPositionField*, CThostFtdcRspInfoField*, int, bool) override;
     void OnRspQryTradingAccount(CThostFtdcTradingAccountField*, CThostFtdcRspInfoField*, int, bool) override;
+    void OnRspOrderInsert(CThostFtdcInputOrderField*, CThostFtdcRspInfoField*, int, bool) override;
+    void OnErrRtnOrderInsert(CThostFtdcInputOrderField*, CThostFtdcRspInfoField*) override;
+    void OnRspOrderAction(CThostFtdcInputOrderActionField*, CThostFtdcRspInfoField*, int, bool) override;
+    void OnErrRtnOrderAction(CThostFtdcOrderActionField*, CThostFtdcRspInfoField*) override;
     void OnRtnOrder(CThostFtdcOrderField*) override;
     void OnRtnTrade(CThostFtdcTradeField*) override;
 };

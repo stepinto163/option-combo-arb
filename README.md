@@ -6,10 +6,12 @@
 
 个人期权组合套利项目，独立于 FICC 与 Great Wall。项目目录为 `D:/workspace/personal/option-combo-arb`，拥有独立 Git 仓库，不继承 FICC 的产品发布、命名或公司工作档案流程。
 
-已实现订单账本、单组合仿真及账户级仿真：ATM 五档竞争、多指数共享预占、超限减仓、跨交易日核对和平昨退出。接入层已有：CTP 6.7.7 Linux只读连接探针、回调队列与查询完整性检查；真实连接验收、报撤单和账本恢复尚未完成。源码现按完整策略职责组织，早期P0/P1/P3仅作为历史阶段和旧事件协议名称。仿真通过不表示已完成生产验收。
+已实现订单账本、单组合仿真及账户级仿真：ATM 五档竞争、多指数共享预占、超限减仓、跨交易日核对和平昨退出。接入层已有：CTP 6.7.7 Linux只读连接探针、回调队列与查询完整性检查；CTP真实交易验收和生产账本恢复尚未完成。已新增CTP/易达统一原生交易及行情接口，易达公共测试报撤单、开平成交与归零通过。源码现按完整策略职责组织，早期P0/P1/P3仅作为历史阶段和旧事件协议名称。仿真通过不表示已完成生产验收。
 
 - [总体架构与实施计划](docs/design/README.md)
 - [运行架构、品种组合与多通道](docs/architecture/runtime-architecture.md)
+- [多品种与CTP／易达双通道实现](docs/design/multi-product-multi-channel.md)
+- [易达公共环境报单、撤单、成交验收与运行命令](docs/testing/yd-public-execution.md)
 - [当前架构与源码导读](docs/architecture.md)
 - [易达SDK接入与风控静态评估](docs/design/yd-sdk-assessment.md)：原生C++接口、五档行情缺口、席位/流控、三腿执行与生产验证边界。
 - [2025／2026逐笔开仓经济账单](docs/testing/opening-economics.md)：150万元、3%借款，87笔持有到期的成本覆盖与资金明细。

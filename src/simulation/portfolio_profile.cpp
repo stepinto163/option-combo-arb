@@ -1,4 +1,5 @@
 #include "option_arb/simulation/portfolio_simulation.hpp"
+#include "option_arb/domain/product_family.hpp"
 
 namespace option_arb {
 
@@ -38,6 +39,13 @@ PortfolioSimulationProfile synthetic_portfolio_v1() {
         config.spec.contracts[0] = {{underlying * 100 + 1, 10, 1, 300, 1}, ContractKind::Future, underlying, 20261218, 0, 1, 100000};
         config.spec.contracts[1] = {{static_cast<InstrumentId>(1000 + index * 2), 10, 1, 100, 1}, ContractKind::Call, underlying, 20261218, strike, 1, 100000};
         config.spec.contracts[2] = {{static_cast<InstrumentId>(1001 + index * 2), 10, 1, 100, 1}, ContractKind::Put, underlying, 20261218, strike, 1, 100000};
+        const auto family_id = underlying == 1 ? ProductFamilyId::IF_IO : ProductFamilyId::IH_HO;
+        const auto& family = product_family(family_id);
+        const std::array<ListedContract, 3> listed{{
+            {config.spec.contracts[0], family.future_product, family.exchange},
+            {config.spec.contracts[1], family.option_product, family.exchange},
+            {config.spec.contracts[2], family.option_product, family.exchange}}};
+        config.spec = make_combo(family_id, listed, config.spec.trading_day, config.spec.clock_epoch);
         config.quotes = {10'000'000'000, 100'000'000, 1'000'000, 1000};
         config.quotes.market_data_mode = MarketDataMode::OfflineSimulation;
         auto& execution = config.execution;

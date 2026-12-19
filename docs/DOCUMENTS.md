@@ -37,6 +37,7 @@
 | 组合交易状态转换 · [Markdown](design/01-state-machine.md) | 组合从开仓、缺腿补齐到退出、恢复的状态转换。 | design/01-state-machine.md |
 | 最小内部接口契约 · [Markdown](design/02-internal-contracts.md) | 行情、订单意图、成交回报和账本的内部接口约定。 | design/02-internal-contracts.md |
 | 原型场景验收表 · [Markdown](design/03-acceptance-scenarios.md) | 业务验收场景与阶段覆盖，不等同于全部实盘验证。 | design/03-acceptance-scenarios.md |
+| 多品种与多通道接入实现 · [Markdown](design/multi-product-multi-channel.md) | 更新：2026-12-19。实现基于个人项目重构提交e9b4c54，保持原策略阈值、资金配置、最大组合份数及历史撮合规则。 | design/multi-product-multi-channel.md |
 | 期权组合套利原型设计草案 · [Markdown](design/README.md) | 设计总入口：阶段计划、核心架构和未定事项。 | design/README.md |
 | 滚动对边目标与动态开仓规则 · [Markdown](design/rolling-opposite-strategy.md) | 滚动对边策略v1：两方向公式、P75历史目标、成本倒推门槛、逐笔锁定和风险边界。 | design/rolling-opposite-strategy.md |
 | 期权组合套利 · 策略具体方案 · [Markdown](design/sources/strategy-v0.2.md) | 原始策略方案；后续深度、资金和退出规则变更应结合当前配置说明。 | design/sources/strategy-v0.2.md |
@@ -66,6 +67,7 @@
 | Line3价差中轴与交易方向 · [Markdown](testing/spread-midpoint.md) | 两份观察图已在原入口增加Line3： | testing/spread-midpoint.md |
 | 固定执行价的双向价差与震荡区间分析 · [Markdown](testing/spread-range-analysis.md) | IM2512固定K7400图的分位、等待时间、平稳性与事后变点方法。 | testing/spread-range-analysis.md |
 | IM2606 / MO2606 历史盘口数据评估 · [Markdown](testing/tick-data-evaluation-2026-11-30.md) | 原始IM2606/MO2606五档CSV的数据质量评估。 | testing/tick-data-evaluation-2026-11-30.md |
+| 易达公共测试环境：多通道接入验收 · [Markdown](testing/yd-public-execution.md) | 日期：2026-12-19。Windows/MSVC，易达SDK1.502.53.98。仅使用供应商手册公开测试环境，未连接私人或生产账户；测试程序固定公共端点，不读取本机策略私有配置。 | testing/yd-public-execution.md |
 | 易达公共环境只读连接验证 · [Markdown](testing/yd-public-readonly.md) | > 最新结果（2026-12-19）：用户切换手机热点后，同一探针完成登录、初始化、流水追赶及行情接收，退出码0。以下12月17日失败记录保留；本页末尾记录本次对照与行情日期边界。 | testing/yd-public-readonly.md |
 | 2025全年双向价差交互图 · [Markdown](testing/year-spread-analysis.md) | 全年图范围、固定K/份数、分钟统计、单日全点及生成/验收命令。 | testing/year-spread-analysis.md |
 

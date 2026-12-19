@@ -57,6 +57,19 @@ void TraderCallbacks::OnRspQryInvestorPosition(CThostFtdcInvestorPositionField* 
 void TraderCallbacks::OnRspQryTradingAccount(CThostFtdcTradingAccountField* row, CThostFtdcRspInfoField* info, int request, bool last) {
     response(EventKind::Funds, row, info, request, last);
 }
+// 报单拒绝和撤单失败同样复制入队，不能在SDK线程直接修改策略账本。
+void TraderCallbacks::OnRspOrderInsert(CThostFtdcInputOrderField* row, CThostFtdcRspInfoField* info, int request, bool last) {
+    response(EventKind::InsertResponse, row, info, request, last);
+}
+void TraderCallbacks::OnErrRtnOrderInsert(CThostFtdcInputOrderField* row, CThostFtdcRspInfoField* info) {
+    response(EventKind::InsertResponse, row, info, 0, true);
+}
+void TraderCallbacks::OnRspOrderAction(CThostFtdcInputOrderActionField* row, CThostFtdcRspInfoField* info, int request, bool last) {
+    response(EventKind::CancelResponse, row, info, request, last);
+}
+void TraderCallbacks::OnErrRtnOrderAction(CThostFtdcOrderActionField* row, CThostFtdcRspInfoField* info) {
+    response(EventKind::CancelResponse, row, info, 0, true);
+}
 void TraderCallbacks::OnRtnOrder(CThostFtdcOrderField* row) {
     response(EventKind::LiveOrder, row, nullptr, 0, false);
 }
