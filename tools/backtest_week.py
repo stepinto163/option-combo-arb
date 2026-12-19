@@ -461,9 +461,9 @@ def main():
                     backtest_policy=backtest_policy, backtest_config_sha256=digest(backtest_copy),
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
                     seed=args.seed, max_bridge_gap_ms=args.max_bridge_gap_ms, command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
-                    source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/backtest_strategy.cpp'), Path('include/option_arb/backtest_strategy.hpp'), Path('tools/strategy_config.py'), Path('src/csv_replay.cpp'),
-                                     Path('src/probability_matcher.cpp'), Path('tools/backtest_config.py'), Path('src/backtest_capital.cpp'), Path('include/option_arb/backtest_capital.hpp'), Path('tools/capital_report.py'), Path('tools/capital_source_quotes.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
-                                     Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('include/option_arb/portfolio.hpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
+                    source_sha256={str(path): digest(path) for path in [Path('apps/backtest_main.cpp'), Path('src/backtest/session.cpp'), Path('include/option_arb/backtest/session.hpp'), Path('include/option_arb/application/trading_port.hpp'), Path('src/backtest/strategy.cpp'), Path('include/option_arb/backtest/strategy.hpp'), Path('tools/strategy_config.py'), Path('src/backtest/csv_replay.cpp'),
+                                     Path('src/backtest/probability_matcher.cpp'), Path('tools/backtest_config.py'), Path('src/backtest/capital.cpp'), Path('include/option_arb/backtest/capital.hpp'), Path('tools/capital_report.py'), Path('tools/capital_source_quotes.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
+                                     Path('src/application/combo_engine.cpp'), Path('src/application/portfolio.cpp'), Path('include/option_arb/application/portfolio.hpp'), Path('src/domain/pricing.cpp'), Path('src/domain/order_ledger.cpp'), Path(__file__)]},
                     state='running')
     if args.depth_stress_config:
         metadata.update(depth_retained_percent=retained_percent, depth_stress_config_sha256=digest(stress_copy),
@@ -477,7 +477,7 @@ def main():
         metadata['entry_filter_sha256'] = digest(filter_copy)
         with filter_copy.open(encoding='utf-8') as rule_stream:
             metadata['dynamic_entry_exit'] = rule_stream.readline().startswith('day,second,strike,units,')
-        for name in ('src/backtest_entry_filter.cpp', 'include/option_arb/backtest_entry_filter.hpp'):
+        for name in ('src/backtest/entry_filter.cpp', 'include/option_arb/backtest/entry_filter.hpp'):
             metadata['source_sha256'][name] = digest(Path(name))
     metadata_path = args.output / 'run-metadata.json'
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf8')

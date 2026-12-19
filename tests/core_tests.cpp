@@ -1,5 +1,5 @@
-#include "option_arb/order_ledger.hpp"
-#include "option_arb/virtual_clock.hpp"
+#include "option_arb/domain/order_ledger.hpp"
+#include "option_arb/infrastructure/virtual_clock.hpp"
 #include <algorithm>
 #include <array>
 #include <functional>

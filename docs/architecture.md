@@ -1,5 +1,7 @@
 # 期权组合套利系统架构与源码导读
 
+2026-12-19结构更新：源码已按领域、应用、接入、仿真、回测及报告职责组织，原阶段号仅保留在历史数据协议中。当前目录与扩展设计见[运行架构](architecture/runtime-architecture.md)。下文原阶段验收说明保留历史语境，不表示生产接入已经完成。
+
 2026-11-26更新：`QuoteCalculator`默认要求已核实的Level-2来源、会话、完整性和可配置发布周期（用户指定250ms或500ms可选），与100ms三腿配对独立。P1/P3仿真显式选择OfflineSimulation。当前CTP结构不冒充Level-2，真实行情端到端仍待验；详见[行情输入契约](market-data.md)及Q11—Q15覆盖。
 
 本文说明当前源码如何把行情变成交易决定、如何管理三腿成交与数量，以及如何协调多个组合。面向需要理解策略与实现关系的项目维护者，示例全部为离线人工数据。
@@ -18,19 +20,19 @@
 
 | 模块 | 要回答的问题 | 主要源码 |
 | --- | --- | --- |
-| QuoteCalculator | 行情能否使用？两个方向的可执行价差是多少？ | [pricing.hpp](../include/option_arb/pricing.hpp)、[pricing.cpp](../src/pricing.cpp) |
-| ComboEngine | 这一组三腿处于哪个阶段，下一步应开仓、补腿、等待还是退出？ | [combo_engine.hpp](../include/option_arb/combo_engine.hpp)、[combo_engine.cpp](../src/combo_engine.cpp) |
-| OrderLedger | 哪些成交已经确认？哪些订单仍占数量？还允许报多少？ | [order_ledger.hpp](../include/option_arb/order_ledger.hpp)、[order_ledger.cpp](../src/order_ledger.cpp) |
-| PortfolioEngine | 多个候选中选谁？账户资金和交易数量是否允许？ | [portfolio.hpp](../include/option_arb/portfolio.hpp)、[portfolio.cpp](../src/portfolio.cpp) |
-| TradingPort | 如何向通道提交报撤单及核对请求？ | [combo_engine.hpp](../include/option_arb/combo_engine.hpp) |
-| TraderReport | 如何向交易员解释输入、决定、成交和最终结果？ | [trader_report.cpp](../src/trader_report.cpp) |
-| VirtualClock | 如何确定性地检查计时器和时间世代？ | [virtual_clock.hpp](../include/option_arb/virtual_clock.hpp)、[virtual_clock.cpp](../src/virtual_clock.cpp) |
+| QuoteCalculator | 行情能否使用？两个方向的可执行价差是多少？ | [pricing.hpp](../include/option_arb/domain/pricing.hpp)、[pricing.cpp](../src/domain/pricing.cpp) |
+| ComboEngine | 这一组三腿处于哪个阶段，下一步应开仓、补腿、等待还是退出？ | [combo_engine.hpp](../include/option_arb/application/combo_engine.hpp)、[combo_engine.cpp](../src/application/combo_engine.cpp) |
+| OrderLedger | 哪些成交已经确认？哪些订单仍占数量？还允许报多少？ | [order_ledger.hpp](../include/option_arb/domain/order_ledger.hpp)、[order_ledger.cpp](../src/domain/order_ledger.cpp) |
+| PortfolioEngine | 多个候选中选谁？账户资金和交易数量是否允许？ | [portfolio.hpp](../include/option_arb/application/portfolio.hpp)、[portfolio.cpp](../src/application/portfolio.cpp) |
+| TradingPort | 如何向通道提交报撤单及核对请求？ | [trading_port.hpp](../include/option_arb/application/trading_port.hpp) |
+| TraderReport | 如何向交易员解释输入、决定、成交和最终结果？ | [trader_report.cpp](../src/reporting/trader_report.cpp) |
+| VirtualClock | 如何确定性地检查计时器和时间世代？ | [virtual_clock.hpp](../include/option_arb/infrastructure/virtual_clock.hpp)、[virtual_clock.cpp](../src/infrastructure/virtual_clock.cpp) |
 
-### P1单组合路径
+### 单组合路径
 
 ```mermaid
 flowchart TD
-    Events["P1事件文件"] --> Driver["simulation.cpp"]
+    Events["P1事件文件"] --> Driver["combo_simulation.cpp"]
     Driver -->|"行情、成交、订单回报、核对、时间"| Combo["ComboEngine"]
     Combo --> Quotes["QuoteCalculator"]
     Combo --> Ledger["OrderLedger"]
@@ -43,12 +45,12 @@ flowchart TD
 
 P1中的ComboEngine拥有自己的账本。P3中的多个ComboEngine使用PortfolioEngine提供的共享账本，报撤单也先经过账户层，再转交外部TradingPort。
 
-### P3账户路径
+### 账户路径
 
 ```mermaid
 flowchart TD
-    Events["P3事件文件"] --> Driver["p3_simulation.cpp"]
-    Profile["p3_profile.cpp 人工配置"] --> Driver
+    Events["P3事件文件"] --> Driver["portfolio_simulation.cpp"]
+    Profile["portfolio_profile.cpp 人工配置"] --> Driver
     Driver --> Portfolio["PortfolioEngine"]
     Portfolio --> A["候选A ComboEngine"]
     Portfolio --> B["候选B ComboEngine"]
@@ -59,38 +61,45 @@ flowchart TD
     Budget --> Port["外部TradingPort的模拟实现"]
 ```
 
-## 2. 目录、构建和三个程序
+## 2. 目录、构建和程序
 
 | 路径 | 内容 |
 | --- | --- |
 | `include/option_arb/` | 公共数据结构、类和接口声明 |
-| `src/` | 核心实现、离线驱动、程序入口和报告 |
+| `src/` | 按职责分层的实现，与include子目录对应 |
+| `apps/` | 程序入口和启动装配 |
+| `cmake/Testing.cmake` | 测试目标与运行约定 |
 | `tests/*_tests.cpp` | 直接检查核心业务及边界行为 |
 | `tests/fixtures/` | 可重复运行的人工事件文件 |
 | `tests/check_*.py` | 启动真实CLI进程，检查结果、错误输入与确定性 |
 | `tests/coverage.json` | 验收场景到测试证据及剩余缺口的映射 |
 | `tools/render_test_matrix.py` | 生成并检查[覆盖矩阵](testing/coverage.html) |
 
-[CMakeLists.txt](../CMakeLists.txt)把代码分成两个库：
+[CMakeLists.txt](../CMakeLists.txt)按职责拆分链接目标：
 
-- `option_arb_core`：账本、虚拟时钟、报价计算、组合引擎和账户引擎。
-- `option_arb_replay_support`：事件解析、人工配置、模拟通道、报告和场景说明。
+- `option_arb_domain`：价格、合约及订单账本；`option_arb_runtime`：时钟。
+- `option_arb_application`：组合与账户引擎；`option_arb_core`保留为聚合目标。
+- `option_arb_gateway`与可选`option_arb_ctp`：接入支撑与供应商适配。
+- `option_arb_reporting`：报告；`option_arb_replay_support`：脚本仿真。
+- `option_arb_csv_replay`：CSV、撮合、资金、策略参数及回测运行器。
 
 | 可执行程序 | 入口及驱动 | 测试范围 |
 | --- | --- | --- |
-| `option_arb_replay` | [main.cpp](../src/main.cpp) → [replay.cpp](../src/replay.cpp) | P0：直接驱动OrderLedger与VirtualClock，不计算套利信号 |
-| `option_arb_sim` | [sim_main.cpp](../src/sim_main.cpp) → [simulation.cpp](../src/simulation.cpp) | P1：一个ComboEngine，完整开仓／补腿／退出过程 |
-| `option_arb_portfolio` | [p3_main.cpp](../src/p3_main.cpp) → [p3_simulation.cpp](../src/p3_simulation.cpp) | P3：PortfolioEngine、多候选、资金、跨日与风险管理 |
+| `option_arb_replay` | [ledger_replay_main.cpp](../apps/ledger_replay_main.cpp) → [ledger_replay.cpp](../src/simulation/ledger_replay.cpp) | P0：直接驱动OrderLedger与VirtualClock，不计算套利信号 |
+| `option_arb_sim` | [combo_sim_main.cpp](../apps/combo_sim_main.cpp) → [combo_simulation.cpp](../src/simulation/combo_simulation.cpp) | P1：一个ComboEngine，完整开仓／补腿／退出过程 |
+| `option_arb_portfolio` | [portfolio_sim_main.cpp](../apps/portfolio_sim_main.cpp) → [portfolio_simulation.cpp](../src/simulation/portfolio_simulation.cpp) | P3：PortfolioEngine、多候选、资金、跨日与风险管理 |
 
-这些是C++编译链接后的Linux二进制文件；`.events`是程序读取的文本输入。修改C++源码要重新构建，修改事件文件通常直接重新运行即可。
+另有`option_arb_backtest`：`apps/backtest_main.cpp`仅转交参数，`src/backtest/session.cpp`装配历史回测全链路。
 
-`simulation.cpp`与`p3_simulation.cpp`不互相调用，P1也不经过`replay.cpp`。它们通过复用核心类保持相同的底层数量规则。
+这些是C++编译链接后的二进制文件；`.events`是程序读取的文本输入。修改C++源码要重新构建，修改事件文件通常直接重新运行即可。
 
-`p3_profile.cpp`提供命名配置`synthetic_p3_v1`：两个模拟指数、10个候选、人工日历、费率和资金参数。它编译在离线驱动中，不是生产默认配置。
+`combo_simulation.cpp`与`portfolio_simulation.cpp`不互相调用，P1也不经过`ledger_replay.cpp`。它们通过复用核心类保持相同的底层数量规则。
+
+`portfolio_profile.cpp`提供命名配置`synthetic_p3_v1`：两个模拟指数、10个候选、人工日历、费率和资金参数。它编译在离线驱动中，不是生产默认配置。
 
 ## 3. 数据模型：意图、订单、成交与持仓
 
-基础类型定义在[types.hpp](../include/option_arb/types.hpp)。最重要的区别是“目标”“具体委托”“发生的事实”不能混为一谈。
+基础类型定义在[types.hpp](../include/option_arb/domain/types.hpp)。最重要的区别是“目标”“具体委托”“发生的事实”不能混为一谈。
 
 | 类型 | 意义 | 例子 |
 | --- | --- | --- |
@@ -307,7 +316,7 @@ SimulatedVerification有订单、成交、持仓、资金四类完整标记，�
 
 ## 10. 回放、测试、报告与可观测性
 
-`replay.cpp`直接将INTENT／ORDER／FILL／UPDATE等P0事件送入账本，输出逐步快照，用于隔离数量和乱序问题。P0的RECOVER是要求进入恢复状态，不是完成恢复。它尚不能直接读取真实CTP原始日志。
+`ledger_replay.cpp`直接将INTENT／ORDER／FILL／UPDATE等P0事件送入账本，输出逐步快照，用于隔离数量和乱序问题。P0的RECOVER是要求进入恢复状态，不是完成恢复。它尚不能直接读取真实CTP原始日志。
 
 P1/P3驱动由核心自行产生报撤单动作，脚本只注入环境事件与模拟提交结果。EXPECT检查实际结果，不手工设置持仓或状态来通过断言。
 
@@ -352,9 +361,9 @@ OrderLedger头文件仍有“仅用于离线P0”的早期注释。实际已由P
 3. `combo_engine.hpp`：状态、策略参数及事件入口。
 4. `combo_engine.cpp`：`on_book`、`on_fill`、`drive`、`send_orders`。
 5. `order_ledger.cpp`：`fill`、`update`、`reserved`、`exposure`。
-6. `simulation.cpp`和补腿事件文件：输入如何驱动核心。
+6. `combo_simulation.cpp`和补腿事件文件：输入如何驱动核心。
 7. `portfolio.cpp`：`select_candidates`、`manage_risk`、`apply_schedule`、`roll_day`。
-8. `p3_simulation.cpp`／`p3_profile.cpp`：账户仿真驱动与配置。
+8. `portfolio_simulation.cpp`／`portfolio_profile.cpp`：账户仿真驱动与配置。
 
 在当前WSL Ubuntu中运行；其他Linux检出位置需替换cd路径：
 

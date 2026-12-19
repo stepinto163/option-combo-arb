@@ -1,4 +1,4 @@
-#include "option_arb/ctp.hpp"
+#include "option_arb/adapters/ctp/ctp_gateway.hpp"
 #include <cmath>
 #include <functional>
 #include <iostream>

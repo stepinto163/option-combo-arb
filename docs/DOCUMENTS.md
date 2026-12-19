@@ -31,6 +31,7 @@
 
 | 文档入口 | 用途与范围 | 路径/情景 |
 | --- | --- | --- |
+| 运行架构、品种组合与多通道接入 · [Markdown](architecture/runtime-architecture.md) | 日期：2026-12-19。目标为同一套期货期权平价策略支持IF/IO、IH/HO、IM/MO，行情与交易通道独立选择。采用进程内端口/适配器、单写者状态机及组合优于继承的组织方式，不引入服务间RPC或通用事件总线到交易热路径。 | architecture/runtime-architecture.md |
 | 期权组合套利系统架构与源码导读 · [Markdown](architecture.md) | 当前源码结构、行情通知路径、PortfolioEngine、ComboEngine与OrderLedger职责。 | architecture.md |
 | 资金、融资成本与增仓方式 · [Markdown](capital-and-sizing.md) | 保证金、权利金、账户权益、借款利息、压力占用和一次开多份。 | capital-and-sizing.md |
 | 组合交易状态转换 · [Markdown](design/01-state-machine.md) | 组合从开仓、缺腿补齐到退出、恢复的状态转换。 | design/01-state-machine.md |
@@ -39,6 +40,7 @@
 | 期权组合套利原型设计草案 · [Markdown](design/README.md) | 设计总入口：阶段计划、核心架构和未定事项。 | design/README.md |
 | 滚动对边目标与动态开仓规则 · [Markdown](design/rolling-opposite-strategy.md) | 滚动对边策略v1：两方向公式、P75历史目标、成本倒推门槛、逐笔锁定和风险边界。 | design/rolling-opposite-strategy.md |
 | 期权组合套利 · 策略具体方案 · [Markdown](design/sources/strategy-v0.2.md) | 原始策略方案；后续深度、资金和退出规则变更应结合当前配置说明。 | design/sources/strategy-v0.2.md |
+| 易达 SDK 1.502.53.98 静态接入评估 · [Markdown](design/yd-sdk-assessment.md) | 评估日期：2026-12-16。对象：本机 `external/ydClient_1_502_53_98/ydClient`。结论基于随包手册、头文件、示例及项目源码；未加载动态库、未连接账户、未报撤单、未做性能测试。 | design/yd-sdk-assessment.md |
 | 高频Level-2行情输入契约 · [Markdown](market-data.md) | Level-2能力、五档深度、250/500ms发布周期及行情门禁。 | market-data.md |
 | 前后盘口条件下的概率成交模型 · [Markdown](probability-execution.md) | 前后盘口概率成交、延迟和损失权重；模型尚未实盘校准。 | probability-execution.md |
 
@@ -64,6 +66,7 @@
 | Line3价差中轴与交易方向 · [Markdown](testing/spread-midpoint.md) | 两份观察图已在原入口增加Line3： | testing/spread-midpoint.md |
 | 固定执行价的双向价差与震荡区间分析 · [Markdown](testing/spread-range-analysis.md) | IM2512固定K7400图的分位、等待时间、平稳性与事后变点方法。 | testing/spread-range-analysis.md |
 | IM2606 / MO2606 历史盘口数据评估 · [Markdown](testing/tick-data-evaluation-2026-11-30.md) | 原始IM2606/MO2606五档CSV的数据质量评估。 | testing/tick-data-evaluation-2026-11-30.md |
+| 易达公共环境只读连接验证 · [Markdown](testing/yd-public-readonly.md) | > 最新结果（2026-12-19）：用户切换手机热点后，同一探针完成登录、初始化、流水追赶及行情接收，退出码0。以下12月17日失败记录保留；本页末尾记录本次对照与行情日期边界。 | testing/yd-public-readonly.md |
 | 2025全年双向价差交互图 · [Markdown](testing/year-spread-analysis.md) | 全年图范围、固定K/份数、分钟统计、单日全点及生成/验收命令。 | testing/year-spread-analysis.md |
 
 ## 价差交互图
@@ -186,6 +189,8 @@
 | 2026年12月13日 · [Markdown](task-memos/2026-12-13.md) | 2026-12-13工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-13.md |
 | 2026年12月14日工作记录 · [Markdown](task-memos/2026-12-14.md) | 2026-12-14工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-14.md |
 | 2026年12月16日工作记录 · [Markdown](task-memos/2026-12-16.md) | 2026-12-16工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-16.md |
+| 2026年12月17日工作记录 · [Markdown](task-memos/2026-12-17.md) | 2026-12-17工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-17.md |
+| 2026年12月19日工作记录 · [Markdown](task-memos/2026-12-19.md) | 2026-12-19工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-19.md |
 | 个人期权策略工作记录 · [Markdown](task-memos/INDEX.md) | 按任务和日期追溯改动、验证、已知问题及发布状态。 | task-memos/INDEX.md |
 
 ## 项目约定
