@@ -284,6 +284,14 @@ RuntimeConfig read_config(const std::filesystem::path &path) {
     result.state_directory = resolve(root, required(fields, "runtime.state_directory", 2048));
     result.startup_timeout_seconds = integer(fields, "runtime.startup_timeout_seconds", 1, 120, 40);
     result.observation_seconds = integer(fields, "runtime.observation_seconds", 1, 3600, 15);
+    const auto management = take(fields, "management.enabled", "false");
+    if (management != "true" && management != "false")
+        throw std::invalid_argument("management.enabled须为true或false");
+    result.management_enabled = management == "true";
+    if (result.management_enabled && result.mode == RunMode::Observe)
+        throw std::invalid_argument("观察模式没有交易控制对象，请关闭management.enabled");
+    if (result.management_enabled && result.mode == RunMode::Historical)
+        throw std::invalid_argument("历史运行使用任务停止，不能混入真实策略控制目录");
     if (result.mode == RunMode::Historical) {
         historical_config(fields, root, result);
         if (!fields.empty())

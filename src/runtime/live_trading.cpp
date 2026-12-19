@@ -242,7 +242,7 @@ void LiveTrading::advance_execution(MonoNs now) {
         proof_ready_ = false;
         return;
     }
-    if ((phase_ == Phase::Startup || phase_ == Phase::Canceled) && funds_ready(now)) {
+    if ((phase_ == Phase::Startup || phase_ == Phase::Canceled) && !openings_paused_ && funds_ready(now)) {
         const bool passive = phase_ == Phase::Startup;
         place(Side::Buy, OpenClose::Open,
               passive ? quote_->bids[0].price - 20 * tick : quote_->asks[0].price + 2 * tick, now);

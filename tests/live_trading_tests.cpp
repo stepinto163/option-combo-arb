@@ -2,12 +2,14 @@
 #include <iostream>
 #include <stdexcept>
 #include <vector>
+#include <chrono>
+#include <thread>
 using namespace option_arb;
 using namespace option_arb::runtime;
 #define CHECK(x)                                                                                                       \
     do {                                                                                                               \
         if (!(x))                                                                                                      \
-            throw std::runtime_error(#x);                                                                              \
+            throw std::runtime_error(std::to_string(__LINE__) + ": " + #x);                                            \
     } while (false)
 namespace {
 struct Observer : TradingPort {
@@ -81,10 +83,10 @@ struct Test {
     MonoNs time{1'000'000'000};
     std::unique_ptr<LiveTrading> trading;
     std::unique_ptr<BrokerSnapshot> external = std::make_unique<BrokerSnapshot>();
-    Test() {
+    explicit Test(MonoNs started = 1'000'000'000ULL) : time(started) {
         RuntimeConfig config;
         config.mode = RunMode::PublicExecution;
-        config.trading_seconds = 60;
+        config.trading_seconds = 300;
         config.instruments.push_back({{1, 10, 100, 5, 1}, "cu2701", "SHFE"});
         router.add(session.wire);
         router.bind(0, 201);
@@ -240,6 +242,8 @@ void three_leg_strategy_dispatch() {
     for (std::size_t i = 0; i < 3; ++i)
         proof->positions[i].instrument = static_cast<InstrumentId>(i + 1);
     trading.on_snapshot(*proof, now);
+    CHECK(trading.control({10, 1, trading.management_snapshot().cycle, ControlAction::Pause, now + 1000}, now).result ==
+          ControlResult::Completed);
     const std::array<PriceUnits, 3> bids{40040, 1100, 990};
     const std::array<PriceUnits, 3> asks{40050, 1110, 1000};
     for (std::size_t i = 0; i < 3; ++i) {
@@ -254,11 +258,79 @@ void three_leg_strategy_dispatch() {
         quote.asks[0] = {asks[i], 10};
         trading.on_book(quote, now);
     }
+    CHECK(session.wire.orders.empty());
+    CHECK(
+        trading.control({11, 1, trading.management_snapshot().cycle, ControlAction::Resume, now + 1000}, now).result ==
+        ControlResult::Completed);
+    for (std::size_t i = 0; i < 3; ++i) {
+        Book quote;
+        quote.instrument = static_cast<InstrumentId>(i + 1);
+        quote.sequence = 2;
+        quote.clock_epoch = 1;
+        quote.trading_day = 20261218;
+        quote.received_ns = ++now;
+        quote.feed = {FeedService::Level1, 101, 1, false, 500'000'000, true, false};
+        quote.bid_count = quote.ask_count = 1;
+        quote.bids[0] = {bids[i], 10};
+        quote.asks[0] = {asks[i], 10};
+        trading.on_book(quote, now);
+    }
     CHECK(session.wire.orders.size() == 3);
     CHECK(session.wire.orders[0].side == Side::Buy);
     CHECK(session.wire.orders[1].side == Side::Sell);
     CHECK(session.wire.orders[2].side == Side::Buy);
     CHECK(session.wire.orders[1].request.quantity == 3);
+}
+// 人工管理不绕过成交身份与对账。撤单成功后仍可能有成交，退出须等外部证明。
+ControlReply command(Test &test, ControlAction action, std::uint64_t id) {
+    return test.trading->control({id, 1, 1, action, test.time + 1'000'000'000ULL}, test.time);
+}
+void manual_controls() {
+    Test test;
+    test.advance();
+    test.proof();
+    CHECK(command(test, ControlAction::Pause, 1).result == ControlResult::Completed);
+    test.quote();
+    test.advance();
+    CHECK(test.session.wire.orders.empty());
+    CHECK(test.trading->management_snapshot().paused);
+    test.proof();
+    CHECK(command(test, ControlAction::Resume, 2).result == ControlResult::Completed);
+    test.advance();
+    CHECK(test.session.wire.orders.size() == 1);
+    CHECK(command(test, ControlAction::Cancel, 3).result == ControlResult::Executing);
+    CHECK(test.session.wire.cancels == 1);
+    CHECK(!test.trading->control_progress());
+    CHECK(command(test, ControlAction::Cancel, 4).message == ControlMessage::Busy);
+    CHECK(test.session.wire.cancels == 1);
+    // 撤单期间全部成交：终态中缺独立成交时不可报告完成。
+    test.order(0, OrderState::Filled, 1);
+    CHECK(!test.trading->control_progress());
+    test.fill(0);
+    CHECK(test.trading->control_progress()->message == ControlMessage::OrdersTerminal);
+    CHECK(test.trading->management_snapshot().positions[0] == 1);
+    CHECK(command(test, ControlAction::Exit, 5).result == ControlResult::Executing);
+    CHECK(!test.trading->control_progress());
+    test.advance();
+    test.proof();
+    test.advance();
+    CHECK(test.session.wire.orders.size() == 2);
+    test.order(1, OrderState::Filled, 1);
+    test.fill(1);
+    CHECK(test.trading->management_snapshot().positions == Quantities{});
+    CHECK(!test.trading->control_progress());
+    test.advance();
+    test.proof();
+    CHECK(test.trading->control_progress()->message == ControlMessage::FlatVerified);
+    CHECK(test.trading->status().complete);
+    Test stale;
+    stale.advance();
+    stale.proof();
+    CHECK(stale.trading->control({6, 1, 2, ControlAction::Exit, stale.time + 100}, stale.time).message ==
+          ControlMessage::StaleCycle);
+    CHECK(stale.trading->control({7, 1, 1, ControlAction::Exit, stale.time - 1}, stale.time).message ==
+          ControlMessage::Expired);
+    CHECK(stale.session.wire.orders.empty());
 }
 void funding_and_existing_position() {
     Test funds;
@@ -280,12 +352,50 @@ void funding_and_existing_position() {
     CHECK(rejected);
     CHECK(old.session.wire.orders.empty());
 }
+// GUI集成测试专用：真实管理桥和LiveTrading，柜台为内存替身，不连接外部服务。
+int management_harness(const std::filesystem::path &directory) {
+    Test test(now_ns());
+    test.trading->advance(test.time);
+    test.proof();
+    command(test, ControlAction::Pause, 100);
+    ManagementBridge bridge(directory, 123456789012345678ULL, "test-harness-no-broker");
+    const auto deadline = now_ns() + 120'000'000'000ULL;
+    std::uint64_t answered = test.session.request;
+    unsigned canceled = 0;
+    while (now_ns() < deadline) {
+        test.time = now_ns();
+        while (auto action = bridge.next())
+            bridge.reply(test.trading->control(*action, test.time));
+        if (test.session.wire.cancels != canceled) {
+            canceled = test.session.wire.cancels;
+            test.order(static_cast<unsigned>(test.session.wire.orders.size() - 1), OrderState::Canceled, 0);
+        }
+        test.quote();
+        test.trading->advance(test.time);
+        if (test.session.request != answered) {
+            answered = test.session.request;
+            test.proof();
+        }
+        if (auto reply = test.trading->control_progress())
+            bridge.reply(*reply);
+        bridge.publish(test.trading->management_snapshot());
+        if (test.trading->status().complete)
+            return 0;
+        if (bridge.failed())
+            throw std::runtime_error("管理桥测试失败");
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    throw std::runtime_error("管理桥测试超时");
+}
 } // namespace
-int main() {
+int main(int argc, char **argv) {
     try {
+        if (argc == 3 && std::string(argv[1]) == "--management-harness")
+            return management_harness(argv[2]);
         complete_cycle();
         complete_cycle(true);
         funding_and_existing_position();
+        manual_controls();
         three_leg_strategy_dispatch();
         std::cout << "自动执行状态机替身检查通过\n";
         return 0;

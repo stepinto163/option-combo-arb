@@ -2,6 +2,7 @@
 #include "option_arb/runtime/session.hpp"
 #include "option_arb/application/combo_engine.hpp"
 #include <functional>
+#include "option_arb/runtime/management.hpp"
 namespace option_arb::runtime {
 using RuntimeLog = std::function<void(const std::string &)>;
 struct TradingStatus {
@@ -17,6 +18,9 @@ class LiveTrading final : private TradingPort {
     void on_snapshot(const BrokerSnapshot &snapshot, MonoNs now);
     void advance(MonoNs now);
     void cancel_known_orders();
+    ControlReply control(const ControlCommand& command, MonoNs now);
+    std::optional<ControlReply> control_progress();
+    ManagementSnapshot management_snapshot() const;
     const TradingStatus &status() const {
         return status_;
     }
@@ -44,6 +48,10 @@ class LiveTrading final : private TradingPort {
     void alert(const char *, const ActionContext &) noexcept override {
         failed_ = true;
     }
+    ControlCommand pending_control_{};
+    std::array<OrderKey, order_capacity> control_targets_{};
+    std::size_t control_target_count_{};
+    bool openings_paused_{};
     RuntimeConfig config_;
     Session &session_;
     ExecutionRouter &router_;

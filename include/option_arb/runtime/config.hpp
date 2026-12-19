@@ -22,6 +22,7 @@ struct InstrumentConfig {
 };
 struct RuntimeConfig {
     RunMode mode{RunMode::Observe};
+    bool management_enabled{};
     std::optional<HistoricalRunConfig> historical;
     std::optional<StrategyConfig> strategy;
     unsigned trading_seconds{60};

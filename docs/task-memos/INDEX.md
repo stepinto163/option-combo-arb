@@ -1,6 +1,10 @@
 # 个人期权策略工作记录
 
-- [2026年12月19日 历史市场与GUI方案](2026-12-19.md#历史市场接入统一启动器与gui方案)：[统一历史启动与命令](../testing/historical-market.md)、[外挂管理界面设计](../design/strategy-management-gui.md)；实际回归与已知限制见备忘，GUI尚未实现。
+- [2026年12月19日 VeighNa源码fork与桌面方向](2026-12-19.md#桌面终端方向与veighna静态评估)：[接入方案](../design/veighna-terminal-assessment.md)，保留已有2018年fork与旧master，从当前上游建立独立定制分支；跨仓记录在终端docs/task-memos/2026-12-19.md，尚未完成桌面集成。
+
+- [2026年12月19日 Web工作台与人工控制](2026-12-19.md#web工作台与人工控制实现)：[启动和使用](../management-gui.md)，历史页面/配置回放、暂停/恢复/撤单/退出；真实CSV浏览器回放及32项回归通过，控制经替身链路验证，真实柜台按钮仍待验。
+
+- [2026年12月19日 历史市场与GUI方案](2026-12-19.md#历史市场接入统一启动器与gui方案)：[统一历史启动与命令](../testing/historical-market.md)、[外挂管理界面设计](../design/strategy-management-gui.md)；实际回归与已知限制见备忘；当时GUI仅设计，后续实现见上方工作台条目。
 
 - [2026年12月19日 真实对账与自动执行](2026-12-19.md#真实柜台对账与统一入口自动执行)：[命令及验收边界](../testing/live-broker-reconciliation.md)，统一入口3报1撤2成交及4次核对归零；30项回归，公共环境无IF/IO、IH/HO、IM/MO，股指三腿真实验收仍受阻。
 

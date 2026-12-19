@@ -116,7 +116,7 @@ if(OPTION_ARB_YD)
     endif()
 endif()
 # 统一启动器包含两套适配器；运行时只加载配置选中的SDK，无需为切换重新编译。
-add_library(option_arb_runtime_host src/runtime/config.cpp src/runtime/host.cpp src/runtime/log.cpp src/runtime/live_trading.cpp)
+add_library(option_arb_runtime_host src/runtime/config.cpp src/runtime/host.cpp src/runtime/log.cpp src/runtime/live_trading.cpp src/runtime/management.cpp src/runtime/live_control.cpp)
 target_link_libraries(option_arb_runtime_host PUBLIC option_arb_application option_arb_csv_replay)
 option(OPTION_ARB_LIVE "构建统一启动器；无SDK时支持历史市场" ON)
 if(OPTION_ARB_LIVE)

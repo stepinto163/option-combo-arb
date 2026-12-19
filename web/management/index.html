@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parity · 策略工作台</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<aside class="sidebar"><a class="brand" href="/"><span class="mark">∥</span><span>PARITY<small>期货 · 期权策略工作台</small></span></a>
+<div class="nav-label">工作空间</div><nav id="nav">
+<button data-view="overview" class="active"><span>◫</span>运行总览</button>
+<button data-view="positions"><span>▤</span>组合与持仓</button>
+<button data-view="orders"><span>⇄</span>订单与成交</button>
+<button data-view="decisions"><span>◇</span>决策说明</button>
+<button data-view="capital"><span>▥</span>资金与风险</button>
+<div class="nav-label">管理</div>
+<button data-view="replay"><span>▷</span>配置与回放</button>
+<button data-view="live"><span>⊙</span>策略控制</button>
+</nav><div class="side-foot"><i></i> 独立管理端<small>界面不参与行情到报单路径</small></div></aside>
+<div class="workspace"><header><div class="breadcrumbs">个人策略 / <strong id="crumb">运行总览</strong></div><div class="header-right"><span class="badge">本机工作台</span><span id="service">正在连接…</span></div></header>
+<main><div class="page-heading"><div><div class="eyebrow">OPTION COMBINATION ARBITRAGE</div><h1 id="heading">运行总览</h1><p id="subtitle">从每一笔交易，看清策略如何运作。</p></div><button id="refresh" class="secondary">↻ 刷新结果</button></div>
+<div id="error" class="error" role="alert" hidden></div>
+<section class="run-selector" id="run-picker"><div><label for="run-select">当前历史结果</label><select id="run-select" aria-label="选择历史结果"></select></div><span class="badge amber">历史模拟 · 非实盘账户</span><a id="report-link" class="text-link" target="_blank" rel="noopener">完整报告 ↗</a></section>
+<div id="content" aria-live="polite"><div class="empty">正在读取历史结果…</div></div>
+<footer>PARITY WORKSPACE <span>历史成交为模拟结果；账户状态以对应时间及独立对账为准。</span></footer>
+</main></div>
+<dialog id="confirm-dialog"><form method="dialog"><div class="eyebrow">操作确认</div><h2 id="confirm-title"></h2><p id="confirm-description"></p><label for="command-reason">操作原因</label><textarea id="command-reason" maxlength="200" rows="3" placeholder="例如：人工检查盘口，暂时暂停新开仓"></textarea><div class="dialog-actions"><button value="cancel" class="secondary">返回</button><button id="confirm-action" value="default" class="primary">确认执行</button></div></form></dialog>
+<script type="module" src="/app.js"></script></body></html>

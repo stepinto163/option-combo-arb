@@ -1,7 +1,10 @@
 # Option Combo Arb
 
+- [VeighNa源码fork与桌面终端方案](docs/design/veighna-terminal-assessment.md)：保留Linux C++交易核心，定制完整管理终端；当前已建立源码基线，集成待实施。
+
 - [历史市场统一启动、配置与验收](docs/testing/historical-market.md)：历史行情和模拟柜台共用策略及交易路由，支持独立资金与账本核验。
-- [策略Web管理界面设计](docs/design/strategy-management-gui.md)：外挂监控、决策解释与受控操作；本轮为设计方案。
+- [策略工作台启动与使用](docs/management-gui.md)：本机Web界面、历史回放、订单/资金/对账，以及暂停、撤单和退出控制；真实柜台按钮仍待验。
+- [策略Web管理界面设计](docs/design/strategy-management-gui.md)：功能架构及后续扩展边界。
 **文档导航：[可搜索浏览器目录](docs/index.html) · [全部文档及用途说明](docs/DOCUMENTS.md)**
 
 个人公开仓库：[stepinto163/option-combo-arb](https://github.com/stepinto163/option-combo-arb)。保留代码、测试、小型夹具、文档及回测报告；`data/`原始行情、`external/`外部资料/账户配置、`build/`编译和本机产物不上传。克隆后运行历史数据回测需自行在本机准备对应行情及SDK，仓库不包含账户凭据。

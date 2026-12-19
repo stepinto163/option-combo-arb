@@ -15,6 +15,9 @@ class RuntimeHost final : private EventSink, private TradingPort {
     void start(MonoNs now);
     RuntimeStatus step(MonoNs now);
     void stop();
+    ControlReply control(const ControlCommand& command, MonoNs now);
+    std::optional<ControlReply> control_progress();
+    ManagementSnapshot management_snapshot() const;
     const RuntimeStatus &status() const {
         return status_;
     }

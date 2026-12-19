@@ -41,8 +41,10 @@
 | 期权组合套利原型设计草案 · [Markdown](design/README.md) | 设计总入口：阶段计划、核心架构和未定事项。 | design/README.md |
 | 滚动对边目标与动态开仓规则 · [Markdown](design/rolling-opposite-strategy.md) | 滚动对边策略v1：两方向公式、P75历史目标、成本倒推门槛、逐笔锁定和风险边界。 | design/rolling-opposite-strategy.md |
 | 期权组合套利 · 策略具体方案 · [Markdown](design/sources/strategy-v0.2.md) | 原始策略方案；后续深度、资金和退出规则变更应结合当前配置说明。 | design/sources/strategy-v0.2.md |
-| 策略Web管理界面设计 · [Markdown](design/strategy-management-gui.md) | 外挂Web管理端的功能、只读优先、命令语义和低延迟隔离设计，尚未实现页面。 | design/strategy-management-gui.md |
+| 策略Web管理界面设计 · [Markdown](design/strategy-management-gui.md) | 外挂Web管理端的架构目标与命令语义，当前实现范围另见使用说明。 | design/strategy-management-gui.md |
+| VeighNa桌面终端接入评估 · [Markdown](design/veighna-terminal-assessment.md) | VeighNa源码fork、桌面定制、Linux核心管理接口、环境配置、资金口径与接入验收计划。 | design/veighna-terminal-assessment.md |
 | 易达 SDK 1.502.53.98 静态接入评估 · [Markdown](design/yd-sdk-assessment.md) | 评估日期：2026-12-16。对象：本机 `external/ydClient_1_502_53_98/ydClient`。结论基于随包手册、头文件、示例及项目源码；未加载动态库、未连接账户、未报撤单、未做性能测试。 | design/yd-sdk-assessment.md |
+| 策略工作台：启动、回放与人工控制 · [Markdown](management-gui.md) | 本机工作台启动、历史回放、组合订单资金、暂停/恢复/撤单/退出与验收边界。 | management-gui.md |
 | 高频Level-2行情输入契约 · [Markdown](market-data.md) | Level-2能力、五档深度、250/500ms发布周期及行情门禁。 | market-data.md |
 | 前后盘口条件下的概率成交模型 · [Markdown](probability-execution.md) | 前后盘口概率成交、延迟和损失权重；模型尚未实盘校准。 | probability-execution.md |
 | 统一行情与交易通道启动 · [Markdown](runtime-channels.md) | 历史模式使用 `mode=historical`、`market_channel=historical`、`execution_channel=simulated`。无需SDK，可复用现有策略／资金配置；[配置、命令及边界](testing/historical-market.md)。 | runtime-channels.md |

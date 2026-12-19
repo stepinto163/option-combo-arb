@@ -65,11 +65,29 @@ void run(const RuntimeConfig &config, AsyncLog &log, option_arb::MonoNs started)
     auto host = std::make_unique<RuntimeHost>(config, make_native_session,
                                               [&log](const std::string &entry) { log.write(entry); });
     log.write(message(config, host->status(), started));
+    std::unique_ptr<ManagementBridge> management;
+    if (config.management_enabled)
+        management =
+            std::make_unique<ManagementBridge>(config.state_directory / "management", started, name(config.mode));
     host->start(started);
-    option_arb::MonoNs last_report{};
+    option_arb::MonoNs last_report{}, last_management{};
     while (true) {
         const auto now = now_ns();
+        if (management) {
+            if (management->failed())
+                throw std::runtime_error("管理通道失败，保留未决状态");
+            while (auto command = management->next())
+                management->reply(host->control(*command, now));
+        }
         const auto status = host->step(now);
+        if (management) {
+            if (auto reply = host->control_progress())
+                management->reply(*reply);
+            if (now - last_management >= 200'000'000ULL || status.complete) {
+                management->publish(host->management_snapshot());
+                last_management = now;
+            }
+        }
         if (now - last_report >= 1'000'000'000ULL || status.complete) {
             log.write(message(config, status, started));
             last_report = now;

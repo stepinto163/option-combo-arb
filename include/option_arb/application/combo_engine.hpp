@@ -63,6 +63,11 @@ public:
     void on_risk(bool allow_open, MonoNs now, ExitReason reason = ExitReason::RiskPermission);
     void request_exit(MonoNs now, ExitReason reason = ExitReason::Manual, unsigned schedule_second = 0);
     void advance(MonoNs now);
+    // 人工暂停只影响新建组合，不改变已有持仓的补齐、风险和退出。
+    void pause_openings(bool paused) {
+        openings_paused_ = paused;
+    }
+    void cancel_active_orders(MonoNs now);
     void authorize_open(bool allowed, MonoNs now);
     void evaluate_open(MonoNs now);
     // 动态选优指定方向，避免获准方向与核心再次选向不一致；目标在开仓时固定。
@@ -160,6 +165,7 @@ private:
     bool broker_startup_verified_{};
     // 组合锁表示该生命周期尚未核对结束，并非线程互斥锁或保证金。
     bool locked_{};
+    bool openings_paused_{};
     bool exit_requested_{};
     bool closing_cancel_{};
     bool processing_{};

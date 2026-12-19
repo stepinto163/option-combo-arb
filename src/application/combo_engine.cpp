@@ -395,7 +395,7 @@ void ComboEngine::drive(bool new_quote) {
 
 // 只有新行情才尝试开仓；估值成功已代表配置深度内数量足够。
 void ComboEngine::evaluate_idle(bool new_quote) {
-    if (!new_quote || !risk_permitted_ || ledger_.gate() != Gate::Trading) {
+    if (!new_quote || openings_paused_ || !risk_permitted_ || ledger_.gate() != Gate::Trading) {
         return;
     }
     for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
@@ -739,6 +739,13 @@ Result ComboEngine::set_idle_target(Quantities target) {
     return Result::Applied;
 }
 
+// 撤单保持原有意图和数量预占，后续仍由真实回报驱动；不能当作清仓。
+void ComboEngine::cancel_active_orders(MonoNs now) {
+    EventGuard guard(*this, now);
+    cancel_orders(false);
+    cancel_orders(true);
+}
+
 void ComboEngine::request_exit(MonoNs now, ExitReason reason, unsigned schedule_second) {
     EventGuard guard(*this, now);
     begin_exit(reason, 0, schedule_second);
@@ -765,6 +772,9 @@ void ComboEngine::evaluate_open(MonoNs now) {
 void ComboEngine::evaluate_selected_open(Direction direction, PriceUnits open_threshold,
                                          PriceUnits exit_threshold, MonoNs now) {
     EventGuard guard(*this, now);
+    if (openings_paused_) {
+        return;
+    }
     if (state_ != ComboState::Idle || !risk_permitted_ || ledger_.gate() != Gate::Trading) {
         return;
     }
