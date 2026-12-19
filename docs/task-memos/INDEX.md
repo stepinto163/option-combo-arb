@@ -1,5 +1,7 @@
 # 个人期权策略工作记录
 
+- [2026年12月19日 终端收益概览](2026-12-19.md#终端收益概览与资金口径)：显示净收益、浮盈亏、费息和账户收益率；[实际五日证据](../testing/evidence/terminal-profit-20261219.json)，跨仓实现见个人option-arb-terminal，本地提交b9bceac6。
+
 - [2026年12月19日 日志、多日回测与投资人架构图](2026-12-19.md#终端日志多日回测与投资人架构图)：真实五日Qt/SSH/C++验证38委托40成交、跨日持仓资金与日志重连；[架构图](../investor-reports/system-architecture/架构说明.html)、[证据](../testing/evidence/terminal-multiday-20261219.json)。终端跨仓记录见个人option-arb-terminal，本地提交623fd719。
 
 - [2026年12月19日 终端操作与观察模式整改](2026-12-19.md#终端操作语义与观察模式整改)：[操作说明](../veighna-terminal.md)、[验收摘要](../testing/evidence/terminal-controls-20261219.json)；取消首单断点和启动暂停、自动回测、运行中倍速、真实历史/易达公共复验；替代此前首单断点指导。跨仓：D:/workspace/personal/option-arb-terminal，终端本地提交f09a0909及ff784751，核心91777f3。

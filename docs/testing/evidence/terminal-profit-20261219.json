@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "run": "20261219-162444-bd032d04",
+  "days": [
+    "20260511",
+    "20260512",
+    "20260513",
+    "20260514",
+    "20260515"
+  ],
+  "orders": 38,
+  "fills": 40,
+  "active_combos": 1,
+  "equity": 1502813.576033105,
+  "profit": {
+    "initial": "1500000",
+    "net": "2813.576033105",
+    "realized": "7320",
+    "unrealized": "-2520.0000000000228",
+    "fees": "1465.02",
+    "interest": "521.4039668949772",
+    "realized_net": "5333.5760331050228",
+    "return_percent": "0.1875717355403333333333333333"
+  },
+  "reconnect_no_duplicate_fills_or_logs": true,
+  "qt_tables_checked": true,
+  "shared_account_profit_unavailable_checked": true,
+  "formula_boundary_tests": "5/5",
+  "visible_desktop_verified": true,
+  "core_logic_changed": false,
+  "production_profit_verified": false
+}
