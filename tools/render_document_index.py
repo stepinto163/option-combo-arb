@@ -10,6 +10,26 @@ DOCS = ROOT / 'docs'
 OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 # 重要入口人工说明用途与历史边界，其余报告从自己的参数表提取摘要。
 NOTES = {
+    'investor-reports/system-architecture/架构说明.html': '投资人系统架构图：Linux独立交易核心、多通道、资金风控与远程终端；明确已验与生产待验范围，无外链。',
+    'architecture/investor-system-architecture.md': '架构图下载、讲解词与内部实现依据；区分当前能力和托管部署目标。',
+    'veighna-terminal.md': 'Windows桌面切换历史/易达公共测试，Linux原生柜台报撤开平、资金核对、SSH断连恢复及命令；私人实盘另验。',
+    'reports/2026-05-11-to-15-historical-market-verified/report.html': '统一启动器历史周验收：205文件、38报5撤40成交、18次核对；5归零1未平，关键结果与旧入口一致。',
+    'testing/historical-market.md': '历史行情/模拟执行接入统一启动器，配置与独立核验；不替代真实柜台验收。',
+    'design/veighna-terminal-assessment.md': 'VeighNa源码fork、桌面定制、Linux核心管理接口、环境配置、资金口径与接入验收计划。',
+    'design/strategy-management-gui.md': '外挂Web管理端的架构目标与命令语义，当前实现范围另见使用说明。',
+    'management-gui.md': '本机工作台启动、历史回放、组合订单资金、暂停/恢复/撤单/退出与验收边界。',
+    'testing/live-broker-reconciliation.md': '独立柜台快照、真实启动证明、自动公共执行命令与3报1撤2成交；CFFEX三腿及生产恢复未验。',
+    'investor-reports/2025-drawdown-explanation/2025年极端行情与组合回撤说明.html': '投资人回撤补充：4月7日及10月13日，单组合开仓成本拆账、盘中/日末回撤、真实报价点及模拟退出；单文件内嵌图、无外链。',
+    'reports/2025-drawdown-diagnosis/report.html': '两次约16万元回撤：全天期货图、三腿买卖盘/成交价与权益联动图（可缩放隐藏）、估值拆账、退出结果与证据边界。',
+    'investor-reports/2025-rolling-opposite/2025年期货期权价差策略回测报告.html': '2025年231日投资人版：四段独立账户，动态开仓/锁定目标，IM2506单份；年化、夏普及116周期，无外链。',
+    'reports/2025-IM2506-rolling-single-unit/report.html': 'IM2506仅将最多5份改为1份：42次全部归零，扣费扣息净25,068.10元；原多份停机与单份资金风险、周转对照。',
+    'design/rolling-opposite-strategy.md': '滚动对边策略v1：两方向公式、P75历史目标、成本倒推门槛、逐笔锁定和风险边界。',
+    'reports/rolling-opposite-cross-period/report.html': '各区间最新结果：IM2506已切换单份重跑净25,068.10元；其余仍为原配置。含资金周转、历史多份入口，不拼接连续账户。',
+    'testing/rolling-opposite-study.md': '过去5日对边P75反推开仓门槛，每分钟滚动、逐笔锁定退出；配置、复现及边界。',
+    'reports/2025-IM2512-rolling-opposite-study/report.html': '59日四组对照：动态已实现净14,480.21元，含期末浮亏净13,600.21元；22次完整周转，1组未平。含逐笔目标、资金周转及等待时间。',
+    'testing/exit-schedule-study.md': 'IM2512三组退出规则、仅放宽每天重置、资金周转口径和运行核验命令。',
+    'reports/2025-IM2512-scheduled-exit-study/report.html': '59日三组对照：原固定−4净−791.77元、分时强退净−28,706.20元、仅分时放宽净−4,863.13元；均归零，含资金占用及逐笔事件。',
+    'reports/2025-IM2512-relaxed-exit-study/restored/report.html': '仅分时放宽、不定时强退；5周期归零，净−4,863.13元，最长约65日。每天从−0.5重新放宽。',
     'testing/opening-economics.md': '87笔开仓经济账单：持有到期的成本覆盖、资金与事前/事后口径、复现核验。',
     'reports/2025-2026-opening-economics/report.html': 'IM2512的19笔与IM2606的68笔；150万元/3%，逐笔权利金、保证金、到期费息与覆盖能力；不是短线交易剔除回测。',
     'testing/period-spread-analysis.md': '2026年20日150万元7/−4五档图：范围、事件归属、生成与真实数据核验命令。',
@@ -55,6 +75,14 @@ NOTES = {
     '../AGENTS.md': '个人项目协作、外部资料边界、记录及发布约定。',
 }
 QUICK = [
+    ('VeighNa终端与远程柜台', 'veighna-terminal.md'),
+    ('大额回撤：原因与退出结果', 'reports/2025-drawdown-diagnosis/report.html'),
+    ('2025年投资人报告：动态策略', 'investor-reports/2025-rolling-opposite/2025年期货期权价差策略回测报告.html'),
+    ('IM2506：单份开仓对照', 'reports/2025-IM2506-rolling-single-unit/report.html'),
+    ('滚动对边策略：跨区间验证', 'reports/rolling-opposite-cross-period/report.html'),
+    ('滚动对边策略逻辑说明', 'design/rolling-opposite-strategy.md'),
+    ('IM2512滚动对边目标与动态开仓对照', 'reports/2025-IM2512-rolling-opposite-study/report.html'),
+    ('IM2512退出规则三组对照', 'reports/2025-IM2512-scheduled-exit-study/report.html'),
     ('2025／2026逐笔开仓经济账单', 'reports/2025-2026-opening-economics/report.html'),
     ('2026年20日150万元7/−4价差区间图', 'reports/2026-05-11-to-06-05-spread-range-1.5m-open7-exit4/report.html'),
     ('2025全年价差图', 'reports/2025-full-year-spread-range/report.html'),
@@ -66,6 +94,11 @@ QUICK = [
     ('手动配置、编译与运行', 'manual-backtest.md'),
 ]
 SCENARIOS = {
+    'rolling-opposite-cross-period': '滚动对边跨区间固定参数验证',
+    '2025-IM2512-rolling-opposite-study': 'IM2512滚动对边动态开平实验',
+    'dynamic': '每分钟更新开仓、逐笔锁定退出',
+    '2025-IM2512-scheduled-exit-study': 'IM2512退出规则三组对照与强退组',
+    '2025-IM2512-relaxed-exit-study': 'IM2512仅分时放宽、无定时强退',
     '2026-05-11-probability-10ms': '早期10ms概率回放',
     '2026-05-11-week': '早期下一快照回放（已替代）',
     '2026-05-11-capital-1m': '单日100万元资金实验',

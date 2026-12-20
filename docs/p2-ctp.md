@@ -51,9 +51,9 @@ timeout --kill-after=5s 75s ./build/linux-ctp-6.7.11/option_arb_ctp_probe \
 
 | 文件 | 职责 |
 | --- | --- |
-| `include/option_arb/gateway.hpp`、`src/gateway.cpp` | 有界MPSC队列和单线程查询响应跟踪；不依赖CTP头文件 |
-| `include/option_arb/ctp.hpp`、`src/ctp.cpp` | 真实SPI回调复制、连接世代、合约/行情规范化、严格配置解析与查询账户范围检查 |
-| `src/ctp_probe.cpp` | 独立只读进程，认证/登录、串行查询、订阅、有限批处理、超时和控制台状态 |
+| `include/option_arb/infrastructure/gateway.hpp`、`src/infrastructure/gateway.cpp` | 有界MPSC队列和单线程查询响应跟踪；不依赖CTP头文件 |
+| `include/option_arb/adapters/ctp/ctp_gateway.hpp`、`src/adapters/ctp/ctp_gateway.cpp` | 真实SPI回调复制、连接世代、合约/行情规范化、严格配置解析与查询账户范围检查 |
+| `apps/ctp_probe_main.cpp` | 独立只读进程，认证/登录、串行查询、订阅、有限批处理、超时和控制台状态 |
 | `tests/gateway_tests.cpp` | 队列多生产者、溢出、查询关联、错误、超时、旧世代、实时变更与线程归属 |
 | `tests/ctp_tests.cpp` | 真实SDK结构和SPI方法的离线输入检查；不是柜台回调验收 |
 | `tests/check_ctp_probe.py` | 真实CLI的离线参数、配置错误、凭据不输出和SDK加载检查 |

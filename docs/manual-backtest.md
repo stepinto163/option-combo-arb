@@ -206,3 +206,19 @@ python3 tools/backtest_week.py \
 其他IM/MO月份可使用`--contract-expiry`与数据集的`contracts.csv`，示例和边界见[2025年波动行情运行说明](testing/2025-volatile-periods.md)。该参数使合约、行权价及保证金计算按真实清单映射；未指定时保留旧IM2606入口。
 
 原始、50%、20%深度的串行对照及单场景配置见[容量压力操作说明](testing/depth-capacity-stress.md)。这是离线交易风险情景，原始行情不变，不额外叠加概率惩罚；普通回测未指定压力配置时行为不变。
+
+## IM2506单份动态规则复跑（2026-12-13）
+
+当前150万元资金文件`configs/capital-borrowed-1.5m.cfg`限制`max_batch_units=1`，改参数无需编译。`tools/run_rolling_single_unit.py`在Ubuntu中重放2025-03-20—06-18，复用`docs/reports/rolling-opposite-cross-period/IM2506/rolling-filter.csv`的已核验历史动态规则。只有份数上限变化，不定时强平。旧历史报告使用各自归档配置，不随当前配置改变。
+
+```bash
+cd /mnt/d/workspace/personal/option-combo-arb
+/usr/bin/python3 tools/run_rolling_single_unit.py
+```
+
+输出目录`docs/reports/2025-IM2506-rolling-single-unit`须不存在，脚本不会覆盖旧结果。源统计和原始数据需要本机具备；这是离线回测，不连接CTP。生成对照报告与核验（项目Windows Python环境含pandas、numpy、Playwright和Edge）：
+
+```powershell
+.\build\chart-venv\Scripts\python.exe tools/report_rolling_single_unit.py
+.\build\chart-venv\Scripts\python.exe tests/check_rolling_single_unit.py
+```

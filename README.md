@@ -1,21 +1,40 @@
 # Option Combo Arb
 
+- [投资人系统架构图](docs/investor-reports/system-architecture/架构说明.html) · [讲解说明与图片下载](docs/architecture/investor-system-architecture.md)
+
+- [VeighNa桌面与Linux远程管理](docs/veighna-terminal.md)：委托、成交、持仓、资金及撤平控制；历史/易达公共测试切换、远程报撤开平和资金核对；私人实盘另验。
+- [VeighNa源码fork与接入设计](docs/design/veighna-terminal-assessment.md)：保留Linux C++交易核心，上游历史与个人终端分支独立维护。
+
+- [历史市场统一启动、配置与验收](docs/testing/historical-market.md)：历史行情和模拟柜台共用策略及交易路由，支持独立资金与账本核验。
+- [策略工作台启动与使用](docs/management-gui.md)：本机Web界面、历史回放、订单/资金/对账，以及暂停、撤单和退出控制；真实柜台按钮仍待验。
+- [策略Web管理界面设计](docs/design/strategy-management-gui.md)：功能架构及后续扩展边界。
 **文档导航：[可搜索浏览器目录](docs/index.html) · [全部文档及用途说明](docs/DOCUMENTS.md)**
 
 个人公开仓库：[stepinto163/option-combo-arb](https://github.com/stepinto163/option-combo-arb)。保留代码、测试、小型夹具、文档及回测报告；`data/`原始行情、`external/`外部资料/账户配置、`build/`编译和本机产物不上传。克隆后运行历史数据回测需自行在本机准备对应行情及SDK，仓库不包含账户凭据。
 
 个人期权组合套利项目，独立于 FICC 与 Great Wall。项目目录为 `D:/workspace/personal/option-combo-arb`，拥有独立 Git 仓库，不继承 FICC 的产品发布、命名或公司工作档案流程。
 
-已实现 P0 离线账本、P1 单组合仿真及 P3 账户级仿真扩展：ATM 五档竞争、多指数共享预占、超限减仓、跨交易日核对和平昨退出。P2已开始首个增量：CTP 6.7.7 Linux只读连接探针、回调队列与查询完整性检查；真实连接验收、报撤单和账本恢复尚未完成。按用户要求先在仿真层开发 P3，不表示已完成策略的生产验收。
+已实现订单账本、单组合仿真及账户级仿真：ATM 五档竞争、多指数共享预占、超限减仓、跨交易日核对和平昨退出。接入层已有：CTP 6.7.7 Linux只读连接探针、回调队列与查询完整性检查；CTP真实交易验收和生产账本恢复尚未完成。已新增CTP/易达统一原生交易及行情接口，易达公共测试报撤单、开平成交与归零通过。源码现按完整策略职责组织，早期P0/P1/P3仅作为历史阶段和旧事件协议名称。仿真通过不表示已完成生产验收。
 
 - [总体架构与实施计划](docs/design/README.md)
+- [运行架构、品种组合与多通道](docs/architecture/runtime-architecture.md)
+- [统一配置与双通道启动命令](docs/runtime-channels.md)：只改配置选择CTP／易达，默认观察模式；公共易达自动执行另有显式测试入口。
+- [真实柜台对账与公共环境自动执行](docs/testing/live-broker-reconciliation.md)：统一启动器3报1撤2成交并核对归零，股指三腿因公共环境缺合约仍待验。
+- [多品种与CTP／易达双通道实现](docs/design/multi-product-multi-channel.md)
+- [易达公共环境报单、撤单、成交验收与运行命令](docs/testing/yd-public-execution.md)
 - [当前架构与源码导读](docs/architecture.md)
+- [易达SDK接入与风控静态评估](docs/design/yd-sdk-assessment.md)：原生C++接口、五档行情缺口、席位/流控、三腿执行与生产验证边界。
 - [2025／2026逐笔开仓经济账单](docs/testing/opening-economics.md)：150万元、3%借款，87笔持有到期的成本覆盖与资金明细。
 - [手动运行：配置、编译、回测与生成报告](docs/manual-backtest.md)
 - [持续低深度容量压力：配置、运行与验证边界](docs/testing/depth-capacity-stress.md)
 - [2025年波动行情：选样、合约适配与运行](docs/testing/2025-volatile-periods.md)
 - [2025年全部已录制行情：四段41日及运行](docs/testing/2025-all-recorded.md)
 - [2025全年日历数据：五段243日及运行](docs/testing/2025-full-calendar.md)
+- [IM2506单份开仓对照](docs/reports/2025-IM2506-rolling-single-unit/report.html)：当前150万元配置每次最多1份；42次归零、扣费扣息净25,068.10元，保留原多份结果。
+- [滚动对边跨区间验证](docs/reports/rolling-opposite-cross-period/report.html)：同参数依次验证2026与2025其余合约段，各段状态与净收益、周转、未平仓。
+- [滚动对边目标策略说明](docs/design/rolling-opposite-strategy.md)：方向、历史目标、成本公式、逐笔锁定及跨区间验证口径。
+- [IM2512滚动对边目标与动态开仓门槛](docs/testing/rolling-opposite-study.md)：最近5交易日逐分钟更新，单笔平仓目标锁定，支持负门槛反向开仓，不定时强退。
+- [IM2512退出规则与资金周转对照](docs/testing/exit-schedule-study.md)：固定−4、分时强退、仅分时放宽三组，150万元/3%，含逐笔开平仓与资金指标。
 - [IM2512入场筛选实验：规则、配置与运行](docs/testing/entry-filter-study.md)
 - [2026年20日150万元7/−4价差区间图](docs/testing/period-spread-analysis.md)：10个固定行权价，标注原68周期报单/成交/撤单及开平仓。
 - [价差K线与开平仓标记](docs/testing/spread-candles.md)：保留分钟极值，缩放细化周期，悬停显示决策精确时间。
@@ -167,7 +186,7 @@ ATM 使用时段开始后首次观察到的有效期货成交价，以配置的1
 
 ### P3 仿真输入
 
-首行必须显式写 `P3_SIM 1 synthetic_p3_v1`。该命名配置只编入离线驱动，定义在 `src/p3_profile.cpp`，输出列明选用的配置及候选；核心仍接收显式 `PortfolioPolicy` / `CandidateConfig`，不存在生产默认参数或真实账户。候选编号1—5属人工指数1，6—10属指数2；各组行权价3800至4200，scale=10。此 CLI 仅接受命名人工配置，任意真实配置导入与柜台能力映射留待 P2。
+首行必须显式写 `P3_SIM 1 synthetic_p3_v1`。该命名配置只编入离线驱动，定义在 `src/simulation/portfolio_profile.cpp`，输出列明选用的配置及候选；核心仍接收显式 `PortfolioPolicy` / `CandidateConfig`，不存在生产默认参数或真实账户。候选编号1—5属人工指数1，6—10属指数2；各组行权价3800至4200，scale=10。此 CLI 仅接受命名人工配置，任意真实配置导入与柜台能力映射留待 P2。
 
 每行格式为 `<交易日> <当地时刻秒数> <单调纳秒> <操作> ...`，日期与单调时间不能隐式跨域比较。秒数如09:30=34200、14:50=53400。注释以整行 `#` 开始，布尔值为0或1。行情/成交全部由脚本提供；核对证据不从核心自动复制。
 

@@ -6,3 +6,15 @@
 /src/backtest_main.cpp text eol=lf
 /src/backtest_entry_filter.cpp text eol=lf
 /configs/entry-filter-study.json text eol=lf
+
+# 动态开平仓扩展和配置固定LF，保持执行快照可核对。
+/include/option_arb/combo_engine.hpp text eol=lf
+/src/combo_engine.cpp text eol=lf
+/configs/rolling-opposite-study.json text eol=lf
+/tests/check_dynamic_targets.py text eol=lf
+/tests/test_rolling_opposite.py text eol=lf
+/tests/check_rolling_opposite_report.py text eol=lf
+
+tests/check_rolling_period.py text eol=lf
+
+tests/test_source_quote_audit.py text eol=lf

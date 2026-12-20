@@ -7,3 +7,9 @@
 # 本机编译与功能验证产物。
 /build/
 __pycache__/
+
+# 统一启动器的本机连接文件可能包含账号和授权字段。
+/configs/*.local.ini
+
+# 回放运行器的本机启动日志；报告保留结构化核验结果。
+/docs/reports/*/runtime-state/

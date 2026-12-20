@@ -1,6 +1,6 @@
-#include "option_arb/csv_replay.hpp"
-#include "option_arb/probability_matcher.hpp"
-#include "option_arb/p3_simulation.hpp"
+#include "option_arb/backtest/csv_replay.hpp"
+#include "option_arb/backtest/probability_matcher.hpp"
+#include "option_arb/simulation/portfolio_simulation.hpp"
 #include <iostream>
 #include <stdexcept>
 #include <cmath>
@@ -101,7 +101,7 @@ void depth_stress_probability_separation() {
 }
 
 void batch_selection() {
-    auto profile = synthetic_p3_v1();
+    auto profile = synthetic_portfolio_v1();
     Port port;
     PortfolioEngine engine(profile.policy, {profile.candidates.data(), 5}, port);
     const SessionTime time{20261120, 34200, 1'000'000};

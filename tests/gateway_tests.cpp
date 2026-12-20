@@ -1,5 +1,5 @@
-#include "option_arb/gateway.hpp"
-#include "option_arb/price_monitor.hpp"
+#include "option_arb/infrastructure/gateway.hpp"
+#include "option_arb/monitoring/price_monitor.hpp"
 #include <functional>
 #include <iostream>
 #include <stdexcept>

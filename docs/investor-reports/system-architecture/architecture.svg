@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc">
+<title id="title">期货期权组合策略 · 系统架构</title><desc id="desc">远程VeighNa终端经管理服务连接独立Linux策略核心。行情与执行通道独立配置，共用策略、风控、订单账本和对账。历史市场用于验证，生产接入另行验收。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#215d89"/></marker><marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8630b"/></marker></defs>
+<style>text{font-family:'Microsoft YaHei';fill:#152b3d} .title{font-size:36px;font-weight:700}.sub{font-size:21px;fill:#56697a}.heading{font-size:25px;font-weight:700}.body{font-size:21px}.small{font-size:18px;fill:#526575}.panel{fill:white;stroke:#bccbd7;stroke-width:2}.flow{fill:none;stroke:#215d89;stroke-width:3;marker-end:url(#arrow)}.manage{fill:none;stroke:#b8630b;stroke-width:3;stroke-dasharray:8 6;marker-end:url(#control)}.core{fill:#eaf2f8;stroke:#215d89;stroke-width:2}.node{fill:white;stroke:#9eb9cb;stroke-width:1.5}</style>
+<rect width="1600" height="1080" fill="#f5f7fa"/>
+<text x="60" y="66" class="title">期货期权组合策略 · 系统架构</text>
+<text x="60" y="104" class="sub">独立交易核心 ｜ 行情与交易通道分离 ｜ 统一历史验证 ｜ 远程运营管理</text>
+<rect x="60" y="140" width="1480" height="130" rx="12" class="panel"/>
+<text x="90" y="180" class="heading">远程管理终端 · VeighNa</text>
+<text x="90" y="217" class="body">配置环境与参数　查看委托、成交、持仓、资金与日志</text>
+<text x="90" y="248" class="small">暂停策略进入观察模式　／　撤销委托　／　组合平仓　／　接收执行回执</text>
+
+<text x="1100" y="187" class="body">终端关闭或网络断开</text>
+<text x="1100" y="221" class="heading">服务端策略独立运行</text>
+<path d="M1370 270V335" class="manage" marker-start="url(#control)"/>
+<text x="1175" y="310" class="small">加密管理连接</text>
+<rect x="420" y="335" width="720" height="555" rx="12" class="core"/>
+<text x="450" y="377" class="heading">Linux C++ 交易核心</text>
+<text x="450" y="409" class="small">单写者处理交易状态；终端和报表不进入交易执行链路</text>
+<rect x="455" y="435" width="650" height="82" rx="8" class="node"/>
+<text x="480" y="469" class="heading">① 行情与组合识别</text><text x="480" y="499" class="body">合约、到期日、行权价与配比　／　深度及时间有效性</text>
+<path d="M780 517V542" class="flow"/>
+<rect x="455" y="545" width="650" height="82" rx="8" class="node"/>
+<text x="480" y="579" class="heading">② 策略决策</text><text x="480" y="609" class="body">双向价差　／　开平仓条件　／　缺腿补齐与退出</text>
+<path d="M780 627V652" class="flow"/>
+<rect x="455" y="655" width="650" height="82" rx="8" class="node"/>
+<text x="480" y="689" class="heading">③ 资金风控与执行</text><text x="480" y="719" class="body">资金与数量预占　／　持仓限制　／　订单路由与撤单</text>
+<path d="M780 737V762" class="flow"/>
+<rect x="455" y="765" width="650" height="94" rx="8" class="node"/>
+<text x="480" y="799" class="heading">④ 订单账本、持仓与独立对账</text><text x="480" y="830" class="body">成交去重　／　迟到回报　／　资金与持仓核对</text>
+<path d="M1105 812H1123V586H1105" class="flow"/>
+<rect x="60" y="335" width="300" height="240" rx="12" class="panel"/>
+<text x="85" y="378" class="heading">行情接入</text>
+<text x="85" y="424" class="body">CTP ／ 易达行情适配</text>
+<text x="85" y="461" class="body">历史 Level-2 CSV 回放</text>
+<text x="85" y="510" class="small">转换成统一盘口与时间事件</text>
+<text x="85" y="542" class="small">深度能力按实际数据校验</text>
+<path d="M360 475H452" class="flow"/>
+<rect x="60" y="625" width="300" height="265" rx="12" class="panel"/>
+<text x="85" y="669" class="heading">交易接入</text>
+<text x="85" y="714" class="body">CTP ／ 易达交易适配</text>
+<text x="85" y="751" class="body">历史模拟柜台</text>
+<text x="85" y="801" class="small">委托、撤单、成交与账户回报</text>
+<text x="85" y="837" class="small">行情和交易通道独立配置</text>
+<path d="M455 696H363" class="flow"/><text x="370" y="680" class="small">报单</text>
+<path d="M360 817H452" class="flow"/><text x="370" y="802" class="small">回报</text>
+<rect x="1200" y="335" width="340" height="240" rx="12" class="panel"/>
+<text x="1225" y="378" class="heading">服务端管理</text>
+<text x="1225" y="423" class="body">运行实例与配置</text>
+<text x="1225" y="460" class="body">身份校验与有序控制</text>
+<text x="1225" y="497" class="body">状态订阅与断线补齐</text>
+<text x="1225" y="542" class="small">管理请求由核心确认执行结果</text>
+<path d="M1200 490H1143" class="manage" marker-start="url(#control)"/>
+<rect x="1200" y="625" width="340" height="265" rx="12" class="panel"/>
+<text x="1225" y="669" class="heading">研究、审计与报告</text>
+<text x="1225" y="714" class="body">逐笔交易与资金记录</text>
+<text x="1225" y="751" class="body">费用、保证金与借贷利息</text>
+<text x="1225" y="788" class="body">收益、回撤与压力情景</text>
+<text x="1225" y="837" class="small">历史市场复用策略与账本</text>
+<path d="M1140 812H1197" class="flow"/>
+<text x="60" y="934" class="body">部署目标：交易所托管机房的专用 Linux 服务器；管理终端远程连接。</text>
+<text x="60" y="974" class="small">已验证：Windows ↔ Ubuntu/WSL 历史回放、资金对账、终端重连；易达公共环境单合约报撤开平。</text>
+<text x="60" y="1006" class="small">待验收：中金所期货期权三腿实盘、CTP真实执行、生产故障恢复、托管网络与实际延迟。当前不承诺微秒性能。</text>
+<text x="60" y="1043" class="small">实线：业务数据与执行　　虚线：管理与控制　　版本：2026年12月19日</text>
+</svg>

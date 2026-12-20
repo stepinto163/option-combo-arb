@@ -1,5 +1,6 @@
 """运行指定周或连续日期区间的真实CSV离线回测，独立核对成交与收益并生成中文报告。"""
 import argparse
+import configparser
 import csv
 import datetime as dt
 from decimal import Decimal
@@ -157,6 +158,7 @@ def report(output, metadata, risk_free_rate=None):
             raise ValueError(f'引擎实际撮合参数与归档配置不一致：{key}')
     strategy = metadata.get('strategy_policy', dict(open_threshold_points=5, repair_threshold_points=3,
         exit_threshold_points=-.5, exit_1030_points=-1, exit_1330_points=-1.5, exit_1430_points=-2))
+    dynamic_terms = metadata.get('dynamic_entry_exit', False)
     period = '区间' if metadata.get('range_mode') else '周'
     status = '执行提前停止，后续仅扫描行情' if summary['execution_stopped'] else f'完整{period}已回放，期末仍有持仓或在途' if summary['active'] else f'完整{period}已回放，期末已核对归零'
     universe = metadata.get('market_universe', dict(future_symbol='IM2606', option_month='MO2606'))
@@ -173,8 +175,9 @@ def report(output, metadata, risk_free_rate=None):
             f"| 撮合模型 | {'前后盘口逐档概率模型（未校准）' if probabilistic else '旧下一快照模型（不适用于低延迟结论）'} |",
             f"| 退出模式 | {'取消定时退出；保留价差、资金风险及异常退出' if metadata.get('exit_mode') == 'spread-only' else '保留第二个交易日14:50定时退出'} |",
             f"| 可见 / 可交易深度 | 前{metadata.get('quote_depth', 1)}档；同档位范围估值、生成限价及撮合 |",
-            f"| 开仓 / 补腿阈值（点） | {strategy['open_threshold_points']} / {strategy['repair_threshold_points']} |",
-            f"| 平仓阈值（默认 / 次日10:30 / 13:30 / 14:30） | {strategy['exit_threshold_points']} / {strategy['exit_1030_points']} / {strategy['exit_1330_points']} / {strategy['exit_1430_points']} |",
+            f"| 开仓 / 补腿阈值（点） | {'按历史对边及费息逐分钟更新' if dynamic_terms else strategy['open_threshold_points']} / {strategy['repair_threshold_points']} |",
+            ('| 平仓阈值 | 开仓时锁定该笔历史目标，后续不按分时表重置 |' if dynamic_terms else
+             f"| 平仓阈值（默认 / 次日10:30 / 13:30 / 14:30） | {strategy['exit_threshold_points']} / {strategy['exit_1030_points']} / {strategy['exit_1330_points']} / {strategy['exit_1430_points']} |"),
             f"| 到达延迟 / 损失权重 / 随机种子 | {metadata['latency_ms']}ms / {metadata.get('loss_weight', '不适用')} / {metadata.get('seed', '不适用')} |",
             f"| 开仓尝试周期 | {len(cycles)} |",
             f"| 已核对归零周期 | {len(closed)}（其中完整三腿持有后退出 {len(held)}，其余为开仓撤回/缺腿处置） |",
@@ -187,12 +190,17 @@ def report(output, metadata, risk_free_rate=None):
             f"| 扣手续费后的已实现收益（未扣利息） | {'¥' + money(summary['realized_gross_cents'] - summary['fee_cents']) if fees_known else '见下方事后扣费情景，未重跑资金门禁' if (output / 'fee-scenario-config.json').exists() else '未知'} |"]
     rows += financing_summary_rows(output, metadata, summary)
     rows += ['', '已实现口径不含未平浮盈亏；借款利息按资金模型覆盖的完整回放期间计提，包含空仓及非交易时段。含浮盈浮亏的账户收益率、年化与夏普见下表。', '']
-    if metadata.get('entry_filter_sha256'):
+    if dynamic_terms:
+        rows += ['本次使用滚动历史开平仓目标；开仓门槛替代固定值，每笔退出目标在开仓时锁定，未通过历史样本要求时不新开。原始生效规则见[规则表](entry-filter.csv)，统计参数及方法见上级实验报告。', '']
+    elif metadata.get('entry_filter_sha256'):
         rows += ['本次启用盘前历史入场筛选，固定开仓阈值仅为底线；实际每日/行权价/方向门槛见[筛选表](entry-filter.csv)。未通过时不新开，已有持仓退出规则不变。', '']
     if metadata.get('backtest_policy'):
         rows += ['[本次生效的延迟与惩罚权重配置](backtest-config.cfg)（包含命令行覆盖值）', '']
     if metadata.get('market_universe'):
         rows += ['', '缺失报价估值：单侧价格为空时用当前另一侧作指示价；双侧都为空时沿用最后已观察参考价，并标记不可执行/陈旧。仅用于资金估算，不会补造策略行情或成交；跌停无买盘不代表资产价值为零，也不代表能够退出。', '']
+    if metadata.get('runtime_mode') == 'historical':
+        from historical_reconciliation import report_rows as reconciliation_report_rows
+        rows += reconciliation_report_rows(output)
     rows += account_report_rows(output, metadata)
     rows += performance_report_rows(output, metadata, risk_free_rate)
     held_pnl = sum(int(row['realized_gross_cents']) for row in held)
@@ -254,6 +262,8 @@ def report(output, metadata, risk_free_rate=None):
                      f"[周期 {chart['cycle']} 高清矢量图]({chart['svg']})", '']
     rows += event_sections(cycles, records(output / 'decisions.csv'), records(output / 'orders.csv'),
                            records(output / 'fills.csv'), {item['instrument']: item['symbol'] for item in metadata['inputs']})
+    if dynamic_terms:
+        rows += ['动态模式补充：下列分时退出配置为兼容默认值，本次由每笔锁定目标替代，不会每天重新收紧。', '']
     rows += ['', '## 固定规则与模拟假设', '',
              ('- 退出模式spread-only：取消第二个交易日起14:50定时退出、14:55截止失败及最多持有两日限制；保留价差平仓、资金风险退出和异常处置。配比1:2:2；开仓、补腿及分时平仓阈值见上方配置。每日14:50后不再新开。不是只允许盈利平仓，也不是自动持有到期结算。'
               if metadata.get('exit_mode') == 'spread-only' else '- 配比1:2:2；阈值见上方配置，第二日分时调整并在14:50强退，14:55仍未完成则保留异常。每日14:50后不再新开。'),
@@ -356,6 +366,7 @@ def main():
     parser.add_argument('--binary', type=Path, default=Path('build/linux/option_arb_backtest'))
     parser.add_argument('--timeout-seconds', type=int, default=None, help='离线引擎超时秒数；缺省周300、连续区间1200')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--runtime-config', type=Path, help='使用option_arb_live历史市场模式，保存实际启动INI')
     parser.add_argument('--entry-filter', type=Path, help='研究专用盘前入场筛选表，仅接受带明确合约配置的回测')
     parser.add_argument('--depth-stress-config', type=Path, help='可选离线容量压力配置；默认不缩量')
     parser.add_argument('--backtest-config', type=Path, default=Path(__file__).resolve().parents[1] / 'configs/backtest.cfg', help='离线撮合延迟和惩罚权重配置，默认configs/backtest.cfg')
@@ -451,13 +462,33 @@ def main():
         filter_copy = args.output / 'entry-filter.csv'
         filter_copy.write_text(args.entry_filter.read_text(encoding='utf-8-sig'), encoding='utf8')
         command.append(str(filter_copy.resolve()))
+    if args.runtime_config:
+        launch = configparser.ConfigParser(interpolation=None)
+        launch.read(args.runtime_config, encoding='utf-8-sig')
+        if launch['runtime'].get('mode') != 'historical':
+            parser.error('报告工具只允许历史市场，禁止连接真实柜台')
+        launch['runtime']['state_directory'] = str((args.output / 'runtime-state').resolve())
+        launch['replay'].update(data_root=str(root), output=str(args.output.resolve()), **{'from': start_key, 'through': end_key})
+        launch['strategy']['config'] = str(strategy_copy.resolve())
+        launch['strategy']['exit_mode'] = args.exit_mode
+        launch['account']['config'] = str(config_copy.resolve())
+        launch['simulation'].update(latency_us=str(latency_nanoseconds(args.latency_ms)//1000), loss_weight=str(args.loss_weight),
+            seed=str(args.seed), shared_fraction=str(args.shared_fraction), max_gap_ms=str(args.max_bridge_gap_ms), depth_retained_percent=str(retained_percent))
+        if universe:
+            launch['replay']['universe'] = str(universe_copy.resolve())
+        if args.entry_filter:
+            launch['strategy']['entry_filter'] = str(filter_copy.resolve())
+        effective = args.output / 'runtime-config.ini'
+        with effective.open('w', encoding='utf8') as stream:
+            launch.write(stream)
+        command = [str(binary), '--config', str(effective.resolve())]
     metadata = dict(quote_depth=strategy_policy['quote_depth'], strategy_policy=strategy_policy, strategy_config_sha256=digest(strategy_copy), exit_mode=args.exit_mode, range_mode=bool(args.start), capital_policy=capital_policy, capital_config_sha256=digest(config_copy) if args.capital_config else None, start=str(start), end=str(end), latency_ms=args.latency_ms, future_fee_cents=fees[0], option_fee_cents=fees[1],
                     backtest_policy=backtest_policy, backtest_config_sha256=digest(backtest_copy),
                     mode='offline_simulation', model=args.model, loss_weight=args.loss_weight, shared_fraction=args.shared_fraction,
                     seed=args.seed, max_bridge_gap_ms=args.max_bridge_gap_ms, command=command, binary_sha256=digest(binary), manifest=manifest, inputs=inputs,
-                    source_sha256={str(path): digest(path) for path in [Path('src/backtest_main.cpp'), Path('src/backtest_strategy.cpp'), Path('include/option_arb/backtest_strategy.hpp'), Path('tools/strategy_config.py'), Path('src/csv_replay.cpp'),
-                                     Path('src/probability_matcher.cpp'), Path('tools/backtest_config.py'), Path('src/backtest_capital.cpp'), Path('include/option_arb/backtest_capital.hpp'), Path('tools/capital_report.py'), Path('tools/capital_source_quotes.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
-                                     Path('src/combo_engine.cpp'), Path('src/portfolio.cpp'), Path('include/option_arb/portfolio.hpp'), Path('src/pricing.cpp'), Path('src/order_ledger.cpp'), Path(__file__)]},
+                    source_sha256={str(path): digest(path) for path in [Path('apps/backtest_main.cpp'), Path('src/backtest/session.cpp'), Path('include/option_arb/backtest/session.hpp'), Path('include/option_arb/application/trading_port.hpp'), Path('src/backtest/strategy.cpp'), Path('include/option_arb/backtest/strategy.hpp'), Path('tools/strategy_config.py'), Path('src/backtest/csv_replay.cpp'),
+                                     Path('src/backtest/probability_matcher.cpp'), Path('src/adapters/historical/market.cpp'), Path('src/adapters/historical/feed.cpp'), Path('include/option_arb/adapters/historical/market.hpp'), Path('src/application/strategy_config.cpp'), Path('tools/backtest_config.py'), Path('src/backtest/capital.cpp'), Path('include/option_arb/backtest/capital.hpp'), Path('tools/capital_report.py'), Path('tools/capital_source_quotes.py'), Path('tools/verify_probability.py'), Path('tools/report_events.py'),
+                                     Path('src/application/combo_engine.cpp'), Path('src/application/portfolio.cpp'), Path('include/option_arb/application/portfolio.hpp'), Path('src/domain/pricing.cpp'), Path('src/domain/order_ledger.cpp'), Path(__file__)]},
                     state='running')
     if args.depth_stress_config:
         metadata.update(depth_retained_percent=retained_percent, depth_stress_config_sha256=digest(stress_copy),
@@ -469,7 +500,13 @@ def main():
         metadata['source_sha256']['tools/market_universe.py'] = digest(Path('tools/market_universe.py'))
     if args.entry_filter:
         metadata['entry_filter_sha256'] = digest(filter_copy)
-        for name in ('src/backtest_entry_filter.cpp', 'include/option_arb/backtest_entry_filter.hpp'):
+        with filter_copy.open(encoding='utf-8') as rule_stream:
+            metadata['dynamic_entry_exit'] = rule_stream.readline().startswith('day,second,strike,units,')
+        for name in ('src/backtest/entry_filter.cpp', 'include/option_arb/backtest/entry_filter.hpp'):
+            metadata['source_sha256'][name] = digest(Path(name))
+    if args.runtime_config:
+        metadata.update(runtime_mode='historical', runtime_config_sha256=digest(effective))
+        for name in ('apps/live_main.cpp', 'src/runtime/config.cpp', 'tools/run_historical_market.py', 'tools/historical_reconciliation.py', 'src/application/channels.cpp', 'include/option_arb/application/strategy_config.hpp'):
             metadata['source_sha256'][name] = digest(Path(name))
     metadata_path = args.output / 'run-metadata.json'
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf8')
