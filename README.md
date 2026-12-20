@@ -24,6 +24,7 @@
 - [易达公共环境报单、撤单、成交验收与运行命令](docs/testing/yd-public-execution.md)
 - [当前架构与源码导读](docs/architecture.md)
 - [易达SDK接入与风控静态评估](docs/design/yd-sdk-assessment.md)：原生C++接口、五档行情缺口、席位/流控、三腿执行与生产验证边界。
+- [易达接入现状调研与遗留问题清单（2026-12-20）](docs/design/yd-integration-open-items-2026-12-20.md)：当前接入路径、`YD-GAP-01`—`YD-GAP-17` 遗留问题点及阶段依赖草案，作为后续优化排期的共同索引。
 - [2025／2026逐笔开仓经济账单](docs/testing/opening-economics.md)：150万元、3%借款，87笔持有到期的成本覆盖与资金明细。
 - [手动运行：配置、编译、回测与生成报告](docs/manual-backtest.md)
 - [持续低深度容量压力：配置、运行与验证边界](docs/testing/depth-capacity-stress.md)

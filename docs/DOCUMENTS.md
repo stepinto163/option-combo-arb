@@ -1,6 +1,6 @@
 # 文档导航
 
-更新日期：2026-12-13。覆盖docs下全部Markdown/HTML，以及项目README和协作约定；同内容HTML/Markdown合并列出。原始行情、JSON/CSV证据、配置和源码不作为阅读文档逐个列出。
+更新日期：2026-12-20。覆盖docs下全部Markdown/HTML，以及项目README和协作约定；同内容HTML/Markdown合并列出。原始行情、JSON/CSV证据、配置和源码不作为阅读文档逐个列出。
 
 [可搜索的浏览器目录](index.html)
 
@@ -46,6 +46,7 @@
 | 策略Web管理界面设计 · [Markdown](design/strategy-management-gui.md) | 外挂Web管理端的架构目标与命令语义，当前实现范围另见使用说明。 | design/strategy-management-gui.md |
 | VeighNa桌面终端接入评估 · [Markdown](design/veighna-terminal-assessment.md) | VeighNa源码fork、桌面定制、Linux核心管理接口、环境配置、资金口径与接入验收计划。 | design/veighna-terminal-assessment.md |
 | 易达 SDK 1.502.53.98 静态接入评估 · [Markdown](design/yd-sdk-assessment.md) | 评估日期：2026-12-16。对象：本机 `external/ydClient_1_502_53_98/ydClient`。结论基于随包手册、头文件、示例及项目源码；未加载动态库、未连接账户、未报撤单、未做性能测试。 | design/yd-sdk-assessment.md |
+| 易达接入现状调研与遗留问题清单 · [Markdown](design/yd-integration-open-items-2026-12-20.md) | 日期：2026-12-20，基线 `e9816ac`。当前接入路径为原生 `YDExtendedApi`＋TCP全链路；`YD-GAP-01`—`YD-GAP-17` 逐条给出证据、影响、建议改动点、前置条件与建议优先级，附阶段依赖草案和待确认事项。排期索引，不是已确认的生产规则。 | design/yd-integration-open-items-2026-12-20.md |
 | 策略工作台：启动、回放与人工控制 · [Markdown](management-gui.md) | 本机工作台启动、历史回放、组合订单资金、暂停/恢复/撤单/退出与验收边界。 | management-gui.md |
 | 高频Level-2行情输入契约 · [Markdown](market-data.md) | Level-2能力、五档深度、250/500ms发布周期及行情门禁。 | market-data.md |
 | 前后盘口条件下的概率成交模型 · [Markdown](probability-execution.md) | 前后盘口概率成交、延迟和损失权重；模型尚未实盘校准。 | probability-execution.md |
