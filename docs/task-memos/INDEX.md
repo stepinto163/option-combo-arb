@@ -1,5 +1,7 @@
 # 个人期权策略工作记录
 
+- [2026-12-20：WorkBuddy 独立工作目录](2026-12-20.md#workbuddy-独立工作目录)：常驻工作树 `D:/workspace/personal/option-arb-workbuddy` checkout `workbuddy/option-arb-dev`；主工作区保持 `main` 不动，Codex/GPT 的目录、分支与提交均未覆盖。此后 WorkBuddy 侧改动都在独立目录内进行。
+
 - [2026-12-20：易达接入现状调研与遗留问题清单](2026-12-20.md#易达接入现状调研与遗留问题清单)：[清单文档](../design/yd-integration-open-items-2026-12-20.md)，`YD-GAP-01`—`YD-GAP-17` 逐条记录问题点与证据、建议改动点、前置条件和阶段依赖草案；当前为原生扩展接口＋TCP全链路，低延迟协议、组合能力、独立五档行情源和多套柜台资金口径待排期。未改代码、未连真实柜台。
 
 - [2026-12-20：同步完整提交历史](2026-12-20.md)
