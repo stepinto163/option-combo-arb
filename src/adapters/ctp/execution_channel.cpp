@@ -39,6 +39,7 @@ std::optional<std::uint64_t> number(std::string_view text) {
     return result;
 }
 } // namespace
+// 通道身份与所属线程在构造时固定，运行期不切换。
 ExecutionAdapter::ExecutionAdapter(ExecutionIdentity identity, OrderTransport &transport)
     : identity_(std::move(identity)), transport_(transport), owner_(std::this_thread::get_id()) {
     CThostFtdcInputOrderField test{};
@@ -49,6 +50,8 @@ ExecutionAdapter::ExecutionAdapter(ExecutionIdentity identity, OrderTransport &t
         throw std::invalid_argument("CTP账户与通道身份不完整");
     }
 }
+// 单写者检查：CTP 适配器同样只允许构造线程调用。
+// 单写者约束与易达通道一致，适配器回报必须排队。
 void ExecutionAdapter::check_owner() const {
     if (owner_ != std::this_thread::get_id())
         throw std::logic_error("CTP适配器必须由单写者调用");
@@ -61,6 +64,8 @@ const ExecutionAdapter::Instrument *ExecutionAdapter::instrument(InstrumentId id
     return nullptr;
 }
 // 启动期建立无碰撞合约映射，热路径只访问固定容量表。
+// 启动期建立内部合约 ID 到交易所代码、合约代码的映射。
+// 合约映射校验价格尺度与乘数，避免内部整数价与柜台报价错位。
 void ExecutionAdapter::add_instrument(InstrumentSpec spec, std::string_view symbol, std::string_view exchange) {
     check_owner();
     if (ready_ || order_count_ || instrument_count_ == instruments_.size() || !spec.instrument ||
@@ -81,8 +86,11 @@ void ExecutionAdapter::add_instrument(InstrumentSpec spec, std::string_view symb
     instruments_[instrument_count_++] = item;
 }
 // 只在登录、合约加载和账户流水追赶完成后调用；不代表生产恢复已核验。
+// activate 传入前台、会话、最大报单引用、交易日与时间起点。
+// activate 只在查询与订阅完成后调用，不代表生产恢复已核验。
 void ExecutionAdapter::activate(int front, int session, std::uint64_t maximum, std::uint32_t day, std::uint64_t epoch) {
     check_owner();
+    // maximum 上界校验：报单引用必须是可分配的正整数，不与柜台既有编号冲突。
     if (order_count_ || !instrument_count_ || front <= 0 || session <= 0 || maximum >= 999'999'999'999ULL || !day ||
         !epoch) {
         throw std::invalid_argument("CTP会话初始化不完整");
@@ -102,13 +110,17 @@ ExecutionAdapter::Binding *ExecutionAdapter::find(std::string_view reference) {
     return nullptr;
 }
 // 分配原生委托号前保留内部身份；回报不允许同步重入策略。
+// 报单前校验身份、价格、手数与限价字段，任一不符返回 NotSent。
+// 限价单字段按 CTP 原生结构填充，价格为 double、内部为整数 PriceUnits。
 SubmitResult ExecutionAdapter::submit(const OutboundOrder &order) {
     check_owner();
     const auto *mapped = instrument(order.instrument);
+    // 报单字段合法性集中校验，避免把非法请求送到柜台后再依赖拒单处理。
     if ((order.side != Side::Buy && order.side != Side::Sell) ||
         (order.open_close != OpenClose::Open && order.open_close != OpenClose::CloseToday &&
          order.open_close != OpenClose::CloseYesterday) ||
         !ready_ || !mapped || order_count_ == orders_.size() || order.request.key.account != account() ||
+        // CThostFtdcInputOrderField 全字段显式赋值，避免零值被柜台解释为其他语义。
         order.request.key.session != identity_.logical_session || !order.request.key.reference ||
         !order.request.intent || order.request.quantity <= 0 || order.request.quantity > max_quantity ||
         order.request.limit_price <= 0 || order.request.limit_price > max_price ||
@@ -144,6 +156,8 @@ SubmitResult ExecutionAdapter::submit(const OutboundOrder &order) {
     return transport_.insert(input, ++request_) == 0 ? SubmitResult::AcceptedLocally : SubmitResult::NotSent;
 }
 // 撤单复用原委托的柜台身份；不通过新订单默认路由重新选择通道。
+// 撤单用原交易所系统号与 OrderRef，不新建订单身份。
+// 撤单请求携带原交易所系统号，结果不明时禁止重发。
 SubmitResult ExecutionAdapter::cancel(OrderKey key) {
     check_owner();
     for (std::size_t index = 0; index < order_count_; ++index) {
@@ -167,6 +181,8 @@ SubmitResult ExecutionAdapter::cancel(OrderKey key) {
     }
     return SubmitResult::NotSent;
 }
+// 故障事件停用通道并保留订单号，供上层转人工核对。
+// 故障事件带错误码，供报告归因与柜台日志勾稽。
 ExecutionEvent ExecutionAdapter::fault(OrderKey key, int error) {
     ready_ = false;
     ExecutionEvent result{};
@@ -176,8 +192,11 @@ ExecutionEvent ExecutionAdapter::fault(OrderKey key, int error) {
     return result;
 }
 // 累计成交是订单状态证据，不能代替独立成交回报增加持仓。
+// 订单回报按 OrderRef、FrontID、SessionID 反查内部绑定。
 std::optional<ExecutionEvent> ExecutionAdapter::on_order(const CThostFtdcOrderField &row) {
+    // 回报处理同样检查单写者，适配器回调必须排队。
     check_owner();
+    // 用回报中的 OrderRef 反查内部绑定，找不到即忽略而非猜测归属。
     auto *item = find(view(row.OrderRef));
     if (!item || row.FrontID != front_ || row.SessionID != session_ || view(row.BrokerID) != identity_.broker ||
         view(row.InvestorID) != identity_.investor)
@@ -228,8 +247,10 @@ std::optional<ExecutionEvent> ExecutionAdapter::on_order(const CThostFtdcOrderFi
     return result;
 }
 // 保留交易所成交身份，使实时重复回报只入账一次；映射冲突停用通道。
+// 成交回报保留 TradeID 作唯一身份，重复回报只入账一次。
 std::optional<ExecutionEvent> ExecutionAdapter::on_trade(const CThostFtdcTradeField &row) {
     check_owner();
+    // 成交回报同样先按 OrderRef 反查绑定。
     auto *item = find(view(row.OrderRef));
     if (!item || view(row.BrokerID) != identity_.broker || view(row.InvestorID) != identity_.investor)
         return std::nullopt;
@@ -260,9 +281,11 @@ std::optional<ExecutionEvent> ExecutionAdapter::on_trade(const CThostFtdcTradeFi
                    *price};
     return result;
 }
+// 报单被拒要记错误码，供报告归因与柜台日志勾稽。
 std::optional<ExecutionEvent> ExecutionAdapter::on_insert_error(const CThostFtdcInputOrderField &row, int error) {
     check_owner();
     auto *item = find(view(row.OrderRef));
+    // 报单错误先校验 BrokerID、InvestorID 与所属绑定，避免误归属他人回报。
     if (!error || !item || view(row.BrokerID) != identity_.broker || view(row.InvestorID) != identity_.investor)
         return std::nullopt;
     ExecutionEvent result{};
@@ -275,6 +298,7 @@ std::optional<ExecutionEvent> ExecutionAdapter::on_insert_error(const CThostFtdc
     return result;
 }
 // 撤单失败不释放预占；由账户核心保留订单并进入核对流程。
+// 撤单错误回报同样只作故障证据，不可作为策略依赖。
 std::optional<ExecutionEvent> ExecutionAdapter::on_cancel_error(std::string_view ref, int front, int session,
                                                                 int error) {
     check_owner();
@@ -283,6 +307,7 @@ std::optional<ExecutionEvent> ExecutionAdapter::on_cancel_error(std::string_view
         return std::nullopt;
     ExecutionEvent result{};
     result.channel = id();
+    // 撤单被拒只生成 CancelRejected 事件，预占由账户核心保留。
     result.kind = ExecutionEventKind::CancelRejected;
     result.order = item->order.request.key;
     result.error = error;

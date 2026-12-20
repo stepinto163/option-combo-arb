@@ -24,6 +24,9 @@ namespace {
 constexpr MonoNs second = 1'000'000'000;
 
 // 位置参数仍以毫秒输入，支持1微秒步长；拒绝截断0.5为0或忽略非法尾部。
+// 位置参数仍以毫秒输入，支持 1 微秒步长；拒绝把 0.5 截断为 0 或忽略非法尾部。
+// 拒绝非法尾部与静默截断，保证 0.5ms 情景不会被当成 0。
+// 毫秒文本转纳秒整数：所有内部时间比较都在整数域进行。
 MonoNs parse_latency(const std::string& text) {
     std::size_t consumed = 0;
     const auto milliseconds = std::stold(text, &consumed);
@@ -38,6 +41,8 @@ MonoNs parse_latency(const std::string& text) {
     return static_cast<MonoNs>(rounded) * 1000;
 }
 
+// 整毫秒保留旧格式，亚毫秒事件显示 6 位小数，不能在报告中伪装成零延迟。
+// 时间字符串用于证据与图表标注，不改变事件循环的时间源。
 std::string stamp(MonoNs now) {
     const auto milliseconds = now / 1'000'000 % 86'400'000;
     std::ostringstream out;
@@ -53,7 +58,11 @@ std::string stamp(MonoNs now) {
     return out.str();
 }
 
+// 方向名用于报告与证据文件，保持与策略枚举一一对应。
+// 方向名与策略枚举一一对应，报告不得自行改写分类口径。
 const char* direction_name(Direction direction) { return direction == Direction::SellSynthetic ? "sell_synthetic" : "buy_synthetic"; }
+// 退出原因名进入决策证据，是归因图表的分类依据。
+// 退出原因是归因图表的分类键，必须与决策证据一致。
 const char* reason_name(ExitReason reason) {
     static constexpr std::array names{"manual", "spread", "opening_timeout", "repair_spread", "repair_limit", "repair_quotes",
         "repair_execution", "order_budget", "submission_failure", "order_rejected", "risk_permission", "account_risk", "account_stop", "schedule"};
@@ -291,6 +300,7 @@ struct ReplayPort final : TradingPort {
             active += order.active && (order.order.request.key.reference >> 32) == index + 1;
         }
         const auto &candidate = engine.candidate(index);
+        // 数量来自独立模拟柜台，不从核心持仓复制正确答案。
         // 数量来自独立模拟柜台，不从核心持仓复制“正确答案”。
         return {candidate.cycle(),
                 candidate.revision(),
@@ -329,6 +339,7 @@ struct ReplayPort final : TradingPort {
         verify_pending(engine);
     }
 
+    // 一行对应一个档位；价格、数量、随机数与源盘口可逐项独立核对。
     // 一行对应一个档位；价格、数量、随机数与源盘口可逐项独立核对。
     void record_probability(const OutboundOrder &order, const Book &previous, const Book *next,
                             const ProbabilityEvidence &evidence) {
@@ -372,9 +383,13 @@ struct ReplayPort final : TradingPort {
     }
 };
 
+// 按日历与会话构造账户级仿真策略：时段、利用率与预算都来自配置而非推导。
+// 确认方式、时钟世代与账户身份都来自配置，不从行情数据反推。
+// 账户级仿真策略由日历、时段、利用率与预算显式拼装。
 PortfolioPolicy policy_for(const std::vector<std::uint32_t> &days, std::size_t index, std::uint64_t session,
                            bool scheduled_exit_enabled, const BacktestStrategyPolicy &strategy) {
     PortfolioPolicy policy;
+    // 账户级仿真确认方式固定为 ExplicitSimulationOnly：回测证明由本地对账资料提供。
     policy.acknowledgement = SimulationChoice::ExplicitSimulationOnly;
     policy.day_count = days.size() - index;
     std::copy(days.begin() + static_cast<std::ptrdiff_t>(index), days.end(), policy.trading_days.begin());
@@ -402,11 +417,13 @@ PortfolioPolicy policy_for(const std::vector<std::uint32_t> &days, std::size_t i
     return policy;
 }
 
+// 按平值行权价与候选宇宙构造三腿组合规格，每个行权价生成一组候选配置。
 std::vector<CandidateConfig> candidates(std::uint32_t day, PriceUnits atm, const BacktestStrategyPolicy& strategy, const BacktestUniverse& universe) {
     std::vector<CandidateConfig> result;
     for (int offset = -2; offset <= 2; ++offset) {
         const auto strike = atm + offset * 1000;
         if (strike < universe.first_strike * 10 || strike > universe.last_strike * 10) { throw std::runtime_error("ATM窗口超出录制的行权价范围"); }
+        // 行权价若配置了白名单，必须落在有序集合内，避免生成不存在的期权腿。
         if (!universe.strikes.empty() && !std::binary_search(universe.strikes.begin(), universe.strikes.end(), strike / 10)) {
             throw std::runtime_error("ATM五档窗口缺少真实录制合约，拒绝补造行情");
         }
@@ -445,12 +462,16 @@ std::vector<CandidateConfig> candidates(std::uint32_t day, PriceUnits atm, const
 }
 
 // 配置深度内允许的整份组合数；不是某一条腿的手数。
+// 配置深度内允许的整份组合数；不是某一条腿的手数。
 struct OpeningLiquidity {
     Quantity units{1};
     bool opportunity{};
 };
 
 // 先以三腿1:2:2检查报价，再决定批量手数，不能把单腿可见量当组合份数。
+// 先以三腿 1:2:2 检查报价，再决定批量手数，不能把单腿可见量当组合份数。
+// 先按基准比例检查报价，再决定批量手数，不能用单腿量代替组合份数。
+// 配置深度内允许的整份组合数由三腿盘口共同决定。
 OpeningLiquidity opening_liquidity(const CandidateConfig& candidate, const std::map<InstrumentId, Book>& known,
                                    SessionTime time, Quantity max_batch_units, const OpeningFilter* opening_filter) {
     QuoteCalculator quotes(candidate.spec, candidate.quotes);
@@ -461,6 +482,7 @@ OpeningLiquidity opening_liquidity(const CandidateConfig& candidate, const std::
         }
     }
     // 每一个批量档都重算加权价，不能把一份的好价格套到五份的更深盘口上。
+    // 每一个批量档都重算加权价，不能把一份的好价格套到五份的更深盘口上。
     for (Quantity units = max_batch_units; units >= 1; --units) {
         quotes.set_target({units, 2 * units, 2 * units});
         for (const auto direction : {Direction::SellSynthetic, Direction::BuySynthetic}) {
@@ -469,6 +491,7 @@ OpeningLiquidity opening_liquidity(const CandidateConfig& candidate, const std::
                 continue;
             }
             if (opening_filter && opening_filter->dynamic_terms_enabled()) {
+                // 资金预算前的份数搜索也必须使用该份数的历史门槛，不能偷偷保留固定 7 点。
                 // 资金预算前的份数搜索也必须使用该份数的历史门槛，不能偷偷保留固定7点。
                 auto sized_candidate = candidate;
                 sized_candidate.spec.target = {units, 2 * units, 2 * units};
@@ -484,6 +507,9 @@ OpeningLiquidity opening_liquidity(const CandidateConfig& candidate, const std::
 }
 
 // 从流动性上限逐份下调，保留原来至少尝试一份的预算口径；最终开仓仍受账户门禁约束。
+// 从流动性上限逐份下调，保留原来至少尝试一份的预算口径；最终开仓仍受账户门禁约束。
+// 每一次下调都重算该份数对应的历史门槛，不沿用固定参数。
+// 份数下调保留至少一份的预算口径，最终开仓仍受账户门禁约束。
 std::int64_t resize_opening_candidate(CandidateConfig& candidate, ReplayPort& port,
                                       Quantity liquidity_units, const CapitalSnapshot& value) {
     std::int64_t reservation = 0;
@@ -496,6 +522,8 @@ std::int64_t resize_opening_candidate(CandidateConfig& candidate, ReplayPort& po
 }
 
 // 同候选每分钟仅记录一次资金机会，避免逐tick输出放大离线报告。
+// 同候选每分钟仅记录一次资金机会，避免逐 tick 输出放大离线报告。
+// 资金机会每分钟只记一次，防止逐 tick 输出放大离线报告。
 void record_opening_budget(PortfolioEngine& engine, ReplayPort& port, std::size_t index,
                            const CapitalSnapshot& value, OpeningLiquidity liquidity, std::int64_t reservation) {
     const auto& candidate = port.configs[index];
@@ -511,6 +539,8 @@ void record_opening_budget(PortfolioEngine& engine, ReplayPort& port, std::size_
 }
 
 // 已加锁的组合只登记已反映预占；空闲候选才允许调整目标份数。
+// 已加锁的组合只登记已反映预占；空闲候选才允许调整目标份数。
+// 加锁组合只登记已反映预占，空闲候选才调整目标份数。
 void update_candidate_budgets(PortfolioEngine& engine, ReplayPort& port, AccountFunds& account,
                               const CapitalSnapshot& value, const std::map<InstrumentId, Book>& known) {
     for (std::size_t index = 0; index < port.configs.size(); ++index) {
@@ -530,6 +560,9 @@ void update_candidate_budgets(PortfolioEngine& engine, ReplayPort& port, Account
 }
 
 // 资金快照更新与开仓选优分离：先估值，待整批盘口安装后才允许发单。
+// 资金快照更新与开仓选优分离：先估值，待整批盘口安装后才允许发单。
+// 负现金照实记录并继续撤平，不伪造正权益快照。
+// 资金快照与开仓选优分离：先估值，装完同批盘口后才允许发单。
 void funds(PortfolioEngine& engine, ReplayPort& port, std::uint64_t sequence, const std::map<InstrumentId, Book>& known) {
     AccountFunds account;
     account.trading_day = port.time.trading_day;
@@ -545,8 +578,10 @@ void funds(PortfolioEngine& engine, ReplayPort& port, std::uint64_t sequence, co
         port.capital_risk_latched |= trigger;
         port.capital.record(port.time, value, port.trade_sequence, port.submissions + port.cancellations, trigger, port.capital_risk_latched);
         // 已归零会话等待归档时只更新资金账，不让资金回报再次触发旧会话选优。
+        // 已归零会话等待归档时只更新资金账，不让资金回报再次触发旧会话选优。
         if (port.restart) { return; }
         if (port.capital_risk_latched) { engine.stop(port.time, ExitReason::AccountRisk); }
+        // 负现金仍记录真实金额并继续撤平，不能伪造正权益快照。
         // 负现金仍记录真实金额并继续撤平，不能伪造正权益快照。
         if (value.collateral <= 0) { return; }
         account.equity = static_cast<std::int64_t>(std::floor(value.collateral));
@@ -554,14 +589,19 @@ void funds(PortfolioEngine& engine, ReplayPort& port, std::uint64_t sequence, co
         account.frozen_open = static_cast<std::int64_t>(std::ceil(value.frozen));
         update_candidate_budgets(engine, port, account, value, known);
     }
+    // 新资金已按本批盘口估值，开仓选优延后到 on_books 安装同批盘口之后。
     // 新资金已按本批盘口估值，开仓选优延后到on_books安装同批盘口之后。
     if (engine.on_funds(account, port.time, !port.capital.policy.enabled) != Result::Applied) { throw std::runtime_error("模拟资金快照失败"); }
 }
 
 // 仅离线回测使用同步文件输出；交易核心热路径不得调用此函数。
+// 仅离线回测使用同步文件输出；交易核心热路径不得调用此函数。
+// 停止时封存当前状态，不派发未处理委托，也不虚构撤单或平仓。
+// 离线同步输出包含报告原始数据源与证据 JSON，生成器哈希与之绑定。
 void write_run_outputs(const fs::path& output, ReplayPort& port, const PortfolioEngine* engine,
                        std::ofstream& daily, std::ofstream& inputs,
                        std::uint64_t total_rows, std::uint64_t total_batches, bool stopped,
+                       // 输出参数含停止原因、停止日与停止时刻，供报告标注回测边界。
                        const std::string& stop_reason, std::uint32_t stop_day, MonoNs stop_time,
                        MonoNs latency_ns, bool probabilistic, ProbabilityPolicy probability_policy,
                        CapitalPolicy capital_policy, unsigned retained_percent) {
@@ -590,6 +630,7 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
         << ",\"gate\":\"" << (engine ? name(engine->gate()) : "not_started") << "\",\"execution_stopped\":" << (stopped ? "true" : "false")
         << ",\"stop_reason\":\"" << stop_reason << "\",\"stop_day\":" << stop_day << ",\"stop_time\":\"" << stamp(stop_time)
         << "\",\"decision_events\":" << port.decisions_seen << ",\"latency_ms\":" << std::setprecision(9) << latency_ns / 1'000'000.L
+        // 模型元数据写入证据 JSON：模型名、种子、损失权重、共同因子、深度与桥接跨度，供报告逐字节复算。
         << ",\"model\":\"" << (probabilistic ? "probability_bridge_depth_v2" : "legacy_next_quote") << "\",\"seed\":" << probability_policy.seed
         << ",\"loss_weight\":" << probability_policy.loss_weight << ",\"shared_fraction\":" << probability_policy.shared_fraction
         << ",\"quote_depth\":" << probability_policy.depth_limit
@@ -604,6 +645,9 @@ void write_run_outputs(const fs::path& output, ReplayPort& port, const Portfolio
     }
 }
 
+// 历史回放主流程：逐日载入五档 CSV，按事件循环推进策略、撮合与资金账。
+// 每个交易日以独立账户起点开始，全年日历不等于连续换月账户净值。
+// 回放主循环逐日载入五档 CSV，按事件顺序推进策略、撮合与资金账。
 HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t through, const fs::path& output,
          MonoNs latency_ns, std::int64_t future_fee, std::int64_t option_fee,
          bool probabilistic, ProbabilityPolicy probability_policy, CapitalPolicy capital_policy, bool scheduled_exit_enabled,
@@ -623,6 +667,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
         throw std::runtime_error("回测范围、到期日或延迟/费用参数无效");
     }
     fs::create_directories(output);
+    // 交易日历从数据目录枚举，缺日与重叠都要显式核对，不能插值补齐。
     std::vector<std::uint32_t> days;
     for (const auto& [day, folder] : folders) { (void)folder; days.push_back(day); }
     ReplayPort port(output, latency_ns, future_fee, option_fee, probabilistic, probability_policy, capital_policy, universe.first_strike);
@@ -637,6 +682,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
     std::map<InstrumentId, Book> known;
     std::uint64_t total_rows = 0;
     std::uint64_t total_batches = 0;
+    // funds_sequence 是资金回报序号，账户层用它避免同一份权益反复触发减仓。
     std::uint64_t funds_sequence = 0;
     bool stopped = false;
     std::string stop_reason;
@@ -662,6 +708,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
         const auto gross_before = port.gross;
         const auto fees_before = port.fees;
         if (engine && !stopped) {
+            // 五个候选的仿真对账证明在跨日时逐个核对。
             std::array<SimulatedVerification, 5> proofs;
             for (std::size_t index = 0; index < proofs.size(); ++index) { proofs[index] = port.proof(*engine, index, day); }
             if (engine->roll_day(port.time, proofs, day_index + 1) != Result::Applied) {
@@ -671,10 +718,12 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
                 stop_time = port.time.mono_ns;
             } else {
                 funds(*engine, port, ++funds_sequence, known);
+                // 昨日已归零的候选不能沿用旧 ATM 窗口；持仓未平时则保留原组合。
                 // 昨日已归零的候选不能沿用旧ATM窗口；持仓未平时则保留原组合。
                 if (engine->active_count() == 0) { port.restart = true; }
             }
         }
+        // 跨日核对后、消费当日行情前发布承接仓位，避免快放略过开盘前状态。
         // 跨日核对后、消费当日行情前发布承接仓位，避免快放略过开盘前状态。
         terminal.publish(engine.get(), true);
         bool atm_seeded = false;
@@ -682,6 +731,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
         MonoNs next_timer = port.time.mono_ns;
         while (true) {
             const auto next_market=feed.next_time();
+            // 无下一批行情即结束当日循环，不凭空生成收盘事件。
             if (next_market == std::numeric_limits<MonoNs>::max()) { break; }
             const auto next_event = engine && engine->active_count() != 0
                 ? std::min({next_market, next_timer, port.next_cancel(), port.next_arrival()}) : next_market;
@@ -697,6 +747,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
                     if (capital_policy.enabled) { funds(*engine, port, ++funds_sequence, known); }
                     next_timer = next + 100'000'000;
                     terminal.publish(engine.get());
+                    // 账本处于 Trading 的组合继续参与本轮事件；恢复态组合跳过撮合。
                     if (engine->gate() == Gate::Trading) { continue; }
                     stopped = true;
                     stop_reason = "core_gate_" + std::string(name(engine->gate()));
@@ -717,6 +768,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
                 }
                 continue;
             }
+            // 会话重启或引擎缺失时先做承接处理，不直接消费当日行情。
             if (!engine || port.restart) {
                 if (engine && (engine->active_count() != 0 || engine->gate() != Gate::Trading || !port.verifications.empty())) {
                     throw std::runtime_error("不能归档未核对归零的回放会话");
@@ -728,6 +780,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
                 }
                 terminal.publish(engine.get(), true);
                 port.reset_transport();
+                // 承接处理完成后清除重启标志，后续按正常事件顺序推进。
                 port.restart = false;
                 port.configs = candidates(day, atm, strategy, universe);
                 auto policy = policy_for(days, day_index, ++port.session, scheduled_exit_enabled, strategy);
@@ -745,6 +798,7 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
                 atm_seeded = true;
             }
             // 已到期的撤单先确认；随后撮合旧订单，最后把整个新批次交给策略。
+            // 已到期的撤单先确认；随后撮合旧订单，最后把整个新批次交给策略。
             port.acknowledge_cancels(*engine);
             port.match(*engine, batch, known, feed);
             if (capital_policy.enabled) { funds(*engine, port, ++funds_sequence, known); }
@@ -752,12 +806,14 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
             port.verify_pending(*engine);
             terminal.publish(engine.get());
             if (engine->gate() != Gate::Trading) {
+                // 停止只置标志，剩余状态由收尾流程封存。
                 stopped = true;
                 stop_reason = "core_gate_" + std::string(name(engine->gate()));
                 stop_day = day;
                 stop_time = next_market;
             }
         }
+        // 日末强制发布一次：快放时也保留每个交易日的持仓、资金与核对证据。
         // 日末强制发布一次：快放时也保留每个交易日的持仓、资金与核对证据。
         terminal.publish(engine.get(), true);
         std::uint64_t rows = 0;
@@ -771,12 +827,14 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
         const auto flat_now = std::count_if(port.cycles.begin(), port.cycles.end(), [](const auto& cycle) { return cycle.flat; });
         daily << day << ',' << rows << ',' << batches << ',' << atm / 10 << ',' << port.cycles.size() - cycles_before << ',' << flat_now - flat_before
             << ',' << port.submissions - orders_before << ',' << port.cancellations - cancels_before << ',' << port.trade_sequence - fills_before
+            // 每日汇总行含毛损益、费用、活跃组合数与账本门禁，供报告勾稽。
             << ',' << port.gross - gross_before << ',' << port.fees - fees_before << ',' << (engine ? engine->active_count() : 0) << ',' << (engine ? name(engine->gate()) : "not_started") << ',' << (stopped || terminal.stop_requested()) << '\n';
         std::cout << "DAY " << day << " rows=" << rows << " cycles=" << port.cycles.size() - cycles_before << " gross_realized="
             << (port.gross - gross_before) / 100.0 << " active=" << (engine ? engine->active_count() : 0) << " gate=" << (engine ? name(engine->gate()) : "not_started") << " stopped=" << stopped << std::endl;
     }
     const bool user_stopped = terminal.stop_requested();
     if (user_stopped && !engine && capital_policy.enabled) {
+        // 启动即停时尚无行情；仅登记空账户，不构造报价、成交或资金收益。
         // 启动即停时尚无行情；仅登记空账户，不构造报价、成交或资金收益。
         if (!port.time.trading_day) {
             port.set_time({days.front(), 34200, 86400 * second + 34200 * second});
@@ -790,14 +848,17 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
         stop_time = port.time.mono_ns;
     }
     // 停止时封存当前状态，不派发尚未处理的委托，也不虚构撤单或平仓。
+    // 停止时封存当前状态，不派发尚未处理的委托，也不虚构撤单或平仓。
     if (engine && !user_stopped) {
         port.dispatch(*engine);
         if (!stopped) { port.audit(*engine, "end_of_data"); }
     }
+    // 结束时强制发布一次终端状态，保留最终持仓与资金证据。
     terminal.publish(engine.get(), true, true);
     write_run_outputs(output, port, engine.get(), daily, inputs, total_rows, total_batches,
                       stopped || user_stopped, stop_reason, stop_day, stop_time, latency_ns, probabilistic,
                       probability_policy, capital_policy, retained_percent);
+    // 只有输出完整落盘后才确认正常停止；管理端还必须等待进程成功退出。
     // 只有输出完整落盘后才确认正常停止；管理端还必须等待进程成功退出。
     if (user_stopped) { terminal.emit("replay_stopped", terminal.time_fields()); }
     return {total_rows, port.submissions, port.trade_sequence, port.reconciliation_count,
@@ -805,6 +866,9 @@ HistoricalRunResult run(const fs::path& root, std::uint32_t from, std::uint32_t 
 }
 }
 
+// 统一历史行情入口：把配置转换成回放参数，返回结构化运行结果供终端展示。
+// CLI 参数顺序固定，固定种子是历史结果逐字节可复现的关键。
+// 返回值含运行标识、交易日范围与停止原因，供管理服务轮询状态。
 HistoricalRunResult option_arb::run_historical_market(const HistoricalRunConfig& config) {
     std::unique_ptr<BacktestEntryFilter> filter;
     if(!config.entry_filter.empty())filter=std::make_unique<BacktestEntryFilter>(config.entry_filter);
@@ -817,6 +881,9 @@ HistoricalRunResult option_arb::run_historical_market(const HistoricalRunConfig&
         config.retained_percent,config.universe,filter.get(),config);
 }
 
+// 固定种子与概率参数由命令行显式提供，不设隐式默认值。
+// 回测 CLI 入口：解析参数、校验路径与时段，再调用 run_historical_market。
+// CLI 只做参数解析与路径校验，具体回放逻辑仍由 run 承担。
 int option_arb::run_backtest_cli(int argc, char** argv) {
     try {
         if (argc != 8 && argc != 13 && argc != 14 && argc != 15 && argc != 16 && argc != 17 && argc != 18 && argc != 19) { throw std::runtime_error("用法: option_arb_backtest ROOT START END OUTPUT LATENCY_MS FUTURE_FEE_CENTS OPTION_FEE_CENTS [probability-bridge|next-quote WEIGHT SEED SHARED MAX_GAP_MS [CAPITAL_CONFIG或- [scheduled|spread-only [STRATEGY_CONFIG [DEPTH_RETAINED_PERCENT [UNIVERSE_CONFIG [ENTRY_FILTER_CSV]]]]]]]"); }
@@ -827,6 +894,7 @@ int option_arb::run_backtest_cli(int argc, char** argv) {
             if (model != "probability-bridge" && model != "next-quote") { throw std::runtime_error("未知撮合模型"); }
             probabilistic = model == "probability-bridge";
             probability_policy.loss_weight = std::stod(argv[9]);
+            // 固定种子由命令行显式提供，是历史结果可复现的关键参数。
             probability_policy.seed = std::stoull(argv[10]);
             probability_policy.shared_fraction = std::stod(argv[11]);
             probability_policy.max_gap_ns = std::stoull(argv[12]) * 1'000'000;

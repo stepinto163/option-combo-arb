@@ -4,6 +4,7 @@
 
 namespace option_arb {
 
+// 端口回调不可重入：同一时刻只允许一个候选组合调用账户通道。
 namespace {
 class PortCallGuard {
 public:
@@ -13,6 +14,7 @@ public:
     }
     ~PortCallGuard() { active_ = false; }
 private:
+    // 剩余虚拟时间必须容纳最长等待，否则截止时间会溢出。
     bool& active_;
 };
 
@@ -21,6 +23,8 @@ bool time_fits(MonoNs now, const ExecutionPolicy& policy) {
                                    policy.exit_timeout, policy.verification_timeout});
     return now <= std::numeric_limits<MonoNs>::max() - longest;
 }
+// max_active_combos 上限 2；资金利用率以基点计，上限 10000bps。
+// 账户级仿真：日历、时段、资金利用率与预算都显式配置，禁止默认值。
 }
 
 PortfolioEngine::PortfolioEngine(PortfolioPolicy policy, std::span<const CandidateConfig> candidates, TradingPort& port, const OpeningFilter* opening_filter)
@@ -41,15 +45,18 @@ PortfolioEngine::PortfolioEngine(PortfolioPolicy policy, std::span<const Candida
     }
     for (std::size_t day = 0; day < policy.day_count; ++day) {
         if (policy.trading_days[day] == 0 || (day > 0 && policy.trading_days[day] <= policy.trading_days[day - 1])) {
+            // 交易日历必须明确、递增且不重复，不能以空值表示休市。
             throw std::invalid_argument("交易日历必须明确、递增且不重复");
         }
     }
     for (const auto threshold : policy.exit_threshold_tenths) {
+        // 分阶段平仓阈值按十分之一点存储，范围 [-1000,1000]。
         if (threshold < -1000 || threshold > 1000) { throw std::invalid_argument("分阶段平仓阈值越界"); }
     }
     time_.trading_day = policy.trading_days[0];
     for (const auto& config : candidates) {
         if (config.spec.trading_day != time_.trading_day || config.spec.clock_epoch != policy.clock_epoch ||
+            // 候选组合必须共享交易日、时钟世代与共同货币尺度，保证金预占为正。
             config.margin_reservation <= 0 || config.margin_reservation > max_money_units ||
             config.spec.contracts[0].spec.price_scale % 10 != 0 || 100 % config.spec.contracts[0].spec.price_scale != 0) {
             throw std::invalid_argument("候选组合日期、金额或共同货币尺度无效");
@@ -62,6 +69,7 @@ PortfolioEngine::PortfolioEngine(PortfolioPolicy policy, std::span<const Candida
         std::size_t same_index = 0;
         for (std::size_t index = 0; index < count_; ++index) {
             const auto& other = entries_[index].config.spec;
+            // 同指数的候选必须共享期货合约、价格尺度与到期日，行权价不重复。
             if (other.contracts[0].underlying == underlying) {
                 ++same_index;
                 if (other.contracts[0].spec.instrument != config.spec.contracts[0].spec.instrument ||
@@ -69,12 +77,14 @@ PortfolioEngine::PortfolioEngine(PortfolioPolicy policy, std::span<const Candida
                     other.contracts[0].expiry != config.spec.contracts[0].expiry ||
                     other.contracts[1].strike == config.spec.contracts[1].strike) {
                     throw std::invalid_argument("同指数候选必须共享期货、尺度和到期日，行权价不可重复");
+                // 不同标的或期权腿不能复用合约身份，避免账本归属歧义。
                 }
             }
             for (std::size_t leg = 0; leg < leg_count; ++leg) {
                 for (std::size_t other_leg = 0; other_leg < leg_count; ++other_leg) {
                     if (config.spec.contracts[leg].spec.instrument == other.contracts[other_leg].spec.instrument &&
                         !(leg == 0 && other_leg == 0 && other.contracts[0].underlying == underlying)) {
+                        // 每个指数最多五个候选行权价。
                         throw std::invalid_argument("不同标的或期权腿不能复用合约身份");
                     }
                 }
@@ -85,6 +95,7 @@ PortfolioEngine::PortfolioEngine(PortfolioPolicy policy, std::span<const Candida
             if (indices_[index].underlying == underlying) { found = index; }
         }
         if (found == index_count_) {
+            // 每个候选持有独立 ComboEngine，但共享同一账本与端口。
             if (index_count_ == index_capacity) { throw std::invalid_argument("指数容量不足"); }
             indices_[index_count_++] = {underlying, 0, config.spec.contracts[0].spec.price_scale};
         }
@@ -96,21 +107,25 @@ PortfolioEngine::PortfolioEngine(PortfolioPolicy policy, std::span<const Candida
     }
 }
 
+// 只读访问候选引擎，供报告与账户核对使用。
 const ComboEngine& PortfolioEngine::candidate(std::size_t index) const {
     if (index >= count_) { throw std::out_of_range("候选组合索引越界"); }
     return *entries_[index].engine;
 }
 
+// 预占令牌 = (候选序号+1)<<32 | cycle，用于判断资金回报是否已反映该轮。
 std::uint64_t PortfolioEngine::reservation_token(std::size_t index) const {
     return (static_cast<std::uint64_t>(index + 1) << 32) | candidate(index).cycle();
 }
 
+// 锁定中的组合数；锁覆盖在途与未完成对账，不只是持仓。
 std::size_t PortfolioEngine::active_count() const {
     std::size_t result = 0;
     for (std::size_t index = 0; index < count_; ++index) { result += entries_[index].engine->locked(); }
     return result;
 }
 
+// 资金回报尚未反映的预占保证金，必须计入利用率避免重复开仓。
 std::int64_t PortfolioEngine::unreflected_margin() const {
     std::int64_t result = 0;
     for (std::size_t index = 0; index < count_; ++index) {
@@ -123,6 +138,7 @@ std::int64_t PortfolioEngine::unreflected_margin() const {
     return result;
 }
 
+// 由期货成交推导的当期平值行权价，供候选选优使用。
 PriceUnits PortfolioEngine::atm(std::uint32_t underlying) const {
     for (std::size_t index = 0; index < index_count_; ++index) {
         if (indices_[index].underlying == underlying) { return indices_[index].atm; }
@@ -130,27 +146,33 @@ PriceUnits PortfolioEngine::atm(std::uint32_t underlying) const {
     return 0;
 }
 
+// 资金回报完整性、交易日一致与时间新鲜度三者齐备才算可用。
 bool PortfolioEngine::funds_fresh() const {
     return funds_.complete && funds_.trading_day == time_.trading_day && funds_.received_ns <= time_.mono_ns &&
            time_.mono_ns - funds_.received_ns <= policy_.funds_freshness_ns;
 }
 
+// 利用率 = (已用保证金 + 冻结开仓 + 未反映预占 + 新增) / 权益，按基点比较。
 bool PortfolioEngine::over_limit(std::int64_t extra) const {
     return !funds_fresh() || (funds_.margin_used + funds_.frozen_open + unreflected_margin() + extra) * 10000 >
            funds_.equity * policy_.utilization_limit_bps;
 }
 
+// 只在上午与下午连续竞价时段开仓，收盘前 last_open 之后不再新开。
 bool PortfolioEngine::trading_session() const {
     return (time_.second_of_day >= policy_.morning_open && time_.second_of_day < policy_.morning_close) ||
            (time_.second_of_day >= policy_.afternoon_open && time_.second_of_day < policy_.close);
 }
 
+// 账户级失效：账本转恢复、置 reduce_only 并告警，所有候选停止开仓。
 void PortfolioEngine::fail(const char* message) {
     ledger_.require_recovery();
     reduce_only_ = true;
     alert(message, {time_.mono_ns, 0, 0, 0, 0, {}, 0});
 }
 
+// 交易日变化必须显式完成跨日核对后才允许。
+// 时间推进入口：校验不倒退、各候选截止时间可容纳，再推进引擎与风控。
 void PortfolioEngine::enter_time(SessionTime time) {
     (void)ledger_.gate();
     if (in_port_call_) { throw std::logic_error("通道回调必须排队，不能重入其他候选组合"); }
@@ -164,6 +186,7 @@ void PortfolioEngine::enter_time(SessionTime time) {
         }
     }
     time_ = time;
+    // 空闲候选逐个撤销开仓许可，再推进时间、锁状态、时段表与风控。
     for (std::size_t index = 0; index < count_; ++index) {
         auto& engine = *entries_[index].engine;
         if (engine.state() == ComboState::Idle) { engine.authorize_open(false, time.mono_ns); }
@@ -174,6 +197,7 @@ void PortfolioEngine::enter_time(SessionTime time) {
     manage_risk(false);
 }
 
+// 已解锁的候选清掉预占保证金与锁定阈值。
 void PortfolioEngine::reconcile_locks() {
     for (std::size_t index = 0; index < count_; ++index) {
         if (!entries_[index].engine->locked()) {
@@ -183,17 +207,20 @@ void PortfolioEngine::reconcile_locks() {
     }
 }
 
+// 时段表：按持有天数与分时点应用强制退出与分阶段放宽的平仓阈值。
 void PortfolioEngine::apply_schedule() {
     if (observing_) {
         return;
     }
     for (std::size_t index = 0; index < count_; ++index) {
         auto& entry = entries_[index];
+        // 持有满两日且到最终处置时点仍有锁、持仓或在途即判定退出未完成。
         auto& engine = *entry.engine;
         if (!engine.locked()) { continue; }
         const auto holding_days = day_index_ - entry.opened_day + 1;
         if (policy_.scheduled_exit_enabled && holding_days >= 2 && time_.second_of_day >= policy_.final_exit_second) {
             final_incomplete_ = true;
+            // 到强制退出时点发出 Schedule 退出请求，并不代表已平仓。
             fail("最后处置时点到达，仍有组合锁、持仓或在途；退出未完成");
         }
         if (policy_.scheduled_exit_enabled && holding_days >= 2 && time_.second_of_day >= policy_.force_exit_second) {
@@ -206,6 +233,7 @@ void PortfolioEngine::apply_schedule() {
                 engine.set_exit_threshold(*entry.locked_exit_threshold, time_.mono_ns);
                 continue;
             }
+            // 分阶段阈值按 relaxation_seconds 放宽，用 price_scale 把十分之一点换算成整数价。
             std::size_t stage = 0;
             if (holding_days >= 2) {
                 while (stage < 3 && time_.second_of_day >= policy_.relaxation_seconds[stage]) { ++stage; }
@@ -216,6 +244,7 @@ void PortfolioEngine::apply_schedule() {
     }
 }
 
+// 风控：资金新鲜且超限时置 reduce_only 并暂停开仓，必要时选一个组合减仓。
 void PortfolioEngine::manage_risk(bool select_liquidation) {
     const bool breach = funds_fresh() && over_limit();
     if (breach) {
@@ -224,6 +253,7 @@ void PortfolioEngine::manage_risk(bool select_liquidation) {
     if (!funds_fresh() || reduce_only_) {
         suspend_openings();
     }
+    // 一份资金回报最多触发一次减仓，避免反复使用尚未反映平仓结果的权益。
     // 一份资金回报最多触发一次减仓，避免反复使用尚未反映平仓结果的权益。
     if (observing_ || !select_liquidation || !breach || ledger_.gate() != Gate::Trading ||
         funds_.sequence <= last_reduction_sequence_) {
@@ -236,6 +266,7 @@ void PortfolioEngine::manage_risk(bool select_liquidation) {
 }
 
 // 已完整持有的组合不在此处强退；仅中断仍在增加敞口的开仓或补腿流程。
+// 只中断仍在增加敞口的开仓或补腿流程，已完整持有的组合不强退。
 void PortfolioEngine::suspend_openings() {
     for (std::size_t index = 0; index < count_; ++index) {
         auto& engine = *entries_[index].engine;
@@ -248,6 +279,7 @@ void PortfolioEngine::suspend_openings() {
 }
 
 // count_表示本次不能选择；任一持仓未完成或估值缺失，都不能用零浮盈代替后继续排序。
+// 在锁定组合中选浮盈最大者；任一持仓未完成或估值缺失则返回 count_。
 std::size_t PortfolioEngine::select_liquidation_candidate() {
     std::size_t selected = count_;
     std::int64_t largest_profit = std::numeric_limits<std::int64_t>::min();
@@ -260,6 +292,7 @@ std::size_t PortfolioEngine::select_liquidation_candidate() {
             return count_;
         }
         const auto pnl = engine.unrealized_minor_units(time_.mono_ns);
+        // 浮盈按最小货币单位比较，不以缺省零值代替缺失估值。
         if (!pnl) {
             alert("浮盈排序缺少有效估值，停止开仓但不以缺省零值选择平仓组合", engine.context());
             return count_;
@@ -273,6 +306,8 @@ std::size_t PortfolioEngine::select_liquidation_candidate() {
 }
 
 // 留存本次资金依据后发出退出请求；请求不等于平仓完成或保证金已经释放。
+// 决策证据带账户利用率口径，报告可勾稽减仓原因。
+// 记录本次资金回报序号，防止同一份权益反复触发减仓。
 void PortfolioEngine::request_account_reduction(std::size_t selected) {
     last_reduction_sequence_ = funds_.sequence;
     Decision evidence;
@@ -284,6 +319,8 @@ void PortfolioEngine::request_account_reduction(std::size_t selected) {
 }
 
 // 按标的逐组选优；前一组开仓的预占立即参与后一组资金检查。
+// 最大同时组合数与当日提交预算都是硬上限；无平值价或该标的已锁定则跳过该组。
+// 观察、暂停、reduce_only、账本非 Trading、资金不新鲜或非交易时段都直接返回。
 void PortfolioEngine::select_candidates() {
     if (observing_ || openings_paused_ || reduce_only_ || ledger_.gate() != Gate::Trading || !funds_fresh() || !trading_session() ||
         time_.second_of_day >= policy_.last_open) {
@@ -315,6 +352,8 @@ bool PortfolioEngine::underlying_locked(std::uint32_t underlying) const {
 }
 
 // 在ATM上下两档中比较双方向价差；有理数交叉相乘避免浮点舍入改变优先级。
+// 有理数交叉相乘比较价差，避免浮点舍入改变候选优先级。
+// 只比较 ATM 上下两档、符合行权价步长且未超资金限额的候选。
 std::size_t PortfolioEngine::select_opening_candidate(const IndexSelection& selection) const {
     std::size_t winner = count_;
     RationalLine best_line{};
@@ -353,6 +392,7 @@ std::size_t PortfolioEngine::select_opening_candidate(const IndexSelection& sele
 }
 
 // 授权前先占用账户额度；核心拒绝开仓且未加锁时才释放本次预占。
+// 授权候选开仓：登记预占、记决策证据并调用引擎的开仓评估。
 void PortfolioEngine::authorize_candidate(std::size_t index) {
     auto& entry = entries_[index];
     Decision evidence;
@@ -391,6 +431,7 @@ void PortfolioEngine::authorize_candidate(std::size_t index) {
     }
 }
 
+// 行情入口：按合约分发给相关候选，并更新平值价与资金估值。
 Result PortfolioEngine::on_book(const Book& book, SessionTime time) {
     enter_time(time);
     Result result = Result::Invalid;
@@ -405,6 +446,7 @@ Result PortfolioEngine::on_book(const Book& book, SessionTime time) {
     return result;
 }
 
+// 批量行情入口，逐笔转发后统一做一次候选选优。
 Result PortfolioEngine::on_books(std::span<const Book> books, SessionTime time) {
     enter_time(time);
     Result result = Result::Stale;
@@ -419,6 +461,7 @@ Result PortfolioEngine::on_books(std::span<const Book> books, SessionTime time) 
     return result;
 }
 
+// 期货成交用于推导平值行权价，不直接产生组合报单。
 Result PortfolioEngine::on_future_trade(std::uint32_t underlying, PriceUnits price, SessionTime time) {
     enter_time(time);
     if (!trading_session() || price <= 0 || price > max_price) { return Result::Invalid; }
@@ -441,6 +484,7 @@ Result PortfolioEngine::on_future_trade(std::uint32_t underlying, PriceUnits pri
     return Result::Invalid;
 }
 
+// 资金回报入口：更新权益、已用与冻结保证金，再触发风控与候选选优。
 Result PortfolioEngine::on_funds(const AccountFunds& funds, SessionTime time, bool select_opening) {
     enter_time(time);
     if (funds.sequence <= funds_.sequence) { return Result::Stale; }
@@ -468,6 +512,7 @@ Result PortfolioEngine::on_funds(const AccountFunds& funds, SessionTime time, bo
     return Result::Applied;
 }
 
+// 按订单号反查所属候选，供端口回报路由。
 std::size_t PortfolioEngine::owner(OrderKey key) const {
     const auto* order = ledger_.order(key);
     if (order == nullptr) { return count_; }
@@ -475,6 +520,7 @@ std::size_t PortfolioEngine::owner(OrderKey key) const {
     return id >= 1 && id <= count_ ? id - 1 : count_;
 }
 
+// 成交回报按 owner 路由到对应候选引擎，账户层不解释腿级状态。
 Result PortfolioEngine::on_fill(const TradeFill& fill, SessionTime time) {
     enter_time(time);
     const auto index = owner(fill.order);
@@ -484,6 +530,7 @@ Result PortfolioEngine::on_fill(const TradeFill& fill, SessionTime time) {
     return result;
 }
 
+// 订单回报同样按 owner 路由，重复与陈旧仍由账本判定。
 Result PortfolioEngine::on_update(const OrderUpdate& update, SessionTime time) {
     enter_time(time);
     const auto index = owner(update.order);
@@ -493,6 +540,7 @@ Result PortfolioEngine::on_update(const OrderUpdate& update, SessionTime time) {
     return result;
 }
 
+// 仿真对账证明按候选索引转发，账户层不伪造证明。
 Result PortfolioEngine::on_verification(std::size_t index, const SimulatedVerification& proof, SessionTime time) {
     if (index >= count_) { return Result::Invalid; }
     enter_time(time);
@@ -502,6 +550,7 @@ Result PortfolioEngine::on_verification(std::size_t index, const SimulatedVerifi
     return result;
 }
 
+// 跨日：逐个候选做仿真对账与日界滚动，费率版本同步推进。
 Result PortfolioEngine::roll_day(SessionTime time, std::span<const SimulatedVerification> proofs, std::uint64_t fee_version) {
     (void)ledger_.gate();
     if (in_port_call_) { throw std::logic_error("通道回调不能重入切日"); }
@@ -540,11 +589,13 @@ Result PortfolioEngine::roll_day(SessionTime time, std::span<const SimulatedVeri
     return Result::Applied;
 }
 
+// 账户级时间推进，复用 enter_time 的完整校验。
 void PortfolioEngine::advance(SessionTime time) {
     enter_time(time);
     manage_risk();
 }
 
+// 候选开仓成功后更新该轮预占与锁定阈值。
 Result PortfolioEngine::update_opening_reservation(std::size_t index, std::int64_t amount, Quantities target) {
     if (index >= count_ || amount <= 0 || amount > max_money_units) { return Result::Invalid; }
     if (entries_[index].engine->locked()) { return Result::Blocked; }
@@ -554,6 +605,7 @@ Result PortfolioEngine::update_opening_reservation(std::size_t index, std::int64
     return Result::Applied;
 }
 
+// 停止置 reduce_only 并请求退出；恢复需重新具备资金新鲜度。
 void PortfolioEngine::stop(SessionTime time, ExitReason reason) {
     enter_time(time);
     reduce_only_ = true;
@@ -562,6 +614,7 @@ void PortfolioEngine::stop(SessionTime time, ExitReason reason) {
     }
 }
 
+// 恢复只解除停止标志，不自动补发任何订单。
 Result PortfolioEngine::resume(SessionTime time) {
     enter_time(time);
     if (ledger_.gate() != Gate::Trading || final_incomplete_ || !funds_fresh() || over_limit()) { return Result::Blocked; }
@@ -573,33 +626,39 @@ Result PortfolioEngine::resume(SessionTime time) {
     return Result::Applied;
 }
 
+// 端口预检：当日提交预算与候选批次额度，回报不得同步重入。
 bool PortfolioEngine::can_submit(std::size_t count, const ActionContext&) noexcept {
     return count <= policy_.submit_budget_per_day - submissions_;
 }
+// TradingPort 转发层：submit 统一携带账户上下文，行为仍由候选引擎决定。
 SubmitResult PortfolioEngine::submit(const OutboundOrder& order, const ActionContext& context) {
     if (submissions_ >= policy_.submit_budget_per_day) { return SubmitResult::NotSent; }
     ++submissions_;
     PortCallGuard guard(in_port_call_);
     return port_.submit(order, context);
 }
+// 撤单转发不在这里改账本状态，由真实回报驱动。
 SubmitResult PortfolioEngine::cancel(OrderKey order, const ActionContext& context) {
     if (cancellations_ >= policy_.cancel_budget_per_day) { return SubmitResult::NotSent; }
     ++cancellations_;
     PortCallGuard guard(in_port_call_);
     return port_.cancel(order, context);
 }
+// 验证请求附带候选上下文，供仿真对账绑定版本。
 void PortfolioEngine::verify(ComboState state, const ActionContext& context) noexcept {
     const auto previous = in_port_call_;
     in_port_call_ = true;
     port_.verify(state, context);
     in_port_call_ = previous;
 }
+// 状态迁移证据按候选分别上报，便于报告还原状态机。
 void PortfolioEngine::transition(ComboState state, const ActionContext& context) noexcept {
     const auto previous = in_port_call_;
     in_port_call_ = true;
     port_.transition(state, context);
     in_port_call_ = previous;
 }
+// 告警同样带上下文，避免多候选共用账户时无法定位。
 void PortfolioEngine::alert(const char* message, const ActionContext& context) noexcept {
     const auto previous = in_port_call_;
     in_port_call_ = true;
@@ -607,6 +666,7 @@ void PortfolioEngine::alert(const char* message, const ActionContext& context) n
     in_port_call_ = previous;
 }
 
+// 决策证据是报告归因与参数复算的唯一来源。
 void PortfolioEngine::decision(const Decision& evidence, const ActionContext& context) noexcept {
     const auto previous = in_port_call_;
     in_port_call_ = true;
@@ -617,6 +677,7 @@ void PortfolioEngine::decision(const Decision& evidence, const ActionContext& co
 }
 
 namespace option_arb {
+// 终端控制入口：观察、暂停开仓、人工撤单与人工退出。
 void PortfolioEngine::set_observing(bool observing) {
     observing_ = observing;
     for (std::size_t index = 0; index < count_; ++index) {
@@ -630,12 +691,14 @@ void PortfolioEngine::pause_openings(bool paused) {
         entries_[index].engine->pause_openings(paused);
     }
 }
+// 人工撤单转发给所有候选，不改变账户层资金口径。
 void PortfolioEngine::cancel_active_orders(SessionTime time) {
     enter_time(time);
     for (std::size_t index = 0; index < count_; ++index) {
         entries_[index].engine->cancel_active_orders(time.mono_ns);
     }
 }
+// 人工退出请求带原因与时点，进入各候选自身的退出流程。
 void PortfolioEngine::request_manual_exit(SessionTime time) {
     pause_openings(true);
     enter_time(time);
