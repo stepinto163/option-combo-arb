@@ -184,6 +184,15 @@
 | 投资人简版报告维护 · [Markdown](investor-reports/README.md) | 三份投资人简版的生成、外发范围与收益口径。 | investor-reports/README.md |
 | 期货期权组合策略 · 系统架构 · 架构说明 · [HTML](investor-reports/system-architecture/%E6%9E%B6%E6%9E%84%E8%AF%B4%E6%98%8E.html) | 投资人系统架构图：Linux独立交易核心、多通道、资金风控与远程终端；明确已验与生产待验范围，无外链。 | investor-reports/system-architecture/架构说明.html |
 
+## WorkBuddy 会话成果物
+
+专属目录 `docs/workbuddy/`，文件统一 `wb-` 前缀，与 Codex/ChatGPT 侧既有成果物区分；分支 `workbuddy/option-arb-dev`，常驻工作目录 `D:/workspace/personal/option-arb-workbuddy`。归属与命名约定见目录说明。
+
+| 文档入口 | 用途与范围 | 路径/情景 |
+| --- | --- | --- |
+| WorkBuddy 项目评估与统一待办 · [Markdown](workbuddy/wb-project-assessment-2026-12-20.md) | 日期：2026-12-20，基线 `0d5df7b`。整合交易侧（易达接入/执行链路）与投研侧（回测/报告）两份评估，统一 `WB-TODO-01`—`WB-TODO-14` 清单、来源映射、依赖链、周一易达确认清单、关键假设参数（留存比例/共同因子/延迟）释义。优先级与阶段是排期草案，不是生产规则。 | workbuddy/wb-project-assessment-2026-12-20.md |
+| WorkBuddy 成果物目录说明 · [Markdown](workbuddy/README.md) | 归属标识、命名约定、分支与工作目录边界、与既有成果物的关系、落盘规则；索引建于约定之前的早期成果物。 | workbuddy/README.md |
+
 ## 工作记录
 
 | 文档入口 | 用途与范围 | 路径/情景 |

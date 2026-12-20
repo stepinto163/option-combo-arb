@@ -25,6 +25,11 @@
 - [当前架构与源码导读](docs/architecture.md)
 - [易达SDK接入与风控静态评估](docs/design/yd-sdk-assessment.md)：原生C++接口、五档行情缺口、席位/流控、三腿执行与生产验证边界。
 - [易达接入现状调研与遗留问题清单（2026-12-20）](docs/design/yd-integration-open-items-2026-12-20.md)：当前接入路径、`YD-GAP-01`—`YD-GAP-17` 遗留问题点及阶段依赖草案，作为后续优化排期的共同索引。
+
+**WorkBuddy 会话成果物（专属目录 `docs/workbuddy/`，文件统一 `wb-` 前缀，与 Codex/ChatGPT 成果物区分）**
+
+- [WorkBuddy 项目评估与统一待办（2026-12-20）](docs/workbuddy/wb-project-assessment-2026-12-20.md)：交易侧（易达接入/执行链路）与投研侧（回测/报告）两份评估的整合版，含统一 `WB-TODO-01`—`WB-TODO-14` 清单、依赖链、周一易达确认清单与关键假设参数释义。
+- [WorkBuddy 成果物目录说明](docs/workbuddy/README.md)：归属、命名约定、分支与工作目录边界、落盘规则。
 - [2025／2026逐笔开仓经济账单](docs/testing/opening-economics.md)：150万元、3%借款，87笔持有到期的成本覆盖与资金明细。
 - [手动运行：配置、编译、回测与生成报告](docs/manual-backtest.md)
 - [持续低深度容量压力：配置、运行与验证边界](docs/testing/depth-capacity-stress.md)
