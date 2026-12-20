@@ -50,6 +50,9 @@ void RuntimeHost::start(MonoNs now) {
     for (auto &session : sessions_) {
         session->start();
     }
+    if (log_)
+        log_("INFO service=option_arb_live component=host state=sessions_started sessions=" +
+             std::to_string(sessions_.size()) + " shared=" + std::to_string(shared));
 }
 // 单线程事件循环：先 poll 各会话取回报，再推进时间、门禁与交易编排。
 RuntimeStatus RuntimeHost::step(MonoNs now) {
@@ -83,6 +86,9 @@ RuntimeStatus RuntimeHost::step(MonoNs now) {
             (void)mux_.select(item.spec.instrument, {101, 1}, day, 1, now);
         }
         status_.sessions_initialized = true;
+        if (log_)
+            log_("INFO service=option_arb_live component=host state=sessions_initialized trading_day=" +
+                 std::to_string(day) + " route_bound=true");
     }
     status_.observed_all = status_.sessions_initialized;
     // observed_all 要求每个合约在 5 秒内收到过行情，否则不启动自动交易。
@@ -169,6 +175,9 @@ void RuntimeHost::stop() {
         return;
     }
     stopped_ = true;
+    if (log_)
+        log_("INFO service=option_arb_live component=host state=stopping complete=" +
+             std::to_string(trading_ && trading_->status().complete));
     // 未完成归零只做有限撤单尝试；异常吞掉但保留未决标记，不冒充归零。
     if (trading_ && !trading_->status().complete) {
         try {

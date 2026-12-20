@@ -158,6 +158,8 @@ void LiveTrading::request_snapshot(MonoNs now) {
     if (session_.request_snapshot(next_snapshot_, cycle(), revision())) {
         pending_snapshot_ = next_snapshot_++;
         requested_at_ = now;
+        trace("action=snapshot_request request=" + std::to_string(pending_snapshot_) +
+              " cycle=" + std::to_string(cycle()) + " revision=" + std::to_string(revision()));
     // 启动 5 秒后仍无法发起查询，说明通道不支持真实对账，直接失败而非降级为本地推断。
     } else if (now - started_ > 5'000'000'000ULL)
         throw std::runtime_error("交易通道不支持真实对账或查询无法启动");
@@ -169,8 +171,13 @@ void LiveTrading::on_snapshot(const BrokerSnapshot &snapshot, MonoNs now) {
     pending_snapshot_ = 0;
     next_snapshot_time_ = now + 200'000'000ULL;
     if (snapshot.ledger_revision != revision() || snapshot.cycle != cycle() || !snapshot.stable ||
-        snapshot.generation != session_.account_generation())
+        snapshot.generation != session_.account_generation()) {
+        trace("state=snapshot_stale request=" + std::to_string(snapshot.request) +
+              " revision=" + std::to_string(snapshot.ledger_revision) +
+              " expected_revision=" + std::to_string(revision()) +
+              " stable=" + std::to_string(snapshot.stable));
         return;
+    }
     const auto expected = positions();
     // AccountReconciler::verify 逐项比对订单、成交、持仓与资金；不一致则拒绝继续开仓。
     const auto proof = AccountReconciler::verify(snapshot, ledger(), {instruments_.data(), config_.instruments.size()},
@@ -337,6 +344,8 @@ void LiveTrading::advance(MonoNs now) {
         throw std::runtime_error("真实对账查询超时");
     // 到达交易时长先请求退出并置 stopping_，再给 15 秒归零窗口。
     if (now - started_ > static_cast<MonoNs>(config_.trading_seconds) * 1'000'000'000ULL) {
+        if (!stopping_)
+            trace("state=stopping reason=trading_seconds_elapsed");
         if (!stopping_ && engine_)
             engine_->request_exit(now);
         stopping_ = true;
@@ -377,6 +386,7 @@ SubmitResult LiveTrading::submit(const OutboundOrder &order, const ActionContext
 // 策略撤单只计数并转发路由器，不在此改账本状态（由真实回报驱动）。
 SubmitResult LiveTrading::cancel(OrderKey key, const ActionContext &context) {
     ++status_.cancels;
+    trace("action=strategy_cancel reference=" + std::to_string(key.reference));
     return router_.cancel(key, context);
 }
 void LiveTrading::cancel_known_orders() {
@@ -385,6 +395,7 @@ void LiveTrading::cancel_known_orders() {
         const auto &order = ledger().order_at(i);
         if (!terminal(order.state) && !order.cancel_pending && status_.cancels < 12) {
             ++status_.cancels;
+            trace("action=shutdown_cancel reference=" + std::to_string(order.request.key.reference));
             (void)router_.cancel(order.request.key, {});
         }
     }

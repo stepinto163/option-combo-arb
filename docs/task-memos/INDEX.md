@@ -1,5 +1,7 @@
 # 个人期权策略工作记录
 
+- [2026-12-20：核心源码中文注释补全与结构化运行日志](2026-12-20.md#核心源码中文注释补全与结构化运行日志)：第一批 13 个核心文件中文注释密度从 1%—6% 提到 10.1%—19.1%（按 `docs/coding-guidelines.md` 的 10%—20%），并在已有 `RuntimeLog`／`AsyncLog` 上补 8 处低频结构化日志；独立构建目录编译 30 target 无警告、`ctest` 32/32 通过，注释与日志分开提交、零行为改动经逐行校验。其余 80 个文件留作后续批次。
+
 - [2026-12-20：WorkBuddy 成果物归属约定与两份评估整合](2026-12-20.md#workbuddy-成果物归属约定与两份评估整合)：新建专属目录 `docs/workbuddy/`（文件统一 `wb-` 前缀），产出 [项目评估与统一待办](../workbuddy/wb-project-assessment-2026-12-20.md)，把交易侧与投研侧评估及各自 To-do 整合为 `WB-TODO-01`—`WB-TODO-14`；与 Codex/ChatGPT 成果物明确区分，未改动既有成果物。
 
 - [2026-12-20：WorkBuddy 独立工作目录](2026-12-20.md#workbuddy-独立工作目录)：常驻工作树 `D:/workspace/personal/option-arb-workbuddy` checkout `workbuddy/option-arb-dev`；主工作区保持 `main` 不动，Codex/GPT 的目录、分支与提交均未覆盖。此后 WorkBuddy 侧改动都在独立目录内进行。
