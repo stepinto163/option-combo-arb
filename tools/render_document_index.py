@@ -10,6 +10,7 @@ DOCS = ROOT / 'docs'
 OUTPUTS = {'index.html', 'DOCUMENTS.md'}
 # 重要入口人工说明用途与历史边界，其余报告从自己的参数表提取摘要。
 NOTES = {
+    'reports/2026-05-11-to-15-net-loss-diagnosis/report.html': '五日累计净亏损诊断：阈值1000元、59段、前十拆账；核对真实历史盘口，区分中间价、买卖盘口、费息及旧报价。仅已记录资金快照排名。',
     'investor-reports/system-architecture/架构说明.html': '投资人系统架构图：Linux独立交易核心、多通道、资金风控与远程终端；明确已验与生产待验范围，无外链。',
     'architecture/investor-system-architecture.md': '架构图下载、讲解词与内部实现依据；区分当前能力和托管部署目标。',
     'veighna-terminal.md': 'Windows桌面切换历史/易达公共测试，Linux原生柜台报撤开平、资金核对、SSH断连恢复及命令；私人实盘另验。',

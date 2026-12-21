@@ -1,0 +1,15 @@
+{
+  "run": "20261220-104833-7d65a075",
+  "comparison_run": "20261221-110941-692dbc7b",
+  "profiles_equal": true,
+  "capital_frames_checked": 2869,
+  "max_account_identity_error_yuan": 4.838511813431978e-10,
+  "loss_episodes": 59,
+  "raw_quote_leg_checks": 177,
+  "all_midpoint_identities_passed": true,
+  "report_details": 59,
+  "local_report_links_exist": true,
+  "document_index_check": "149 entries;215 linked documents",
+  "visual_check": "Blocked: browser access host unavailable",
+  "scope": "Recorded capital snapshots; not every market tick"
+}
