@@ -39,6 +39,7 @@
 | 组合交易状态转换 · [Markdown](design/01-state-machine.md) | 组合从开仓、缺腿补齐到退出、恢复的状态转换。 | design/01-state-machine.md |
 | 最小内部接口契约 · [Markdown](design/02-internal-contracts.md) | 行情、订单意图、成交回报和账本的内部接口约定。 | design/02-internal-contracts.md |
 | 原型场景验收表 · [Markdown](design/03-acceptance-scenarios.md) | 业务验收场景与阶段覆盖，不等同于全部实盘验证。 | design/03-acceptance-scenarios.md |
+| 中金所DataFeed五档行情接入评估 · [Markdown](design/cffex-datafeed-assessment.md) | 评估日期：2026-12-23。代码基线：个人option-combo-arb/main，ee07a65。用户要求以低延迟为优先，本评估采用组播主路线；只做资料和源码审阅，不接生产、不运行供应商二进制、不修改系统网络或交易代码。 | design/cffex-datafeed-assessment.md |
 | 多品种与多通道接入实现 · [Markdown](design/multi-product-multi-channel.md) | 更新：2026-12-19。实现基于个人项目重构提交e9b4c54，保持原策略阈值、资金配置、最大组合份数及历史撮合规则。 | design/multi-product-multi-channel.md |
 | 期权组合套利原型设计草案 · [Markdown](design/README.md) | 设计总入口：阶段计划、核心架构和未定事项。 | design/README.md |
 | 滚动对边目标与动态开仓规则 · [Markdown](design/rolling-opposite-strategy.md) | 滚动对边策略v1：两方向公式、P75历史目标、成本倒推门槛、逐笔锁定和风险边界。 | design/rolling-opposite-strategy.md |
