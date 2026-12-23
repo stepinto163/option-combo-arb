@@ -4,12 +4,20 @@
 #include <iostream>
 #include <string>
 #include <thread>
+#include <map>
+#include <set>
+#include <mutex>
 
 // 只读公共环境探针：不提供任何报单、撤单、调资或权限修改入口。
 class ReadOnlyListener final : public YDListener {
 public:
     YDApi* api{};
     std::string auth;
+    bool cffex{false};
+    std::map<int, std::string> subscribed;
+    std::mutex subscriptionsMutex;
+    std::atomic<bool> futureQuote{false};
+    std::atomic<bool> optionQuote{false};
     std::atomic<bool> loginAttempted{false};
     std::atomic<bool> loginOk{false};
     std::atomic<bool> caughtUp{false};
@@ -47,22 +55,34 @@ public:
             std::cout << "EXCHANGE id=" << exchange->ExchangeID
                       << " connections=" << exchange->ConnectionCount << '\n';
         }
-        int imCount = 0;
-        int moCount = 0;
+        std::map<std::string, int> counts;
+        std::set<std::string> selected;
         int subscriptions = 0;
         for (int i = 0; i < api->getInstrumentCount(); ++i) {
             const auto* instrument = api->getInstrument(i);
             std::string name(instrument->InstrumentID);
-            if (name.rfind("IM", 0) == 0) ++imCount;
-            if (name.rfind("MO", 0) == 0) ++moCount;
-            // 仅订阅最多六个铜期货，避免全市场行情订阅负载。
-            if (instrument->ProductClass == YD_PC_Futures && name.rfind("cu", 0) == 0 && subscriptions < 6) {
-                bool accepted = api->subscribe(instrument);
+            const auto family = name.substr(0, 2);
+            const bool indexProduct = family == "IM" || family == "MO" || family == "IF" ||
+                                      family == "IO" || family == "IH" || family == "HO";
+            if (indexProduct && name.size() > 2) ++counts[family];
+            // 中金所每族只取一个合约；旧上期所路径仍最多六个铜期货。
+            const bool candidate = cffex ? (indexProduct && name.size() > 2 && !selected.count(family)) :
+                (instrument->ProductClass == YD_PC_Futures && family == "cu");
+            if (candidate && subscriptions < 6) {
+                {
+                    std::lock_guard<std::mutex> lock(subscriptionsMutex);
+                    subscribed[instrument->InstrumentRef] = name;
+                }
+                const bool accepted = api->subscribe(instrument);
                 std::cout << "SUBSCRIBE instrument=" << name << " accepted=" << accepted << '\n';
+                selected.insert(family);
                 ++subscriptions;
             }
         }
-        std::cout << "TARGET_INSTRUMENTS IM=" << imCount << " MO=" << moCount << '\n';
+        std::cout << "TARGET_INSTRUMENTS";
+        for (const auto* family : {"IM", "MO", "IF", "IO", "IH", "HO"})
+            std::cout << ' ' << family << '=' << counts[family];
+        std::cout << '\n';
     }
     void notifyCaughtUp() override {
         const auto* account = api->getMyAccount();
@@ -71,9 +91,21 @@ public:
         caughtUp = true;
     }
     void notifyMarketData(const YDMarketData* quote) override {
+        std::string name;
+        {
+            std::lock_guard<std::mutex> lock(subscriptionsMutex);
+            const auto found = subscribed.find(quote->InstrumentRef);
+            if (found == subscribed.end()) return;
+            name = found->second;
+        }
+        // 产品占位记录或零盘口不算行情就绪，必须收到可用双边报价。
+        if (quote->BidPrice <= 0 || quote->AskPrice < quote->BidPrice ||
+            quote->BidVolume <= 0 || quote->AskVolume <= 0) return;
+        if (name.rfind("IM", 0) == 0) futureQuote = true;
+        if (name.rfind("MO", 0) == 0) optionQuote = true;
         int count = ++quotes;
-        if (count <= 3) {
-            std::cout << "QUOTE instrument_ref=" << quote->InstrumentRef
+        if (count <= 12) {
+            std::cout << "QUOTE instrument=" << name << " depth=1 instrument_ref=" << quote->InstrumentRef
                       << " trading_day=" << quote->TradingDay
                       << " timestamp=" << quote->TimeStamp
                       << " bid=" << quote->BidPrice << " bid_qty=" << quote->BidVolume
@@ -85,28 +117,34 @@ public:
     void notifyAfterApiDestroy() override { destroyed = true; }
 };
 
-int main() {
+int main(int argc, char** argv) {
     std::cout << std::unitbuf;
     ReadOnlyListener listener;
+    const std::string environment = argc > 1 ? argv[1] : "SHFE";
+    if (environment != "SHFE" && environment != "CFFEX") return 2;
+    listener.cffex = environment == "CFFEX";
+    const auto port = listener.cffex ? "40600" : "41600";
+    std::cout << "ENVIRONMENT exchange=" << environment << " port=" << port << " depth=1\n";
     // 公开测试授权码由手册读取后经标准输入传入，不写入源码、命令行或日志。
     if (!std::getline(std::cin, listener.auth) || listener.auth.empty()) return 2;
     std::cout << "SDK_VERSION " << getYDVersion() << '\n';
-    const char* config =
-        "TradingServerIP=118.190.175.212\nTradingServerPort=41600\n"
+    const std::string config =
+        std::string("TradingServerIP=118.190.175.212\nTradingServerPort=") + port + "\n" +
         "TradingProtocol=TCP\nTradingServerTimeout=10\nTCPTradingCPUID=-1\n"
         "ConnectTCPMarketData=yes\nTCPMarketDataTimeout=10\nTCPMarketDataCPUID=-1\n"
         "ReceiveUDPMarketData=no\nRecalcMode=off\nTimerCPUID=-1\n";
-    listener.api = makeYDApiFromConfig(config);
+    listener.api = makeYDApiFromConfig(config.c_str());
     if (!listener.api || !listener.api->start(&listener)) {
         std::cout << "START_FAILED\n";
         return 3;
     }
     auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(45);
     while (std::chrono::steady_clock::now() < deadline && !listener.failed) {
-        if (listener.caughtUp && listener.quotes >= 3) break;
+        if (listener.caughtUp && listener.quotes >= 3 && (!listener.cffex || (listener.futureQuote && listener.optionQuote))) break;
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
-    bool success = listener.loginOk && listener.caughtUp && listener.quotes > 0 && !listener.failed;
+    bool success = listener.loginOk && listener.caughtUp && listener.quotes > 0 && !listener.failed &&
+        (!listener.cffex || (listener.futureQuote && listener.optionQuote));
     std::cout << "RESULT login=" << listener.loginOk << " caught_up=" << listener.caughtUp
               << " quotes=" << listener.quotes << " historical_order_callbacks=" << listener.orders
               << " historical_trade_callbacks=" << listener.trades << " failed=" << listener.failed

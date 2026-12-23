@@ -334,11 +334,25 @@ RuntimeConfig read_config(const std::filesystem::path &path) {
     read_instruments(fields, count, result);
     if (result.mode != RunMode::Observe) {
         const auto &c = result.execution;
-        if (result.market != c || c.provider != Provider::Yd || c.endpoint != "118.190.175.212" || c.port != 41600 ||
+        if (result.market != c || c.provider != Provider::Yd || c.endpoint != "118.190.175.212" || (c.port != 41600 && c.port != 40600) ||
             c.user != "001" || c.investor != "001")
             throw std::runtime_error("自动测试仅允许固定公共易达环境同一行情交易会话");
-        if ((result.mode == RunMode::PublicExecution &&
-             (count != 1 || result.instruments[0].symbol != "cu2701" || result.instruments[0].exchange != "SHFE")) ||
+        // 中金所公共环境只允许股指期货单手执行验收；不扩大到私人端点。
+        const auto &first = result.instruments[0];
+        const bool index_future = first.symbol.size() == 6 &&
+            (first.symbol.substr(0, 2) == "IM" || first.symbol.substr(0, 2) == "IF" ||
+             first.symbol.substr(0, 2) == "IH") && first.symbol.find_first_not_of("0123456789", 2) == std::string::npos;
+        const bool public_instrument = c.port == 41600 ?
+            (first.symbol == "cu2701" && first.exchange == "SHFE") :
+            (index_future && first.exchange == "CFFEX" && first.spec.price_scale == 10 &&
+             first.spec.tick_size == 2 && first.spec.multiplier == (first.symbol.substr(0, 2) == "IM" ? 200 : 300));
+        if (c.port == 40600) {
+            for (const auto &instrument : result.instruments) {
+                if (instrument.exchange != "CFFEX")
+                    throw std::runtime_error("中金所公共环境不能配置其他交易所合约");
+            }
+        }
+        if ((result.mode == RunMode::PublicExecution && (count != 1 || !public_instrument)) ||
             (result.mode == RunMode::PublicStrategy && count != 3))
             throw std::runtime_error("自动测试合约数量或作用域错误");
         result.min_available = integer(fields, "trading.min_available_yuan", 1, 1000000000, 1000);

@@ -76,6 +76,7 @@
 | Line3价差中轴与交易方向 · [Markdown](testing/spread-midpoint.md) | 两份观察图已在原入口增加Line3： | testing/spread-midpoint.md |
 | 固定执行价的双向价差与震荡区间分析 · [Markdown](testing/spread-range-analysis.md) | IM2512固定K7400图的分位、等待时间、平稳性与事后变点方法。 | testing/spread-range-analysis.md |
 | IM2606 / MO2606 历史盘口数据评估 · [Markdown](testing/tick-data-evaluation-2026-11-30.md) | 原始IM2606/MO2606五档CSV的数据质量评估。 | testing/tick-data-evaluation-2026-11-30.md |
+| 易达中金所公共环境接入 · [Markdown](testing/yd-cffex-public.md) | 日期：2026-12-23。官网来源：https://www.hanlinit.com/docs/dev-environments/ 。官网正文通过公开的WordPress文章4540接口读取，文章更新于2026-10-30。 | testing/yd-cffex-public.md |
 | 易达公共测试环境：多通道接入验收 · [Markdown](testing/yd-public-execution.md) | 日期：2026-12-19。Windows/MSVC，易达SDK1.502.53.98。仅使用供应商手册公开测试环境，未连接私人或生产账户；测试程序固定公共端点，不读取本机策略私有配置。 | testing/yd-public-execution.md |
 | 易达公共环境只读连接验证 · [Markdown](testing/yd-public-readonly.md) | > 最新结果（2026-12-19）：用户切换手机热点后，同一探针完成登录、初始化、流水追赶及行情接收，退出码0。以下12月17日失败记录保留；本页末尾记录本次对照与行情日期边界。 | testing/yd-public-readonly.md |
 | 2025全年双向价差交互图 · [Markdown](testing/year-spread-analysis.md) | 全年图范围、固定K/份数、分钟统计、单日全点及生成/验收命令。 | testing/year-spread-analysis.md |
@@ -208,6 +209,7 @@
 | 2026年12月19日工作记录 · [Markdown](task-memos/2026-12-19.md) | 2026-12-19工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-19.md |
 | 2026-12-20 · [Markdown](task-memos/2026-12-20.md) | 2026-12-20工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-20.md |
 | 2026-12-21 · [Markdown](task-memos/2026-12-21.md) | 2026-12-21工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-21.md |
+| 2026-12-23 · [Markdown](task-memos/2026-12-23.md) | 2026-12-23工作备忘：改动原因、实际验证、失败/待办及提交回执；不是当前策略参数表。 | task-memos/2026-12-23.md |
 | 个人期权策略工作记录 · [Markdown](task-memos/INDEX.md) | 按任务和日期追溯改动、验证、已知问题及发布状态。 | task-memos/INDEX.md |
 
 ## 项目约定

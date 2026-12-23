@@ -80,6 +80,16 @@ def main():
         assert run(cfg).returncode == 0
         refused = run(cfg, check=False)
         assert refused.returncode != 0 and '--execute-public-test' in refused.stderr
+        cfg['channel.yd']['port'] = '40600'
+        assert run(cfg).returncode != 0  # 中金端口不能继续使用铜合约。
+        cfg['instrument.1'].update(symbol='IM2701', exchange='CFFEX', price_scale='10', tick_size='2', multiplier='200')
+        assert run(cfg).returncode == 0
+        cfg['instrument.1']['multiplier'] = '5'
+        assert run(cfg).returncode != 0
+        cfg['instrument.1']['multiplier'] = '200'
+        cfg['channel.yd']['port'] = '40602'
+        assert run(cfg).returncode != 0
+        cfg['channel.yd']['port'] = '40600'
         # 同一策略文件也能用于原生公共三腿入口；公共一档行情拒绝五档配置。
         shared = original()
         shared['runtime'].update(mode='yd_test_strategy', market_channel='yd', execution_channel='yd')
@@ -89,6 +99,8 @@ def main():
         shared['strategy'] = {'config': str(one_level)}
         shared_result = run(shared)
         assert shared_result.returncode == 0, shared_result.stderr
+        shared['channel.yd']['port'] = '40600'
+        assert run(shared).returncode == 0
         shared['strategy']['config'] = str(template.parent/'strategy-candidate-open7-exit4.cfg')
         assert run(shared).returncode != 0
         cfg['channel.yd']['endpoint'] = '127.0.0.1'

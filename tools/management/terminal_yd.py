@@ -17,7 +17,6 @@ class YdTestProfile:
             runtime["market_channel"],
             runtime["execution_channel"],
             connection["endpoint"],
-            connection["port"],
             connection["user"],
             connection["investor"],
         ) != (
@@ -25,11 +24,14 @@ class YdTestProfile:
             "yd",
             "yd",
             "118.190.175.212",
-            "41600",
             "001",
             "001",
         ):
             raise ValueError("终端只接受指定供应商公共测试环境，拒绝生产或私人账户")
+        if connection["port"] not in {"41600", "40600"}:
+            raise ValueError("仅支持上期所41600或中金所40600公共测试端口")
+        self.exchange = "CFFEX" if connection["port"] == "40600" else "SHFE"
+        self.symbol = self.base["instrument.1"]["symbol"]
         for section, key in [("runtime", "state_directory"), ("channel.yd", "library")]:
             path = Path(self.base[section][key])
             self.base[section][key] = str((self.template.parent / path).resolve())

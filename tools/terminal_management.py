@@ -79,7 +79,7 @@ class TerminalService:
             result["modes"].append("yd_test_execution")
             result["yd_values"] = self.yd.defaults()
             result["yd_description"] = (
-                "供应商公共测试001 / cu2701 / 单手；连接后观察，继续测试挂单→撤销委托→继续测试买开→平仓核对。最长120秒后自动清理。"
+                f"供应商公共测试001 / {self.yd.exchange} / {self.yd.symbol} / 一档行情、单手执行验收；非五档策略测试。最长120秒后自动清理。"
             )
         return result
 
